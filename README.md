@@ -1,30 +1,26 @@
 # Onishop3 — Store Management App
 
-Onishop3 is the repository for the store-management application.
-
-## Repository status
-
-This repository is being prepared to receive the project's existing product and business documentation. The original source archive has not yet been imported, so no missing requirements, business rules, or implementation details are invented here.
+Onishop3 is an offline-first store and warehouse management application. The approved product design specifies Flutter, Android first, followed by Windows and web.
 
 ## Documentation map
 
+- [Product design](docs/product/design.md)
 - [Documentation index](docs/README.md)
-- [Product documentation](docs/product/README.md)
 - [Architecture notes](docs/architecture/README.md)
-- [Business rules](docs/business-rules/README.md)
+- [Business rules and agent skill](skills/store-business-rules/SKILL.md)
 - [Decision records](docs/decisions/README.md)
-- [Development planning](docs/development/README.md)
-- [UX and localization](docs/ux/README.md)
-- [Archive import instructions](incoming/README.md)
+- [Development stages](docs/development/stages.md)
+- [UX and localization rules](skills/store-business-rules/references/persian-ui.md)
+- [Original source archive and import notes](incoming/README.md)
 
-## Current scope
+## Project status
 
-The repository currently contains documentation scaffolding only. Application framework, runtime, database, and deployment choices must be confirmed from the source materials and explicit project decisions before implementation begins.
+The original product design, staged delivery plan, and store-business-rules skill have been imported from the source archive. The canonical decision log through D-102 is maintained separately and must be imported verbatim before implementation decisions are treated as complete.
 
 ## Working principles
 
 1. Preserve approved product decisions; do not silently reinterpret them.
-2. Keep product requirements, architecture, business rules, UX, and delivery planning in their respective documentation areas.
-3. Record material changes as explicit, traceable decisions.
-4. Do not claim a feature, test, or integration exists until it is implemented and verified.
+2. Treat the product design and explicit later decision records as sources of truth.
+3. Do not invent requirements to fill gaps; keep unresolved questions visible.
+4. Do not claim a feature, test, or integration exists until implemented and verified.
 5. Keep secrets, credentials, personal data, generated binaries, and local environment files out of Git.
