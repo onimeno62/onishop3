@@ -1,8 +1,6 @@
 # Decision records
 
-The canonical decision log belongs at [decisions.md](decisions.md).
-
-The project decision history has been recorded through D-102. Import the complete authoritative decision log verbatim before implementation work relies on it. Do not reconstruct decision wording from summaries or renumber existing records.
+The canonical decision log is [decisions.md](decisions.md). It contains the authoritative approved project decisions through D-102.
 
 ## Maintenance
 
