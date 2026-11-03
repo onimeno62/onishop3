@@ -1,15 +1,19 @@
-# Store & Warehouse Management App
+# Source archive and import provenance
 
-Offline-first Flutter app for store and warehouse management (Android first, then Windows and web).
+The original `store-app.zip` is retained here unchanged for traceability.
 
-## For the owner
-1. Put the approved design document here as `docs/design.md` (export it as Markdown from the design document).
-2. Connect your coding agent to this repository.
-3. Tell the agent: "Read AGENTS.md and follow it." It will install the required skills first and report back.
+## Canonical working copies
 
-## Files
-- `AGENTS.md` - instructions for the coding agent (starts with mandatory skill installation)
-- `docs/design.md` - the approved design (you add this file)
-- `docs/stages.md` - what belongs to each stage
-- `skills/store-business-rules/` - our own agent skill with the rules that must never be broken
-- `docs/decisions.md`, `docs/progress.md`, `docs/skills-installed.md` - created and maintained by the agent
+- Product design: `docs/product/design.md`
+- Delivery stages: `docs/development/stages.md`
+- Business-rules skill: `skills/store-business-rules/SKILL.md`
+- Calculations: `skills/store-business-rules/references/calculations.md`
+- Stock and ledger: `skills/store-business-rules/references/ledger.md`
+- Security: `skills/store-business-rules/references/security.md`
+- Persian and RTL UI: `skills/store-business-rules/references/persian-ui.md`
+
+Extracted files under `incoming/` are retained as a staging snapshot; maintain the canonical copies above.
+
+## Decision log
+
+The full canonical decision log through D-102 is maintained separately and has not yet been imported. The 114-byte `incoming/decisions.md` is only a placeholder. Do not reconstruct approved decisions from summaries.
