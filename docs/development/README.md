@@ -1,5 +1,5 @@
 # Development planning
 
-Place delivery stages, milestones, implementation sequencing, quality gates, and release planning here.
+- [Delivery stages](stages.md) — approved stage 1, 2, and 3 scope plus unresolved questions.
 
-**Import status:** The original stages document is pending archive review. No implementation schedule is asserted by this placeholder.
+Implement only the current approved stage. Confirm open questions with the owner before turning assumptions into requirements.
