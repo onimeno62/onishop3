@@ -1,14 +1,16 @@
 # Documentation
 
-This directory separates product intent from technical design, business invariants, UX guidance, decision history, and delivery planning.
+## Authoritative project documents
 
-## Sections
+- [Product design](product/design.md) — approved Persian product specification.
+- [Development stages](development/stages.md) — stage scope and open business questions.
+- [Business rules skill](../skills/store-business-rules/SKILL.md) — mandatory business invariants.
+- [Decision records](decisions/README.md) — canonical decision history location.
 
-- [Product](product/README.md)
+## Supporting areas
+
 - [Architecture](architecture/README.md)
 - [Business rules](business-rules/README.md)
-- [Decisions](decisions/README.md)
-- [Development](development/README.md)
 - [UX and localization](ux/README.md)
 
-The original project archive is pending import. These index files are organizational scaffolding, not replacements for the source documents.
+The original archive is retained under `incoming/` for traceability. The imported documents above are working copies; preserve their approved meaning when reorganizing them.
