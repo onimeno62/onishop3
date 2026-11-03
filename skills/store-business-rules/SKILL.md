@@ -5,9 +5,9 @@ description: Mandatory business rules and invariants for the store and warehouse
 
 # Store business rules
 
-These rules come from the owner's approved design (`docs/design.md`). They protect against the errors that cost real money.
+These rules come from the owner's approved design (`docs/product/design.md`). They protect against the errors that cost real money.
 If a rule here conflicts with `design.md`, the design wins; tell the owner about the conflict.
-If something is not covered, **ask the owner**; do not guess. Record answers in `docs/decisions.md`.
+If something is not covered, **ask the owner**; do not guess. Record answers in `docs/decisions/decisions.md`.
 
 ## Non-negotiables
 
@@ -34,11 +34,11 @@ If something is not covered, **ask the owner**; do not guess. Record answers in 
 
 ## Stage discipline
 
-Build only the stage you are in (`docs/stages.md`). Do not pull stage-2 or stage-3 features into stage 1.
+Build only the stage you are in (`docs/development/stages.md`). Do not pull stage-2 or stage-3 features into stage 1.
 
 ## Assumptions awaiting the owner's confirmation
 
-Ask the owner about these one at a time at the start. Until answered, use the default, but keep it easy to change. Record answers in `docs/decisions.md`.
+Ask the owner about these one at a time at the start. Until answered, use the default, but keep it easy to change. Record answers in `docs/decisions/decisions.md`.
 
 - **A1** Money is stored in **Rial** as an integer. Toman is a display unit (divide by 10). Default display unit: owner chooses.
 - **A2** Percent calculations round **half up to a whole Rial** at each line. The final-amount rounding setting is applied last.
