@@ -1,5 +1,5 @@
 # Product documentation
 
-Place the authoritative product overview, target users, workflows, feature scope, and product design documents here.
+- [Approved product design](design.md) — full Persian specification, including scope, workflows, modules, and open questions.
 
-**Import status:** Original product/design document is pending review from the source archive. Do not treat this index as a complete specification.
+The design is authoritative for product behavior unless a newer explicit owner decision supersedes it.
