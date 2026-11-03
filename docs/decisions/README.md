@@ -1,10 +1,11 @@
 # Decision records
 
-The canonical decision log belongs at `docs/decisions/decisions.md`.
+The canonical decision log belongs at [decisions.md](decisions.md).
 
-The project has previously recorded decisions through D-102. The authoritative source file must be imported and checked before this path is populated. Do not reconstruct decision text from summaries or create substitute records.
+The project decision history has been recorded through D-102. Import the complete authoritative decision log verbatim before implementation work relies on it. Do not reconstruct decision wording from summaries or renumber existing records.
 
 ## Maintenance
+
 - Preserve decision IDs and approved wording.
 - Add new decisions with the next unused ID.
 - Mark superseded decisions explicitly; do not delete historical decisions.
