@@ -1,6 +1,6 @@
 # Stages
 
-Approved by the owner (design section 6). Build only the current stage. Section numbers refer to `docs/design.md`.
+Approved by the owner (design section 6). Build only the current stage. Section numbers refer to `docs/product/design.md`.
 
 ## Stage 1: first release for the first store (Plasco)
 - Products and multiple warehouses (sections 10, 11, 12)
