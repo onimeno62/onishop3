@@ -1,13 +1,15 @@
-# Incoming source materials
+# Store & Warehouse Management App
 
-Upload the original project archive here as `store-app.zip` when preparing the repository for document import.
+Offline-first Flutter app for store and warehouse management (Android first, then Windows and web).
 
-## Import workflow
-1. Keep the archive unchanged as a temporary source artifact.
-2. Inspect its complete file list and extract text/source documents.
-3. Compare documents against the canonical decision log and identify duplicates, outdated copies, broken links, and conflicts.
-4. Move reviewed source documents into their permanent locations under `docs/` or `skills/`.
-5. Update internal links and documentation indexes.
-6. Remove the temporary archive from Git after the import is complete unless retaining it is explicitly required.
+## For the owner
+1. Put the approved design document here as `docs/design.md` (export it as Markdown from the design document).
+2. Connect your coding agent to this repository.
+3. Tell the agent: "Read AGENTS.md and follow it." It will install the required skills first and report back.
 
-Do not put secrets, customer data, database backups, or production exports in this folder.
+## Files
+- `AGENTS.md` - instructions for the coding agent (starts with mandatory skill installation)
+- `docs/design.md` - the approved design (you add this file)
+- `docs/stages.md` - what belongs to each stage
+- `skills/store-business-rules/` - our own agent skill with the rules that must never be broken
+- `docs/decisions.md`, `docs/progress.md`, `docs/skills-installed.md` - created and maintained by the agent
