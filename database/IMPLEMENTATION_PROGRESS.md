@@ -8,16 +8,16 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 
 | بخش | وضعیت | توضیح |
 |---|---|---|
-| Core / catalog / people | <badge>done</badge> | فروشگاه، انبار، کالا، واحد، بارکد، قیمت و اشخاص |
-| Documents / events | <badge>done</badge> | ریشه سند و event، خطوط، subtypeها، finalization link، numbering و revision |
-| Inventory / FIFO provenance | <badge>done</badge> | stock movements، origin layers، allocation، transfer و سقف برگشت خرید |
-| WAC storage | <badge>schema ready</badge> | pool، immutable events، snapshots و replay-run metadata؛ الگوریتم وابسته به OPEN-01..04 مسدود است |
-| Payments / obligations | <badge>done</badge> | split payment، allocations، installments، cheques، settlement و person ledger |
-| Accounting schema | <badge>schema ready</badge> | chart/mapping version، journal، balancing و period controls؛ seed کدینگ تا OPEN-07 مسدود است |
-| Attachments / audit | <badge>done</badge> | FKهای صریح، audit event و immutable revision/link |
-| Reference seeds | <badge>done</badge> | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | <badge color="success">19 tests passed</badge> | تست‌های واقعی SQLite در GitHub Actions، به‌علاوه foreign_key_check و integrity_check |
-| Application integration | <badge>not in scope</badge> | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
+| Core / catalog / people | **Done** | فروشگاه، انبار، کالا، واحد، بارکد، قیمت و اشخاص |
+| Documents / events | **Done** | ریشه سند و event، خطوط، subtypeها، finalization link، numbering و revision |
+| Inventory / FIFO provenance | **Done** | stock movements، origin layers، allocation، transfer و سقف برگشت خرید |
+| WAC storage | **Schema ready** | pool، immutable events، snapshots و replay-run metadata؛ الگوریتم وابسته به OPEN-01..04 مسدود است |
+| Payments / obligations | **Done** | split payment، allocations، installments، cheques، settlement و person ledger |
+| Accounting schema | **Schema ready** | chart/mapping version، journal، balancing و period controls؛ seed کدینگ تا OPEN-07 مسدود است |
+| Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
+| Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
+| SQLite verification | **19 tests passed** | تست‌های واقعی SQLite در GitHub Actions، به‌علاوه foreign_key_check و integrity_check |
+| Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
 
