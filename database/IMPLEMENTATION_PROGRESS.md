@@ -16,7 +16,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **30 tests passed** | GitHub Actions run #109 موفق؛ 30 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
+| SQLite verification | **32 tests passed** | GitHub Actions run #116 موفق؛ 32 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -35,12 +35,13 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 12. `0012_safe_integer_and_payment_allocation.sql` — safe-integer range guards and D-126 oldest-due allocation
 13. `0013_chart_settlement_cheque_transfers.sql` — generic chart templates, card gross/fee/net and cheque transfer chain
 14. `0014_wac_order_replay_and_valuation_guards.sql` — stable WAC ordering, backdated replay approval and return/adjustment valuation prerequisites
+15. `0015_scoped_number_uniqueness_and_wac_approval.sql` — D-125 display-number uniqueness scoped by store/type/year and immutable approved WAC preview inputs
 
 ## Verification record
 
 - GitHub Actions run: [SQLite database verification #109](https://github.com/onimeno62/onishop3/actions/runs/41901600257)
 - Python: 3.12
-- SQLite-backed tests: **30 passed, 0 failed**
+- SQLite-backed tests: **32 passed, 0 failed**
 - `PRAGMA foreign_key_check`: no rows
 - `PRAGMA integrity_check`: `ok`
 - schema scan: no REAL/FLOAT/DOUBLE declarations in migrations
