@@ -38,11 +38,13 @@ Source: design sections 5, 10, 11, 12, 14, 15, 16, 17, 20.
 - Reminders before the due date; they also appear in the home "needs attention" list.
 - Optional photo of the cheque.
 
-## Expenses
-- Required: amount and category. Optional: date (default today), payment method (cash, card reader, card-to-card, issued cheque, credit), counterparty (required for credit), note, receipt photo.
-- Issued cheque creates a cheque record; credit adds a debt to that person.
-- Categories are a single level, from the store-type template, editable. Recurring expenses (for example rent) create a **reminder**, never an automatic entry.
-- Cancel with reason and history; never delete.
+## Expenses (D-048, D-097)
+- Expenses support configurable categories and recurring schedules (such as monthly rent). A recurring schedule creates due-date reminders; it does not automatically create a finalized expense or payment.
+- Store amount, document date, due date where relevant, category, counterparty, payment method/source account or cashbox, payment status, attachments and notes as applicable.
+- Support unpaid, partially paid, fully paid and overdue expenses. Each actual payment is a separate linked event; only the amount actually paid reduces the selected cashbox/bank balance.
+- Issued cheque creates a cheque record; credit creates a payable to the counterparty. A cost-only record must not silently create a supplier debt.
+- Expenses paid from a sales cashbox are recorded through the same expense module, not a parallel cashbox-only path. Expense recognition and cash outflow must commit atomically; do not duplicate the same cost in expense reports and purchase landed cost.
+- Cancel with reason and history; reverse prior effects rather than deleting a finalized expense.
 
 ## Lifecycle of any document
 1. Draft (autosaved) then 2. final. Proforma exists only for sales.
