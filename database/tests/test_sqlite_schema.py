@@ -285,8 +285,8 @@ class DatabaseSchemaTests(unittest.TestCase):
         )
         self.db.execute(
             """INSERT INTO business_events
-               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
-               VALUES ('event-cost-a', ?, 'system_adjustment', 'cost-a', 'hash-a', 1405, 8, 13, 2)""",
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, stable_posting_sequence, recorded_at_utc_us)
+               VALUES ('event-cost-a', ?, 'system_adjustment', 'cost-a', 'hash-a', 1405, 8, 13, 1, 2)""",
             (self.store,),
         )
         self.db.execute(
@@ -299,8 +299,8 @@ class DatabaseSchemaTests(unittest.TestCase):
             self.db.execute("UPDATE stock_cost_events SET value_delta_rial=99 WHERE id='cost-a'")
         self.db.execute(
             """INSERT INTO business_events
-               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
-               VALUES ('event-cost-b', ?, 'system_adjustment', 'cost-b', 'hash-b', 1405, 8, 13, 4)""",
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, stable_posting_sequence, recorded_at_utc_us)
+               VALUES ('event-cost-b', ?, 'system_adjustment', 'cost-b', 'hash-b', 1405, 8, 13, 2, 4)""",
             (self.store,),
         )
         with self.assertRaises(sqlite3.IntegrityError):
