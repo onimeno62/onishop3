@@ -181,8 +181,8 @@ class DatabaseSchemaTests(unittest.TestCase):
         self.db.execute(
             """INSERT INTO account_mappings
                (id, store_id, mapping_version_id, event_type, line_role, ledger_account_id, debit_credit, created_at_utc_us)
-               VALUES ('mapping-cash', ?, 'mapping-version', 'sale_finalized', 'cash', 'cash-account', 'debit', 1),
-                      ('mapping-sales', ?, 'mapping-version', 'sale_finalized', 'sales', 'sales-account', 'credit', 1)""",
+               VALUES ('mapping-cash', ?, 'mapping-version', 'document_finalized', 'cash', 'cash-account', 'debit', 1),
+                      ('mapping-sales', ?, 'mapping-version', 'document_finalized', 'sales', 'sales-account', 'credit', 1)""",
             (self.store, self.store),
         )
         self.db.execute(
@@ -193,9 +193,9 @@ class DatabaseSchemaTests(unittest.TestCase):
         )
         self.db.execute(
             """INSERT INTO journal_lines
-               (id, store_id, journal_entry_id, ledger_account_id, debit_rial, credit_rial, line_no, created_at_utc_us)
-               VALUES ('jl-1', ?, 'journal-a', 'cash-account', 100, 0, 1, 2),
-                      ('jl-2', ?, 'journal-a', 'sales-account', 0, 99, 2, 2)""",
+               (id, store_id, journal_entry_id, ledger_account_id, debit_rial, credit_rial, line_no, created_at_utc_us, mapping_role)
+               VALUES ('jl-1', ?, 'journal-a', 'cash-account', 100, 0, 1, 2, 'cash'),
+                      ('jl-2', ?, 'journal-a', 'sales-account', 0, 99, 2, 2, 'sales')""",
             (self.store, self.store),
         )
         with self.assertRaises(sqlite3.IntegrityError):
