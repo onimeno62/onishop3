@@ -317,12 +317,20 @@ class DatabaseSchemaTests(unittest.TestCase):
                VALUES ('ordered-pool',?,'store-wide',1)""",
             (self.store,),
         )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('unordered-event',?,'system_adjustment','unordered-key','hash',1405,8,13,2)""",
+            (self.store,),
+        )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
-                """INSERT INTO business_events
-                   (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
-                   VALUES ('unordered-event',?,'system_adjustment','unordered-key','hash',1405,8,13,2)""",
-                (self.store,),
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+                   VALUES ('unordered-cost',?,'ordered-pool',?,'unordered-event','opening_value',1,100,
+                           1405,8,13,1,'wac-v1',2)""",
+                (self.store,self.product),
             )
         self.db.execute(
             """INSERT INTO business_events
