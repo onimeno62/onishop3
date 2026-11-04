@@ -311,6 +311,102 @@ class DatabaseSchemaTests(unittest.TestCase):
                 (self.store, self.product),
             )
 
+    def test_wac_event_order_uses_immutable_store_finalization_sequence(self) -> None:
+        self.db.execute(
+            """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
+               VALUES ('ordered-pool',?,'store-wide',1)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO business_events
+                   (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+                   VALUES ('unordered-event',?,'system_adjustment','unordered-key','hash',1405,8,13,2)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('ordered-event-one',?,'system_adjustment','ordered-key-one','hash',1405,8,13,1,2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+                   VALUES ('wrong-sequence-cost',?,'ordered-pool',?,'ordered-event-one','opening_value',1,100,
+                           1405,8,13,2,'wac-v1',3)""",
+                (self.store,self.product),
+            )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+               VALUES ('ordered-cost-one',?,'ordered-pool',?,'ordered-event-one','opening_value',1,100,
+                       1405,8,13,1,'wac-v1',3)""",
+            (self.store,self.product),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO business_events
+                   (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,stable_posting_sequence,recorded_at_utc_us)
+                   VALUES ('duplicate-sequence-event',?,'system_adjustment','duplicate-sequence-key','hash',1405,8,13,1,4)""",
+                (self.store,),
+            )
+
+    def test_backdated_purchase_cost_event_requires_approved_recalculation_preview(self) -> None:
+        self.db.execute(
+            """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
+               VALUES ('replay-pool',?,'store-wide',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('later-cost-event',?,'system_adjustment','later-cost-key','hash',1405,8,20,1,2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+               VALUES ('later-cost',?,'replay-pool',?,'later-cost-event','opening_value',2,200,
+                       1405,8,20,1,'wac-v1',3)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('backdated-purchase-event',?,'system_adjustment','backdated-purchase-key','hash',1405,8,10,2,4)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+                   VALUES ('backdated-cost-no-preview',?,'replay-pool',?,'backdated-purchase-event','purchase_receipt',1,150,
+                           1405,8,10,2,'wac-v1',5)""",
+                (self.store,self.product),
+            )
+        self.db.execute(
+            """INSERT INTO cost_recalculation_runs
+               (id,store_id,cost_pool_id,product_id,status,from_effective_jy,from_effective_jm,from_effective_jd,
+                input_checksum,algorithm_version,preview_json,created_at_utc_us)
+               VALUES ('replay-approved',?,'replay-pool',?,'approved',1405,8,10,'checksum-v1','wac-v1',
+                       '{"impact":"reviewed"}',5)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,recalculation_run_id,created_at_utc_us)
+               VALUES ('backdated-cost-approved',?,'replay-pool',?,'backdated-purchase-event','purchase_receipt',1,150,
+                       1405,8,10,2,'wac-v1','replay-approved',6)""",
+            (self.store,self.product),
+        )
+
     def test_cash_customer_cannot_have_person_ledger(self) -> None:
         self.db.execute(
             """INSERT INTO persons(id, store_id, person_kind, display_name, created_at_utc_us, updated_at_utc_us)
