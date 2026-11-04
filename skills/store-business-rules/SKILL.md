@@ -36,17 +36,26 @@ If something is not covered, **ask the owner**; do not guess. Record answers in 
 
 Build only the stage you are in (`docs/development/stages.md`). Do not pull stage-2 or stage-3 features into stage 1.
 
-## Assumptions awaiting the owner's confirmation
+## Decisions and unresolved assumptions
 
-Ask the owner about these one at a time at the start. Until answered, use the default, but keep it easy to change. Record answers in `docs/decisions/decisions.md`.
+The canonical decision log is `docs/decisions/decisions.md`. Later explicit owner decisions in that log supersede earlier assumptions where their scope is clear. Do not implement an unresolved assumption as if it were approved.
 
-- **A1** Money is stored in **Rial** as an integer. Toman is a display unit (divide by 10). Default display unit: owner chooses.
-- **A2** Percent calculations round **half up to a whole Rial** at each line. The final-amount rounding setting is applied last.
-- **A3** Quantities are **integers** in the base unit in stage 1 (no decimals).
-- **A4** Extra purchase costs (transport, loading) are spread across lines **proportionally to line amount**.
-- **A5** A sale return puts stock back at the **cost stored on the original invoice line**.
-- **A6** Dates are stored as UTC ISO timestamps and shown as Jalali.
-- **A7** In an installment schedule, the **last installment absorbs the rounding remainder**.
-- **A8** Percent pricing uses **weighted-average cost** as the base by default (the owner may switch to last purchase price).
-- **A9** Should the local database be **encrypted at rest**? The design only requires app lock and optionally encrypted backups.
-- **A10** An invoice cannot be paid for more than its total. Overpayment on a person's account (not on an invoice) is recorded as credit.
+### Approved decisions that supersede earlier assumptions
+
+- **D-003 — Sales returns:** restore returned goods at the cost recorded for the original sold item; link the return to the original invoice line.
+- **D-011 — Display currency:** the default displayed unit is **Toman**. This does not settle the internal storage unit; exact Rial/Toman conversion and storage precision remain open.
+- **D-014 — Financial rounding:** retain full calculation precision as far as practical and apply rounding at the final recording stage. Do not apply the old A2 half-up rounding at every line.
+- **D-015 — Purchase extra costs:** support allocation by line value, by quantity, or manually. The default and detailed allocation/recalculation behavior must follow the decision log and be finalized in technical design; do not hard-code A4 as the only method.
+
+### Questions still requiring confirmation or a later decision
+
+- **A1 — Internal money unit:** whether money is stored as integer Rial or another exact representation, and the exact conversion rules. D-011 sets the display default to Toman, not the storage unit.
+- **A3 — Quantity precision:** whether stage-1 quantities are always integers or whether particular units need decimal precision.
+- **A4 — Extra-cost allocation default:** D-015 approves multiple allocation methods; the default per store and any constraints still need specification.
+- **A6 — Date/time storage:** UTC storage and Jalali display are proposed; timezone, timestamp semantics, and edge cases need an explicit technical decision.
+- **A7 — Installment rounding:** how any indivisible remainder is assigned across installment amounts.
+- **A8 — Pricing base:** whether percentage-based pricing uses weighted-average cost by default or allows another base.
+- **A9 — Database encryption at rest:** whether the local database is encrypted and how its key is protected.
+- **A10 — Overpayment:** the exact invoice overpayment policy and how excess person-account payments are represented.
+
+Do not ask all questions at once. Raise the relevant question when its feature is about to be designed or implemented, and record the owner's answer in `docs/decisions/decisions.md`.
