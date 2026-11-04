@@ -27,4 +27,4 @@ First-run onboarding and the optional, clearly separated demo-data path are appr
 - Official invoice registration (tax system) comes after the first release (section 25).
 
 ## Open questions that only the store or the market can answer (design section 8)
-How the store works today, its POS model, currency default, how the product is offered to other stores, and rules for advertising SMS.
+How the store works today, its POS model, how the product is offered to other stores, and rules for advertising SMS.
