@@ -72,7 +72,7 @@ class DatabaseSchemaTests(unittest.TestCase):
 
     def test_migrations_are_versioned_and_foreign_keys_are_clean(self) -> None:
         versions = self.db.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-        self.assertGreaterEqual(len(versions), 9)
+        self.assertGreaterEqual(len(versions), 10)
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
         self.assertEqual(self.db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
         self.assertEqual(self.db.execute("SELECT stage FROM modules WHERE module_key='cheques'").fetchone()[0], 1)
@@ -112,6 +112,19 @@ class DatabaseSchemaTests(unittest.TestCase):
             self.db.execute("UPDATE documents SET notes='tampered' WHERE id='doc-final'")
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("DELETE FROM documents WHERE id='doc-final'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM document_finalization_links WHERE document_id='doc-final'")
+        self.db.execute(
+            """INSERT INTO numbering_sequences
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us)
+               VALUES ('sale-sequence',?,'sale','default',1,1)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE numbering_sequences SET next_number=2 WHERE id='sale-sequence'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE numbering_sequences SET next_number=1 WHERE id='sale-sequence'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM numbering_sequences WHERE id='sale-sequence'")
 
     def test_stock_movement_cannot_make_on_hand_negative(self) -> None:
         self._insert_finalized_document("doc-stock", "event-stock", "S-2")
@@ -230,6 +243,8 @@ class DatabaseSchemaTests(unittest.TestCase):
             self.db.execute("UPDATE journal_entries SET status='reversed' WHERE id='journal-a'")
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE journal_lines SET debit_rial=99 WHERE id='jl-1'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE ledger_accounts SET name='Changed' WHERE id='cash-account'")
 
 
     def test_draft_document_cannot_create_stock_movement(self) -> None:
@@ -456,6 +471,8 @@ class DatabaseSchemaTests(unittest.TestCase):
         self.db.execute(
             "UPDATE payments SET status='confirmed', confirmed_event_id='payment-event' WHERE id='payment-a'"
         )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM payment_confirmation_links WHERE payment_id='payment-a'")
         balances = self.db.execute(
             "SELECT financial_account_id,balance_rial FROM v_financial_account_balances ORDER BY financial_account_id"
         ).fetchall()
@@ -759,6 +776,8 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store,),
         )
         self.db.execute("UPDATE cheques SET status='collected' WHERE id='cheque-a'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM payment_component_cheque_links WHERE cheque_id='cheque-a'")
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE cheque_events SET reason='edited' WHERE id='cheque-collected-history'")
 
