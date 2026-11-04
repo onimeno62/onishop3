@@ -683,6 +683,85 @@ class DatabaseSchemaTests(unittest.TestCase):
         ).fetchone()[0]
         self.assertEqual(remaining, 1)
 
+
+    def test_financial_document_requires_posted_journal(self) -> None:
+        self.db.execute(
+            """INSERT INTO documents
+               (id,store_id,document_type,status,document_jy,document_jm,document_jd,created_at_utc_us,updated_at_utc_us)
+               VALUES ('sale-no-journal',?,'sale','draft',1405,8,13,1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,document_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('sale-no-journal-event',?,'sale-no-journal','document_finalized','sale-no-journal-key','hash',1405,8,13,2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO document_finalization_links
+               (id,store_id,document_id,business_event_id,created_at_utc_us)
+               VALUES ('sale-no-journal-link',?,'sale-no-journal','sale-no-journal-event',3)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """UPDATE documents SET status='finalized',final_number='S-99',finalized_event_id='sale-no-journal-event'
+                   WHERE id='sale-no-journal'"""
+            )
+
+    def test_cheque_component_requires_explicit_link_and_lifecycle_event(self) -> None:
+        self.db.execute(
+            """INSERT INTO persons(id,store_id,display_name,created_at_utc_us,updated_at_utc_us)
+               VALUES ('cheque-person',?,'تأمین‌کننده',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO financial_accounts
+               (id,store_id,account_code,display_name,account_kind,created_at_utc_us,updated_at_utc_us)
+               VALUES ('cheques-fa',?,'CHQ-REC','چک‌های دریافتنی','cheques_receivable',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payments
+               (id,store_id,person_id,direction,payment_jy,payment_jm,payment_jd,amount_rial,status,idempotency_key,payload_hash,created_at_utc_us)
+               VALUES ('cheque-payment',?,'cheque-person','in',1405,8,13,500,'draft','cheque-payment-key','hash',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_components
+               (id,store_id,payment_id,line_no,instrument_type,financial_account_id,amount_rial,status,created_at_utc_us)
+               VALUES ('cheque-component',?,'cheque-payment',1,'cheque','cheques-fa',500,'pending',2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO cheques
+               (id,store_id,direction,person_id,source_payment_component_id,cheque_number,bank_name,amount_rial,due_jy,due_jm,due_jd,status,created_at_utc_us)
+               VALUES ('cheque-a',?,'received','cheque-person','cheque-component','123456','بانک آزمایشی',500,1405,9,1,'pending',3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_component_cheque_links
+               (id,store_id,payment_component_id,cheque_id,created_at_utc_us)
+               VALUES ('cheque-link',?,'cheque-component','cheque-a',4)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE payment_components SET cheque_id='cheque-a' WHERE id='cheque-component'")
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('cheque-collected-event',?,'cheque_status_changed','cheque-collected-key','hash',1405,9,1,5)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO cheque_events
+               (id,store_id,cheque_id,business_event_id,event_type,event_jy,event_jm,event_jd,created_at_utc_us)
+               VALUES ('cheque-collected-history',?,'cheque-a','cheque-collected-event','collected',1405,9,1,6)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE cheques SET status='collected' WHERE id='cheque-a'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE cheque_events SET reason='edited' WHERE id='cheque-collected-history'")
+
     def _insert_finalized_document(self, document_id: str, event_id: str, number: str) -> None:
         self.db.execute(
             """INSERT INTO documents
