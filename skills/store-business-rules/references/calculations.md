@@ -13,7 +13,7 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
 2. `lineDiscount` is an amount or a percent of `lineGross`. `lineTotal = lineGross - lineDiscount`.
 3. `subtotal = sum(lineTotal)`.
 4. Final discount: an amount or a percent of `subtotal`. `taxBase = subtotal - finalDiscount`.
-5. Tax only if enabled in settings: `tax = percent(taxBase, rate)`. Otherwise 0.
+5. Sales tax only when the jurisdiction-specific sales-tax capability is enabled in the applicable release: `tax = percent(taxBase, rate)`. It is not a Stage 1 requirement; otherwise 0.
 6. `total = taxBase + tax`, then apply the final-amount rounding setting at the final recording stage.
 7. Payments: methods are cash, card reader, card-to-card, cheque. Split payments are allowed.
    `paid = sum(immediate payments)`, `remainder = total - paid`.
@@ -110,3 +110,10 @@ Each of the three prices has a method set in settings (and optionally overridden
 - Early settlement, partial payments, late payment, contract changes, returns and cancellation need explicit rules for principal, earned/unearned financing charges and future installments before implementation. Preserve the original contract and use controlled adjustment events.
 - A customer wallet/advance is a liability owed to the customer, not sales revenue or a credit-limit balance. Charge it only against a confirmed receipt; record every top-up, use, reversal and refund as a separate linked transaction. Never edit the wallet balance directly or allow a sale return to create a double refund.
 - Loyalty points are not money. Record earned, redeemed, reversed and expired points as separate events; convert points to discount or wallet credit only under an explicit configured rule.
+
+
+## Multi-currency transactions (D-068, D-100; later stage)
+- Multi-currency is not part of the initial release. When introduced, each transaction must preserve its original currency and amount, the store's base/reporting currency, the applied exchange rate, the converted base-currency amount, the rate source/basis and the effective timestamp.
+- The exchange rate used on a finalized document is a snapshot. Later rate updates must not silently rewrite historical document amounts or reports.
+- Currency definitions must include a standard code, name/symbol, decimal precision and rounding rules; do not assume every currency has two decimal places.
+- Settlement in a different currency requires an explicit applied rate and amount allocation. Any exchange difference, fee or negotiated-rate difference must be separately traceable. Period-end revaluation, rate sources and accounting treatment remain design decisions for the multi-currency stage.
