@@ -880,6 +880,128 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store,),
         )
 
+    def test_generic_chart_templates_are_seeded_without_assumed_tax_behavior(self) -> None:
+        accounts = self.db.execute(
+            "SELECT account_code,account_type,normal_balance FROM chart_account_templates"
+        ).fetchall()
+        self.assertGreaterEqual(len(accounts), 15)
+        codes = {row["account_code"] for row in accounts}
+        self.assertTrue({"1000","1050","1100","2000","4000","5000"}.issubset(codes))
+        mappings = self.db.execute("SELECT event_type,line_role,account_code FROM chart_mapping_templates").fetchall()
+        self.assertGreaterEqual(len(mappings), 10)
+        self.assertFalse(any("tax" in row["line_role"].lower() for row in mappings))
+
+    def test_card_terminal_settlement_tracks_gross_fee_net_and_caps_partial_total(self) -> None:
+        self.db.execute(
+            """INSERT INTO financial_accounts
+               (id,store_id,account_code,display_name,account_kind,created_at_utc_us,updated_at_utc_us)
+               VALUES ('card-clearing',?,'CARD-CLR','تسویه کارت‌خوان','card_clearing',1,1),
+                      ('settlement-bank',?,'BANK-SET','بانک تسویه','bank',1,1)""",
+            (self.store,self.store),
+        )
+        self.db.execute(
+            """INSERT INTO bank_accounts(id,store_id,financial_account_id,bank_name,created_at_utc_us)
+               VALUES ('settlement-bank-row',?,'settlement-bank','بانک آزمایشی',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO card_terminals
+               (id,store_id,clearing_financial_account_id,destination_bank_account_id,terminal_name,created_at_utc_us)
+               VALUES ('terminal-a',?,'card-clearing','settlement-bank-row','کارت‌خوان اصلی',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payments
+               (id,store_id,direction,payment_jy,payment_jm,payment_jd,amount_rial,status,idempotency_key,payload_hash,created_at_utc_us)
+               VALUES ('card-payment',?,'in',1405,8,13,1000,'draft','card-payment-key','hash',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_components
+               (id,store_id,payment_id,line_no,instrument_type,financial_account_id,card_terminal_id,amount_rial,status,created_at_utc_us)
+               VALUES ('card-component',?,'card-payment',1,'card_terminal','card-clearing','terminal-a',1000,'pending',2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('settlement-event',?,'financial_transfer','settlement-event-key','hash',1405,8,14,3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_settlement_events
+               (id,store_id,business_event_id,payment_component_id,from_financial_account_id,to_financial_account_id,
+                amount_rial,gross_amount_rial,fee_amount_rial,net_amount_rial,settlement_jy,settlement_jm,settlement_jd,created_at_utc_us)
+               VALUES ('settlement-a',?,'settlement-event','card-component','card-clearing','settlement-bank',
+                       1000,1000,20,980,1405,8,14,4)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO payment_settlement_events
+                   (id,store_id,business_event_id,payment_component_id,from_financial_account_id,to_financial_account_id,
+                    amount_rial,gross_amount_rial,fee_amount_rial,net_amount_rial,settlement_jy,settlement_jm,settlement_jd,created_at_utc_us)
+                   VALUES ('settlement-over','settlement-event','settlement-event','card-component','card-clearing','settlement-bank',
+                           1,1,0,1,1405,8,14,5)"""
+            )
+
+    def test_cheque_transfer_chain_is_traceable_and_holder_contiguous(self) -> None:
+        self.db.execute(
+            """INSERT INTO persons(id,store_id,display_name,created_at_utc_us,updated_at_utc_us)
+               VALUES ('cheque-holder-a',?,'دارنده اول',1,1),
+                      ('cheque-holder-b',?,'دارنده دوم',1,1),
+                      ('cheque-holder-c',?,'دارنده سوم',1,1)""",
+            (self.store,self.store,self.store),
+        )
+        self.db.execute(
+            """INSERT INTO cheques
+               (id,store_id,direction,person_id,cheque_number,bank_name,amount_rial,due_jy,due_jm,due_jd,status,created_at_utc_us)
+               VALUES ('transfer-cheque',?,'received','cheque-holder-a','987654','بانک آزمایشی',500,1405,9,1,'pending',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us,actor_id)
+               VALUES ('cheque-transfer-one',?,'cheque_status_changed','cheque-transfer-one-key','hash',1405,8,13,2,'actor-a'),
+                      ('cheque-transfer-two',?,'cheque_status_changed','cheque-transfer-two-key','hash',1405,8,14,3,'actor-a'),
+                      ('cheque-transfer-three',?,'cheque_status_changed','cheque-transfer-three-key','hash',1405,8,15,4,'actor-a')""",
+            (self.store,self.store,self.store),
+        )
+        self.db.execute(
+            """INSERT INTO cheque_transfer_events
+               (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+                transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
+               VALUES ('transfer-a',?,'transfer-cheque','cheque-transfer-one',1,'cheque-holder-a','cheque-holder-b',
+                       1405,8,13,500,'actor-a','ENDORSE-1',2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO cheque_transfer_events
+                   (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+                    transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
+                   VALUES ('transfer-wrong',?,'transfer-cheque','cheque-transfer-two',2,'cheque-holder-a','cheque-holder-c',
+                           1405,8,14,500,'actor-a','ENDORSE-2',3)""",
+                (self.store,),
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO cheque_transfer_events
+                   (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+                    transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
+                   VALUES ('transfer-over',?,'transfer-cheque','cheque-transfer-two',2,'cheque-holder-b','cheque-holder-c',
+                           1405,8,14,501,'actor-a','ENDORSE-3',3)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO cheque_transfer_events
+               (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+                transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
+               VALUES ('transfer-b',?,'transfer-cheque','cheque-transfer-two',2,'cheque-holder-b','cheque-holder-c',
+                       1405,8,14,500,'actor-a','ENDORSE-2',3)""",
+            (self.store,),
+        )
+
     def test_annual_jalali_numbering_requires_year_scope_and_never_resets(self) -> None:
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
