@@ -35,7 +35,7 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 ## Purchase invoice
 - Supplier required, destination warehouse, optional supplier invoice number.
 - Lines: qty, unit purchase price, line discount. Serial items: serial numbers (and warranty end date) per unit.
-- Final discount, tax (if enabled), and extra costs (transport, loading, etc.). D-015 requires support for allocation by line value, by quantity, or manually; do not assume one method is the only permitted method.
+- Final discount, tax (if enabled), and extra costs (transport, loading, etc.). D-015 and D-105 require allocation by line value, by quantity, or manually. The default is proportional to each invoice line's value; the user may select quantity-based or manual allocation per invoice.
 - Payment methods as in sales (including issued cheque); the remainder becomes a debt to the supplier with a due date.
 
 ## Weighted-average cost
