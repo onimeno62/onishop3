@@ -6,7 +6,7 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
 - Never use binary floating-point for monetary calculations.
 - Persist monetary amounts as integer Rial in the database (D-103). Convert Toman/Rial exactly using 1 Toman = 10 Rial; do not use binary floating-point. Keep intermediate calculations exact using integer/rational or decimal arithmetic. D-011 sets Toman as the default display unit.
 - Apply rounding at the final recording stage, to the nearest configured currency unit, in accordance with D-014. Do not round every line or intermediate percentage calculation by default.
-- Where a remainder must be distributed across lines or installments, use a deterministic, documented allocation rule and preserve an auditable sum. The exact installment rule remains open (A7).
+- Where a remainder must be distributed across lines or installments, use a deterministic, documented allocation rule and preserve an auditable sum. For installments, allocate any indivisible remainder to the final installment (D-107).
 
 ## Sales invoice: fixed order
 1. `lineGross = qty * unitPrice` where `unitPrice` is one of the product's three sale prices or a manual override.
@@ -27,7 +27,7 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 ## Installment sale
 - Only for a registered customer; credit limit is checked.
 - Inputs: down payment (optional), number of installments, interval (monthly by default), first due date (Jalali).
-- Remainder after the down payment is split equally; the last installment's remainder-allocation rule is still to be confirmed (A7).
+- Remainder after the down payment is split equally; any indivisible remainder is added to the final installment (D-107).
 - Optional markup: a percent or a fixed amount added to the remainder; default 0. It changes the invoice amount.
 - The schedule is shown as a table; amount and date of each installment are editable.
 - Installment statuses: unpaid, partial, paid, overdue. Each can be paid in cash or by cheque.
@@ -42,7 +42,7 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 - On finalizing a purchase: `newAvg = (oldQty*oldAvg + inQty*inLandedUnitCost) / (oldQty + inQty)`, computed per product. Preserve calculation precision; apply the approved rounding policy at the relevant final recording boundary (D-014).
 - Stored on every invoice line at the time of sale as `costAtSale`.
 - Returns: sale return restores stock at the invoice line's `costAtSale` (D-003); supplier return reduces stock and corrects the supplier account.
-- The scope of weighted-average cost across multiple warehouses still requires a separate decision (see P-001 in the decision log).
+- Weighted-average cost is shared across all warehouses of the store by default (D-111). Advanced warehouse groups with independent averages are a conditional future enhancement; do not implement them until transfer, membership-change and historical-cost rules are fully designed.
 
 ## Profit
 - `netSales = sales - discounts - returns`. `grossProfit = netSales - sum(costAtSale)`.
