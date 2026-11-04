@@ -158,20 +158,30 @@ Each operation below is one transaction; any failure rolls back every effect:
 - Protective triggers for immutable ledgers and simple local invariants; cross-row logic in domain transaction services.
 - Drift, SQLCipher, crypto packages, and Argon2id parameters are selected only after Android technical spikes. This document does not claim a final package selection.
 
-## 9. Open decisions before executable DDL
+## 9. Owner decisions — approved 2026-11-04
 
-| ID | Topic | Current proposal | Why it remains open |
-|---|---|---|---|
-| OPEN-01 | Same-day WAC event ordering | Effective Jalali date, then stable finalization sequence, then ID | Order of purchase/sale on the same day can change average and COGS; owner confirmation required |
-| OPEN-02 | Backdated purchases and replay | Preview impact; do not rewrite posted history; use linked adjustment documents | Replay algorithm and effects on finalized sales/closed periods need a complete tested contract |
-| OPEN-03 | Supplier return after inventory mixing | FIFO provenance determines eligible quantity; WAC rule determines value | Exact cost_delta and treatment of freight, discount, and tax allocations must be specified |
-| OPEN-04 | Positive stock adjustment valuation | Create a non-purchase origin layer | Offset account and valuation basis are not approved |
-| OPEN-05 | Maximum quantity precision | Per product/unit precision, scaled integers, overflow checks | SQLite/Dart/Web limits and post-movement precision changes need a technical spike; six decimals is not approved |
-| OPEN-06 | Cheque endorsement in Stage 1 | Model custody/endorsement as traceable events | Product rules include endorsement but PR #2 proposes excluding it from Stage 1; owner must resolve stage scope |
-| OPEN-07 | Chart of accounts and mappings | Versioned mappings, no industry-specific hard-coding | Base chart and mappings for all event types require review |
-| OPEN-08 | Card-reader workflow in Stage 1 | Clearing account with manual settlement event | User-facing workflow and minimum required fields need confirmation |
-| OPEN-09 | Numbering reset policy | Never reuse finalized/void numbers | Annual/monthly/no reset and gap behavior remain undecided |
-| OPEN-10 | Payment allocation default | Oldest-first suggestion with manual override | Confirm whether it applies to every obligation type or selected workflows |
+All ten decision gates below were explicitly approved by the owner and recorded as D-117 through D-126 in `docs/decisions/decisions.md`. Approval closes the product-policy questions; it does **not** mean the corresponding calculations, seeds, or database behaviors have already been implemented or verified.
+
+| Former gate | Approved rule | Decision |
+|---|---|---|
+| OPEN-01 | WAC order: effective Jalali date, stable finalization sequence, unique ID tie-breaker | D-117 |
+| OPEN-02 | Backdated purchase requires dependency preview; never silently rewrite posted costAtSale/journals; linked adjustment in open period | D-118 |
+| OPEN-03 | FIFO limits eligible return quantity only; WAC values the return; reverse original allocated discounts/landed costs proportionally and handle recoverable tax separately | D-119 |
+| OPEN-04 | Positive adjustment uses current pool WAC; if no valid pool cost exists, user supplies unit cost and reason; post to mapped adjustment account | D-120 |
+| OPEN-05 | Per-product/unit precision, scaled integers, reject excess precision/overflow; no fixed six-decimal cap until cross-platform technical validation | D-121 |
+| OPEN-06 | Simple traceable cheque transfer/endorsement is in Stage 1; complex multi-intermediary/bank automation is deferred | D-122 |
+| OPEN-07 | Seed a generic, versioned, configurable Stage 1 chart and event mappings; no industry-specific financial rules or invented tax rates | D-123 |
+| OPEN-08 | Manual card settlement in Stage 1 through clearing account; gross, net, fee, partial and aggregated settlements are explicit | D-124 |
+| OPEN-09 | Numbering resets annually by store + document type + Jalali year; finalized/void numbers are never reused | D-125 |
+| OPEN-10 | Default allocation is oldest due first, with deterministic tie-breaks and user override; never mix customer and supplier obligations | D-126 |
+
+### Implementation gates still required
+
+- D-117..D-126 must be translated into executable transaction rules, schema constraints/seeds where appropriate, and automated tests.
+- D-121's numeric ceiling remains a technical validation task; do not invent a maximum or silently clamp values.
+- D-123 requires a reviewed generic chart/mapping seed before financial finalization can be enabled.
+- D-122 and D-124 require end-to-end lifecycle and settlement tests; the current schema being able to store events is not proof that workflows are complete.
+- D-118 replay/correction must preserve immutable historical postings and respect D-115 closed-period controls.
 
 ## 10. Risks and controls
 
@@ -208,4 +218,4 @@ Before DDL, verify that:
 4. Run migrations and tests against real SQLite; then perform Android spikes for Drift/SQLCipher and precision.
 5. Do not claim Flutter, Drift, SQLCipher, or Android validation until those checks are actually run.
 
-**Final status: design draft awaiting owner approval.**
+**Design decision status: owner-approved on 2026-11-04.** Implementation and verification remain separate work items.
