@@ -72,7 +72,7 @@ class DatabaseSchemaTests(unittest.TestCase):
 
     def test_migrations_are_versioned_and_foreign_keys_are_clean(self) -> None:
         versions = self.db.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-        self.assertGreaterEqual(len(versions), 10)
+        self.assertGreaterEqual(len(versions), 11)
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
         self.assertEqual(self.db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
         self.assertEqual(self.db.execute("SELECT stage FROM modules WHERE module_key='cheques'").fetchone()[0], 1)
@@ -116,8 +116,8 @@ class DatabaseSchemaTests(unittest.TestCase):
             self.db.execute("DELETE FROM document_finalization_links WHERE document_id='doc-final'")
         self.db.execute(
             """INSERT INTO numbering_sequences
-               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us)
-               VALUES ('sale-sequence',?,'sale','default',1,1)""",
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+               VALUES ('sale-sequence',?,'sale','jalali:1405',1,1,1405)""",
             (self.store,),
         )
         self.db.execute("UPDATE numbering_sequences SET next_number=2 WHERE id='sale-sequence'")
@@ -781,12 +781,96 @@ class DatabaseSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE cheque_events SET reason='edited' WHERE id='cheque-collected-history'")
 
+    def test_annual_jalali_numbering_requires_year_scope_and_never_resets(self) -> None:
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO numbering_sequences
+                   (id,store_id,document_type,scope_key,next_number,updated_at_utc_us)
+                   VALUES ('missing-year',?,'sale','default',1,1)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO numbering_sequences
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+               VALUES ('sale-1405',?,'sale','jalali:1405',1,1,1405)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE numbering_sequences SET next_number=2 WHERE id='sale-1405'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE numbering_sequences SET next_number=1 WHERE id='sale-1405'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE numbering_sequences SET jalali_year=1406 WHERE id='sale-1405'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO numbering_sequences
+                   (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+                   VALUES ('duplicate-sale-1405',?,'sale','jalali:1405',1,1,1405)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO numbering_sequences
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+               VALUES ('sale-1406',?,'sale','jalali:1406',1,1,1406)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO numbering_sequences
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+               VALUES ('purchase-1405',?,'purchase','jalali:1405',1,1,1405)""",
+            (self.store,),
+        )
+
+    def test_finalized_document_requires_immutable_number_allocation(self) -> None:
+        self._insert_finalized_document("numbered-doc", "numbered-event", "DOC-1405-1")
+        allocation = self.db.execute(
+            "SELECT id FROM document_number_allocations WHERE document_id='numbered-doc'"
+        ).fetchone()
+        self.assertIsNotNone(allocation)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                "UPDATE document_number_allocations SET final_number='DOC-1405-2' WHERE id=?",
+                (allocation["id"],),
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM document_number_allocations WHERE id=?", (allocation["id"],))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO document_number_allocations
+                   (id,store_id,document_id,numbering_sequence_id,document_type,jalali_year,sequence_number,final_number,allocated_at_utc_us)
+                   VALUES ('duplicate-allocation',?,'numbered-doc','other-sequence','other',1405,1,'DOC-1405-1',4)""",
+                (self.store,),
+            )
+
     def _insert_finalized_document(self, document_id: str, event_id: str, number: str) -> None:
         self.db.execute(
             """INSERT INTO documents
                (id, store_id, document_type, status, document_jy, document_jm, document_jd, final_number, created_at_utc_us, updated_at_utc_us)
                VALUES (?, ?, 'other', 'draft', 1405, 8, 13, NULL, 1, 1)""",
             (document_id, self.store),
+        )
+        sequence = self.db.execute(
+            "SELECT id,next_number FROM numbering_sequences WHERE store_id=? AND document_type='other' AND jalali_year=1405",
+            (self.store,),
+        ).fetchone()
+        if sequence is None:
+            self.db.execute(
+                """INSERT INTO numbering_sequences
+                   (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+                   VALUES ('other-sequence',?,'other','jalali:1405',1,1,1405)""",
+                (self.store,),
+            )
+            sequence_id, sequence_number = "other-sequence", 1
+        else:
+            sequence_id, sequence_number = sequence["id"], sequence["next_number"]
+        self.db.execute(
+            "UPDATE numbering_sequences SET next_number=?,updated_at_utc_us=2 WHERE store_id=? AND id=?",
+            (sequence_number + 1, self.store, sequence_id),
+        )
+        self.db.execute(
+            """INSERT INTO document_number_allocations
+               (id,store_id,document_id,numbering_sequence_id,document_type,jalali_year,sequence_number,final_number,allocated_at_utc_us)
+               VALUES (?,?,?,?, 'other',1405,?,?,3)""",
+            ("number-allocation-" + event_id, self.store, document_id, sequence_id, sequence_number, number),
         )
         self.db.execute(
             """INSERT INTO business_events
