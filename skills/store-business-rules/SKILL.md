@@ -5,13 +5,12 @@ description: Mandatory business rules and invariants for the store and warehouse
 
 # Store business rules
 
-These rules come from the owner's approved design (`docs/product/design.md`). They protect against the errors that cost real money.
-If a rule here conflicts with `design.md`, the design wins; tell the owner about the conflict.
-If something is not covered, **ask the owner**; do not guess. Record answers in `docs/decisions/decisions.md`.
+These rules come from the owner's approved design (`docs/product/design.md`) and later explicit decisions (`docs/decisions/decisions.md`). They protect against the errors that cost real money.
+Apply later explicit owner decisions where their scope is clear, then the approved product design, then this skill's operational guidance. If the conflict or scope is unclear, **ask the owner**; do not guess. Record answers in `docs/decisions/decisions.md`.
 
 ## Non-negotiables
 
-1. **Money is always an integer.** Never use floating point for money, quantities of money, prices, discounts or tax.
+1. **Money calculations must be exact.** Never use binary floating-point for money, prices, discounts or tax. The internal storage unit is not yet settled; use an exact representation and preserve intermediate precision. Apply rounding at the final recording stage in accordance with D-014.
 2. **Stock is derived**, never edited. Quantity on hand = sum of stock movements per warehouse. Opening stock is an "initial entry" movement. Manual corrections are "adjustment" movements with a reason.
 3. **Only final documents count.** Drafts and proformas change nothing: not stock, not accounts, not reports. Cancelled documents are excluded from reports.
 4. **Nothing with history is deleted.** Invoices, purchases, expenses and persons are cancelled or archived, never deleted. Every cancel and edit needs a reason and keeps a change history.
