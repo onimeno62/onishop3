@@ -22,10 +22,7 @@ WHEN NEW.store_id<>OLD.store_id OR NEW.document_type<>OLD.document_type
   OR NEW.scope_key<>OLD.scope_key OR NEW.jalali_year IS NOT OLD.jalali_year
 BEGIN SELECT RAISE(ABORT,'numbering sequence scope is immutable'); END;
 
-CREATE TRIGGER trg_numbering_sequence_monotonic
-BEFORE UPDATE OF next_number ON numbering_sequences
-WHEN NEW.next_number<=OLD.next_number
-BEGIN SELECT RAISE(ABORT,'annual document numbering cannot be reset or reused'); END;
+-- Existing migration 0007 already enforces strictly increasing next_number.
 
 CREATE TABLE document_number_allocations (
   id TEXT PRIMARY KEY,
