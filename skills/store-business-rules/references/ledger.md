@@ -102,3 +102,13 @@ Source: design sections 5, 10, 11, 12, 14, 15, 16, 17, 20.
 - Invoice sending: SMS opens the phone's SMS app with a text summary; the PDF goes through the system share sheet to any messenger.
 - An advertising text from settings is appended to messages and can be switched off per send.
 - Bulk ads: only to contacts who consented; manual sending in stage 2.
+
+
+## Double-entry posting and closed periods (D-114, D-115)
+- Every finalized financial event creates balanced debit/credit postings. The operational document, stock/account effects and journal entries commit atomically; no event may finalize without a valid, versioned account mapping.
+- Sales post cash/bank or customer receivable against sales revenue and, when enabled, tax payable. Cost of goods sold debits COGS and credits inventory. Purchases debit inventory and applicable cost/tax accounts against cash/bank or supplier payable.
+- Customer receipts debit cash/bank/cheques receivable and credit customer receivables. Supplier payments debit supplier payables and credit the payment source. Paid expenses debit expense/asset and credit payment source; unpaid expenses credit payable until payment.
+- Discounts, returns, reversals and corrections use linked contra/adjustment entries. Never delete the original posted journal.
+- Customer overpayments are either customer credit or a separate liability pending settlement/refund; supplier advances are receivables. A separate overpayment is not revenue and later allocation/refund is a distinct linked event (D-110, D-114).
+- Financial periods default to monthly, with custom ranges allowed. Closing requires balanced journals, no unfinished financial operations and reviewed reconciliation exceptions. After close, ordinary posting/edit/delete/cancel is blocked.
+- Correct a closed-period item by a linked correction/reversal in the first open period by default; preserve the closed period's reports. Reopening requires manager authorization, mandatory reason and audit trail; re-run close controls afterward (D-115).
