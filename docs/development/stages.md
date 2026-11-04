@@ -11,8 +11,7 @@ Approved by the owner (design section 6). Build only the current stage. Section 
 - Receipt printing and barcode scanning (section 22)
 - Manual backup and app lock (section 21)
 
-Home page, settings and the "more" menu are built only as far as these parts need (assumption, to be confirmed with the owner).
-The first-run onboarding (section 27) is not listed in the approved stage 1; ask the owner when to schedule it.
+First-run onboarding and the optional, clearly separated demo-data path are approved by D-062 and D-063 and belong to the first-run experience. The demo path must remain optional; deleting demo data requires explicit confirmation and must not delete real store data. The setup wizard may be skipped and resumed later.
 
 ## Stage 2
 - Product financial tab and interactive charts (section 11)
