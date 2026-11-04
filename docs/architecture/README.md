@@ -13,8 +13,17 @@ See [the product design](../product/design.md), especially section 5, and [the d
 
 ## Detailed design draft
 
-See [the technical architecture and database design draft](technical-architecture-database-design.md) for the application architecture and [the detailed database schema proposal](database-schema-v1.md) for tables, relationships, constraints, indexes, and transaction boundaries. Both are awaiting owner review; proposed implementation details in these documents are not approved decisions until accepted.
+The database design package consists of:
 
-## Still to be designed
+- [Technical architecture and database design](technical-architecture-database-design.md) — application architecture and module boundaries.
+- [Detailed database schema proposal](database-schema-v1.md) — logical entities, columns, relationships, constraints, indexes, and transaction boundaries.
+- [Database schema review](database-schema-v1-review.md) — identified integrity, accounting, inventory-costing, and lifecycle risks.
+- [WAC algorithm proposal](weighted-average-cost-algorithm-v1.md) and [event ordering contract](weighted-average-cost-event-ordering-v1.md) — weighted-average costing, deterministic replay, returns, and backdated events.
+- [Payment and settlement ledger](payment-settlement-ledger-v1.md) — payment instruments, custody/settlement accounts, allocations, cheques, and journal posting.
+- [Database implementation contract](database-schema-v1-implementation-contract.md) — cross-document decisions for real foreign keys, store ownership, account mapping, transaction boundaries, constraints, and migration order.
 
-The logical database schema is now documented in a proposal. Executable DDL, migration scripts, synchronization protocol, dependency choices, threat model, and deployment architecture still require review and implementation planning before production use. Do not treat an example library or future sync-readiness as an approved implementation detail.
+These documents are design proposals. Owner decisions in `decisions.md` remain authoritative; a proposal in an architecture document does not silently become a product decision.
+
+## Still to be designed and validated
+
+The logical and cross-module design is documented, but executable DDL and migration scripts have not yet been produced or run. Before production implementation, complete the owner decisions listed in the implementation contract, run the Android SQLite/Drift/SQLCipher technical spikes, create the versioned migrations and seed account mappings, and execute integrity, concurrency, replay, backup/restore, and financial reconciliation tests. Do not treat an unexecuted migration or unrun test as validated.
