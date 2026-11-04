@@ -13,7 +13,7 @@ See [the product design](../product/design.md), especially section 5, and [the d
 
 ## Detailed design draft
 
-See [the technical architecture and database design draft](../superpowers/specs/2026-11-04-technical-architecture-database-design.md). It is awaiting owner approval; proposed implementation details in that document are not approved decisions until accepted.
+See [the technical architecture and database design draft](technical-architecture-database-design.md). It is awaiting owner approval; proposed implementation details in that document are not approved decisions until accepted.
 
 ## Still to be designed
 
