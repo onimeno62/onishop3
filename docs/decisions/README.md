@@ -1,6 +1,6 @@
 # Decision records
 
-The canonical decision log is [decisions.md](decisions.md). It contains the authoritative approved project decisions through D-102.
+The canonical decision history is [decisions.md](decisions.md), currently recorded through D-111. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
 
 ## Maintenance
 
