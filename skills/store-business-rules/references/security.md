@@ -4,7 +4,7 @@ Source: design sections 20, 21, 22, 23, 24. This list is the project's own check
 extend it with the official Flutter and Dart skills' guidance when relevant.
 
 ## Data at rest
-- The local SQLite database must be encrypted at rest with SQLCipher (D-112).
+- Local SQLite encryption is optional and off by default; if the user enables it, use SQLCipher (D-109, D-112).
 - Generate a random 256-bit database key using the operating system's secure random generator; store it only in OS-backed secure storage (Android Keystore on Android). Never store secrets, keys or tokens in the repo, source code, ordinary files, plain-text settings or logs.
 - The local database key is independent of the backup password. After restoring a validated backup on a new device, encrypt the restored database with a newly generated local key.
 - If the local key is unavailable and no valid backup exists, do not silently create an empty database as though it were the previous store. Key rotation requires re-encryption, reopen/validation and atomic replacement while retaining the prior version until success.
@@ -13,7 +13,7 @@ extend it with the official Flutter and Dart skills' guidance when relevant.
 
 ## Backup and restore
 - Stage 1 includes a manual backup file. Scheduled backups, cloud destinations and richer restore workflows are later-stage capabilities (D-022 to D-025).
-- Backup files use a password chosen by the user for that backup and are encrypted independently of the local database key (D-113). Target design: AES-256-GCM with Argon2id key derivation; store format version, salt, nonce and KDF parameters in the header, and never reuse a nonce. Benchmark KDF parameters and review the Flutter/Android library before implementation. Do not ship Stage 1 backup as an unencrypted copy of the live database.
+- At backup time, let the user choose whether to encrypt that backup; this choice is independent of local database encryption (D-113). If selected, target AES-256-GCM with Argon2id key derivation; store format version, salt, nonce and KDF parameters in the header, and never reuse a nonce. Benchmark KDF parameters and review the Flutter/Android library before implementation. If encryption is not selected, warn clearly that anyone with the file may access its contents.
 - Cloud backup destinations (such as Drive, OneDrive, Dropbox or WebDAV) are optional and require explicit user authorization. Keep the backup layer independent of any one provider; protect and revoke provider credentials securely.
 - Before restore, decrypt and validate file completeness, format, app/schema version and relational/financial/stock integrity in a temporary environment. Preserve current data until validation succeeds, create an emergency backup, then replace atomically. A failed or interrupted restore must leave the previous data intact (D-025, D-113).
 - **Restore replaces current data**, so always create a safety backup of the current data first and require explicit confirmation.
