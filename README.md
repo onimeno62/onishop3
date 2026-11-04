@@ -8,14 +8,14 @@ Onishop3 is an offline-first store and warehouse management application. The app
 - [Documentation index](docs/README.md)
 - [Architecture notes](docs/architecture/README.md)
 - [Business rules and agent skill](skills/store-business-rules/SKILL.md)
-- [Decision records through D-105](docs/decisions/decisions.md)
+- [Decision records through D-107](docs/decisions/decisions.md)
 - [Development stages](docs/development/stages.md)
 - [UX and localization rules](skills/store-business-rules/references/persian-ui.md)
 - [Original source archive and import notes](incoming/README.md)
 
 ## Project status
 
-The approved product design, staged delivery plan, store-business-rules skill, and canonical decision log through D-105 have been imported. Open questions and assumptions still require review with the owner before implementation.
+The approved product design, staged delivery plan, store-business-rules skill, and canonical decision log through D-107 have been imported. Open questions and assumptions still require review with the owner before implementation.
 
 ## Working principles
 
