@@ -21,7 +21,7 @@ def apply_migrations(db: sqlite3.Connection) -> None:
         raise AssertionError("No executable SQLite migrations found")
     for path in files:
         script = path.read_text(encoding="utf-8")
-        db.executescript("BEGIN IMMEDIATE;\n" + script + f"\nINSERT INTO schema_migrations(version, name) VALUES ({int(path.name[:4])}, '{path.stem}');\nCOMMIT;")
+        db.executescript("BEGIN IMMEDIATE;\n" + script + f"\nINSERT INTO schema_migrations(version, name, applied_at_utc_us) VALUES ({int(path.name[:4])}, '{path.stem}', 0);\nCOMMIT;")
 
 
 class DatabaseSchemaTests(unittest.TestCase):
