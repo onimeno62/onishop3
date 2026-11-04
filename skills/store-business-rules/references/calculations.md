@@ -1,11 +1,12 @@
 # Calculations
 
-Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (pricing settings).
+Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (pricing settings), and later owner decisions in `docs/decisions/decisions.md`.
 
 ## Money and rounding
-- Integer arithmetic only. Percent values are stored as integers in basis points (1% = 100) or as exact rationals; never as double.
-- Percent of an amount: `round_half_up(amount * bps / 10000)` (assumption A2).
-- Final-amount rounding (setting, for example to the nearest 1000) is applied **after tax**, as the last step.
+- Never use binary floating-point for monetary calculations.
+- The internal storage unit and exact persistence representation remain open (see D-011 and the decision log). Keep intermediate calculations exact using integer/rational or decimal arithmetic.
+- Apply rounding at the final recording stage, to the nearest configured currency unit, in accordance with D-014. Do not round every line or intermediate percentage calculation by default.
+- Where a remainder must be distributed across lines or installments, use a deterministic, documented allocation rule and preserve an auditable sum. The exact installment rule remains open (A7).
 
 ## Sales invoice: fixed order
 1. `lineGross = qty * unitPrice` where `unitPrice` is one of the product's three sale prices or a manual override.
@@ -13,7 +14,7 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
 3. `subtotal = sum(lineTotal)`.
 4. Final discount: an amount or a percent of `subtotal`. `taxBase = subtotal - finalDiscount`.
 5. Tax only if enabled in settings: `tax = percent(taxBase, rate)`. Otherwise 0.
-6. `total = taxBase + tax`, then apply the final-amount rounding setting.
+6. `total = taxBase + tax`, then apply the final-amount rounding setting at the final recording stage.
 7. Payments: methods are cash, card reader, card-to-card, cheque. Split payments are allowed.
    `paid = sum(immediate payments)`, `remainder = total - paid`.
 8. If `remainder > 0`, credit (nesiyeh) fields activate: a registered customer and a due date are required.
@@ -26,7 +27,7 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 ## Installment sale
 - Only for a registered customer; credit limit is checked.
 - Inputs: down payment (optional), number of installments, interval (monthly by default), first due date (Jalali).
-- Remainder after the down payment is split equally; the last installment absorbs the rounding remainder (A7).
+- Remainder after the down payment is split equally; the last installment's remainder-allocation rule is still to be confirmed (A7).
 - Optional markup: a percent or a fixed amount added to the remainder; default 0. It changes the invoice amount.
 - The schedule is shown as a table; amount and date of each installment are editable.
 - Installment statuses: unpaid, partial, paid, overdue. Each can be paid in cash or by cheque.
@@ -34,13 +35,14 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 ## Purchase invoice
 - Supplier required, destination warehouse, optional supplier invoice number.
 - Lines: qty, unit purchase price, line discount. Serial items: serial numbers (and warranty end date) per unit.
-- Final discount, tax (if enabled), **extra costs** (transport, loading) spread across lines (A4) so landed cost is correct.
+- Final discount, tax (if enabled), and extra costs (transport, loading, etc.). D-015 requires support for allocation by line value, by quantity, or manually; do not assume one method is the only permitted method.
 - Payment methods as in sales (including issued cheque); the remainder becomes a debt to the supplier with a due date.
 
 ## Weighted-average cost
-- On finalizing a purchase: `newAvg = (oldQty*oldAvg + inQty*inLandedUnitCost) / (oldQty + inQty)`, computed per product (and consistent across warehouses), rounded per A2.
+- On finalizing a purchase: `newAvg = (oldQty*oldAvg + inQty*inLandedUnitCost) / (oldQty + inQty)`, computed per product. Preserve calculation precision; apply the approved rounding policy at the relevant final recording boundary (D-014).
 - Stored on every invoice line at the time of sale as `costAtSale`.
-- Returns: sale return restores stock at the invoice line's `costAtSale` (A5); supplier return reduces stock and corrects the supplier account.
+- Returns: sale return restores stock at the invoice line's `costAtSale` (D-003); supplier return reduces stock and corrects the supplier account.
+- The scope of weighted-average cost across multiple warehouses still requires a separate decision (see P-001 in the decision log).
 
 ## Profit
 - `netSales = sales - discounts - returns`. `grossProfit = netSales - sum(costAtSale)`.
@@ -50,7 +52,7 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 ## Pricing: three sale prices per product
 Each of the three prices has a method set in settings (and optionally overridden per product):
 - **Manual**: the owner types it.
-- **Percent**: profit percent on a base (A8).
+- **Percent**: profit percent on a base. The default base for percentage pricing remains to be confirmed (A8).
 - **Formula**: built from chips, not free text. Safe custom evaluator; **never use `eval`**.
   - Variables: last purchase price, weighted-average cost, sale price 1, sale price 2, extra cost per unit, tax rate.
   - Operations: `+ - * /`, parentheses, rounding to a multiple.
