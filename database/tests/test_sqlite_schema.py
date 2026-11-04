@@ -581,6 +581,19 @@ class DatabaseSchemaTests(unittest.TestCase):
         )
         self.db.execute("UPDATE journal_entries SET status='posted',posted_at_utc_us=4 WHERE id='purchase-journal'")
         self.db.execute(
+            """INSERT INTO numbering_sequences
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+               VALUES ('purchase-sequence',?,'purchase','jalali:1405',1,3,1405)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE numbering_sequences SET next_number=2 WHERE id='purchase-sequence'")
+        self.db.execute(
+            """INSERT INTO document_number_allocations
+               (id,store_id,document_id,numbering_sequence_id,document_type,jalali_year,sequence_number,final_number,allocated_at_utc_us)
+               VALUES ('purchase-number-allocation',?,'purchase-doc','purchase-sequence','purchase',1405,1,'P-1',4)""",
+            (self.store,),
+        )
+        self.db.execute(
             "UPDATE documents SET status='finalized',final_number='P-1',finalized_event_id='purchase-event' WHERE id='purchase-doc'"
         )
         self.db.execute(
