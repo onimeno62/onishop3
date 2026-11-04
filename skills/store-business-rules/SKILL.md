@@ -10,7 +10,7 @@ Apply later explicit owner decisions where their scope is clear, then the approv
 
 ## Non-negotiables
 
-1. **Money calculations must be exact.** Never use binary floating-point for money, prices, discounts or tax. The internal storage unit is not yet settled; use an exact representation and preserve intermediate precision. Apply rounding at the final recording stage in accordance with D-014.
+1. **Money calculations must be exact.** Never use binary floating-point for money, prices, discounts or tax. Persist monetary amounts as integer Rial in the database (D-103). Convert Toman/Rial exactly (1 Toman = 10 Rial); never use binary floating-point. Preserve intermediate precision. Apply rounding at the final recording stage in accordance with D-014.
 2. **Stock is derived**, never edited. Quantity on hand = sum of stock movements per warehouse. Opening stock is an "initial entry" movement. Manual corrections are "adjustment" movements with a reason.
 3. **Only final documents count.** Drafts and proformas change nothing: not stock, not accounts, not reports. Cancelled documents are excluded from reports.
 4. **Nothing with history is deleted.** Invoices, purchases, expenses and persons are cancelled or archived, never deleted. Every cancel and edit needs a reason and keeps a change history.
@@ -42,13 +42,14 @@ The canonical decision log is `docs/decisions/decisions.md`. Later explicit owne
 ### Approved decisions that supersede earlier assumptions
 
 - **D-003 — Sales returns:** restore returned goods at the cost recorded for the original sold item; link the return to the original invoice line.
-- **D-011 — Display currency:** the default displayed unit is **Toman**. This does not settle the internal storage unit; exact Rial/Toman conversion and storage precision remain open.
+- **D-011 — Display currency:** the default displayed unit is **Toman**.
+- **D-103 — Money storage unit:** persist monetary amounts as integer **Rial**. Convert exactly at the UI boundary (1 Toman = 10 Rial); D-014 continues to govern final-stage rounding.
 - **D-014 — Financial rounding:** retain full calculation precision as far as practical and apply rounding at the final recording stage. Do not apply the old A2 half-up rounding at every line.
 - **D-015 — Purchase extra costs:** support allocation by line value, by quantity, or manually. The default and detailed allocation/recalculation behavior must follow the decision log and be finalized in technical design; do not hard-code A4 as the only method.
 
 ### Questions still requiring confirmation or a later decision
 
-- **A1 — Internal money unit:** whether money is stored as integer Rial or another exact representation, and the exact conversion rules. D-011 sets the display default to Toman, not the storage unit.
+- **A1 — Internal money unit:** resolved by D-103: persist amounts as integer Rial and convert Toman/Rial exactly.
 - **A3 — Quantity precision:** whether stage-1 quantities are always integers or whether particular units need decimal precision.
 - **A4 — Extra-cost allocation default:** D-015 approves multiple allocation methods; the default per store and any constraints still need specification.
 - **A6 — Date/time storage:** UTC storage and Jalali display are proposed; timezone, timestamp semantics, and edge cases need an explicit technical decision.
