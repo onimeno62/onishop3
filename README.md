@@ -20,7 +20,7 @@ The approved product design, staged delivery plan, store-business-rules skill, a
 ## Working principles
 
 1. Preserve approved product decisions; do not silently reinterpret them.
-2. Treat the product design and explicit later decision records as sources of truth.
+2. Treat the product design, latest approved decisions, and their maintained specialist business-rule documents as the sources of truth.
 3. Do not invent requirements to fill gaps; keep unresolved questions visible.
 4. Do not claim a feature, test, or integration exists until implemented and verified.
 5. Keep secrets, credentials, personal data, generated binaries, and local environment files out of Git.
