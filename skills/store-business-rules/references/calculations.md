@@ -52,7 +52,7 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 ## Pricing: three sale prices per product
 Each of the three prices has a method set in settings (and optionally overridden per product):
 - **Manual**: the owner types it.
-- **Percent**: profit percent on a base. The default base for percentage pricing remains to be confirmed (A8).
+- **Percent**: profit percent on a base. Under D-108, weighted-average cost is the default base; the user may select another supported base, such as last purchase price or manually entered cost.
 - **Formula**: built from chips, not free text. Safe custom evaluator; **never use `eval`**.
   - Variables: last purchase price, weighted-average cost, sale price 1, sale price 2, extra cost per unit, tax rate.
   - Operations: `+ - * /`, parentheses, rounding to a multiple.
@@ -70,3 +70,9 @@ Each of the three prices has a method set in settings (and optionally overridden
 - Split the total amount using integer Rial arithmetic; do not use binary floating point.
 - Allocate the indivisible remainder to the final installment. For example, 100,000 Rial across three equal installments becomes 33,333, 33,333 and 33,334 Rial.
 - Validate that the sum of all installment amounts equals the original allocated total exactly.
+
+
+## Percentage-based sale pricing (D-108)
+- Use the product's weighted-average cost as the default base for percentage-based sale prices.
+- Allow the user to select another supported base, including last purchase price or manually entered cost.
+- Treat calculated sale prices as suggestions; do not change a product's sale price until the user confirms.
