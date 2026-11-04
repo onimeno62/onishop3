@@ -14,7 +14,7 @@ Source: design sections 13, 19, 20, 27.
 - Phone numbers, barcodes, serials and codes are stored as ASCII.
 
 ## Dates
-- All visible dates are **Jalali**. Use a vetted Jalali package; do not write your own conversion. Test leap years and month ends. Storage is UTC (A6).
+- All visible dates are **Jalali**. Use a vetted Jalali package; do not write your own conversion. Test leap years and month ends. UTC storage is a proposal (A6), not a finalized decision; confirm timestamp and timezone semantics before implementing persistence.
 - Date pickers are Jalali with Persian month names.
 
 ## Money display
