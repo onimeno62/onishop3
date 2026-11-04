@@ -1,0 +1,62 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+key.properties
+*.jks
+*.keystore
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Android / Gradle
+.gradle/
+**/local.properties
+android/.cxx/
+android/.gradle/
+
+# iOS / macOS generated dependencies
+**/Pods/
+**/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+macos/Flutter/GeneratedPluginRegistrant.swift
+
+# Windows / Linux generated Flutter files
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+
+# Generic build outputs and caches
+dist/
+.cache/
+
+# Local databases, backups and generated data
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.bak

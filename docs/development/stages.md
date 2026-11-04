@@ -1,0 +1,43 @@
+# Stages
+
+Approved by the owner (design section 6). Build only the current stage. Section numbers refer to `docs/product/design.md`.
+
+## Stage 1: first release for retail store and warehouse management
+- Products and multiple warehouses (sections 10, 11, 12)
+- Sales and invoices, including installment sales (section 9)
+- Persons and accounts, cheques and installments (sections 14, 15)
+- Purchases from suppliers (section 17)
+- Basic reports: sales, stock, debtors (section 18)
+- Receipt printing and barcode scanning (section 22)
+- Manual backup and app lock (section 21)
+- **Minimum expense-payment capability required by D-097:** record a simple, finalized cash expense paid from the available cashbox and atomically reflect the expense and cash outflow. This is not the comprehensive Expenses module.
+
+**Stage boundary:** Stage 1 includes only the minimum expense/cashbox operation required by D-097; the full Expenses module (categories management, unpaid/partial/multi-stage expenses, recurring schedules, advanced filters and analytics) remains Stage 2 under D-048 and design section 16. Do not build the full module in Stage 1.
+
+First-run onboarding and the optional, clearly separated demo-data path are approved by D-062 and D-063 and belong to the first-run experience. The demo path must remain optional; deleting demo data requires explicit confirmation and must not delete real store data. The setup wizard may be skipped and resumed later.
+
+## Stage 2
+- Product financial tab and interactive charts (section 11)
+- Expenses (section 16)
+- Full reports (section 18)
+- Pricing formulas (section 20)
+- Rule-based assistant (section 24)
+- Sales contacts (section 23)
+- Card reader reconciliation under Reports (section 22)
+
+## Stage 3
+- Real AI in the assistant, live POS connection, Windows, web, multi-user and server.
+- Official invoice registration (tax system) comes after the first release (section 25).
+
+## Implementation gates (must be resolved before the affected Stage 1 work)
+- Policy is decided: backup encryption is optional per backup (AES-256-GCM + Argon2id); an unencrypted backup requires a clear warning before the file is created (D-113). Implement and test it independently of SQLite encryption: format header, KDF benchmark on target devices, restore validation, and password-loss behavior.
+- Policy is decided: database encryption is optional and off by default; when enabled it uses SQLCipher with a key in OS secure storage (D-109, D-112). Before implementing, select and verify the Flutter SQLCipher package and test key creation, rotation and unavailable-key behavior.
+- Validate representative real-world retail checkout, purchase, returns and stock workflows, plus required peripherals, before finalizing the Stage 1 screen sequence (D-042, design section 8). The selected store-industry profile may configure features and product attributes, but must not alter approved core accounting, money, stock or document-lifecycle decisions.
+- Define and implement the balanced double-entry mappings and atomic transaction boundary for every Stage 1 financial event, including the minimum D-097 cash expense; do not introduce a parallel expenses workflow (D-114).
+- Define closed-period close/reopen controls and linked correction postings before implementing finalized financial posting flows (D-115).
+- Specify the accounting treatment, settlement/refund, reversal and audit behavior for both D-110 overpayment choices before implementing payment finalization.
+- Define the foundational double-entry event mapping and closed-period correction rules before finalizing sales, purchase and payment posting flows (D-028, D-066).
+- Negative stock is disabled in Stage 1, with no user-facing enable switch. Later enablement requires the subsequent-receipt allocation, weighted-average reprocessing and closed-period correction algorithm to be specified and tested (D-009, P-002, D-116).
+
+## Open questions that only the store or the market can answer (design section 8)
+How the store works today, its POS model, how the product is offered to other stores, and rules for advertising SMS.
