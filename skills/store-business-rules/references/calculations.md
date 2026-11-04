@@ -18,14 +18,14 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
 7. Payments: methods are cash, card reader, card-to-card, cheque. Split payments are allowed.
    `paid = sum(immediate payments)`, `remainder = total - paid`.
 8. If `remainder > 0`, credit (nesiyeh) fields activate: a registered customer and a due date are required.
-   A credit-limit warning is shown if the customer's limit would be exceeded (warning, not a block).
+   If the customer's configured credit limit would be exceeded, show the amount of the excess and require the approval path defined by D-045 before finalization. In the Stage 1 single-user flow, this is an explicit manager/owner confirmation step; without that authorized confirmation, reject finalization. A warning alone is not sufficient. The detailed consumed-credit calculation and configurable policy remain subject to the D-045 design gate.
 9. Overselling: in Stage 1 negative stock is disabled and no setting is exposed; finalizing a sale with insufficient stock is rejected inside the same transaction (D-116). The configurable "warn and allow" mode of D-009 is a later-stage option that needs the algorithm in the negative-stock section below. Selling below cost still warns.
 10. Cash customer (the built-in "cash" person): no account, so no credit and no installments.
 
 Document states: **draft** (no effect), **proforma** (no effect, convertible to final with one action), **final** (stock and accounts change).
 
 ## Installment sale
-- Only for a registered customer; credit limit is checked.
+- Only for a registered customer; apply the D-045 credit-limit check and require explicit authorized manager/owner approval before finalization when the limit would be exceeded.
 - Inputs: down payment (optional), number of installments, interval (monthly by default), first due date (Jalali).
 - Remainder after the down payment is split equally; any indivisible remainder is added to the final installment (D-107).
 - Optional markup: a percent or a fixed amount added to the remainder; default 0. It changes the invoice amount.
