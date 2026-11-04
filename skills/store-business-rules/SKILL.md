@@ -52,8 +52,6 @@ The canonical decision log is `docs/decisions/decisions.md`. Later explicit owne
 
 ### Questions still requiring confirmation or a later decision
 
-- **A1 — Internal money unit:** resolved by D-103: persist amounts as integer Rial and convert Toman/Rial exactly.
-- **A6 — Calendar and date exports:** resolved by D-106. Jalali is the default for business dates and financial exports; Gregorian or destination-specific conversion is optional. Timestamp storage and timezone implementation remain technical design details, not a pending business-policy question.
 - **A8 — Pricing base:** whether percentage-based pricing uses weighted-average cost by default or allows another base.
 - **A9 — Database encryption at rest:** whether the local database is encrypted and how its key is protected.
 - **A10 — Overpayment:** the exact invoice overpayment policy and how excess person-account payments are represented.
