@@ -13,6 +13,7 @@
 ## Global Constraints
 
 - فقط Stage 1 و حالت تک‌کاربره، تک‌شعبه و آفلاین پیاده‌سازی شود.
+- رکوردهای دامنه شناسه UUID و زمان‌های سیستمی UTC مستقل از تاریخ سند دارند؛ داده‌های master دارای created/updated و version هستند و فقط در موارد مجاز archive می‌شوند.
 - مبلغ در پایگاه داده INTEGER ریال است؛ REAL/FLOAT برای مبلغ و محاسبات پولی ممنوع است.
 - مقدار کالا INTEGER مقیاس‌شده با دقت تعریف‌شده برای کالا/واحد است؛ گردکردن پنهان ممنوع است.
 - تاریخ کسب‌وکاری به‌صورت اجزای date-only شمسی و زمان رخداد سیستمی جداگانه به UTC epoch microseconds ذخیره شود.
@@ -120,7 +121,7 @@
 **Files:**
 - Create: `lib/core/database/tables/document_tables.dart`
 - Create: `lib/core/database/tables/event_tables.dart`
-- Create: `lib/core/database/tables/audit_tables.dart`
+- Create: `lib/core/database/tables/audit_tables.dart` — audit و attachment metadata با لینک‌های FK صریح.
 - Modify: `lib/core/database/app_database.dart`
 - Test: `test/database/document_event_constraints_test.dart`
 
@@ -176,8 +177,10 @@
 ### Task 6: حساب‌ها، پرداخت‌ها، تخصیص و دفترکل دوطرفه
 
 **Files:**
+- Create: `lib/core/database/tables/person_tables.dart`
 - Create: `lib/core/database/tables/payment_tables.dart`
 - Create: `lib/core/database/tables/accounting_tables.dart`
+- Create: `lib/core/database/tables/person_tables.dart`
 - Create: `test/database/payment_accounts_test.dart`
 - Create: `test/database/accounting_ledger_test.dart`
 - Modify: `lib/core/database/app_database.dart`
@@ -229,10 +232,10 @@
 - Produces: migration افزایشی immutable، schema snapshot و آزمون ارتقای نسخه قبلی.
 - Migrationهای اجراشده هرگز ویرایش یا حذف نمی‌شوند؛ اصلاح schema با migration جدید است.
 
-- [ ] **Step 1: تست migration را بنویس** — `createsFreshDatabaseAtLatestVersion`, `upgradesPreviousVersionWithoutDataLoss`, `failedMigrationRollsBackCompletely`, `foreignKeyCheckIsCleanAfterUpgrade`.
+- [ ] **Step 1: تست migration را بنویس** — `createsFreshDatabaseAtLatestVersion`, `failedMigrationRollsBackCompletely`, `foreignKeyCheckIsCleanAfterUpgrade`. چون هنوز نسخه اجرایی قبلی در مخزن وجود ندارد، ارتقای v1 به v2 در نخستین تغییر بعدی schema با fixture نسخه v1 اضافه می‌شود؛ در این مرحله ادعای مهاجرت از نسخه قدیمی موجود نکن.
 - [ ] **Step 2: تست را اجرا کن** — انتظار FAIL تا snapshot و migration وجود ندارند.
 - [ ] **Step 3: migration افزایشی را پیاده کن** — schemaVersion، beforeOpen checks، index/trigger سفارشی و migration transaction؛ هیچ migration قدیمی بازنویسی نشود.
-- [ ] **Step 4: fixture نسخه قبلی را اضافه کن** — داده نمونه با مبالغ و تاریخ‌های شمسی حفظ شود؛ ارتقا باید تمام ردیف‌های معتبر را نگه دارد.
+- [ ] **Step 4: fixture نسخه 1 را تثبیت کن** — دیتابیس v1 با داده نمونه و مبالغ/تاریخ‌های شمسی به‌عنوان مبنای آزمون migrationهای بعدی ذخیره شود؛ آزمون ارتقای واقعی نسخه‌ای در اولین migration افزایشی بعدی اضافه خواهد شد.
 - [ ] **Step 5: rollback و FK validation را تست کن** — شکست عمدی وسط migration نباید DB نیمه‌ارتقایافته باقی بگذارد.
 - [ ] **Step 6: آزمون‌های Drift schema verifier را اجرا کن** — اختلاف snapshot و schema باید fail شود.
 - [ ] **Step 7: Commit** — `feat(db): add versioned sqlite migrations`.
