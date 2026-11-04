@@ -19,7 +19,8 @@ The application implementation is owned by the separate z.ai coding agent. This 
 4. Apply each unapplied migration in numeric order, each inside its own `BEGIN IMMEDIATE` / `COMMIT` transaction.
 5. Insert the migration version/name and UTC epoch-microsecond timestamp into `schema_migrations` in the same transaction.
 6. On any error, roll back the entire migration. Never edit a migration that has shipped or been applied; add a new numbered migration.
-7. After migration, run `PRAGMA foreign_key_check` and `PRAGMA integrity_check`.
+7. Apply files in `seeds/` in numeric order, each in its own transaction. Seeds contain only stable global reference data; store-specific bootstrap is performed by the application.
+8. After migration, run `PRAGMA foreign_key_check` and `PRAGMA integrity_check`.
 
 Python verification (no third-party packages required):
 
