@@ -95,3 +95,18 @@ Each of the three prices has a method set in settings (and optionally overridden
 - Use the product's weighted-average cost as the default base for percentage-based sale prices.
 - Allow the user to select another supported base, including last purchase price or manually entered cost.
 - Treat calculated sale prices as suggestions; do not change a product's sale price until the user confirms.
+
+
+## Customer pricing and promotions (D-039, D-040, D-079 to D-082)
+- A customer may have a default price list. The price list selected for a sale is resolved before discounts; any override is subject to the operator's permissions.
+- Keep price history as effective-dated events. A price change never rewrites finalized invoice lines; each line stores the exact price and discount applied at finalization.
+- Time-limited prices, event promotions, quantity tiers and customer/group discounts are optional capabilities. Validate effective periods and show the applied rule and resulting price before finalization.
+- Do not stack overlapping promotions or apply a discount twice by accident. The precedence/combination policy must be explicit, validated and visible to the user. The approved quantity-tier default is the highest eligible tier, without stacking tiers from the same campaign.
+- Store the actual discount amount and basis on the final invoice. Returns use the original invoice's saved price and discount allocations, not current promotion rules.
+
+## Credit sales, financing and customer wallet (D-083 to D-085)
+- Credit/installment sales are optional. Before contract confirmation, disclose principal, down payment, financing charge/interest, total payable, calculation method/rate and every installment amount and due date.
+- The future financing module must support clearly named, configurable methods (for example flat/simple interest and declining-balance methods), subject to local legal requirements. Do not add hidden fees or assume a financing method that has not been selected.
+- Early settlement, partial payments, late payment, contract changes, returns and cancellation need explicit rules for principal, earned/unearned financing charges and future installments before implementation. Preserve the original contract and use controlled adjustment events.
+- A customer wallet/advance is a liability owed to the customer, not sales revenue or a credit-limit balance. Charge it only against a confirmed receipt; record every top-up, use, reversal and refund as a separate linked transaction. Never edit the wallet balance directly or allow a sale return to create a double refund.
+- Loyalty points are not money. Record earned, redeemed, reversed and expired points as separate events; convert points to discount or wallet credit only under an explicit configured rule.
