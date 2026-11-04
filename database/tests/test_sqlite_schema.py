@@ -72,7 +72,7 @@ class DatabaseSchemaTests(unittest.TestCase):
 
     def test_migrations_are_versioned_and_foreign_keys_are_clean(self) -> None:
         versions = self.db.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-        self.assertGreaterEqual(len(versions), 8)
+        self.assertGreaterEqual(len(versions), 9)
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
         self.assertEqual(self.db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
         self.assertEqual(self.db.execute("SELECT stage FROM modules WHERE module_key='cheques'").fetchone()[0], 1)
@@ -328,6 +328,166 @@ class DatabaseSchemaTests(unittest.TestCase):
                 """INSERT INTO financial_periods
                    (id, store_id, name, start_jy, start_jm, start_jd, end_jy, end_jm, end_jd, status, created_at_utc_us)
                    VALUES ('period-two', ?, 'بازه متداخل', 1405, 1, 20, 1405, 2, 10, 'open', 2)""",
+                (self.store,),
+            )
+
+
+    def test_split_payment_settlement_and_obligation_views(self) -> None:
+        self.db.execute(
+            """INSERT INTO persons(id, store_id, display_name, created_at_utc_us, updated_at_utc_us)
+               VALUES ('person-a', ?, 'مشتری', 1, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO financial_accounts
+               (id, store_id, account_code, display_name, account_kind, created_at_utc_us, updated_at_utc_us)
+               VALUES ('cash-fa', ?, 'CASH', 'صندوق', 'cashbox', 1, 1),
+                      ('clearing-fa', ?, 'CARD-CLEAR', 'وجوه کارت‌خوان', 'card_clearing', 1, 1)""",
+            (self.store, self.store),
+        )
+        self.db.execute(
+            """INSERT INTO cashboxes(id, store_id, financial_account_id, name, is_default, created_at_utc_us)
+               VALUES ('cashbox-a', ?, 'cash-fa', 'صندوق اصلی', 1, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO card_terminals
+               (id, store_id, clearing_financial_account_id, terminal_name, is_active, created_at_utc_us)
+               VALUES ('terminal-a', ?, 'clearing-fa', 'پایانه ۱', 1, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payments
+               (id, store_id, person_id, direction, payment_jy, payment_jm, payment_jd, amount_rial, status, idempotency_key, payload_hash, created_at_utc_us)
+               VALUES ('payment-a', ?, 'person-a', 'in', 1405, 8, 13, 100, 'draft', 'payment-key', 'payment-hash', 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO obligations
+               (id, store_id, person_id, obligation_kind, direction, original_amount_rial, status, created_at_utc_us)
+               VALUES ('obligation-a', ?, 'person-a', 'receivable', 'person_owes_store', 100, 'open', 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_components
+               (id, store_id, payment_id, line_no, instrument_type, financial_account_id, amount_rial, status, created_at_utc_us)
+               VALUES ('component-cash', ?, 'payment-a', 1, 'cash', 'cash-fa', 60, 'confirmed', 2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_components
+               (id, store_id, payment_id, line_no, instrument_type, financial_account_id, card_terminal_id, amount_rial, status, created_at_utc_us)
+               VALUES ('component-card', ?, 'payment-a', 2, 'card_terminal', 'clearing-fa', 'terminal-a', 40, 'confirmed', 2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_allocations
+               (id, store_id, payment_component_id, obligation_id, amount_rial, allocation_order, created_at_utc_us)
+               VALUES ('allocation-cash', ?, 'component-cash', 'obligation-a', 60, 1, 3),
+                      ('allocation-card', ?, 'component-card', 'obligation-a', 40, 2, 3)""",
+            (self.store, self.store),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('payment-event', ?, 'payment_confirmed', 'payment-event-key', 'payment-event-hash', 1405, 8, 13, 4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_confirmation_links
+               (id, store_id, payment_id, business_event_id, created_at_utc_us)
+               VALUES ('payment-confirm-link', ?, 'payment-a', 'payment-event', 4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO financial_periods
+               (id, store_id, name, start_jy, start_jm, start_jd, end_jy, end_jm, end_jd, status, created_at_utc_us)
+               VALUES ('payment-period', ?, '1405-08', 1405, 8, 1, 1405, 8, 30, 'open', 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id, store_id, account_code, name, account_type, normal_balance, created_at_utc_us, updated_at_utc_us)
+               VALUES ('payment-cash-account', ?, '101', 'Cash', 'asset', 'debit', 1, 1),
+                      ('payment-receivable-account', ?, '110', 'Receivable', 'asset', 'debit', 1, 1)""",
+            (self.store, self.store),
+        )
+        self.db.execute(
+            """INSERT INTO account_mapping_versions
+               (id, store_id, version_no, effective_jy, effective_jm, effective_jd, status, created_at_utc_us)
+               VALUES ('payment-mapping-version', ?, 1, 1405, 1, 1, 'draft', 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id, store_id, mapping_version_id, event_type, line_role, ledger_account_id, debit_credit, created_at_utc_us)
+               VALUES ('payment-map-cash', ?, 'payment-mapping-version', 'payment_confirmed', 'cash', 'payment-cash-account', 'debit', 1),
+                      ('payment-map-ar', ?, 'payment-mapping-version', 'payment_confirmed', 'receivable', 'payment-receivable-account', 'credit', 1)""",
+            (self.store, self.store),
+        )
+        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='payment-mapping-version'")
+        self.db.execute(
+            """INSERT INTO journal_entries
+               (id, store_id, business_event_id, financial_period_id, mapping_version_id, status, created_at_utc_us)
+               VALUES ('payment-journal', ?, 'payment-event', 'payment-period', 'payment-mapping-version', 'draft', 5)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id, store_id, journal_entry_id, line_no, ledger_account_id, debit_rial, credit_rial, created_at_utc_us, mapping_role)
+               VALUES ('payment-jl-cash', ?, 'payment-journal', 1, 'payment-cash-account', 100, 0, 5, 'cash'),
+                      ('payment-jl-ar', ?, 'payment-journal', 2, 'payment-receivable-account', 0, 100, 5, 'receivable')""",
+            (self.store, self.store),
+        )
+        self.db.execute("UPDATE journal_entries SET status='posted', posted_at_utc_us=6 WHERE id='payment-journal'")
+        self.db.execute(
+            """INSERT INTO financial_account_movements
+               (id, store_id, business_event_id, financial_account_id, payment_component_id, amount_delta_rial, created_at_utc_us)
+               VALUES ('cash-movement', ?, 'payment-event', 'cash-fa', 'component-cash', 60, 6),
+                      ('card-movement', ?, 'payment-event', 'clearing-fa', 'component-card', 40, 6)""",
+            (self.store, self.store),
+        )
+        self.db.execute(
+            """INSERT INTO person_ledger_entries
+               (id, store_id, person_id, business_event_id, obligation_id, debit_rial, credit_rial, effective_jy, effective_jm, effective_jd, created_at_utc_us)
+               VALUES ('person-payment-entry', ?, 'person-a', 'payment-event', 'obligation-a', 0, 100, 1405, 8, 13, 6)""",
+            (self.store,),
+        )
+        self.db.execute(
+            "UPDATE payments SET status='confirmed', confirmed_event_id='payment-event' WHERE id='payment-a'"
+        )
+        balances = self.db.execute(
+            "SELECT financial_account_id,balance_rial FROM v_financial_account_balances ORDER BY financial_account_id"
+        ).fetchall()
+        self.assertEqual([(r[0], r[1]) for r in balances], [('cash-fa', 60), ('clearing-fa', 40)])
+        obligation = self.db.execute(
+            "SELECT allocated_rial,remaining_rial FROM v_obligation_balances WHERE obligation_id='obligation-a'"
+        ).fetchone()
+        self.assertEqual((obligation[0], obligation[1]), (100, 0))
+
+    def test_cashbox_rejects_negative_balance(self) -> None:
+        self.db.execute(
+            """INSERT INTO financial_accounts
+               (id, store_id, account_code, display_name, account_kind, created_at_utc_us, updated_at_utc_us)
+               VALUES ('cash-negative-fa', ?, 'CASH-NEG', 'صندوق', 'cashbox', 1, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO cashboxes(id, store_id, financial_account_id, name, created_at_utc_us)
+               VALUES ('cash-negative', ?, 'cash-negative-fa', 'صندوق آزمایش', 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('cash-out-event', ?, 'system_adjustment', 'cash-out-key', 'cash-out-hash', 1405, 8, 13, 2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO financial_account_movements
+                   (id, store_id, business_event_id, financial_account_id, amount_delta_rial, created_at_utc_us)
+                   VALUES ('cash-out', ?, 'cash-out-event', 'cash-negative-fa', -1, 3)""",
                 (self.store,),
             )
 
