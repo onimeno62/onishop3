@@ -58,20 +58,22 @@ The application bootstrap transaction must create:
 
 The schema does not create a chart of accounts or account mappings. No accounting event may be finalized until an owner-approved mapping version is active and all required mapping roles exist.
 
-## Open owner decisions — do not infer
+## Owner-approved rules and remaining implementation gates
 
-The following gates remain open in the approved design. Schema fields exist where useful, but dependent posting behavior must remain disabled until the decision log is updated:
+The owner approved D-117 through D-126 on 2026-11-04. See `docs/decisions/decisions.md` for the canonical wording. Approval resolves former OPEN-01..OPEN-10 policy questions, but dependent behavior is not yet implemented.
 
-- OPEN-01: confirmation of same-day WAC event ordering (the schema stores a stable sequence but does not choose a business ordering policy).
-- OPEN-02: backdated purchase preview/replay and correction protocol.
-- OPEN-03: exact supplier-return value allocation across landed cost, discount, and tax. FIFO limits quantity only; it never supplies return valuation.
-- OPEN-04: value basis and offset account for positive stock adjustments.
-- OPEN-05: technical maximum quantity precision and cross-platform numeric bounds.
-- OPEN-06: cheque endorsement scope in Stage 1 (not implemented in this schema).
-- OPEN-07: owner-approved base chart of accounts and event mappings (schema exists, seeds are intentionally absent).
-- OPEN-08: minimum Stage 1 manual card-settlement workflow.
-- OPEN-09: document numbering reset/scope policy. Sequence rows support an opaque scope key; no automatic reset policy is chosen.
-- OPEN-10: oldest-first payment allocation with manual override is the current approved default rule; all allocations must still be explicit and traceable.
+- D-117: WAC order = effective Jalali date, stable finalization sequence, unique ID.
+- D-118: backdated purchases require impact preview; posted historical costAtSale/journals are never silently rewritten; linked corrections post in an open period.
+- D-119: FIFO determines supplier-return quantity only; WAC determines value; original discounts/landed costs and recoverable tax are treated separately.
+- D-120: positive adjustment uses current pool WAC, or user-entered unit cost and reason if no valid WAC; mapped adjustment posting required.
+- D-121: precision per product/unit, scaled integers, reject overflow; no fixed six-decimal cap before technical validation.
+- D-122: simple traceable cheque transfer/endorsement is Stage 1; complex multi-intermediary/bank automation is deferred.
+- D-123: seed a generic, versioned Stage 1 chart/mappings; do not invent tax rates or tax behavior.
+- D-124: manual card settlement via clearing account, with gross/net/fee and partial/aggregated settlement tracking.
+- D-125: annual numbering scope = store + document type + Jalali year; finalized/void numbers are never reused.
+- D-126: oldest-due-first allocation, deterministic tie-breaks and manual override; never mix customer and supplier obligations.
+
+Until each dependent path has executable transaction rules and passing tests, finalization must remain fail-closed.
 
 ## Application-agent integration contract
 
