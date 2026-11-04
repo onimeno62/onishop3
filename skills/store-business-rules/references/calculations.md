@@ -4,7 +4,7 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
 
 ## Money and rounding
 - Never use binary floating-point for monetary calculations.
-- The internal storage unit and exact persistence representation remain open (see D-011 and the decision log). Keep intermediate calculations exact using integer/rational or decimal arithmetic.
+- Persist monetary amounts as integer Rial in the database (D-103). Convert Toman/Rial exactly using 1 Toman = 10 Rial; do not use binary floating-point. Keep intermediate calculations exact using integer/rational or decimal arithmetic. D-011 sets Toman as the default display unit.
 - Apply rounding at the final recording stage, to the nearest configured currency unit, in accordance with D-014. Do not round every line or intermediate percentage calculation by default.
 - Where a remainder must be distributed across lines or installments, use a deterministic, documented allocation rule and preserve an auditable sum. The exact installment rule remains open (A7).
 
