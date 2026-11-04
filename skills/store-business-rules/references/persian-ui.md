@@ -19,8 +19,9 @@ Source: design sections 13, 19, 20, 27.
 - Keep document dates separate from system event timestamps such as creation and update times. Timezone and timestamp persistence semantics are technical design details; do not let timezone conversion shift a stored document date.
 - Financial exports default to Jalali dates. Gregorian equivalents or destination-specific date formats are optional export settings; preserve the original Jalali business date and make conversions explicit and testable.
 
-## Money display
-- Unit (Toman or Rial) is a setting; stored as integer Rial (A1).
+## Money and quantity display
+- Display defaults to Toman and may be switched to Rial (D-011); stored monetary values are always integer Rial (D-103). Convert exactly at the UI boundary (1 Toman = 10 Rial). D-103 supersedes the earlier storage-unit choice in D-013.
+- Quantity precision is configured per product and unit. Reject excess fractional digits instead of silently rounding, and preserve historical quantities during migration (D-104).
 - Thousands separator is applied live while typing; a button appends three zeros; optional amount in words under price fields. See `calculations.md`.
 
 ## Navigation (approved)
