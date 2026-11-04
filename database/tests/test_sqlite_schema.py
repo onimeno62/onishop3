@@ -190,9 +190,9 @@ class DatabaseSchemaTests(unittest.TestCase):
         )
         self.db.execute(
             """INSERT INTO ledger_accounts
-               (id, store_id, account_code, name, account_type, normal_balance, created_at_utc_us)
-               VALUES ('cash-account', ?, '101', 'Cash', 'asset', 'debit', 1),
-                      ('sales-account', ?, '401', 'Sales', 'revenue', 'credit', 1)""",
+               (id, store_id, account_code, name, account_type, normal_balance, created_at_utc_us, updated_at_utc_us)
+               VALUES ('cash-account', ?, '101', 'Cash', 'asset', 'debit', 1, 1),
+                      ('sales-account', ?, '401', 'Sales', 'revenue', 'credit', 1, 1)""",
             (self.store, self.store),
         )
         self.db.execute(
