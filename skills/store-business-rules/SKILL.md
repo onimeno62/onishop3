@@ -50,10 +50,8 @@ The canonical decision log is `docs/decisions/decisions.md`. Later explicit owne
 - **D-106 — Dates and exports:** Jalali is the default calendar for business documents, due dates, tax dates and financial periods. Financial exports default to Jalali dates; Gregorian equivalents or destination-specific formats are optional. System event timestamps remain distinct from document dates; exact timestamp/timezone implementation is a technical design detail.
 - **D-107 — Installment allocation:** calculate installment amounts using integer Rial. If the total is not evenly divisible, add the indivisible remainder to the final installment. The sum of installments must exactly equal the allocated total.
 - **D-108 — Percentage pricing:** weighted-average cost is the default base for percentage-based sale pricing. Users may choose another supported base, such as last purchase price or manually entered cost. Calculated prices remain suggestions until confirmed by the user.
+- **D-109 — Local database security:** encrypt the SQLite database at rest and protect its key with operating-system secure storage. Backup-file encryption is a separate policy.
+- **D-110 — Overpayment:** at payment time, let the user choose whether an excess becomes a credit on the person's account or a separate overpayment pending settlement/refund.
+- **D-111 — Multi-warehouse cost:** weighted-average cost is shared across all warehouses by default. Advanced independent warehouse groups are conditional on a safe, understandable design.
 
-### Questions still requiring confirmation or a later decision
-
-- **A9 — Database encryption at rest:** whether the local database is encrypted and how its key is protected.
-- **A10 — Overpayment:** the exact invoice overpayment policy and how excess person-account payments are represented.
-
-Do not ask all questions at once. Raise the relevant question when its feature is about to be designed or implemented, and record the owner's answer in `docs/decisions/decisions.md`.
+Keep unresolved implementation details visible in the relevant specialist reference and decision log. Do not treat a decision as implemented merely because it has been documented.
