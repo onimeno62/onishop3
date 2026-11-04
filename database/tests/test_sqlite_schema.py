@@ -401,10 +401,15 @@ class DatabaseSchemaTests(unittest.TestCase):
         self.db.execute(
             """INSERT INTO cost_recalculation_runs
                (id,store_id,cost_pool_id,product_id,status,from_effective_jy,from_effective_jm,from_effective_jd,
-                input_checksum,algorithm_version,preview_json,created_at_utc_us)
-               VALUES ('replay-approved',?,'replay-pool',?,'approved',1405,8,10,'checksum-v1','wac-v1',
-                       '{"impact":"reviewed"}',5)""",
+                input_checksum,algorithm_version,created_at_utc_us)
+               VALUES ('replay-approved',?,'replay-pool',?,'staging',1405,8,10,'checksum-v1','wac-v1',5)""",
             (self.store,self.product),
+        )
+        self.db.execute(
+            "UPDATE cost_recalculation_runs SET status='previewed',preview_json='{\"impact\":\"reviewed\"}' WHERE id='replay-approved'"
+        )
+        self.db.execute(
+            "UPDATE cost_recalculation_runs SET status='approved' WHERE id='replay-approved'"
         )
         self.db.execute(
             """INSERT INTO stock_cost_events
@@ -466,6 +471,62 @@ class DatabaseSchemaTests(unittest.TestCase):
                VALUES ('adjustment-manual-cost',?,'adjustment-pool',?,'adjustment-cost-event','positive_adjustment',2,200,
                        1405,8,13,1,'wac-v1',100,'شمارش موجودی',4)""",
             (self.store,self.product),
+        )
+
+    def test_wac_recalculation_must_start_staging_and_approved_preview_is_immutable(self) -> None:
+        self.db.execute(
+            """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
+               VALUES ('run-pool',?,'store-wide',1)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO cost_recalculation_runs
+                   (id,store_id,cost_pool_id,product_id,status,from_effective_jy,from_effective_jm,from_effective_jd,
+                    input_checksum,algorithm_version,preview_json,created_at_utc_us)
+                   VALUES ('run-direct-approved',?,'run-pool',?,'approved',1405,8,1,'checksum','wac-v1',
+                           '{"impact":"not reviewed"}',2)""",
+                (self.store,self.product),
+            )
+        self.db.execute(
+            """INSERT INTO cost_recalculation_runs
+               (id,store_id,cost_pool_id,product_id,status,from_effective_jy,from_effective_jm,from_effective_jd,
+                input_checksum,algorithm_version,created_at_utc_us)
+               VALUES ('run-staged',?,'run-pool',?,'staging',1405,8,1,'checksum','wac-v1',2)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            "UPDATE cost_recalculation_runs SET status='previewed',preview_json='{\"impact\":\"reviewed\"}' WHERE id='run-staged'"
+        )
+        self.db.execute("UPDATE cost_recalculation_runs SET status='approved' WHERE id='run-staged'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                "UPDATE cost_recalculation_runs SET preview_json='{\"impact\":\"changed\"}' WHERE id='run-staged'"
+            )
+
+    def test_document_number_uniqueness_is_scoped_by_type_and_jalali_year(self) -> None:
+        self.db.execute(
+            """INSERT INTO documents
+               (id,store_id,document_type,status,document_jy,document_jm,document_jd,created_at_utc_us,updated_at_utc_us)
+               VALUES ('scope-sale',?,'sale','draft',1405,8,13,1,1),
+                      ('scope-purchase',?,'purchase','draft',1405,8,13,1,1)""",
+            (self.store,self.store),
+        )
+        self.db.execute(
+            """INSERT INTO numbering_sequences
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+               VALUES ('scope-sale-seq',?,'sale','jalali:1405',1,1,1405),
+                      ('scope-purchase-seq',?,'purchase','jalali:1405',1,1,1405)""",
+            (self.store,self.store),
+        )
+        self.db.execute("UPDATE numbering_sequences SET next_number=2 WHERE id='scope-sale-seq'")
+        self.db.execute("UPDATE numbering_sequences SET next_number=2 WHERE id='scope-purchase-seq'")
+        self.db.execute(
+            """INSERT INTO document_number_allocations
+               (id,store_id,document_id,numbering_sequence_id,document_type,jalali_year,sequence_number,final_number,allocated_at_utc_us)
+               VALUES ('scope-sale-allocation',?,'scope-sale','scope-sale-seq','sale',1405,1,'1',2),
+                      ('scope-purchase-allocation',?,'scope-purchase','scope-purchase-seq','purchase',1405,1,'1',2)""",
+            (self.store,self.store),
         )
 
     def test_cash_customer_cannot_have_person_ledger(self) -> None:
