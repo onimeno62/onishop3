@@ -11,7 +11,7 @@ extend it with the official Flutter and Dart skills' guidance when relevant.
 
 ## Backup and restore
 - Stage 1 includes a manual backup file. Scheduled backups, cloud destinations and richer restore workflows are later-stage capabilities (D-022 to D-025).
-- Backup files require their own encryption/password policy. Database encryption (D-109) does not by itself guarantee that exported backup files are encrypted; never assume that copying an encrypted database file automatically protects the exported archive.
+- Backup files require their own encryption/password and recovery policy, to be specified before Stage 1 backup implementation. D-023 requires encryption/password support; D-109 makes clear that this is independent of local SQLite encryption. Never assume that copying an encrypted database file automatically protects an exported archive, and do not ship Stage 1 backup as an unencrypted copy of the live database.
 - Cloud backup destinations (such as Drive, OneDrive, Dropbox or WebDAV) are optional and require explicit user authorization. Keep the backup layer independent of any one provider; protect and revoke provider credentials securely.
 - Before restore, validate file completeness, format, app/schema version, decryption and relational/financial/stock integrity. Test in a temporary environment, preserve current data until validation succeeds, create an emergency backup, then replace atomically. A failed or interrupted restore must leave the previous data intact (D-025).
 - **Restore replaces current data**, so always create a safety backup of the current data first and require explicit confirmation.
