@@ -15,8 +15,8 @@
 2. **Document/event roots:** documents، document_lines، typed details، business_events، idempotency، revisions، numbering و financial periods.
 3. **Inventory:** stock movements، FIFO origin layers/allocations/transfers، non-negative stock و derived views.
 4. **WAC:** shared cost pools، immutable cost events، snapshots و recalculation run metadata؛ بدون اختراع الگوریتم OPEN-01..04.
-5. **Payments & obligations:** payments، split components، allocations، installments، cheques، settlement events، custody accounts و person ledger.
-6. **Accounting:** chart/mapping version schema، journal entries/lines، balance trigger، period controls؛ بدون seed کدینگ تا OPEN-07.
+5. **Payments & obligations:** payments، split components، allocations، installments، cheques، settlement events، custody accounts و person ledger؛ migrations `0012` و `0013` enforce D-126 allocation ordering/direction/party caps, card settlement amounts, and simple cheque transfer chain.
+6. **Accounting:** chart/mapping version schema، journal entries/lines، balance trigger، period controls؛ seed عمومی نسخه ۱ در `database/seeds/0002_generic_chart_templates.sql` آمده؛ bootstrap فروشگاه و فعال‌سازی mapping کامل باید در تراکنش برنامه انجام شود.
 7. **History and attachments:** audit، revisions، attachments و link tables با FK واقعی.
 8. **Seed & bootstrap contract:** global reference units/modules؛ store-specific bootstrap در تراکنش برنامه، توسط ایجنت z.ai.
 9. **Executable verification:** Python standard-library tests against SQLite, foreign_key_check, integrity_check, and schema scans.
