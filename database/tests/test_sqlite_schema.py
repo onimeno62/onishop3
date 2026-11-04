@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = ROOT / "migrations"
+SEEDS = ROOT / "seeds"
 
 
 def connect() -> sqlite3.Connection:
@@ -22,6 +23,8 @@ def apply_migrations(db: sqlite3.Connection) -> None:
     for path in files:
         script = path.read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + script + f"\nINSERT INTO schema_migrations(version, name, applied_at_utc_us) VALUES ({int(path.name[:4])}, '{path.stem}', 0);\nCOMMIT;")
+    for path in sorted(SEEDS.glob("[0-9][0-9][0-9][0-9]_*.sql")):
+        db.executescript("BEGIN IMMEDIATE;\n" + path.read_text(encoding="utf-8") + "\nCOMMIT;")
 
 
 class DatabaseSchemaTests(unittest.TestCase):
@@ -69,8 +72,11 @@ class DatabaseSchemaTests(unittest.TestCase):
 
     def test_migrations_are_versioned_and_foreign_keys_are_clean(self) -> None:
         versions = self.db.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-        self.assertGreaterEqual(len(versions), 5)
+        self.assertGreaterEqual(len(versions), 7)
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
+        self.assertEqual(self.db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        self.assertEqual(self.db.execute("SELECT stage FROM modules WHERE module_key='cheques'").fetchone()[0], 1)
+        self.assertEqual(self.db.execute("SELECT stage FROM modules WHERE module_key='full_expenses'").fetchone()[0], 2)
 
     def test_store_scoped_foreign_key_rejects_cross_store_reference(self) -> None:
         with self.assertRaises(sqlite3.IntegrityError):
