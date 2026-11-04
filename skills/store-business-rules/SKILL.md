@@ -45,13 +45,12 @@ The canonical decision log is `docs/decisions/decisions.md`. Later explicit owne
 - **D-011 — Display currency:** the default displayed unit is **Toman**.
 - **D-103 — Money storage unit:** persist monetary amounts as integer **Rial**. Convert exactly at the UI boundary (1 Toman = 10 Rial); D-014 continues to govern final-stage rounding.
 - **D-014 — Financial rounding:** retain full calculation precision as far as practical and apply rounding at the final recording stage. Do not apply the old A2 half-up rounding at every line.
-- **D-015 — Purchase extra costs:** support allocation by line value, by quantity, or manually. The default and detailed allocation/recalculation behavior must follow the decision log and be finalized in technical design; do not hard-code A4 as the only method.
+- **D-015 / D-105 — Purchase extra costs:** support allocation by line value, by quantity, or manually. The default is proportional to each invoice line's value; users may choose quantity-based or manual allocation per invoice.
 
 ### Questions still requiring confirmation or a later decision
 
 - **A1 — Internal money unit:** resolved by D-103: persist amounts as integer Rial and convert Toman/Rial exactly.
 - **A3 — Quantity precision:** whether stage-1 quantities are always integers or whether particular units need decimal precision.
-- **A4 — Extra-cost allocation default:** D-015 approves multiple allocation methods; the default per store and any constraints still need specification.
 - **A6 — Date/time storage:** UTC storage and Jalali display are proposed; timezone, timestamp semantics, and edge cases need an explicit technical decision.
 - **A7 — Installment rounding:** how any indivisible remainder is assigned across installment amounts.
 - **A8 — Pricing base:** whether percentage-based pricing uses weighted-average cost by default or allows another base.
