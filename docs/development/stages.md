@@ -34,6 +34,9 @@ First-run onboarding and the optional, clearly separated demo-data path are appr
 - Specify SQLite key creation, recovery, rotation and unavailable-key behavior (D-109).
 - Validate Plasco's actual checkout/POS workflow and required peripherals before finalizing the Stage 1 sales-screen sequence (D-042, design section 8).
 - Define the accounting postings and atomic transaction boundary for the minimum D-097 cash expense; do not introduce a parallel expenses workflow.
+- Specify the accounting treatment, settlement/refund, reversal and audit behavior for both D-110 overpayment choices before implementing payment finalization.
+- Define the foundational double-entry event mapping and closed-period correction rules before finalizing sales, purchase and payment posting flows (D-028, D-066).
+- Negative stock remains disabled by default in Stage 1. Do not expose an option to enable it until the later-receipt cost allocation and backdated reprocessing algorithm is specified and tested (D-009, P-002).
 
 ## Open questions that only the store or the market can answer (design section 8)
 How the store works today, its POS model, how the product is offered to other stores, and rules for advertising SMS.
