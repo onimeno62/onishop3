@@ -1,3 +1,5 @@
+> **Scope amendment (2026-11-04, owner clarification):** This original cross-layer plan is superseded for execution by `database/IMPLEMENTATION_PLAN.md`. In this workstream, implement only SQLite schema, SQL migrations, reference seeds, database constraints/views, and database tests. The z.ai agent owns all Dart/Flutter application code and database integration. Do not execute the Dart/Flutter tasks below in this branch.
+
 # برنامه اجرایی هسته دیتابیس SQLite — Stage 1
 
 > **برای مجریان عامل‌محور:** زیرمهارت الزامی برای اجرا: از `superpowers:subagent-driven-development` (پیشنهادی) یا `superpowers:executing-plans` استفاده کنید. گام‌ها با چک‌باکس `- [ ]` برای پیگیری نوشته شده‌اند.
