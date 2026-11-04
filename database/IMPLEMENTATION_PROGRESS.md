@@ -32,7 +32,6 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 9. `0009_posted_journal_requirements.sql` — posted-journal requirement for financial finalization
 10. `0010_immutable_link_guards.sql` — immutable lifecycle links and referenced chart history
 11. `0011_annual_jalali_numbering.sql` — store + document type + Jalali year sequences and immutable number allocations
-11. `0011_annual_jalali_numbering.sql` — store + document type + Jalali year sequences and immutable number allocations
 
 ## Verification record
 
