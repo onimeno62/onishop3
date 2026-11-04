@@ -14,7 +14,7 @@ Source: design sections 13, 19, 20, 27.
 - Phone numbers, barcodes, serials and codes are stored as ASCII.
 
 ## Dates
-- All visible business-document dates, due dates, tax dates and financial periods are **Jalali by default** (D-106). Use a vetted Jalali package; do not write your own conversion. Test leap years and month ends.
+- All visible business-document dates, due dates, tax dates and financial periods are **Jalali by default** (D-106). The user may choose Gregorian calendar display where supported (D-056), but this must not alter the stored business date. Financial exports default to Jalali; optional Gregorian/destination formats are explicit conversions. Use a vetted Jalali package; do not write your own conversion. Test leap years and month ends.
 - Date pickers are Jalali with Persian month names.
 - Keep document dates separate from system event timestamps such as creation and update times. Timezone and timestamp persistence semantics are technical design details; do not let timezone conversion shift a stored document date.
 - Financial exports default to Jalali dates. Gregorian equivalents or destination-specific date formats are optional export settings; preserve the original Jalali business date and make conversions explicit and testable.
