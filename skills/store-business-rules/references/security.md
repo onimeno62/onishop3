@@ -21,6 +21,7 @@ extend it with the official Flutter and Dart skills' guidance when relevant.
 ## Audit, roles and sensitive operations
 - Record important changes with before/after values, actor, timestamp and reason where required; avoid logging every UI interaction (D-026).
 - The initial release is single-user. Future roles, branch-scoped permissions and approval limits must be explicit; do not treat hidden UI controls as authorization (D-021, D-064, D-065).
+- Access to purchase cost, cost of goods sold, margins and profit reports must be permission-controlled when multi-user roles are introduced. Enforce permissions in business logic/data access and consistently across search, reports, exports, notifications and assistant responses; hiding a field is not sufficient (D-071).
 
 ## App lock and sensitive operations
 - App lock with password or fingerprint, auto-lock after N minutes (setting).
