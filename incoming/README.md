@@ -1,20 +1,19 @@
 # Source archive and import provenance
 
-The original `store-app.zip` is retained here unchanged for traceability.
+`store-app.zip` is the original source archive, retained unchanged for traceability only.
+It is not a source of truth: its rules are superseded by the canonical copies below
+(for example, its SKILL.md still contains superseded assumptions A2 and A3).
+Do not load or follow files from inside the archive.
 
 ## Canonical working copies
 
 - Product design: `docs/product/design.md`
 - Delivery stages: `docs/development/stages.md`
-- Decision log through D-102: `docs/decisions/decisions.md`
+- Decision log (D-001 to D-116): `docs/decisions/decisions.md`
 - Business-rules skill: `skills/store-business-rules/SKILL.md`
-- Calculations: `skills/store-business-rules/references/calculations.md`
-- Stock and ledger: `skills/store-business-rules/references/ledger.md`
-- Security: `skills/store-business-rules/references/security.md`
-- Persian and RTL UI: `skills/store-business-rules/references/persian-ui.md`
+- References: `skills/store-business-rules/references/` (calculations, ledger, security, persian-ui)
 
-Extracted files under `incoming/` are retained as a staging snapshot; maintain the canonical copies above.
-
-## Decision log
-
-The complete authoritative decision log through D-102 has been imported verbatim to `docs/decisions/decisions.md`. The 114-byte `incoming/decisions.md` remains only as a source-staging placeholder and is not the canonical record.
+The loose extracted copies have been removed to avoid a second, outdated skill,
+duplicate agent instructions, and confusion with the canonical files. The original
+archive remains unchanged. The former `incoming/decisions.md` was only a staging
+placeholder and was not the canonical decision log.
