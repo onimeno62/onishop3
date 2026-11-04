@@ -10,10 +10,17 @@ extend it with the official Flutter and Dart skills' guidance when relevant.
 - No personal data in logs or crash reports: no phone numbers, names or amounts.
 
 ## Backup and restore
-- Manual backup file in stage 1; scheduled backups and an explicit backup-file encryption policy are separate decisions for stage 2. Database encryption (D-109) does not by itself guarantee that exported backup files are encrypted.
+- Stage 1 includes a manual backup file. Scheduled backups, cloud destinations and richer restore workflows are later-stage capabilities (D-022 to D-025).
+- Backup files require their own encryption/password policy. Database encryption (D-109) does not by itself guarantee that exported backup files are encrypted; never assume that copying an encrypted database file automatically protects the exported archive.
+- Cloud backup destinations (such as Drive, OneDrive, Dropbox or WebDAV) are optional and require explicit user authorization. Keep the backup layer independent of any one provider; protect and revoke provider credentials securely.
+- Before restore, validate file completeness, format, app/schema version, decryption and relational/financial/stock integrity. Test in a temporary environment, preserve current data until validation succeeds, create an emergency backup, then replace atomically. A failed or interrupted restore must leave the previous data intact (D-025).
 - **Restore replaces current data**, so always create a safety backup of the current data first and require explicit confirmation.
 - Validate a backup file (format, version) before restoring; refuse unknown or corrupted files with a clear message.
-- Exports (Excel, CSV, PDF) can contain sensitive data: warn before sharing.
+- Exports (XLSX, CSV, JSON, PDF and data/image archives) can contain sensitive data: warn before sharing. Data export is not a full backup and must not be presented as a restorable backup (D-024).
+
+## Audit, roles and sensitive operations
+- Record important changes with before/after values, actor, timestamp and reason where required; avoid logging every UI interaction (D-026).
+- The initial release is single-user. Future roles, branch-scoped permissions and approval limits must be explicit; do not treat hidden UI controls as authorization (D-021, D-064, D-065).
 
 ## App lock and sensitive operations
 - App lock with password or fingerprint, auto-lock after N minutes (setting).
