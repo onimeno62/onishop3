@@ -72,7 +72,7 @@ class DatabaseSchemaTests(unittest.TestCase):
 
     def test_migrations_are_versioned_and_foreign_keys_are_clean(self) -> None:
         versions = self.db.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-        self.assertGreaterEqual(len(versions), 7)
+        self.assertGreaterEqual(len(versions), 8)
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
         self.assertEqual(self.db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
         self.assertEqual(self.db.execute("SELECT stage FROM modules WHERE module_key='cheques'").fetchone()[0], 1)
@@ -343,6 +343,12 @@ class DatabaseSchemaTests(unittest.TestCase):
                (id, store_id, document_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
                VALUES (?, ?, ?, 'document_finalized', ?, 'hash', 1405, 8, 13, 2)""",
             (event_id, self.store, document_id, "key-" + event_id),
+        )
+        self.db.execute(
+            """INSERT INTO document_finalization_links
+               (id, store_id, document_id, business_event_id, created_at_utc_us)
+               VALUES (?, ?, ?, ?, 3)""",
+            ("final-link-" + event_id, self.store, document_id, event_id),
         )
         self.db.execute(
             "UPDATE documents SET status='finalized', final_number=?, finalized_event_id=? WHERE id=?",
