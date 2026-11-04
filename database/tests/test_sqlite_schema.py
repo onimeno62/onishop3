@@ -491,6 +491,198 @@ class DatabaseSchemaTests(unittest.TestCase):
                 (self.store,),
             )
 
+
+    def test_fifo_origin_return_cap_is_independent_from_other_stock(self) -> None:
+        self.db.execute(
+            """INSERT INTO documents
+               (id, store_id, document_type, status, document_jy, document_jm, document_jd, total_rial, created_at_utc_us, updated_at_utc_us)
+               VALUES ('purchase-doc', ?, 'purchase', 'draft', 1405, 8, 13, 500, 1, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO purchase_document_details(document_id,store_id)
+               VALUES ('purchase-doc', ?)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO document_lines
+               (id,store_id,document_id,line_no,line_type,product_id,description,quantity_scaled,quantity_precision_snapshot,unit_id,conversion_numerator,conversion_denominator,unit_price_rial,line_total_rial,created_at_utc_us)
+               VALUES ('purchase-line',?,'purchase-doc',1,'product',?,'کالای خریداری‌شده',5,0,'unit-piece',1,1,100,500,1)""",
+            (self.store, self.product),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,document_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('purchase-event',?,'purchase-doc','document_finalized','purchase-key','purchase-hash',1405,8,13,2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO document_finalization_links
+               (id,store_id,document_id,business_event_id,created_at_utc_us)
+               VALUES ('purchase-final-link',?,'purchase-doc','purchase-event',3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO financial_periods
+               (id,store_id,name,start_jy,start_jm,start_jd,end_jy,end_jm,end_jd,status,created_at_utc_us)
+               VALUES ('purchase-period',?,'1405-08',1405,8,1,1405,8,30,'open',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id,store_id,account_code,name,account_type,normal_balance,created_at_utc_us,updated_at_utc_us)
+               VALUES ('inventory-ledger',?,'130','Inventory','asset','debit',1,1),
+                      ('payable-ledger',?,'210','Payables','liability','credit',1,1)""",
+            (self.store,self.store),
+        )
+        self.db.execute(
+            """INSERT INTO account_mapping_versions
+               (id,store_id,version_no,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('purchase-mapping',?,1,1405,1,1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('purchase-map-inventory',?,'purchase-mapping','document_finalized','inventory','inventory-ledger','debit',1),
+                      ('purchase-map-payable',?,'purchase-mapping','document_finalized','payable','payable-ledger','credit',1)""",
+            (self.store,self.store),
+        )
+        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='purchase-mapping'")
+        self.db.execute(
+            """INSERT INTO journal_entries
+               (id,store_id,business_event_id,financial_period_id,mapping_version_id,status,created_at_utc_us)
+               VALUES ('purchase-journal',?,'purchase-event','purchase-period','purchase-mapping','draft',3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id,store_id,journal_entry_id,line_no,ledger_account_id,debit_rial,credit_rial,created_at_utc_us,mapping_role)
+               VALUES ('purchase-jl-inventory',?,'purchase-journal',1,'inventory-ledger',500,0,3,'inventory'),
+                      ('purchase-jl-payable',?,'purchase-journal',2,'payable-ledger',0,500,3,'payable')""",
+            (self.store,self.store),
+        )
+        self.db.execute("UPDATE journal_entries SET status='posted',posted_at_utc_us=4 WHERE id='purchase-journal'")
+        self.db.execute(
+            "UPDATE documents SET status='finalized',final_number='P-1',finalized_event_id='purchase-event' WHERE id='purchase-doc'"
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,document_line_id,product_id,warehouse_id,movement_type,quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('purchase-receipt',?,'purchase-event','purchase-line',?,?,'purchase_in',5,1405,8,13,5)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_layers
+               (id,store_id,product_id,initial_warehouse_id,purchase_document_line_id,origin_kind,received_quantity,created_by_event_id,created_at_utc_us)
+               VALUES ('purchase-layer',?,?,?,'purchase-line','purchase',5,'purchase-event',5)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_layer_receipts
+               (id,store_id,origin_layer_id,stock_movement_id,created_at_utc_us)
+               VALUES ('purchase-layer-receipt',?,'purchase-layer','purchase-receipt',6)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('opening-event',?,'system_adjustment','opening-stock-key','hash',1405,8,13,7)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('opening-receipt',?,'opening-event',?,?,'opening_in',5,1405,8,13,8)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_layers
+               (id,store_id,product_id,initial_warehouse_id,purchase_document_line_id,origin_kind,received_quantity,created_by_event_id,created_at_utc_us)
+               VALUES ('opening-layer',?,?,?,NULL,'opening',5,'opening-event',8)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_layer_receipts
+               (id,store_id,origin_layer_id,stock_movement_id,created_at_utc_us)
+               VALUES ('opening-layer-receipt',?,'opening-layer','opening-receipt',9)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('sale-event',?,'system_adjustment','sale-origin-key','hash',1405,8,13,10)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('sale-out',?,'sale-event',?,?,'sale_out',-3,1405,8,13,11)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_allocations
+               (id,store_id,origin_layer_id,stock_movement_id,allocation_type,quantity,created_at_utc_us)
+               VALUES ('sale-consumption',?,'purchase-layer','sale-out','consumption',3,12)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('supplier-return-event',?,'system_adjustment','supplier-return-key','hash',1405,8,13,13)""",
+            (self.store,),
+        )
+        self.db.execute("SAVEPOINT supplier_return_attempt")
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('supplier-return-too-large',?,'supplier-return-event',?,?,'supplier_return_out',-3,1405,8,13,14)""",
+            (self.store,self.product,self.warehouse),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO inventory_origin_allocations
+                   (id,store_id,origin_layer_id,stock_movement_id,allocation_type,quantity,created_at_utc_us)
+                   VALUES ('supplier-return-too-large-allocation',?,'purchase-layer','supplier-return-too-large','supplier_return',3,15)""",
+                (self.store,),
+            )
+        self.db.execute("ROLLBACK TO supplier_return_attempt")
+        self.db.execute("RELEASE supplier_return_attempt")
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('sales-return-event',?,'system_adjustment','sales-return-key','hash',1405,8,13,16)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('sales-return-in',?,'sales-return-event',?,?,'sales_return_in',2,1405,8,13,17)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_allocations
+               (id,store_id,origin_layer_id,stock_movement_id,allocation_type,related_allocation_id,quantity,created_at_utc_us)
+               VALUES ('sales-return-restore',?,'purchase-layer','sales-return-in','sales_return_restore','sale-consumption',2,18)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('supplier-return-allowed',?,'supplier-return-event',?,?,'supplier_return_out',-3,1405,8,13,19)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_allocations
+               (id,store_id,origin_layer_id,stock_movement_id,allocation_type,quantity,created_at_utc_us)
+               VALUES ('supplier-return-allowed-allocation',?,'purchase-layer','supplier-return-allowed','supplier_return',3,20)""",
+            (self.store,),
+        )
+        remaining = self.db.execute(
+            "SELECT remaining_origin_quantity FROM v_inventory_origin_remaining WHERE origin_layer_id='purchase-layer'"
+        ).fetchone()[0]
+        self.assertEqual(remaining, 1)
+
     def _insert_finalized_document(self, document_id: str, event_id: str, number: str) -> None:
         self.db.execute(
             """INSERT INTO documents
