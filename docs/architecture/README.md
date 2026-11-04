@@ -13,8 +13,8 @@ See [the product design](../product/design.md), especially section 5, and [the d
 
 ## Detailed design draft
 
-See [the technical architecture and database design draft](technical-architecture-database-design.md). It is awaiting owner approval; proposed implementation details in that document are not approved decisions until accepted.
+See [the technical architecture and database design draft](technical-architecture-database-design.md) for the application architecture and [the detailed database schema proposal](database-schema-v1.md) for tables, relationships, constraints, indexes, and transaction boundaries. Both are awaiting owner review; proposed implementation details in these documents are not approved decisions until accepted.
 
 ## Still to be designed
 
-Detailed module boundaries, application layers, database schema and migrations, synchronization protocol, dependency choices, threat model, and deployment architecture must be specified and reviewed before implementation. Do not treat an example library or future sync-readiness as an approved implementation detail.
+The logical database schema is now documented in a proposal. Executable DDL, migration scripts, synchronization protocol, dependency choices, threat model, and deployment architecture still require review and implementation planning before production use. Do not treat an example library or future sync-readiness as an approved implementation detail.
