@@ -1,5 +1,7 @@
 # UX and localization
 
-Place interaction design, navigation, accessibility, visual-system, printing, RTL, Persian-language, calendar, and localization guidance here when confirmed by the source materials.
+The baseline Persian and RTL rules are already captured in [the business-rules skill reference](../../skills/store-business-rules/references/persian-ui.md), based on the approved product design (sections 13, 19, 20, and 27).
 
-**Import status:** Original UX/design materials are pending archive review.
+That reference covers directionality, Persian text and digits, Jalali dates, money display, navigation, first-run setup, accessibility, and responsive layouts.
+
+Additional detailed UX artifacts—such as wireframes, design tokens, component specifications, and usability findings—can be added here when they are produced and reviewed. Do not mark the imported Persian/RTL guidance as pending.
