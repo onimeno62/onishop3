@@ -1,7 +1,7 @@
 # Unified Database Core Design — Stage 1
 
 - Date: 2026-11-04
-- Status: **Owner review required. This is a design proposal, not authorization for DDL or migrations.**
+- Status: **Owner-approved logical design (2026-11-04). Executable database work is authorized within the database-only scope recorded in `database/IMPLEMENTATION_PLAN.md`; unresolved decisions remain gated.**
 - Scope: Logical SQLite core for the single-store, single-user, offline-first Stage 1.
 - Sources of truth: approved product design, development stages, decision log, and mandatory store-business-rules references.
 - Input: technical proposals in PR #2, branch design/database-schema-v1. Those proposals do not override owner decisions.
