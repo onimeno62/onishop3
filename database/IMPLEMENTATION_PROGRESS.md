@@ -42,16 +42,21 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 - schema scan: no REAL/FLOAT/DOUBLE declarations in migrations
 - final job conclusion: **success**
 
-## Still intentionally blocked
+## Owner decisions and remaining implementation work
 
-OPEN-01..09 remain open in the approved design. Do not treat the following as completed merely because the storage tables exist:
-- WAC same-day ordering and backdated replay policy;
-- supplier-return value allocation across discount/freight/tax;
-- positive stock adjustment valuation and offset account;
-- quantity precision upper bound and cross-platform numeric range;
-- cheque endorsement workflow;
-- owner-approved chart of accounts and account mappings;
-- exact manual card-terminal settlement workflow;
-- numbering reset/scope policy.
+The owner approved all former OPEN-01..OPEN-10 policy gates on 2026-11-04; they are recorded as D-117..D-126 in `docs/decisions/decisions.md`. Approval is not implementation completion.
+
+Remaining database-only work:
+- Implement/test deterministic WAC ordering and backdated correction without rewriting posted history.
+- Implement/test supplier-return WAC value, original discount/landed-cost allocation, and separate recoverable-tax reversal.
+- Implement positive adjustment valuation and mapped offset posting.
+- Complete simple cheque transfer/endorsement lifecycle and tests.
+- Review and seed generic versioned chart of accounts and event mappings.
+- Complete manual card-clearing settlement with partial/aggregated allocations and fee reconciliation.
+- Verify annual Jalali numbering scope (store + document type + year) and non-reuse.
+- Verify oldest-due-first payment allocation, deterministic tie-breaks, manual override, and party-direction isolation.
+- Run cross-platform numeric range/precision validation; no fixed six-decimal maximum is approved.
+
+Until each dependent path has executable rules and passing tests, it must remain fail-closed.
 
 No SQLCipher, backup encryption, Dart/Flutter data access, production DB creation, or PR merge has been performed.
