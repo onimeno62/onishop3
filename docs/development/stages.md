@@ -2,7 +2,7 @@
 
 Approved by the owner (design section 6). Build only the current stage. Section numbers refer to `docs/product/design.md`.
 
-## Stage 1: first release for the first store (Plasco)
+## Stage 1: first release for retail store and warehouse management
 - Products and multiple warehouses (sections 10, 11, 12)
 - Sales and invoices, including installment sales (section 9)
 - Persons and accounts, cheques and installments (sections 14, 15)
@@ -32,7 +32,7 @@ First-run onboarding and the optional, clearly separated demo-data path are appr
 ## Implementation gates (must be resolved before the affected Stage 1 work)
 - Define and test the backup-file encryption/password and recovery policy independently of SQLite encryption (D-023, D-109). Stage 1 manual backup must not ship as an unencrypted copy of the live database.
 - Specify SQLite key creation, recovery, rotation and unavailable-key behavior (D-109).
-- Validate Plasco's actual checkout/POS workflow and required peripherals before finalizing the Stage 1 sales-screen sequence (D-042, design section 8).
+- Validate representative real-world retail checkout, purchase, returns and stock workflows, plus required peripherals, before finalizing the Stage 1 screen sequence (D-042, design section 8). The selected store-industry profile may configure features and product attributes, but must not alter approved core accounting, money, stock or document-lifecycle decisions.
 - Define and implement the balanced double-entry mappings and atomic transaction boundary for every Stage 1 financial event, including the minimum D-097 cash expense; do not introduce a parallel expenses workflow (D-114).
 - Define closed-period close/reopen controls and linked correction postings before implementing finalized financial posting flows (D-115).
 - Specify the accounting treatment, settlement/refund, reversal and audit behavior for both D-110 overpayment choices before implementing payment finalization.
