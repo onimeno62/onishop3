@@ -10,7 +10,7 @@ extend it with the official Flutter and Dart skills' guidance when relevant.
 - No personal data in logs or crash reports: no phone numbers, names or amounts.
 
 ## Backup and restore
-- Manual backup file in stage 1; scheduled backups and encryption of the backup file with a password in stage 2.
+- Manual backup file in stage 1; scheduled backups and an explicit backup-file encryption policy are separate decisions for stage 2. Database encryption (D-109) does not by itself guarantee that exported backup files are encrypted.
 - **Restore replaces current data**, so always create a safety backup of the current data first and require explicit confirmation.
 - Validate a backup file (format, version) before restoring; refuse unknown or corrupted files with a clear message.
 - Exports (Excel, CSV, PDF) can contain sensitive data: warn before sharing.
@@ -28,7 +28,7 @@ extend it with the official Flutter and Dart skills' guidance when relevant.
 
 ## Customer phone numbers
 - Stored locally only, in a list separate from persons, with an optional advertising-consent flag (off by default).
-- Included in backups (encrypted if encryption is on). The owner can delete any number.
+- Included in backups. Apply the backup file's own encryption policy; do not assume database encryption automatically protects exported backup files. The owner can delete any number.
 - Advertising messages only to contacts who consented. Rules and operator limits for bulk SMS must be checked before release.
 
 ## Skills and dependencies
