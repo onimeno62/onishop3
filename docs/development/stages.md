@@ -30,8 +30,8 @@ First-run onboarding and the optional, clearly separated demo-data path are appr
 - Official invoice registration (tax system) comes after the first release (section 25).
 
 ## Implementation gates (must be resolved before the affected Stage 1 work)
-- Define and test the backup-file encryption/password and recovery policy independently of SQLite encryption (D-023, D-109). Stage 1 manual backup must not ship as an unencrypted copy of the live database.
-- Specify SQLite key creation, recovery, rotation and unavailable-key behavior (D-109).
+- Policy is decided: backup encryption is optional per backup (AES-256-GCM + Argon2id); an unencrypted backup requires a clear warning before the file is created (D-113). Implement and test it independently of SQLite encryption: format header, KDF benchmark on target devices, restore validation, and password-loss behavior.
+- Policy is decided: database encryption is optional and off by default; when enabled it uses SQLCipher with a key in OS secure storage (D-109, D-112). Before implementing, select and verify the Flutter SQLCipher package and test key creation, rotation and unavailable-key behavior.
 - Validate representative real-world retail checkout, purchase, returns and stock workflows, plus required peripherals, before finalizing the Stage 1 screen sequence (D-042, design section 8). The selected store-industry profile may configure features and product attributes, but must not alter approved core accounting, money, stock or document-lifecycle decisions.
 - Define and implement the balanced double-entry mappings and atomic transaction boundary for every Stage 1 financial event, including the minimum D-097 cash expense; do not introduce a parallel expenses workflow (D-114).
 - Define closed-period close/reopen controls and linked correction postings before implementing finalized financial posting flows (D-115).
