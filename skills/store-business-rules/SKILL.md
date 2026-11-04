@@ -49,10 +49,10 @@ The canonical decision log is `docs/decisions/decisions.md`. Later explicit owne
 - **D-015 / D-105 — Purchase extra costs:** support allocation by line value, by quantity, or manually. The default is proportional to each invoice line's value; users may choose quantity-based or manual allocation per invoice.
 - **D-106 — Dates and exports:** Jalali is the default calendar for business documents, due dates, tax dates and financial periods. Financial exports default to Jalali dates; Gregorian equivalents or destination-specific formats are optional. System event timestamps remain distinct from document dates; exact timestamp/timezone implementation is a technical design detail.
 - **D-107 — Installment allocation:** calculate installment amounts using integer Rial. If the total is not evenly divisible, add the indivisible remainder to the final installment. The sum of installments must exactly equal the allocated total.
+- **D-108 — Percentage pricing:** weighted-average cost is the default base for percentage-based sale pricing. Users may choose another supported base, such as last purchase price or manually entered cost. Calculated prices remain suggestions until confirmed by the user.
 
 ### Questions still requiring confirmation or a later decision
 
-- **A8 — Pricing base:** whether percentage-based pricing uses weighted-average cost by default or allows another base.
 - **A9 — Database encryption at rest:** whether the local database is encrypted and how its key is protected.
 - **A10 — Overpayment:** the exact invoice overpayment policy and how excess person-account payments are represented.
 
