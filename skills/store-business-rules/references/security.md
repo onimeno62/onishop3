@@ -22,6 +22,7 @@ extend it with the official Flutter and Dart skills' guidance when relevant.
 - Record important changes with before/after values, actor, timestamp and reason where required; avoid logging every UI interaction (D-026).
 - The initial release is single-user. Future roles, branch-scoped permissions and approval limits must be explicit; do not treat hidden UI controls as authorization (D-021, D-064, D-065).
 - Access to purchase cost, cost of goods sold, margins and profit reports must be permission-controlled when multi-user roles are introduced. Enforce permissions in business logic/data access and consistently across search, reports, exports, notifications and assistant responses; hiding a field is not sufficient (D-071).
+- An assistant may read or act only through the same authorized application services available to the current user. It must not access the database directly or bypass business rules. Any operation that changes data or has financial/stock impact requires explicit user confirmation after showing the affected records, amounts and consequences; log the request, approval, execution and result (D-051).
 
 ## App lock and sensitive operations
 - App lock with password or fingerprint, auto-lock after N minutes (setting).
