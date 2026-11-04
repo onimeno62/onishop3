@@ -16,7 +16,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **Schema ready** | chart/mapping version، journal، balancing و period controls؛ seed کدینگ تا OPEN-07 مسدود است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **CI pending for migration 0011** | اجرای کامل تست‌های SQLite و integrity check پس از migration جدید لازم است |
+| SQLite verification | **21 tests passed** | GitHub Actions run #82 موفق؛ 21 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -32,12 +32,13 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 9. `0009_posted_journal_requirements.sql` — posted-journal requirement for financial finalization
 10. `0010_immutable_link_guards.sql` — immutable lifecycle links and referenced chart history
 11. `0011_annual_jalali_numbering.sql` — store + document type + Jalali year sequences and immutable number allocations
+11. `0011_annual_jalali_numbering.sql` — store + document type + Jalali year sequences and immutable number allocations
 
 ## Verification record
 
-- GitHub Actions run: [SQLite database verification #60](https://github.com/onimeno62/onishop3/actions/runs/41898580844)
+- GitHub Actions run: [SQLite database verification #82](https://github.com/onimeno62/onishop3/actions/runs/41899462082)
 - Python: 3.12
-- SQLite-backed tests: **19 passed, 0 failed**
+- SQLite-backed tests: **21 passed, 0 failed**
 - `PRAGMA foreign_key_check`: no rows
 - `PRAGMA integrity_check`: `ok`
 - schema scan: no REAL/FLOAT/DOUBLE declarations in migrations
