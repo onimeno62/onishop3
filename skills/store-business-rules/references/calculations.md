@@ -38,6 +38,25 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 - Final discount, tax (if enabled), and extra costs (transport, loading, etc.). D-015 and D-105 require allocation by line value, by quantity, or manually. The default is proportional to each invoice line's value; the user may select quantity-based or manual allocation per invoice.
 - Payment methods as in sales (including issued cheque); the remainder becomes a debt to the supplier with a due date.
 
+## Discount allocation and returns (D-004, D-017)
+- Invoice-level sales discounts can be allocated proportionally by line value (store default), equally across lines, or manually. Store the selected method and each line's allocated amount on the finalized invoice.
+- Manual allocations must sum exactly to the invoice discount. Allocate any indivisible remainder deterministically and retain the allocation trace.
+- Purchase discounts may be entered per line or at invoice level; invoice-level discounts are allocated proportionally or manually. They reduce landed cost. A supplier return uses the original purchase-line discount allocation, not a newly calculated allocation.
+- A sales return uses the original invoice line and its original allocated discount; never recompute the discount using current prices (D-003, D-004).
+
+## Purchase landed cost and purchase taxes (D-015, D-018, D-105)
+- Landed cost includes the purchase price after discounts plus eligible, non-recoverable costs allocated to the goods. Extra costs may be recorded on the supplier invoice, as a separate linked expense, or for costing only without creating a supplier payable.
+- Supported allocation methods: proportional to line value, proportional to quantity, or manual. Proportional-to-line-value is the default; the user may choose another method per invoice.
+- Multi-stage freight/handling costs must be linked so the same cost is not counted twice. A later cost linked to an earlier purchase may adjust remaining inventory cost and historical profit through a controlled adjustment; retain prior values and the audit trail.
+- Classify purchase tax/charges independently: recoverable tax is a tax asset/credit and excluded from inventory cost; non-recoverable tax is included in landed cost; a tax/charge treated as a separate expense is excluded from item cost. Support line-level or invoice-level amounts and multiple tax types.
+- Allocate invoice-level tax only where required. Supplier returns reverse the tax and cost allocations attributable to the returned lines.
+- Sales tax rules must remain jurisdiction-configurable and versioned on each final invoice. Tax is calculated on the discounted base; tax collected is not revenue. Tax rates and legal reporting rules are not hard-coded. Detailed sales-tax capability is a later-stage feature (D-067, D-094).
+
+## Negative stock and backdated cost changes (D-009, P-002)
+- Negative stock is disabled by default. If enabled, allow overselling only with a visible warning and traceable shortage quantity.
+- Do not fabricate a definitive cost for a sale quantity that has no available cost basis. Keep the shortage identifiable until a later receipt supplies a valid cost basis.
+- The exact allocation/reprocessing algorithm for later purchases, backdated purchases, weighted-average recalculation and already-finalized dependent sales remains an unresolved implementation design. Do not silently rewrite historical sale-line costs or closed-period results. Preview impact and use controlled adjustment documents once the algorithm and closed-period policy are approved.
+
 ## Weighted-average cost
 - On finalizing a purchase: `newAvg = (oldQty*oldAvg + inQty*inLandedUnitCost) / (oldQty + inQty)`, computed per product. Preserve calculation precision; apply the approved rounding policy at the relevant final recording boundary (D-014).
 - Stored on every invoice line at the time of sale as `costAtSale`.
