@@ -53,9 +53,9 @@ Document states: **draft** (no effect), **proforma** (no effect, convertible to 
 - Sales tax rules must remain jurisdiction-configurable and versioned on each final invoice. Tax is calculated on the discounted base; tax collected is not revenue. Tax rates and legal reporting rules are not hard-coded. Detailed sales-tax capability is a later-stage feature (D-067, D-094).
 
 ## Negative stock and backdated cost changes (D-009, P-002)
-- Negative stock is disabled by default. If enabled, allow overselling only with a visible warning and traceable shortage quantity.
-- Do not fabricate a definitive cost for a sale quantity that has no available cost basis. Keep the shortage identifiable until a later receipt supplies a valid cost basis.
-- The exact allocation/reprocessing algorithm for later purchases, backdated purchases, weighted-average recalculation and already-finalized dependent sales remains an unresolved implementation design. Do not silently rewrite historical sale-line costs or closed-period results. Preview impact and use controlled adjustment documents once the algorithm and closed-period policy are approved.
+- Negative stock is disabled in Stage 1; do not expose an enable switch in that release (D-116). Any later enablement requires the algorithm and tests below.
+- Do not fabricate a definitive cost for a sale quantity that has no available cost basis. Keep the shortage identifiable with its source, timestamp and calculation version until a later receipt supplies a valid cost basis.
+- The later-stage allocation/reprocessing algorithm for subsequent and backdated purchases, weighted-average recalculation and finalized dependent sales remains unresolved. Before enablement, test multiple later receipts, backdated purchases, returns, warehouse transfers, purchase corrections after sale and closed periods. Never silently rewrite historical sale-line costs or closed-period results; preview the impact and post controlled, linked adjustment documents.
 
 ## Weighted-average cost
 - On finalizing a purchase: `newAvg = (oldQty*oldAvg + inQty*inLandedUnitCost) / (oldQty + inQty)`, computed per product. Preserve calculation precision; apply the approved rounding policy at the relevant final recording boundary (D-014).
