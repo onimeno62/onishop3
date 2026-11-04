@@ -64,3 +64,9 @@ Each of the three prices has a method set in settings (and optionally overridden
 - Live thousands separator while typing; separator style is a setting.
 - A button next to the field appends three zeros to the number being typed (25 becomes 25,000).
 - Optionally show the amount in words under the field to prevent wrong zeros.
+
+
+## Installment amount allocation (D-107)
+- Split the total amount using integer Rial arithmetic; do not use binary floating point.
+- Allocate the indivisible remainder to the final installment. For example, 100,000 Rial across three equal installments becomes 33,333, 33,333 and 33,334 Rial.
+- Validate that the sum of all installment amounts equals the original allocated total exactly.
