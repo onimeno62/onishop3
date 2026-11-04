@@ -69,7 +69,7 @@ class DatabaseSchemaTests(unittest.TestCase):
 
     def test_migrations_are_versioned_and_foreign_keys_are_clean(self) -> None:
         versions = self.db.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-        self.assertGreaterEqual(len(versions), 3)
+        self.assertGreaterEqual(len(versions), 5)
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_store_scoped_foreign_key_rejects_cross_store_reference(self) -> None:
@@ -128,25 +128,42 @@ class DatabaseSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE stock_movements SET quantity_delta=9 WHERE id='stock-in'")
 
-    def test_supplier_return_cannot_exceed_remaining_purchase_origin(self) -> None:
-        self._insert_finalized_document("doc-purchase", "event-purchase", "P-2")
+    def test_opening_origin_is_not_supplier_returnable(self) -> None:
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('event-opening', ?, 'system_adjustment', 'opening-key', 'opening-hash', 1405, 8, 13, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('event-supplier-return', ?, 'system_adjustment', 'return-key', 'return-hash', 1405, 8, 13, 2)""",
+            (self.store,),
+        )
         self.db.execute(
             """INSERT INTO stock_movements
                (id, store_id, business_event_id, product_id, warehouse_id, movement_type, quantity_delta, effective_jy, effective_jm, effective_jd, created_at_utc_us)
-               VALUES ('receipt', ?, 'event-purchase', ?, ?, 'purchase_in', 5, 1405, 8, 13, 2)""",
+               VALUES ('receipt', ?, 'event-opening', ?, ?, 'opening_in', 5, 1405, 8, 13, 2)""",
             (self.store, self.product, self.warehouse),
         )
         self.db.execute(
             """INSERT INTO stock_movements
                (id, store_id, business_event_id, product_id, warehouse_id, movement_type, quantity_delta, effective_jy, effective_jm, effective_jd, created_at_utc_us)
-               VALUES ('supplier-return-out', ?, 'event-purchase', ?, ?, 'supplier_return_out', -1, 1405, 8, 13, 3)""",
+               VALUES ('supplier-return-out', ?, 'event-supplier-return', ?, ?, 'supplier_return_out', -1, 1405, 8, 13, 3)""",
             (self.store, self.product, self.warehouse),
         )
         self.db.execute(
             """INSERT INTO inventory_origin_layers
-               (id, store_id, product_id, warehouse_id, purchase_document_line_id, origin_kind, received_quantity, created_at_utc_us)
-               VALUES ('layer-a', ?, ?, ?, NULL, 'opening', 5, 2)""",
+               (id, store_id, product_id, initial_warehouse_id, purchase_document_line_id, origin_kind, received_quantity, created_by_event_id, created_at_utc_us)
+               VALUES ('layer-a', ?, ?, ?, NULL, 'opening', 5, 'event-opening', 2)""",
             (self.store, self.product, self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_layer_receipts
+               (id, store_id, origin_layer_id, stock_movement_id, created_at_utc_us)
+               VALUES ('receipt-link', ?, 'layer-a', 'receipt', 3)""",
+            (self.store,),
         )
         # An opening layer is not supplier-returnable.
         with self.assertRaises(sqlite3.IntegrityError):
