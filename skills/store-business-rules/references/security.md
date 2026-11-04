@@ -4,8 +4,9 @@ Source: design sections 20, 21, 22, 23, 24. This list is the project's own check
 extend it with the official Flutter and Dart skills' guidance when relevant.
 
 ## Data at rest
-- All data is local in stage 1. Whether the database is encrypted at rest is an open decision (A9); ask the owner.
-- Never store secrets, keys or tokens in the repo, in code or in logs. Use the platform secure storage for any key.
+- The local SQLite database must be encrypted at rest (D-109).
+- Store the database encryption key in the operating system's secure storage. Never store secrets, keys or tokens in the repo, source code, plain-text settings or logs.
+- Design and test key creation, recovery, rotation and the unavailable-key scenario before implementation; avoid a design that can silently make the store's data unrecoverable.
 - No personal data in logs or crash reports: no phone numbers, names or amounts.
 
 ## Backup and restore
