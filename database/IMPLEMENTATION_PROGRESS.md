@@ -34,7 +34,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 
 ## Verification record
 
-- GitHub Actions run: [SQLite database verification #53](https://github.com/onimeno62/onishop3/actions/runs/41894701687)
+- GitHub Actions run: [SQLite database verification #57](https://github.com/onimeno62/onishop3/actions/runs/41894822963)
 - Python: 3.12
 - SQLite-backed tests: **19 passed, 0 failed**
 - `PRAGMA foreign_key_check`: no rows
