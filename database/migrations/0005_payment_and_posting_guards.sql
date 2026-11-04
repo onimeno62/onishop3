@@ -1,6 +1,7 @@
 -- Migration 0005: tighten payment, journal mapping, event linkage and reversal invariants.
 
 DROP TRIGGER trg_cheque_status_requires_event;
+DROP TRIGGER trg_cheque_status_event_mapping;
 DROP TRIGGER trg_cheque_component_consistency;
 
 CREATE TRIGGER trg_cheque_status_event_mapping
