@@ -39,13 +39,21 @@ Source: design sections 5, 10, 11, 12, 14, 15, 16, 17, 20.
 - Optional photo of the cheque.
 
 ## Expenses (D-048, D-097)
-- Expenses support configurable categories and recurring schedules (such as monthly rent). A recurring schedule creates due-date reminders; it does not automatically create a finalized expense or payment.
+
+### Stage 1 — minimum cash expense posting only (D-097)
+- Stage 1 exposes only the minimum workflow for a simple, finalized expense that is actually paid from the available sales cashbox. Record the amount, Jalali document date, category/description, recipient or counterparty when applicable, receipt/attachment when applicable, payment method and explicitly selected cashbox.
+- Before confirmation, show the amount, selected cashbox and resulting balance. Reject cash payment if the available cash balance is insufficient; do not silently create a negative cash balance or a fictitious funding source.
+- Expense recognition, cash outflow and the balanced double-entry posting commit atomically. The expense and cash movement must be linked and reported once; do not create a parallel cashbox-only accounting path.
+- Stage 1 does not include the comprehensive expense-management UI or workflows below.
+
+### Stage 2 — comprehensive Expenses module (D-048)
+- Configurable categories and recurring schedules (such as monthly rent). A recurring schedule creates due-date reminders; it does not automatically create a finalized expense or payment.
 - Store amount, document date, due date where relevant, category, counterparty, payment method/source account or cashbox, payment status, attachments and notes as applicable.
 - Support unpaid, partially paid, fully paid and overdue expenses. Each actual payment is a separate linked event; only the amount actually paid reduces the selected cashbox/bank balance.
 - Issued cheque creates a cheque record; credit creates a payable to the counterparty. A cost-only record must not silently create a supplier debt.
-- Expenses paid from a sales cashbox are recorded through the same expense module, not a parallel cashbox-only path. Expense recognition and cash outflow must commit atomically; do not duplicate the same cost in expense reports and purchase landed cost.
+- Support payments from cashbox, bank and other supported sources through the same expense domain and posting rules. Expense recognition and each actual payment must commit atomically; do not duplicate the same cost in expense reports and purchase landed cost.
 - Cancel with reason and history; reverse prior effects rather than deleting a finalized expense.
-
+- Full category management, recurring schedules, unpaid/partial/multi-stage settlement, advanced filters and analytics remain Stage 2 (D-048, development stages).
 ## Lifecycle of any document
 1. Draft (autosaved) then 2. final. Proforma exists only for sales.
 3. Cancel: status "cancelled", effects reversed, reason and history kept.
