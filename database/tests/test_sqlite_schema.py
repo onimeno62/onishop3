@@ -829,6 +829,11 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store,),
         )
         self.db.execute(
+            """INSERT INTO cashboxes(id,store_id,financial_account_id,name,is_default,created_at_utc_us)
+               VALUES ('allocation-cashbox',?,'allocation-cash','صندوق',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
             """INSERT INTO payments
                (id,store_id,person_id,direction,payment_jy,payment_jm,payment_jd,amount_rial,status,idempotency_key,payload_hash,created_at_utc_us)
                VALUES ('allocation-payment',?,'allocation-person','in',1405,8,13,300,'draft','allocation-payment-key','hash',1)""",
