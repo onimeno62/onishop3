@@ -28,7 +28,7 @@ Source: design sections 5, 10, 11, 12, 14, 15, 16, 17, 20.
 - Opening balance is recorded like an initial entry and is not editable afterwards.
 - A person with history is archived, never deleted.
 - Balance is derived from ledger entries (debit and credit with running balance). Customer debt is shown red, credit green.
-- Receiving or paying: amount, method, date, note. By default settles the oldest debts first; a specific invoice or installment can be chosen. Overpayment becomes credit (A10). Paying by cheque creates a cheque record.
+- Receiving or paying: amount, method, date, note. By default settles the oldest debts first; a specific invoice or installment can be chosen. The policy for excess person-account payments remains open (A10); do not assume how the excess is recorded until confirmed. Paying by cheque creates a cheque record.
 - Debt aging buckets: up to 30, 31 to 60, 61 to 90, over 90 days.
 
 ## Cheques (module can be off)
