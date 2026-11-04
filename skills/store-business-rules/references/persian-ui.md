@@ -4,7 +4,8 @@ Source: design sections 13, 19, 20, 27.
 
 ## Direction and text
 - Persian is the default language and the whole app is **right-to-left**. When the user switches to English, use the appropriate left-to-right layout. Mirror directional icons (back arrows, chevrons, progress). Do not mirror logos, numbers, or media controls that are not directional.
-- Use a font with full Persian support. Pick it with the owner at the direction gate and bundle it in the app (no network fonts).
+- Use a font with full Persian support and bundle it in the app (no network fonts).
+- **Direction gate (owner sign-off before UI implementation):** review and approve a representative RTL screen prototype covering navigation direction, typography/font, color palette and light/dark treatment, digit presentation, and the placement/behavior of directional icons. Until this review is approved, these visual choices are provisional; do not treat a proposed font, palette or screen composition as a product decision.
 - Numbers inside RTL text must not be reordered; isolate numbers, codes and barcodes as left-to-right where needed.
 - Persian text is usually longer than expected and wraps. No fixed-width labels; text must reflow, never clip, at large text sizes. Chips wrap or use a "+n" control.
 
