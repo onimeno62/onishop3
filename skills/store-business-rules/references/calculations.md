@@ -19,7 +19,7 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
    `paid = sum(immediate payments)`, `remainder = total - paid`.
 8. If `remainder > 0`, credit (nesiyeh) fields activate: a registered customer and a due date are required.
    A credit-limit warning is shown if the customer's limit would be exceeded (warning, not a block).
-9. Overselling: setting "warn and allow" or "forbid". Selling below cost also warns.
+9. Overselling: in Stage 1 negative stock is disabled and no setting is exposed; finalizing a sale with insufficient stock is rejected inside the same transaction (D-116). The configurable "warn and allow" mode of D-009 is a later-stage option that needs the algorithm in the negative-stock section below. Selling below cost still warns.
 10. Cash customer (the built-in "cash" person): no account, so no credit and no installments.
 
 Document states: **draft** (no effect), **proforma** (no effect, convertible to final with one action), **final** (stock and accounts change).
