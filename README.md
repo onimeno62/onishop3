@@ -24,3 +24,8 @@ The approved product design, staged delivery plan, store-business-rules skill, a
 3. Do not invent requirements to fill gaps; keep unresolved questions visible.
 4. Do not claim a feature, test, or integration exists until implemented and verified.
 5. Keep secrets, credentials, personal data, generated binaries, and local environment files out of Git.
+
+## Open repository decisions
+
+- **License:** not selected. No license file is added until the owner chooses the intended reuse and distribution terms. Do not assume a license from the repository contents.
+- **Automation:** this branch currently contains documentation and project guidance, not a Flutter package or executable test suite. Add CI when there is a stable, repository-owned validation command; avoid a workflow that cannot yet validate the project meaningfully.
