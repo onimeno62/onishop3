@@ -42,8 +42,8 @@ python -m unittest discover -s database/tests -v
 - Stage 1 negative stock is disabled and rejected by a SQLite trigger.
 - FIFO records quantity provenance and supplier-return eligibility only. WAC records inventory value and COGS. Origin-layer cost is not stored or used as valuation.
 - Financial custody accounts are distinct from general-ledger accounts.
-- A card-terminal component enters a card-clearing account, never a cashbox.
-- Received/issued cheques are separate instruments and lifecycle events. Stage 1 schema intentionally does not include endorsement.
+- A card-terminal component enters a card-clearing account, never a cashbox. Migration `0013` records gross, fee and net separately, checks the configured terminal clearing/destination bank, and prevents over-settlement.
+- Received/issued cheques are separate instruments and lifecycle events. Migration `0013` adds an append-only, holder-contiguous transfer/endorsement event chain for received cheques; complex multi-intermediary/bank automation remains out of scope.
 - Person balances, stock on hand, origin-layer remaining quantity, financial-account balances, and obligation balances are read from ledger-derived views; no editable balance column is a source of truth.
 - Stage 1 expense support is only a finalized cash expense from an explicitly selected cashbox; the comprehensive expense module is out of scope.
 
@@ -56,22 +56,22 @@ The application bootstrap transaction must create:
 - the selected initial financial periods and document numbering sequence rows;
 - store module/profile settings.
 
-The schema does not create a chart of accounts or account mappings. No accounting event may be finalized until an owner-approved mapping version is active and all required mapping roles exist.
+Seed `0002_generic_chart_templates.sql` supplies a versioned global base chart and event-role templates without assuming tax behavior. Store bootstrap must copy the template into store-owned `ledger_accounts`, `account_mapping_versions` and `account_mappings`, review/adjust it, and activate the mapping version. No accounting event may be finalized until an owner-approved mapping version is active and all required roles exist.
 
 ## Owner-approved rules and remaining implementation gates
 
 The owner approved D-117 through D-126 on 2026-11-04. See `docs/decisions/decisions.md` for the canonical wording. Approval resolves former OPEN-01..OPEN-10 policy questions, but dependent behavior is not yet implemented.
 
-- D-117: WAC order = effective Jalali date, stable finalization sequence, unique ID.
-- D-118: backdated purchases require impact preview; posted historical costAtSale/journals are never silently rewritten; linked corrections post in an open period.
-- D-119: FIFO determines supplier-return quantity only; WAC determines value; original discounts/landed costs and recoverable tax are treated separately.
-- D-120: positive adjustment uses current pool WAC, or user-entered unit cost and reason if no valid WAC; mapped adjustment posting required.
-- D-121: precision per product/unit, scaled integers, reject overflow; no fixed six-decimal cap before technical validation.
-- D-122: simple traceable cheque transfer/endorsement is Stage 1; complex multi-intermediary/bank automation is deferred.
-- D-123: seed a generic, versioned Stage 1 chart/mappings; do not invent tax rates or tax behavior.
-- D-124: manual card settlement via clearing account, with gross/net/fee and partial/aggregated settlement tracking.
+- D-117: migration `0014` requires each WAC event to match its business event's immutable, store-monotonic finalization sequence and effective date; `v_stock_cost_event_order` exposes deterministic Jalali-date/sequence/ID ordering.
+- D-118: a backdated purchase cost event requires an approved, checksummed WAC recalculation run with valid preview JSON. Cost events and posted snapshots remain append-only; the application must keep historical `costAtSale` and journals unchanged and post linked corrections in an open period.
+- D-119: supplier-return WAC events require a purchase-origin FIFO allocation and a matching historical WAC snapshot; allocated discount, landed cost and recoverable-tax reversal are stored separately. The application computes exact D-014 allocation/value arithmetic; SQLite validates the required provenance and valuation references.
+- D-120: positive adjustment events require a reason and either the latest positive-quantity WAC snapshot or, when no valid pool WAC exists, a manual unit cost. They cannot reference supplier-returnable origin allocations; balanced mapped posting remains mandatory.
+- D-121: precision remains per product/unit with scaled integers and no fixed six-decimal cap. Migration `0012` and `0014` reject core quantity/money/WAC values outside the IEEE-754 safe-integer range (`±9,007,199,254,740,991`); the application must still reject excess per-unit precision before scaling.
+- D-122: migration `0013` supports a simple append-only, sequential and holder-contiguous received-cheque transfer/endorsement chain with actor, date, amount and reference; complex multi-intermediary/bank automation is deferred.
+- D-123: seed `0002_generic_chart_templates.sql` supplies generic version-1 chart and event-role templates; tax treatment remains explicitly `not_configured`. Each store must instantiate and activate its own reviewed mapping version.
+- D-124: migration `0013` stores gross/fee/net separately, validates terminal clearing and configured bank destination, and caps cumulative partial/aggregated gross settlement at the card receipt. The application must atomically create the matching clearing outflow, net bank inflow and balanced fee journal.
 - D-125: annual numbering scope = store + document type + Jalali year; migration `0011` requires the year-scoped sequence, records immutable FK-backed allocations, and blocks finalization without a matching allocation. The application must reserve/increment and allocate inside one `BEGIN IMMEDIATE` transaction; finalized/void numbers are never reused.
-- D-126: oldest-due-first allocation, deterministic tie-breaks and manual override; never mix customer and supplier obligations.
+- D-126: migration `0012` defaults to oldest due date, then obligation creation timestamp and UUID; manual override is allowed only while payment is draft. Person, debtor/creditor direction and payment-total caps are enforced.
 
 Until each dependent path has executable transaction rules and passing tests, finalization must remain fail-closed.
 
@@ -89,4 +89,4 @@ The application agent must:
 
 ## Important limits of the current SQL layer
 
-SQLite can enforce local constraints, foreign keys, immutable-ledger triggers, basic non-negative stock, and balanced journal posting. It cannot by itself replace domain validation for Persian leap years, exact rational unit conversion, all aggregate return/payment rules under every concurrency pattern, accounting mapping completeness, WAC calculations/replay, or the D-014 rounding boundary. Those remain application transaction-service responsibilities and must be tested against this schema.
+SQLite now also enforces annual Jalali number allocations, oldest-due allocation policy, safe-integer bounds, deterministic WAC event ordering, approved replay prerequisites, supplier-return valuation references, positive-adjustment valuation inputs, card settlement limits and cheque holder continuity. It still cannot replace application validation for Persian leap years, exact rational unit conversion, WAC arithmetic/replay execution, exact D-014 rounding/allocation, store-specific chart bootstrap/completeness, or atomic multi-ledger posting. Those remain application transaction-service responsibilities and must be tested against this schema.
