@@ -32,9 +32,11 @@
 - هیچ migration روی دیتابیس کاربر/تولید اجرا نمی‌شود؛ فقط دیتابیس in-memory و CI.
 - هیچ migration یا seed نباید فرض مالیاتی، کدینگ حسابداری یا سیاست باز محصولی را به‌جای مالک تعیین کند.
 
-## وضعیت تصمیم‌های باز
+## وضعیت تصمیم‌ها و کارهای وابسته
 
-OPEN-01 تا OPEN-09 در `database/README.md` ثبت شده‌اند. جدول‌ها و فیلدهای قابل‌تصمیم ساخته می‌شوند، اما رفتارهای وابسته (WAC replay، supplier return valuation، positive adjustment posting، cheque endorsement، account mappings، card settlement UX و numbering reset) تا تصویب تصمیم مربوطه فعال نمی‌شوند. OPEN-10 طبق قاعده oldest-first با امکان انتخاب دستی مدل شده است.
+مالک در 2026-11-04 همه ده دروازه OPEN-01 تا OPEN-10 را با تصمیم‌های D-117 تا D-126 تأیید کرد. متن مرجع در `docs/decisions/decisions.md` و خلاصه handoff در `database/README.md` است.
+
+تأیید سیاست معادل تکمیل پیاده‌سازی نیست. کارهای باقی‌مانده: WAC ordering/replay و correction tests، supplier-return WAC valuation و allocation tests، positive-adjustment posting، cheque transfer lifecycle، generic chart/mapping seeds، manual card settlement، annual Jalali numbering scope، oldest-due allocation tests و numeric-range validation. تا تکمیل هر مسیر و تست آن، نهایی‌سازی وابسته باید fail-closed بماند.
 
 ## معیار تحویل به z.ai
 
