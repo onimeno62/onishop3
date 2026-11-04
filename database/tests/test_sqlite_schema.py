@@ -969,35 +969,35 @@ class DatabaseSchemaTests(unittest.TestCase):
         )
         self.db.execute(
             """INSERT INTO cheque_transfer_events
-               (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+               (id,store_id,cheque_id,business_event_id,transfer_sequence,transfer_type,from_holder_person_id,to_holder_person_id,
                 transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
-               VALUES ('transfer-a',?,'transfer-cheque','cheque-transfer-one',1,'cheque-holder-a','cheque-holder-b',
+               VALUES ('transfer-a',?,'transfer-cheque','cheque-transfer-one',1,'endorsement','cheque-holder-a','cheque-holder-b',
                        1405,8,13,500,'actor-a','ENDORSE-1',2)""",
             (self.store,),
         )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
                 """INSERT INTO cheque_transfer_events
-                   (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+                   (id,store_id,cheque_id,business_event_id,transfer_sequence,transfer_type,from_holder_person_id,to_holder_person_id,
                     transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
-                   VALUES ('transfer-wrong',?,'transfer-cheque','cheque-transfer-two',2,'cheque-holder-a','cheque-holder-c',
+                   VALUES ('transfer-wrong',?,'transfer-cheque','cheque-transfer-two',2,'endorsement','cheque-holder-a','cheque-holder-c',
                            1405,8,14,500,'actor-a','ENDORSE-2',3)""",
                 (self.store,),
             )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
                 """INSERT INTO cheque_transfer_events
-                   (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+                   (id,store_id,cheque_id,business_event_id,transfer_sequence,transfer_type,from_holder_person_id,to_holder_person_id,
                     transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
-                   VALUES ('transfer-over',?,'transfer-cheque','cheque-transfer-two',2,'cheque-holder-b','cheque-holder-c',
+                   VALUES ('transfer-over',?,'transfer-cheque','cheque-transfer-two',2,'endorsement','cheque-holder-b','cheque-holder-c',
                            1405,8,14,501,'actor-a','ENDORSE-3',3)""",
                 (self.store,),
             )
         self.db.execute(
             """INSERT INTO cheque_transfer_events
-               (id,store_id,cheque_id,business_event_id,transfer_sequence,from_holder_person_id,to_holder_person_id,
+               (id,store_id,cheque_id,business_event_id,transfer_sequence,transfer_type,from_holder_person_id,to_holder_person_id,
                 transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
-               VALUES ('transfer-b',?,'transfer-cheque','cheque-transfer-two',2,'cheque-holder-b','cheque-holder-c',
+               VALUES ('transfer-b',?,'transfer-cheque','cheque-transfer-two',2,'endorsement','cheque-holder-b','cheque-holder-c',
                        1405,8,14,500,'actor-a','ENDORSE-2',3)""",
             (self.store,),
         )
