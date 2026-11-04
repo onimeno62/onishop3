@@ -70,7 +70,7 @@ The owner approved D-117 through D-126 on 2026-11-04. See `docs/decisions/decisi
 - D-122: simple traceable cheque transfer/endorsement is Stage 1; complex multi-intermediary/bank automation is deferred.
 - D-123: seed a generic, versioned Stage 1 chart/mappings; do not invent tax rates or tax behavior.
 - D-124: manual card settlement via clearing account, with gross/net/fee and partial/aggregated settlement tracking.
-- D-125: annual numbering scope = store + document type + Jalali year; finalized/void numbers are never reused.
+- D-125: annual numbering scope = store + document type + Jalali year; migration `0011` requires the year-scoped sequence, records immutable FK-backed allocations, and blocks finalization without a matching allocation. The application must reserve/increment and allocate inside one `BEGIN IMMEDIATE` transaction; finalized/void numbers are never reused.
 - D-126: oldest-due-first allocation, deterministic tie-breaks and manual override; never mix customer and supplier obligations.
 
 Until each dependent path has executable transaction rules and passing tests, finalization must remain fail-closed.
