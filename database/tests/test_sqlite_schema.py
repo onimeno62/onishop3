@@ -225,6 +225,106 @@ class DatabaseSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE journal_lines SET debit_rial=99 WHERE id='jl-1'")
 
+
+    def test_draft_document_cannot_create_stock_movement(self) -> None:
+        self.db.execute(
+            """INSERT INTO documents
+               (id, store_id, document_type, status, document_jy, document_jm, document_jd, created_at_utc_us, updated_at_utc_us)
+               VALUES ('doc-draft-stock', ?, 'sale', 'draft', 1405, 8, 13, 1, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, document_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('event-draft-stock', ?, 'doc-draft-stock', 'document_finalized', 'draft-stock-key', 'hash', 1405, 8, 13, 2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_movements
+                   (id, store_id, business_event_id, product_id, warehouse_id, movement_type, quantity_delta, effective_jy, effective_jm, effective_jd, created_at_utc_us)
+                   VALUES ('draft-stock', ?, 'event-draft-stock', ?, ?, 'sale_out', -1, 1405, 8, 13, 3)""",
+                (self.store, self.product, self.warehouse),
+            )
+
+    def test_schema_has_no_unenforceable_polymorphic_reference_columns(self) -> None:
+        tables = self.db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        forbidden = {"source_type", "source_id", "entity_type", "entity_id"}
+        found = set()
+        for row in tables:
+            columns = self.db.execute(f"PRAGMA table_info('{row['name']}')").fetchall()
+            found.update(column["name"] for column in columns if column["name"] in forbidden)
+        self.assertEqual(found, set())
+
+    def test_wac_events_are_exact_append_only_and_nonnegative(self) -> None:
+        self.db.execute(
+            """INSERT INTO stock_cost_pools(id, store_id, pool_key, created_at_utc_us)
+               VALUES ('pool-a', ?, 'store-wide', 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('event-cost-a', ?, 'system_adjustment', 'cost-a', 'hash-a', 1405, 8, 13, 2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id, store_id, cost_pool_id, product_id, business_event_id, event_type, quantity_delta, value_delta_rial, effective_jy, effective_jm, effective_jd, stable_posting_sequence, algorithm_version, created_at_utc_us)
+               VALUES ('cost-a', ?, 'pool-a', ?, 'event-cost-a', 'opening_value', 2, 100, 1405, 8, 13, 1, 'wac-schema-v1', 3)""",
+            (self.store, self.product),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE stock_cost_events SET value_delta_rial=99 WHERE id='cost-a'")
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('event-cost-b', ?, 'system_adjustment', 'cost-b', 'hash-b', 1405, 8, 13, 4)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id, store_id, cost_pool_id, product_id, business_event_id, event_type, quantity_delta, value_delta_rial, effective_jy, effective_jm, effective_jd, stable_posting_sequence, algorithm_version, created_at_utc_us)
+                   VALUES ('cost-b', ?, 'pool-a', ?, 'event-cost-b', 'negative_adjustment', -3, -150, 1405, 8, 13, 2, 'wac-schema-v1', 5)""",
+                (self.store, self.product),
+            )
+
+    def test_cash_customer_cannot_have_person_ledger(self) -> None:
+        self.db.execute(
+            """INSERT INTO persons(id, store_id, person_kind, display_name, created_at_utc_us, updated_at_utc_us)
+               VALUES ('cash-person', ?, 'cash_customer', 'مشتری نقدی', 1, 1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id, store_id, event_type, idempotency_key, payload_hash, effective_jy, effective_jm, effective_jd, recorded_at_utc_us)
+               VALUES ('event-person', ?, 'system_adjustment', 'person-key', 'person-hash', 1405, 8, 13, 2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO person_ledger_entries
+                   (id, store_id, person_id, business_event_id, debit_rial, credit_rial, effective_jy, effective_jm, effective_jd, created_at_utc_us)
+                   VALUES ('cash-person-ledger', ?, 'cash-person', 'event-person', 100, 0, 1405, 8, 13, 3)""",
+                (self.store,),
+            )
+
+    def test_financial_periods_cannot_overlap(self) -> None:
+        self.db.execute(
+            """INSERT INTO financial_periods
+               (id, store_id, name, start_jy, start_jm, start_jd, end_jy, end_jm, end_jd, status, created_at_utc_us)
+               VALUES ('period-one', ?, 'فروردین', 1405, 1, 1, 1405, 1, 31, 'open', 1)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO financial_periods
+                   (id, store_id, name, start_jy, start_jm, start_jd, end_jy, end_jm, end_jd, status, created_at_utc_us)
+                   VALUES ('period-two', ?, 'بازه متداخل', 1405, 1, 20, 1405, 2, 10, 'open', 2)""",
+                (self.store,),
+            )
+
     def _insert_finalized_document(self, document_id: str, event_id: str, number: str) -> None:
         self.db.execute(
             """INSERT INTO documents
