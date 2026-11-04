@@ -10,6 +10,9 @@ Approved by the owner (design section 6). Build only the current stage. Section 
 - Basic reports: sales, stock, debtors (section 18)
 - Receipt printing and barcode scanning (section 22)
 - Manual backup and app lock (section 21)
+- **Minimum expense-payment capability required by D-097:** record a simple, finalized cash expense paid from the available cashbox and atomically reflect the expense and cash outflow. This is not the comprehensive Expenses module.
+
+**Stage boundary:** Stage 1 includes only the minimum expense/cashbox operation required by D-097; the full Expenses module (categories management, unpaid/partial/multi-stage expenses, recurring schedules, advanced filters and analytics) remains Stage 2 under D-048 and design section 16. Do not build the full module in Stage 1.
 
 First-run onboarding and the optional, clearly separated demo-data path are approved by D-062 and D-063 and belong to the first-run experience. The demo path must remain optional; deleting demo data requires explicit confirmation and must not delete real store data. The setup wizard may be skipped and resumed later.
 
@@ -25,6 +28,12 @@ First-run onboarding and the optional, clearly separated demo-data path are appr
 ## Stage 3
 - Real AI in the assistant, live POS connection, Windows, web, multi-user and server.
 - Official invoice registration (tax system) comes after the first release (section 25).
+
+## Implementation gates (must be resolved before the affected Stage 1 work)
+- Define and test the backup-file encryption/password and recovery policy independently of SQLite encryption (D-023, D-109). Stage 1 manual backup must not ship as an unencrypted copy of the live database.
+- Specify SQLite key creation, recovery, rotation and unavailable-key behavior (D-109).
+- Validate Plasco's actual checkout/POS workflow and required peripherals before finalizing the Stage 1 sales-screen sequence (D-042, design section 8).
+- Define the accounting postings and atomic transaction boundary for the minimum D-097 cash expense; do not introduce a parallel expenses workflow.
 
 ## Open questions that only the store or the market can answer (design section 8)
 How the store works today, its POS model, how the product is offered to other stores, and rules for advertising SMS.
