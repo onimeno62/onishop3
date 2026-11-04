@@ -9,14 +9,14 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | بخش | وضعیت | توضیح |
 |---|---|---|
 | Core / catalog / people | **Done** | فروشگاه، انبار، کالا، واحد، بارکد، قیمت و اشخاص |
-| Documents / events | **Done** | ریشه سند و event، خطوط، subtypeها، finalization link، numbering و revision |
+| Documents / events | **In progress** | ریشه سند و event، خطوط، subtypeها، finalization link و revision؛ migration `0011` annual Jalali numbering + immutable allocation را enforce می‌کند؛ اتصال به workflow void و application transaction هنوز نیازمند تکمیل است |
 | Inventory / FIFO provenance | **Done** | stock movements، origin layers، allocation، transfer و سقف برگشت خرید |
 | WAC storage | **Schema ready** | pool، immutable events، snapshots و replay-run metadata؛ الگوریتم وابسته به OPEN-01..04 مسدود است |
 | Payments / obligations | **Done** | split payment، allocations، installments، cheques، settlement و person ledger |
 | Accounting schema | **Schema ready** | chart/mapping version، journal، balancing و period controls؛ seed کدینگ تا OPEN-07 مسدود است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **19 tests passed** | تست‌های واقعی SQLite در GitHub Actions، به‌علاوه foreign_key_check و integrity_check |
+| SQLite verification | **CI pending for migration 0011** | اجرای کامل تست‌های SQLite و integrity check پس از migration جدید لازم است |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -30,7 +30,8 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 7. `0007_master_and_allocation_guards.sql` — immutable mapping versions and allocation integrity
 8. `0008_explicit_link_foreign_keys.sql` — FK-backed finalization, payment, cheque, expense and attachment links
 9. `0009_posted_journal_requirements.sql` — posted-journal requirement for financial finalization
-10. `0010_immutable_link_guards.sql` — immutable lifecycle links, numbering and referenced chart history
+10. `0010_immutable_link_guards.sql` — immutable lifecycle links and referenced chart history
+11. `0011_annual_jalali_numbering.sql` — store + document type + Jalali year sequences and immutable number allocations
 
 ## Verification record
 
@@ -53,7 +54,7 @@ Remaining database-only work:
 - Complete simple cheque transfer/endorsement lifecycle and tests.
 - Review and seed generic versioned chart of accounts and event mappings.
 - Complete manual card-clearing settlement with partial/aggregated allocations and fee reconciliation.
-- Verify annual Jalali numbering scope (store + document type + year) and non-reuse.
+- Complete void-number allocation lifecycle and application transaction integration for annual Jalali numbering (D-125); schema now requires a year-scoped sequence, immutable allocation, and matching allocation at finalization.
 - Verify oldest-due-first payment allocation, deterministic tie-breaks, manual override, and party-direction isolation.
 - Run cross-platform numeric range/precision validation; no fixed six-decimal maximum is approved.
 
