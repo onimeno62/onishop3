@@ -415,6 +415,59 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store,self.product),
         )
 
+    def test_supplier_return_wac_event_fails_closed_without_fifo_origin_and_snapshot(self) -> None:
+        self.db.execute(
+            """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
+               VALUES ('return-pool',?,'store-wide',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('return-cost-event',?,'system_adjustment','return-cost-key','hash',1405,8,13,1,2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+                   VALUES ('return-cost-no-origin',?,'return-pool',?,'return-cost-event','supplier_return',-1,-100,
+                           1405,8,13,1,'wac-v1',3)""",
+                (self.store,self.product),
+            )
+
+    def test_positive_adjustment_with_empty_pool_requires_manual_unit_cost_and_reason(self) -> None:
+        self.db.execute(
+            """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
+               VALUES ('adjustment-pool',?,'store-wide',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('adjustment-cost-event',?,'system_adjustment','adjustment-cost-key','hash',1405,8,13,1,2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+                   VALUES ('adjustment-no-cost',?,'adjustment-pool',?,'adjustment-cost-event','positive_adjustment',2,200,
+                           1405,8,13,1,'wac-v1',3)""",
+                (self.store,self.product),
+            )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,
+                manual_unit_cost_rial,adjustment_reason,created_at_utc_us)
+               VALUES ('adjustment-manual-cost',?,'adjustment-pool',?,'adjustment-cost-event','positive_adjustment',2,200,
+                       1405,8,13,1,'wac-v1',100,'شمارش موجودی',4)""",
+            (self.store,self.product),
+        )
+
     def test_cash_customer_cannot_have_person_ledger(self) -> None:
         self.db.execute(
             """INSERT INTO persons(id, store_id, person_kind, display_name, created_at_utc_us, updated_at_utc_us)
