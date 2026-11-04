@@ -794,6 +794,87 @@ class DatabaseSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE cheque_events SET reason='edited' WHERE id='cheque-collected-history'")
 
+    def test_cross_platform_safe_integer_bounds_reject_unsafe_quantity_and_money(self) -> None:
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('range-event',?,'system_adjustment','range-event-key','hash',1405,8,13,1)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_movements
+                   (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+                   VALUES ('unsafe-quantity',?,'range-event',?,?,'adjustment_in',9007199254740992,1405,8,13,2)""",
+                (self.store,self.product,self.warehouse),
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO payments
+                   (id,store_id,direction,payment_jy,payment_jm,payment_jd,amount_rial,status,idempotency_key,payload_hash,created_at_utc_us)
+                   VALUES ('unsafe-money',?,'in',1405,8,13,9007199254740992,'draft','unsafe-money-key','hash',1)""",
+                (self.store,),
+            )
+
+    def test_payment_allocation_rejects_wrong_direction_and_non_oldest_due_first(self) -> None:
+        self.db.execute(
+            """INSERT INTO persons(id,store_id,display_name,created_at_utc_us,updated_at_utc_us)
+               VALUES ('allocation-person',?,'مشتری',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO financial_accounts
+               (id,store_id,account_code,display_name,account_kind,created_at_utc_us,updated_at_utc_us)
+               VALUES ('allocation-cash',?,'CASH-ALLOC','صندوق','cashbox',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payments
+               (id,store_id,person_id,direction,payment_jy,payment_jm,payment_jd,amount_rial,status,idempotency_key,payload_hash,created_at_utc_us)
+               VALUES ('allocation-payment',?,'allocation-person','in',1405,8,13,300,'draft','allocation-payment-key','hash',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_components
+               (id,store_id,payment_id,line_no,instrument_type,financial_account_id,amount_rial,status,created_at_utc_us)
+               VALUES ('allocation-component',?,'allocation-payment',1,'cash','allocation-cash',300,'pending',2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO obligations
+               (id,store_id,person_id,obligation_kind,direction,original_amount_rial,due_jy,due_jm,due_jd,status,created_at_utc_us)
+               VALUES ('oldest-obligation',?,'allocation-person','receivable','person_owes_store',100,1405,7,1,'open',10),
+                      ('newer-obligation',?,'allocation-person','receivable','person_owes_store',100,1405,8,1,'open',11),
+                      ('wrong-direction-obligation',?,'allocation-person','payable','store_owes_person',100,1405,6,1,'open',9)""",
+            (self.store,self.store,self.store),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO payment_allocations
+                   (id,store_id,payment_component_id,obligation_id,amount_rial,allocation_order,created_at_utc_us)
+                   VALUES ('wrong-direction-allocation',?,'allocation-component','wrong-direction-obligation',50,1,3)""",
+                (self.store,),
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO payment_allocations
+                   (id,store_id,payment_component_id,obligation_id,amount_rial,allocation_order,created_at_utc_us)
+                   VALUES ('newer-first-allocation',?,'allocation-component','newer-obligation',50,1,3)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO payment_allocations
+               (id,store_id,payment_component_id,obligation_id,amount_rial,allocation_order,created_at_utc_us)
+               VALUES ('oldest-first-allocation',?,'allocation-component','oldest-obligation',100,1,4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_allocations
+               (id,store_id,payment_component_id,obligation_id,amount_rial,allocation_order,created_at_utc_us)
+               VALUES ('newer-second-allocation',?,'allocation-component','newer-obligation',100,2,5)""",
+            (self.store,),
+        )
+
     def test_annual_jalali_numbering_requires_year_scope_and_never_resets(self) -> None:
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
