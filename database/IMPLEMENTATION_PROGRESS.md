@@ -9,14 +9,14 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | بخش | وضعیت | توضیح |
 |---|---|---|
 | Core / catalog / people | **Done** | فروشگاه، انبار، کالا، واحد، بارکد، قیمت و اشخاص |
-| Documents / events | **In progress** | ریشه سند و event، خطوط، subtypeها، finalization link و revision؛ migration `0011` annual Jalali numbering + immutable allocation را enforce می‌کند؛ اتصال به workflow void و application transaction هنوز نیازمند تکمیل است |
+| Documents / events | **In progress** | ریشه سند و event، خطوط، subtypeها، finalization link و revision؛ migration `0011` شماره‌گذاری سالانه شمسی و تخصیص immutable را enforce می‌کند؛ void-number workflow و transaction integration در برنامه کاربردی باقی است |
 | Inventory / FIFO provenance | **Done** | stock movements، origin layers، allocation، transfer و سقف برگشت خرید |
-| WAC storage | **Schema ready** | pool، immutable events، snapshots و replay-run metadata؛ الگوریتم وابسته به OPEN-01..04 مسدود است |
-| Payments / obligations | **Done** | split payment، allocations، installments، cheques، settlement و person ledger |
-| Accounting schema | **Schema ready** | chart/mapping version، journal، balancing و period controls؛ seed کدینگ تا OPEN-07 مسدود است |
+| WAC storage | **In progress** | migration `0014` ترتیب قطعی رویدادها، sequence immutable، preview/approval برای خرید backdated، مرجع snapshot و FIFO برای مرجوعی، و ورودی‌های تعدیل مثبت را enforce می‌کند؛ محاسبه واقعی WAC و replay execution متعلق به application transaction است |
+| Payments / obligations | **In progress** | split payment، installments، cheque lifecycle، card settlement gross/fee/net و migration `0012` oldest-due/direction/party/payment-total guards؛ atomic posting integration هنوز لازم است |
+| Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **21 tests passed** | GitHub Actions run #82 موفق؛ 21 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
+| SQLite verification | **30 tests passed** | GitHub Actions run #109 موفق؛ 30 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -32,12 +32,15 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 9. `0009_posted_journal_requirements.sql` — posted-journal requirement for financial finalization
 10. `0010_immutable_link_guards.sql` — immutable lifecycle links and referenced chart history
 11. `0011_annual_jalali_numbering.sql` — store + document type + Jalali year sequences and immutable number allocations
+12. `0012_safe_integer_and_payment_allocation.sql` — safe-integer range guards and D-126 oldest-due allocation
+13. `0013_chart_settlement_cheque_transfers.sql` — generic chart templates, card gross/fee/net and cheque transfer chain
+14. `0014_wac_order_replay_and_valuation_guards.sql` — stable WAC ordering, backdated replay approval and return/adjustment valuation prerequisites
 
 ## Verification record
 
-- GitHub Actions run: [SQLite database verification #82](https://github.com/onimeno62/onishop3/actions/runs/41899462082)
+- GitHub Actions run: [SQLite database verification #109](https://github.com/onimeno62/onishop3/actions/runs/41901600257)
 - Python: 3.12
-- SQLite-backed tests: **21 passed, 0 failed**
+- SQLite-backed tests: **30 passed, 0 failed**
 - `PRAGMA foreign_key_check`: no rows
 - `PRAGMA integrity_check`: `ok`
 - schema scan: no REAL/FLOAT/DOUBLE declarations in migrations
@@ -47,16 +50,16 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 
 The owner approved all former OPEN-01..OPEN-10 policy gates on 2026-11-04; they are recorded as D-117..D-126 in `docs/decisions/decisions.md`. Approval is not implementation completion.
 
-Remaining database-only work:
-- Implement/test deterministic WAC ordering and backdated correction without rewriting posted history.
-- Implement/test supplier-return WAC value, original discount/landed-cost allocation, and separate recoverable-tax reversal.
-- Implement positive adjustment valuation and mapped offset posting.
-- Complete simple cheque transfer/endorsement lifecycle and tests.
-- Review and seed generic versioned chart of accounts and event mappings.
-- Complete manual card-clearing settlement with partial/aggregated allocations and fee reconciliation.
-- Complete void-number allocation lifecycle and application transaction integration for annual Jalali numbering (D-125); schema now requires a year-scoped sequence, immutable allocation, and matching allocation at finalization.
-- Verify oldest-due-first payment allocation, deterministic tie-breaks, manual override, and party-direction isolation.
-- Run cross-platform numeric range/precision validation; no fixed six-decimal maximum is approved.
+Remaining database/application handoff work:
+- Implement the WAC arithmetic and replay executor; SQL now fixes the ordering and requires approved/checksummed preview before backdated purchase cost events.
+- Complete a positive-path supplier-return integration test with real purchase-origin FIFO allocation and historical WAC snapshot; SQL rejects missing provenance/snapshot and keeps recoverable tax separate.
+- Connect positive-adjustment events to the active mapped journal; SQL requires current WAC snapshot or manual unit cost plus reason when pool WAC is unavailable.
+- Instantiate and review the global chart/mapping template per store, then activate a complete mapping version before financial finalization.
+- Complete atomic card settlement posting: paired gross clearing outflow, net bank inflow and balanced fee journal in one transaction.
+- Integrate cheque transfer chain with subsequent collection/bounce lifecycle events in the application transaction.
+- Complete void-number workflow and atomic application reservation/finalization for D-125.
+- Enforce per-product/unit excess fractional precision and exact conversion in the application before scaled-integer persistence; SQL rejects unsafe integer ranges.
+- Run full app-level cross-platform integration tests; this database-only branch does not implement Flutter/Dart.
 
 Until each dependent path has executable rules and passing tests, it must remain fail-closed.
 
