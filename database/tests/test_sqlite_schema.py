@@ -54,6 +54,10 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.warehouse, self.store, "انبار اصلی"),
         )
         self.db.execute(
+            """INSERT INTO warehouses(id, store_id, name, is_default, created_at_utc_us, updated_at_utc_us) VALUES ('warehouse-b', ?, 'انبار دوم', 1, 1, 1)""",
+            (self.other_store,),
+        )
+        self.db.execute(
             """INSERT INTO products
                (id, store_id, name, base_unit_id, quantity_precision, created_at_utc_us, updated_at_utc_us)
                VALUES (?, ?, ?, 'unit-piece', 0, 1, 1)""",
@@ -74,7 +78,7 @@ class DatabaseSchemaTests(unittest.TestCase):
                 """INSERT INTO product_warehouse_settings
                    (id, store_id, product_id, warehouse_id, created_at_utc_us, updated_at_utc_us)
                    VALUES ('bad-link', ?, ?, ?, 1, 1)""",
-                (self.store, self.product, "warehouse-from-other-store"),
+                (self.store, self.product, "warehouse-b"),
             )
 
     def test_money_columns_reject_fractional_values(self) -> None:
@@ -133,6 +137,12 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store, self.product, self.warehouse),
         )
         self.db.execute(
+            """INSERT INTO stock_movements
+               (id, store_id, business_event_id, product_id, warehouse_id, movement_type, quantity_delta, effective_jy, effective_jm, effective_jd, created_at_utc_us)
+               VALUES ('supplier-return-out', ?, 'event-purchase', ?, ?, 'supplier_return_out', -1, 1405, 8, 13, 3)""",
+            (self.store, self.product, self.warehouse),
+        )
+        self.db.execute(
             """INSERT INTO inventory_origin_layers
                (id, store_id, product_id, warehouse_id, purchase_document_line_id, origin_kind, received_quantity, created_at_utc_us)
                VALUES ('layer-a', ?, ?, ?, NULL, 'opening', 5, 2)""",
@@ -143,7 +153,7 @@ class DatabaseSchemaTests(unittest.TestCase):
             self.db.execute(
                 """INSERT INTO inventory_origin_allocations
                    (id, store_id, origin_layer_id, stock_movement_id, allocation_type, quantity, created_at_utc_us)
-                   VALUES ('supplier-return', ?, 'layer-a', 'receipt', 'supplier_return', 1, 3)""",
+                   VALUES ('supplier-return', ?, 'layer-a', 'supplier-return-out', 'supplier_return', 1, 4)""",
                 (self.store,),
             )
 
@@ -195,7 +205,7 @@ class DatabaseSchemaTests(unittest.TestCase):
         self.db.execute(
             """INSERT INTO documents
                (id, store_id, document_type, status, document_jy, document_jm, document_jd, final_number, created_at_utc_us, updated_at_utc_us)
-               VALUES (?, ?, 'system', 'draft', 1405, 8, 13, NULL, 1, 1)""",
+               VALUES (?, ?, 'other', 'draft', 1405, 8, 13, NULL, 1, 1)""",
             (document_id, self.store),
         )
         self.db.execute(
