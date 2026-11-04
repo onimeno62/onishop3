@@ -200,6 +200,13 @@ class DatabaseSchemaTests(unittest.TestCase):
         )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE journal_entries SET status='posted' WHERE id='journal-a'")
+        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-version'")
+        self.db.execute("UPDATE journal_lines SET credit_rial=100 WHERE id='jl-2'")
+        self.db.execute("UPDATE journal_entries SET status='posted', posted_at_utc_us=3 WHERE id='journal-a'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE journal_entries SET status='reversed' WHERE id='journal-a'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE journal_lines SET debit_rial=99 WHERE id='jl-1'")
 
     def _insert_finalized_document(self, document_id: str, event_id: str, number: str) -> None:
         self.db.execute(
