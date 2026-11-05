@@ -1642,6 +1642,40 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store,),
         )
 
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO cheque_transfer_events
+                   (id,store_id,cheque_id,business_event_id,transfer_sequence,transfer_type,from_holder_person_id,to_holder_person_id,
+                    transfer_jy,transfer_jm,transfer_jd,amount_rial,actor_id,reference,created_at_utc_us)
+                   VALUES ('transfer-wrong-event-date',?,'transfer-cheque','cheque-transfer-two',3,'endorsement',
+                           'cheque-holder-c','cheque-holder-a',1405,8,15,500,'actor-a','ENDORSE-4',4)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us,actor_id)
+               VALUES ('cheque-collection-event',?,'cheque_status_changed','cheque-collection-key',
+                       'hash',1405,8,15,5,'actor-a')""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO cheque_events
+                   (id,store_id,cheque_id,business_event_id,event_type,event_jy,event_jm,event_jd,created_at_utc_us)
+                   VALUES ('cheque-collected-unlinked',?,'transfer-cheque','cheque-collection-event',
+                           'collected',1405,8,15,6)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO cheque_events
+               (id,store_id,cheque_id,business_event_id,event_type,event_jy,event_jm,event_jd,
+                transfer_event_id,created_at_utc_us)
+               VALUES ('cheque-collected-linked',?,'transfer-cheque','cheque-collection-event',
+                       'collected',1405,8,15,'transfer-b',7)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE cheques SET status='collected' WHERE id='transfer-cheque'")
+
     def test_annual_jalali_numbering_requires_year_scope_and_never_resets(self) -> None:
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
