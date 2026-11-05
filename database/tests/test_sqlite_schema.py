@@ -1098,6 +1098,85 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store,),
         )
 
+    def test_payment_allocations_and_confirmed_components_are_immutable(self) -> None:
+        self.db.execute(
+            """INSERT INTO persons(id,store_id,display_name,created_at_utc_us,updated_at_utc_us)
+               VALUES ('immutable-payment-person',?,'مشتری',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO financial_accounts
+               (id,store_id,account_code,display_name,account_kind,created_at_utc_us,updated_at_utc_us)
+               VALUES ('immutable-payment-cash',?,'CASH-IMM','صندوق','cashbox',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO cashboxes(id,store_id,financial_account_id,name,is_default,created_at_utc_us)
+               VALUES ('immutable-payment-cashbox',?,'immutable-payment-cash','صندوق',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payments
+               (id,store_id,person_id,direction,payment_jy,payment_jm,payment_jd,amount_rial,status,
+                idempotency_key,payload_hash,created_at_utc_us)
+               VALUES ('immutable-payment',?,'immutable-payment-person','in',1405,8,13,300,'draft',
+                       'immutable-payment-key','hash',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_components
+               (id,store_id,payment_id,line_no,instrument_type,financial_account_id,amount_rial,status,created_at_utc_us)
+               VALUES ('immutable-component',?,'immutable-payment',1,'cash','immutable-payment-cash',300,'pending',2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO obligations
+               (id,store_id,person_id,obligation_kind,direction,original_amount_rial,due_jy,due_jm,due_jd,status,created_at_utc_us)
+               VALUES ('immutable-obligation',?,'immutable-payment-person','receivable','person_owes_store',
+                       300,1405,8,1,'open',3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO payment_allocations
+               (id,store_id,payment_component_id,obligation_id,amount_rial,allocation_order,created_at_utc_us)
+               VALUES ('immutable-allocation',?,'immutable-component','immutable-obligation',100,1,4)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                "UPDATE payment_allocations SET amount_rial=90 WHERE id='immutable-allocation'"
+            )
+        # Draft allocations can be deliberately replaced, but not edited in place.
+        self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation'")
+        self.db.execute(
+            """INSERT INTO payment_allocations
+               (id,store_id,payment_component_id,obligation_id,amount_rial,allocation_order,created_at_utc_us)
+               VALUES ('immutable-allocation-final',?,'immutable-component','immutable-obligation',100,1,5)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('immutable-payment-confirmed-event',?,'payment_confirmed',
+                       'immutable-payment-confirmed-key','hash',1405,8,13,6)""",
+            (self.store,),
+        )
+        self.db.execute(
+            "UPDATE payment_components SET status='confirmed' WHERE id='immutable-component'"
+        )
+        self.db.execute(
+            """UPDATE payments SET status='confirmed',confirmed_event_id='immutable-payment-confirmed-event'
+               WHERE id='immutable-payment'"""
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation-final'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                "UPDATE payment_components SET instrument_reference='tampered' WHERE id='immutable-component'"
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM payment_components WHERE id='immutable-component'")
+
     def test_generic_chart_templates_are_seeded_without_assumed_tax_behavior(self) -> None:
         accounts = self.db.execute(
             "SELECT account_code,account_type,normal_balance FROM chart_account_templates"
