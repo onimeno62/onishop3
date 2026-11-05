@@ -236,7 +236,7 @@ class DatabaseSchemaTests(unittest.TestCase):
         )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE journal_entries SET status='posted' WHERE id='journal-a'")
-        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-version'")
+        self.db.execute("UPDATE account_mapping_versions SET status='active',approved_at_utc_us=2 WHERE id='mapping-version'")
         self.db.execute("UPDATE journal_lines SET credit_rial=100 WHERE id='jl-2'")
         self.db.execute("UPDATE journal_entries SET status='posted', posted_at_utc_us=3 WHERE id='journal-a'")
         with self.assertRaises(sqlite3.IntegrityError):
@@ -295,9 +295,8 @@ class DatabaseSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v1'")
         self.db.execute(
-            "UPDATE account_mapping_versions SET approved_at_utc_us=2 WHERE id='mapping-effective-v1'"
+            "UPDATE account_mapping_versions SET status='active',approved_at_utc_us=2 WHERE id='mapping-effective-v1'"
         )
-        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v1'")
         self.db.execute(
             """INSERT INTO journal_entries
                (id,store_id,business_event_id,financial_period_id,mapping_version_id,status,created_at_utc_us)
@@ -343,15 +342,12 @@ class DatabaseSchemaTests(unittest.TestCase):
                        'adjustment_credit','mapping-effective-credit','credit',3)""",
             (self.store,),
         )
-        self.db.execute(
-            "UPDATE account_mapping_versions SET approved_at_utc_us=4 WHERE id='mapping-effective-v2'"
-        )
         with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v2'")
+            self.db.execute("UPDATE account_mapping_versions SET status='active',approved_at_utc_us=4 WHERE id='mapping-effective-v2'")
         self.db.execute(
             "UPDATE account_mapping_versions SET status='retired' WHERE id='mapping-effective-v1'"
         )
-        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v2'")
+        self.db.execute("UPDATE account_mapping_versions SET status='active',approved_at_utc_us=4 WHERE id='mapping-effective-v2'")
         self.db.execute(
             "UPDATE journal_entries SET mapping_version_id='mapping-effective-v2' WHERE id='mapping-effective-journal'"
         )
@@ -1119,7 +1115,7 @@ class DatabaseSchemaTests(unittest.TestCase):
                       ('payment-map-ar', ?, 'payment-mapping-version', 'payment_confirmed', 'receivable', 'payment-receivable-account', 'credit', 1)""",
             (self.store, self.store),
         )
-        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='payment-mapping-version'")
+        self.db.execute("UPDATE account_mapping_versions SET status='active',approved_at_utc_us=2 WHERE id='payment-mapping-version'")
         self.db.execute(
             """INSERT INTO journal_entries
                (id, store_id, business_event_id, financial_period_id, mapping_version_id, status, created_at_utc_us)
@@ -1244,7 +1240,7 @@ class DatabaseSchemaTests(unittest.TestCase):
                       ('purchase-map-payable',?,'purchase-mapping','document_finalized','payable','payable-ledger','credit',1)""",
             (self.store,self.store),
         )
-        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='purchase-mapping'")
+        self.db.execute("UPDATE account_mapping_versions SET status='active',approved_at_utc_us=2 WHERE id='purchase-mapping'")
         self.db.execute(
             """INSERT INTO journal_entries
                (id,store_id,business_event_id,financial_period_id,mapping_version_id,status,created_at_utc_us)
