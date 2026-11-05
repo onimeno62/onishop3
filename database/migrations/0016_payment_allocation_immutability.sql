@@ -9,7 +9,7 @@ BEFORE UPDATE OF payment_id,line_no,instrument_type,financial_account_id,card_te
                  amount_rial,instrument_reference ON payment_components
 WHEN EXISTS (
   SELECT 1 FROM payments p
-  WHERE p.store_id=OLD.store_id AND p.id=OLD.payment_id AND p.status='confirmed'
+  WHERE p.store_id=OLD.store_id AND p.id=OLD.payment_id AND p.status<>'draft'
 )
 BEGIN
   SELECT RAISE(ABORT,'confirmed payment component details are immutable');
@@ -19,7 +19,7 @@ CREATE TRIGGER trg_payment_component_delete_after_confirmation
 BEFORE DELETE ON payment_components
 WHEN EXISTS (
   SELECT 1 FROM payments p
-  WHERE p.store_id=OLD.store_id AND p.id=OLD.payment_id AND p.status='confirmed'
+  WHERE p.store_id=OLD.store_id AND p.id=OLD.payment_id AND p.status<>'draft'
 )
 BEGIN
   SELECT RAISE(ABORT,'confirmed payment components cannot be deleted');
