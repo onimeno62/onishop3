@@ -698,6 +698,26 @@ class DatabaseSchemaTests(unittest.TestCase):
                 (self.store,self.product),
             )
 
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,
+                stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('supplier-return-mismatch-event',?,'system_adjustment','supplier-return-mismatch-key',
+                       'hash',1405,8,13,5,23)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,
+                    valuation_snapshot_id,origin_allocation_id,created_at_utc_us)
+                   VALUES ('supplier-return-cost-wrong-event',?,'supplier-return-pool',?,
+                           'supplier-return-mismatch-event','supplier_return',-1,-100,1405,8,13,5,
+                           'wac-v1','purchase-origin-snapshot','supplier-return-allocation-2',24)""",
+                (self.store,self.product),
+            )
+
     def test_positive_adjustment_with_empty_pool_requires_manual_unit_cost_and_reason(self) -> None:
         self.db.execute(
             """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
