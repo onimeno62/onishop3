@@ -635,32 +635,8 @@ class DatabaseSchemaTests(unittest.TestCase):
             """INSERT INTO business_events
                (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,
                 stable_posting_sequence,recorded_at_utc_us)
-               VALUES ('same-day-later-event',?,'system_adjustment','same-day-later-key',
-                       'hash',1405,8,13,3,15)""",
-            (self.store,),
-        )
-        self.db.execute(
-            """INSERT INTO stock_cost_events
-               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
-                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
-               VALUES ('same-day-later-cost',?,'supplier-return-pool',?,'same-day-later-event',
-                       'controlled_adjustment',0,0,1405,8,13,3,'wac-v1',16)""",
-            (self.store,self.product),
-        )
-        self.db.execute(
-            """INSERT INTO stock_cost_snapshots
-               (id,store_id,cost_pool_id,product_id,through_cost_event_id,quantity_on_hand,
-                inventory_value_rial,average_cost_numerator,average_cost_denominator,algorithm_version,created_at_utc_us)
-               VALUES ('future-same-day-snapshot',?,'supplier-return-pool',?,'same-day-later-cost',
-                       4,400,400,4,'wac-v1',17)""",
-            (self.store,self.product),
-        )
-        self.db.execute(
-            """INSERT INTO business_events
-               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,
-                stable_posting_sequence,recorded_at_utc_us)
                VALUES ('supplier-return-event-2',?,'system_adjustment','supplier-return-key-2',
-                       'hash',1405,8,13,4,18)""",
+                       'hash',1405,8,13,3,15)""",
             (self.store,),
         )
         self.db.execute(
@@ -668,15 +644,47 @@ class DatabaseSchemaTests(unittest.TestCase):
                (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,
                 effective_jy,effective_jm,effective_jd,created_at_utc_us)
                VALUES ('supplier-return-movement-2',?,'supplier-return-event-2',?,
-                       ?,'supplier_return_out',-1,1405,8,13,19)""",
+                       ?,'supplier_return_out',-1,1405,8,13,16)""",
             (self.store,self.product,self.warehouse),
         )
         self.db.execute(
             """INSERT INTO inventory_origin_allocations
                (id,store_id,origin_layer_id,stock_movement_id,allocation_type,quantity,created_at_utc_us)
                VALUES ('supplier-return-allocation-2',?,'purchase-origin-layer',
-                       'supplier-return-movement-2','supplier_return',1,20)""",
+                       'supplier-return-movement-2','supplier_return',1,17)""",
             (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO inventory_origin_allocations
+                   (id,store_id,origin_layer_id,stock_movement_id,allocation_type,quantity,created_at_utc_us)
+                   VALUES ('supplier-return-allocation-overflow',?,'purchase-origin-layer',
+                           'supplier-return-movement-2','supplier_return',1,18)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,
+                stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('same-day-later-event',?,'system_adjustment','same-day-later-key',
+                       'hash',1405,8,13,4,19)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+               VALUES ('same-day-later-cost',?,'supplier-return-pool',?,'same-day-later-event',
+                       'controlled_adjustment',0,0,1405,8,13,4,'wac-v1',20)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_snapshots
+               (id,store_id,cost_pool_id,product_id,through_cost_event_id,quantity_on_hand,
+                inventory_value_rial,average_cost_numerator,average_cost_denominator,algorithm_version,created_at_utc_us)
+               VALUES ('future-same-day-snapshot',?,'supplier-return-pool',?,'same-day-later-cost',
+                       4,400,400,4,'wac-v1',21)""",
+            (self.store,self.product),
         )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
@@ -685,8 +693,8 @@ class DatabaseSchemaTests(unittest.TestCase):
                     effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,
                     valuation_snapshot_id,origin_allocation_id,created_at_utc_us)
                    VALUES ('supplier-return-cost-future',?,'supplier-return-pool',?,'supplier-return-event-2',
-                           'supplier_return',-1,-100,1405,8,13,4,'wac-v1','future-same-day-snapshot',
-                           'supplier-return-allocation-2',21)""",
+                           'supplier_return',-1,-100,1405,8,13,3,'wac-v1','future-same-day-snapshot',
+                           'supplier-return-allocation-2',22)""",
                 (self.store,self.product),
             )
 
