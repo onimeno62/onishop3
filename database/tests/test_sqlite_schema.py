@@ -1146,14 +1146,8 @@ class DatabaseSchemaTests(unittest.TestCase):
             self.db.execute(
                 "UPDATE payment_allocations SET amount_rial=90 WHERE id='immutable-allocation'"
             )
-        # Draft allocations can be deliberately replaced, but not edited in place.
-        self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation'")
-        self.db.execute(
-            """INSERT INTO payment_allocations
-               (id,store_id,payment_component_id,obligation_id,amount_rial,allocation_order,created_at_utc_us)
-               VALUES ('immutable-allocation-final',?,'immutable-component','immutable-obligation',100,1,5)""",
-            (self.store,),
-        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation'")
         self.db.execute(
             """INSERT INTO business_events
                (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
@@ -1169,7 +1163,7 @@ class DatabaseSchemaTests(unittest.TestCase):
                WHERE id='immutable-payment'"""
         )
         with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation-final'")
+            self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation'")
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
                 "UPDATE payment_components SET instrument_reference='tampered' WHERE id='immutable-component'"
