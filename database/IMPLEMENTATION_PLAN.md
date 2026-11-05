@@ -15,7 +15,7 @@
 2. **Document/event roots:** documents، document_lines، typed details، business_events، idempotency، revisions، numbering و financial periods.
 3. **Inventory:** stock movements، FIFO origin layers/allocations/transfers، non-negative stock و derived views.
 4. **WAC:** shared cost pools، immutable cost events، snapshots و recalculation run metadata؛ بدون اختراع الگوریتم OPEN-01..04.
-5. **Payments & obligations:** payments، split components، allocations، installments، cheques، settlement events، custody accounts و person ledger؛ migrations `0012` و `0013` enforce D-126 allocation ordering/direction/party caps, card settlement amounts, and simple cheque transfer chain.
+5. **Payments & obligations:** payments، split components، allocations، installments، cheques، settlement events، custody accounts و person ledger؛ migrations `0012` و `0013` enforce D-126 allocation ordering/direction/party caps, card settlement amounts, cheque transfer chain with audit actor/date validation and explicit latest-transfer links for collection/bounce/return events.
 6. **Accounting:** chart/mapping version schema، journal entries/lines، balance trigger، period controls؛ seed عمومی نسخه ۱ در `database/seeds/0002_generic_chart_templates.sql` آمده؛ bootstrap فروشگاه و فعال‌سازی mapping کامل باید در تراکنش برنامه انجام شود.
 7. **History and attachments:** audit، revisions، attachments و link tables با FK واقعی.
 8. **Seed & bootstrap contract:** global reference units/modules؛ store-specific bootstrap در تراکنش برنامه، توسط ایجنت z.ai.
@@ -36,7 +36,7 @@
 
 مالک در 2026-11-04 همه ده دروازه OPEN-01 تا OPEN-10 را با تصمیم‌های D-117 تا D-126 تأیید کرد. متن مرجع در `docs/decisions/decisions.md` و خلاصه handoff در `database/README.md` است.
 
-تأیید سیاست معادل تکمیل پیاده‌سازی نیست. کارهای باقی‌مانده: WAC ordering/replay و correction tests، supplier-return WAC valuation و allocation tests، positive-adjustment posting، cheque transfer lifecycle، generic chart/mapping seeds، manual card settlement، annual Jalali numbering scope، oldest-due allocation tests و numeric-range validation. تا تکمیل هر مسیر و تست آن، نهایی‌سازی وابسته باید fail-closed بماند.
+تأیید سیاست معادل تکمیل پیاده‌سازی نیست. کارهای باقی‌مانده: WAC ordering/replay و correction tests، supplier-return WAC valuation و allocation tests، positive-adjustment posting، cheque transfer-to-collection/bounce lifecycle links، generic chart/mapping seeds، manual card settlement، annual Jalali numbering scope، oldest-due allocation tests و numeric-range validation. تا تکمیل هر مسیر و تست آن، نهایی‌سازی وابسته باید fail-closed بماند.
 
 ## معیار تحویل به z.ai
 
