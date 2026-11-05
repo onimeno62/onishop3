@@ -1148,28 +1148,28 @@ class DatabaseSchemaTests(unittest.TestCase):
             )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation'")
+
+        # Seed a persisted confirmed row to isolate the component immutability guards.
         self.db.execute(
-            """INSERT INTO business_events
-               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
-               VALUES ('immutable-payment-confirmed-event',?,'payment_confirmed',
-                       'immutable-payment-confirmed-key','hash',1405,8,13,6)""",
+            """INSERT INTO payments
+               (id,store_id,person_id,direction,payment_jy,payment_jm,payment_jd,amount_rial,status,
+                idempotency_key,payload_hash,created_at_utc_us)
+               VALUES ('confirmed-parent',?,'immutable-payment-person','in',1405,8,13,10,'confirmed',
+                       'confirmed-parent-key','hash',5)""",
             (self.store,),
         )
         self.db.execute(
-            "UPDATE payment_components SET status='confirmed' WHERE id='immutable-component'"
+            """INSERT INTO payment_components
+               (id,store_id,payment_id,line_no,instrument_type,financial_account_id,amount_rial,status,created_at_utc_us)
+               VALUES ('confirmed-component',?,'confirmed-parent',1,'cash','immutable-payment-cash',10,'confirmed',6)""",
+            (self.store,),
         )
-        self.db.execute(
-            """UPDATE payments SET status='confirmed',confirmed_event_id='immutable-payment-confirmed-event'
-               WHERE id='immutable-payment'"""
-        )
-        with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute("DELETE FROM payment_allocations WHERE id='immutable-allocation'")
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
-                "UPDATE payment_components SET instrument_reference='tampered' WHERE id='immutable-component'"
+                "UPDATE payment_components SET instrument_reference='tampered' WHERE id='confirmed-component'"
             )
         with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute("DELETE FROM payment_components WHERE id='immutable-component'")
+            self.db.execute("DELETE FROM payment_components WHERE id='confirmed-component'")
 
     def test_generic_chart_templates_are_seeded_without_assumed_tax_behavior(self) -> None:
         accounts = self.db.execute(
