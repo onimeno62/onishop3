@@ -442,6 +442,191 @@ class DatabaseSchemaTests(unittest.TestCase):
                 (self.store,self.product),
             )
 
+    def test_supplier_return_accepts_matching_purchase_origin_and_rejects_future_same_day_snapshot(self) -> None:
+        unit_id = self.db.execute("SELECT id FROM units ORDER BY id LIMIT 1").fetchone()["id"]
+        self.db.execute(
+            """INSERT INTO numbering_sequences
+               (id,store_id,document_type,scope_key,next_number,updated_at_utc_us,jalali_year)
+               VALUES ('purchase-seq',?,'purchase','jalali:1405',2,1,1405)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO documents
+               (id,store_id,document_type,status,document_jy,document_jm,document_jd,
+                final_number,warehouse_id,created_at_utc_us,updated_at_utc_us)
+               VALUES ('purchase-origin-doc',?,'purchase','draft',1405,8,13,NULL,?,1,1)""",
+            (self.store,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO document_number_allocations
+               (id,store_id,document_id,numbering_sequence_id,document_type,jalali_year,
+                sequence_number,final_number,allocated_at_utc_us)
+               VALUES ('purchase-origin-number',?,'purchase-origin-doc','purchase-seq',
+                       'purchase',1405,1,'PUR-1405-1',2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO document_lines
+               (id,store_id,document_id,line_no,line_type,product_id,description,quantity_scaled,
+                quantity_precision_snapshot,unit_id,conversion_numerator,conversion_denominator,
+                unit_price_rial,line_total_rial,created_at_utc_us)
+               VALUES ('purchase-origin-line',?,'purchase-origin-doc',1,'product',?,'کالای خریداری‌شده',
+                       5,0,?,1,1,100,500,2)""",
+            (self.store,self.product,unit_id),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,document_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,
+                effective_jd,stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('purchase-origin-event',?,'purchase-origin-doc','document_finalized',
+                       'purchase-origin-key','hash',1405,8,13,1,3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO document_finalization_links
+               (id,store_id,document_id,business_event_id,created_at_utc_us)
+               VALUES ('purchase-origin-final-link',?,'purchase-origin-doc','purchase-origin-event',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            "UPDATE documents SET status='finalized',final_number='PUR-1405-1',finalized_event_id='purchase-origin-event' WHERE id='purchase-origin-doc'"
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,document_line_id,product_id,warehouse_id,movement_type,
+                quantity_delta,effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('purchase-origin-movement',?,'purchase-origin-event','purchase-origin-line',?,
+                       ?,'purchase_in',5,1405,8,13,5)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_layers
+               (id,store_id,product_id,initial_warehouse_id,purchase_document_line_id,origin_kind,
+                received_quantity,created_by_event_id,created_at_utc_us)
+               VALUES ('purchase-origin-layer',?,?,?,'purchase-origin-line','purchase',5,
+                       'purchase-origin-event',6)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_layer_receipts
+               (id,store_id,origin_layer_id,stock_movement_id,created_at_utc_us)
+               VALUES ('purchase-origin-receipt',?,'purchase-origin-layer','purchase-origin-movement',7)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
+               VALUES ('supplier-return-pool',?,'store-wide',8)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+               VALUES ('purchase-origin-cost',?,'supplier-return-pool',?,'purchase-origin-event',
+                       'purchase_receipt',5,500,1405,8,13,1,'wac-v1',9)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_snapshots
+               (id,store_id,cost_pool_id,product_id,through_cost_event_id,quantity_on_hand,
+                inventory_value_rial,average_cost_numerator,average_cost_denominator,algorithm_version,created_at_utc_us)
+               VALUES ('purchase-origin-snapshot',?,'supplier-return-pool',?,'purchase-origin-cost',
+                       5,500,500,5,'wac-v1',10)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,
+                stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('supplier-return-event-1',?,'system_adjustment','supplier-return-key-1',
+                       'hash',1405,8,13,2,11)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,
+                effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('supplier-return-movement-1',?,'supplier-return-event-1',?,
+                       ?,'supplier_return_out',-1,1405,8,13,12)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_allocations
+               (id,store_id,origin_layer_id,stock_movement_id,allocation_type,quantity,created_at_utc_us)
+               VALUES ('supplier-return-allocation-1',?,'purchase-origin-layer',
+                       'supplier-return-movement-1','supplier_return',1,13)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,
+                valuation_snapshot_id,origin_allocation_id,recoverable_tax_reversal_rial,
+                allocated_discount_rial,allocated_landed_cost_rial,created_at_utc_us)
+               VALUES ('supplier-return-cost-1',?,'supplier-return-pool',?,'supplier-return-event-1',
+                       'supplier_return',-1,-100,1405,8,13,2,'wac-v1','purchase-origin-snapshot',
+                       'supplier-return-allocation-1',10,5,3,14)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,
+                stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('same-day-later-event',?,'system_adjustment','same-day-later-key',
+                       'hash',1405,8,13,3,15)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_events
+               (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,created_at_utc_us)
+               VALUES ('same-day-later-cost',?,'supplier-return-pool',?,'same-day-later-event',
+                       'controlled_adjustment',0,0,1405,8,13,3,'wac-v1',16)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO stock_cost_snapshots
+               (id,store_id,cost_pool_id,product_id,through_cost_event_id,quantity_on_hand,
+                inventory_value_rial,average_cost_numerator,average_cost_denominator,algorithm_version,created_at_utc_us)
+               VALUES ('future-same-day-snapshot',?,'supplier-return-pool',?,'same-day-later-cost',
+                       4,400,400,4,'wac-v1',17)""",
+            (self.store,self.product),
+        )
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,
+                stable_posting_sequence,recorded_at_utc_us)
+               VALUES ('supplier-return-event-2',?,'system_adjustment','supplier-return-key-2',
+                       'hash',1405,8,13,4,18)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO stock_movements
+               (id,store_id,business_event_id,product_id,warehouse_id,movement_type,quantity_delta,
+                effective_jy,effective_jm,effective_jd,created_at_utc_us)
+               VALUES ('supplier-return-movement-2',?,'supplier-return-event-2',?,
+                       ?,'supplier_return_out',-1,1405,8,13,19)""",
+            (self.store,self.product,self.warehouse),
+        )
+        self.db.execute(
+            """INSERT INTO inventory_origin_allocations
+               (id,store_id,origin_layer_id,stock_movement_id,allocation_type,quantity,created_at_utc_us)
+               VALUES ('supplier-return-allocation-2',?,'purchase-origin-layer',
+                       'supplier-return-movement-2','supplier_return',1,20)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,
+                    valuation_snapshot_id,origin_allocation_id,created_at_utc_us)
+                   VALUES ('supplier-return-cost-future',?,'supplier-return-pool',?,'supplier-return-event-2',
+                           'supplier_return',-1,-100,1405,8,13,4,'wac-v1','future-same-day-snapshot',
+                           'supplier-return-allocation-2',21)""",
+                (self.store,self.product),
+            )
+
     def test_positive_adjustment_with_empty_pool_requires_manual_unit_cost_and_reason(self) -> None:
         self.db.execute(
             """INSERT INTO stock_cost_pools(id,store_id,pool_key,created_at_utc_us)
