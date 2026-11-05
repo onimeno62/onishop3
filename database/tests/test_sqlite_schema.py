@@ -489,6 +489,69 @@ class DatabaseSchemaTests(unittest.TestCase):
             (self.store,),
         )
         self.db.execute(
+            """INSERT INTO financial_periods
+               (id,store_id,name,start_jy,start_jm,start_jd,end_jy,end_jm,end_jd,status,created_at_utc_us)
+               VALUES ('purchase-origin-period',?,'سال ۱۴۰۵',1405,1,1,1405,12,29,'open',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id,store_id,account_code,name,account_type,normal_balance,created_at_utc_us,updated_at_utc_us)
+               VALUES ('purchase-inventory-account',?,'INV','موجودی کالا','asset','debit',4,4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id,store_id,account_code,name,account_type,normal_balance,created_at_utc_us,updated_at_utc_us)
+               VALUES ('purchase-payable-account',?,'AP','حساب پرداختنی','liability','credit',4,4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mapping_versions
+               (id,store_id,version_no,effective_jy,effective_jm,effective_jd,status,created_at_utc_us)
+               VALUES ('purchase-origin-mapping-version',?,1,1405,1,1,'draft',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('purchase-origin-map-debit',?,'purchase-origin-mapping-version','document_finalized',
+                       'inventory_purchase_debit','purchase-inventory-account','debit',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('purchase-origin-map-credit',?,'purchase-origin-mapping-version','document_finalized',
+                       'supplier_payable_credit','purchase-payable-account','credit',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            "UPDATE account_mapping_versions SET status='active',approved_at_utc_us=5 WHERE id='purchase-origin-mapping-version'"
+        )
+        self.db.execute(
+            """INSERT INTO journal_entries
+               (id,store_id,business_event_id,financial_period_id,mapping_version_id,status,created_at_utc_us)
+               VALUES ('purchase-origin-journal',?,'purchase-origin-event','purchase-origin-period',
+                       'purchase-origin-mapping-version','draft',5)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id,store_id,journal_entry_id,line_no,ledger_account_id,debit_rial,credit_rial,mapping_role,created_at_utc_us)
+               VALUES ('purchase-origin-journal-debit',?,'purchase-origin-journal',1,
+                       'purchase-inventory-account',500,0,'inventory_purchase_debit',5)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id,store_id,journal_entry_id,line_no,ledger_account_id,debit_rial,credit_rial,mapping_role,created_at_utc_us)
+               VALUES ('purchase-origin-journal-credit',?,'purchase-origin-journal',2,
+                       'purchase-payable-account',0,500,'supplier_payable_credit',5)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE journal_entries SET status='posted',posted_at_utc_us=6 WHERE id='purchase-origin-journal'")
+        self.db.execute(
             "UPDATE documents SET status='finalized',final_number='PUR-1405-1',finalized_event_id='purchase-origin-event' WHERE id='purchase-origin-doc'"
         )
         self.db.execute(
