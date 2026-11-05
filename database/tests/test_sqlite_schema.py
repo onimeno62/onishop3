@@ -711,13 +711,86 @@ class DatabaseSchemaTests(unittest.TestCase):
                            1405,8,13,1,'wac-v1',3)""",
                 (self.store,self.product),
             )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO stock_cost_events
+                   (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
+                    effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,
+                    manual_unit_cost_rial,adjustment_reason,created_at_utc_us)
+                   VALUES ('adjustment-manual-cost',?,'adjustment-pool',?,'adjustment-cost-event','positive_adjustment',2,200,
+                           1405,8,13,1,'wac-v1',100,'شمارش موجودی',4)""",
+                (self.store,self.product),
+            )
+        self.db.execute(
+            """INSERT INTO financial_periods
+               (id,store_id,name,start_jy,start_jm,start_jd,end_jy,end_jm,end_jd,status,created_at_utc_us)
+               VALUES ('adjustment-period',?,'سال ۱۴۰۵',1405,1,1,1405,12,29,'open',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id,store_id,account_code,name,account_type,normal_balance,created_at_utc_us,updated_at_utc_us)
+               VALUES ('adjustment-inventory-account',?,'ADJ-INV','موجودی کالا','asset','debit',4,4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id,store_id,account_code,name,account_type,normal_balance,created_at_utc_us,updated_at_utc_us)
+               VALUES ('adjustment-gain-account',?,'ADJ-GAIN','سود تعدیل موجودی','revenue','credit',4,4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mapping_versions
+               (id,store_id,version_no,effective_jy,effective_jm,effective_jd,status,created_at_utc_us)
+               VALUES ('adjustment-mapping-version',?,1,1405,1,1,'draft',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('adjustment-map-debit',?,'adjustment-mapping-version','system_adjustment',
+                       'inventory_adjustment_debit','adjustment-inventory-account','debit',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('adjustment-map-credit',?,'adjustment-mapping-version','system_adjustment',
+                       'adjustment_gain_credit','adjustment-gain-account','credit',4)""",
+            (self.store,),
+        )
+        self.db.execute(
+            "UPDATE account_mapping_versions SET status='active',approved_at_utc_us=5 WHERE id='adjustment-mapping-version'"
+        )
+        self.db.execute(
+            """INSERT INTO journal_entries
+               (id,store_id,business_event_id,financial_period_id,mapping_version_id,status,created_at_utc_us)
+               VALUES ('adjustment-journal',?,'adjustment-cost-event','adjustment-period',
+                       'adjustment-mapping-version','draft',5)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id,store_id,journal_entry_id,line_no,ledger_account_id,debit_rial,credit_rial,mapping_role,created_at_utc_us)
+               VALUES ('adjustment-journal-debit',?,'adjustment-journal',1,
+                       'adjustment-inventory-account',200,0,'inventory_adjustment_debit',5)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id,store_id,journal_entry_id,line_no,ledger_account_id,debit_rial,credit_rial,mapping_role,created_at_utc_us)
+               VALUES ('adjustment-journal-credit',?,'adjustment-journal',2,
+                       'adjustment-gain-account',0,200,'adjustment_gain_credit',5)""",
+            (self.store,),
+        )
+        self.db.execute("UPDATE journal_entries SET status='posted',posted_at_utc_us=6 WHERE id='adjustment-journal'")
         self.db.execute(
             """INSERT INTO stock_cost_events
                (id,store_id,cost_pool_id,product_id,business_event_id,event_type,quantity_delta,value_delta_rial,
                 effective_jy,effective_jm,effective_jd,stable_posting_sequence,algorithm_version,
                 manual_unit_cost_rial,adjustment_reason,created_at_utc_us)
                VALUES ('adjustment-manual-cost',?,'adjustment-pool',?,'adjustment-cost-event','positive_adjustment',2,200,
-                       1405,8,13,1,'wac-v1',100,'شمارش موجودی',4)""",
+                       1405,8,13,1,'wac-v1',100,'شمارش موجودی',7)""",
             (self.store,self.product),
         )
 
