@@ -247,6 +247,118 @@ class DatabaseSchemaTests(unittest.TestCase):
             self.db.execute("UPDATE ledger_accounts SET name='Changed' WHERE id='cash-account'")
 
 
+    def test_mapping_activation_requires_approval_single_active_version_and_effective_date(self) -> None:
+        self.db.execute(
+            """INSERT INTO business_events
+               (id,store_id,event_type,idempotency_key,payload_hash,effective_jy,effective_jm,effective_jd,recorded_at_utc_us)
+               VALUES ('mapping-effective-event',?,'system_adjustment','mapping-effective-key','hash',1405,8,13,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO financial_periods
+               (id,store_id,name,start_jy,start_jm,start_jd,end_jy,end_jm,end_jd,status,created_at_utc_us)
+               VALUES ('mapping-effective-period',?,'مرداد ۱۴۰۵',1405,8,1,1405,8,30,'open',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id,store_id,account_code,name,account_type,normal_balance,created_at_utc_us,updated_at_utc_us)
+               VALUES ('mapping-effective-debit',?,'MAP-D','حساب بدهکار','asset','debit',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO ledger_accounts
+               (id,store_id,account_code,name,account_type,normal_balance,created_at_utc_us,updated_at_utc_us)
+               VALUES ('mapping-effective-credit',?,'MAP-C','حساب بستانکار','revenue','credit',1,1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mapping_versions
+               (id,store_id,version_no,effective_jy,effective_jm,effective_jd,status,created_at_utc_us)
+               VALUES ('mapping-effective-v1',?,1,1405,9,1,'draft',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('mapping-effective-v1-debit',?,'mapping-effective-v1','system_adjustment',
+                       'adjustment_debit','mapping-effective-debit','debit',1)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('mapping-effective-v1-credit',?,'mapping-effective-v1','system_adjustment',
+                       'adjustment_credit','mapping-effective-credit','credit',1)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v1'")
+        self.db.execute(
+            "UPDATE account_mapping_versions SET approved_at_utc_us=2 WHERE id='mapping-effective-v1'"
+        )
+        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v1'")
+        self.db.execute(
+            """INSERT INTO journal_entries
+               (id,store_id,business_event_id,financial_period_id,mapping_version_id,status,created_at_utc_us)
+               VALUES ('mapping-effective-journal',?,'mapping-effective-event','mapping-effective-period',
+                       'mapping-effective-v1','draft',2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id,store_id,journal_entry_id,line_no,ledger_account_id,debit_rial,credit_rial,mapping_role,created_at_utc_us)
+               VALUES ('mapping-effective-journal-debit',?,'mapping-effective-journal',1,
+                       'mapping-effective-debit',50,0,'adjustment_debit',2)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO journal_lines
+               (id,store_id,journal_entry_id,line_no,ledger_account_id,debit_rial,credit_rial,mapping_role,created_at_utc_us)
+               VALUES ('mapping-effective-journal-credit',?,'mapping-effective-journal',2,
+                       'mapping-effective-credit',0,50,'adjustment_credit',2)""",
+            (self.store,),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                "UPDATE journal_entries SET status='posted',posted_at_utc_us=3 WHERE id='mapping-effective-journal'"
+            )
+        self.db.execute(
+            """INSERT INTO account_mapping_versions
+               (id,store_id,version_no,effective_jy,effective_jm,effective_jd,status,created_at_utc_us)
+               VALUES ('mapping-effective-v2',?,2,1405,8,1,'draft',3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('mapping-effective-v2-debit',?,'mapping-effective-v2','system_adjustment',
+                       'adjustment_debit','mapping-effective-debit','debit',3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            """INSERT INTO account_mappings
+               (id,store_id,mapping_version_id,event_type,line_role,ledger_account_id,debit_credit,created_at_utc_us)
+               VALUES ('mapping-effective-v2-credit',?,'mapping-effective-v2','system_adjustment',
+                       'adjustment_credit','mapping-effective-credit','credit',3)""",
+            (self.store,),
+        )
+        self.db.execute(
+            "UPDATE account_mapping_versions SET approved_at_utc_us=4 WHERE id='mapping-effective-v2'"
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v2'")
+        self.db.execute(
+            "UPDATE account_mapping_versions SET status='retired' WHERE id='mapping-effective-v1'"
+        )
+        self.db.execute("UPDATE account_mapping_versions SET status='active' WHERE id='mapping-effective-v2'")
+        self.db.execute(
+            "UPDATE journal_entries SET mapping_version_id='mapping-effective-v2' WHERE id='mapping-effective-journal'"
+        )
+        self.db.execute(
+            "UPDATE journal_entries SET status='posted',posted_at_utc_us=5 WHERE id='mapping-effective-journal'"
+        )
+
     def test_draft_document_cannot_create_stock_movement(self) -> None:
         self.db.execute(
             """INSERT INTO documents
