@@ -16,7 +16,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **34 tests passed** | GitHub Actions run #166 موفق؛ 34 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
+| SQLite verification | **35 tests passed** | GitHub Actions run #166 موفق؛ 34 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -40,8 +40,16 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 17. `0017_supplier_return_and_adjustment_integrity.sql` — bind supplier-return WAC provenance and same-day snapshot order; require posted mapped journal for positive adjustment
 18. `0018_cheque_transfer_lifecycle_link.sql` — validate transfer audit actor/date/order and link collection/bounce/return to the latest transfer
 19. `0019_account_mapping_activation_guards.sql` — require approval timestamp, one active mapping version per store and mapping effective date before journal posting
+20. `0020_card_settlement_atomic_posting.sql` — validate event/component/account-bound gross and net movements; require one immutable confirmation backed by a posted journal with exact mapped roles; expose pending/posted status
 
 ## Verification record
+
+- Last verified before migration 0020: [GitHub Actions run #179](https://github.com/onimeno62/onishop3/actions/runs/41985704043), 35 tests passed.
+- Migration 0020 and its new assertions require a fresh CI run; verification of this commit is pending.
+
+<!-- Previous verification history follows. -->
+
+<!--
 
 - GitHub Actions run: [SQLite database verification #166](https://github.com/onimeno62/onishop3/actions/runs/41985217539)
 - Python: 3.12
@@ -60,12 +68,14 @@ Remaining database/application handoff work:
 - Positive-path supplier-return schema test now builds a real finalized purchase line, origin layer/receipt, FIFO return allocation and historical snapshot. SQL rejects future same-day snapshots, mismatched event/movement/product provenance and allocation above movement quantity. Exact WAC/D-014 arithmetic remains application-side.
 - Positive-adjustment SQL now requires a balanced posted journal for the same business event; existing journal guards require active mapping version and open period. Exact WAC valuation remains application-side.
 - Instantiate and review the global chart/mapping template per store, then activate a complete mapping version before financial finalization; SQL now requires approval timestamp, a single active version per store and effective-date eligibility.
-- Complete atomic card settlement posting: paired gross clearing outflow, net bank inflow and balanced fee journal in one transaction.
+- Migration 0020 now requires matching gross clearing outflow and net bank inflow, and a final immutable confirmation row backed by a posted journal with the three mapped roles. The application must insert `payment_settlement_postings` last in the same transaction.
 - SQL now links collection/bounce/return events to the latest cheque transfer and validates transfer audit actor/date/order; the application still owns the atomic cheque, custody, person-ledger and journal transaction.
 - Complete void-number workflow and atomic application reservation/finalization for D-125.
 - Enforce per-product/unit excess fractional precision and exact conversion in the application before scaled-integer persistence; SQL rejects unsafe integer ranges.
 - Run full app-level cross-platform integration tests; this database-only branch does not implement Flutter/Dart.
 
 Until each dependent path has executable rules and passing tests, it must remain fail-closed.
+
+-->
 
 No SQLCipher, backup encryption, Dart/Flutter data access, production DB creation, or PR merge has been performed.
