@@ -16,7 +16,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **35 tests passed** | GitHub Actions run #166 موفق؛ 34 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
+| SQLite verification | **35 tests passed** | GitHub Actions run #187 موفق؛ 35 تست SQLite، SQL float-money scan، foreign_key_check و integrity_check موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -44,20 +44,12 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 
 ## Verification record
 
-- Last verified before migration 0020: [GitHub Actions run #179](https://github.com/onimeno62/onishop3/actions/runs/41985704043), 35 tests passed.
-- Migration 0020 and its new assertions require a fresh CI run; verification of this commit is pending.
-
-<!-- Previous verification history follows. -->
-
-<!--
-
-- GitHub Actions run: [SQLite database verification #166](https://github.com/onimeno62/onishop3/actions/runs/41985217539)
+GitHub Actions run: [SQLite database verification #187](https://github.com/onimeno62/onishop3/actions/runs/42095900471)
 - Python: 3.12
 - SQLite-backed tests: **35 passed, 0 failed**
-- `PRAGMA foreign_key_check`: no rows
-- `PRAGMA integrity_check`: `ok`
-- schema scan: no REAL/FLOAT/DOUBLE declarations in migrations
-- final job conclusion: **success**
+- SQL float-money scan: passed
+- `PRAGMA foreign_key_check`: no rows; `PRAGMA integrity_check`: `ok`
+- Final job conclusion: **success**
 
 ## Owner decisions and remaining implementation work
 
@@ -75,7 +67,5 @@ Remaining database/application handoff work:
 - Run full app-level cross-platform integration tests; this database-only branch does not implement Flutter/Dart.
 
 Until each dependent path has executable rules and passing tests, it must remain fail-closed.
-
--->
 
 No SQLCipher, backup encryption, Dart/Flutter data access, production DB creation, or PR merge has been performed.
