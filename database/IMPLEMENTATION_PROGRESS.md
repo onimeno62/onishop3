@@ -16,7 +16,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **34 tests passed** | GitHub Actions run #161 موفق؛ 34 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
+| SQLite verification | **34 tests passed** | GitHub Actions run #166 موفق؛ 34 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -42,7 +42,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 
 ## Verification record
 
-- GitHub Actions run: [SQLite database verification #161](https://github.com/onimeno62/onishop3/actions/runs/41985162693)
+- GitHub Actions run: [SQLite database verification #166](https://github.com/onimeno62/onishop3/actions/runs/41985217539)
 - Python: 3.12
 - SQLite-backed tests: **34 passed, 0 failed**
 - `PRAGMA foreign_key_check`: no rows
