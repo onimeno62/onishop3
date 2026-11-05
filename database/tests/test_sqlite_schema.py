@@ -1693,6 +1693,40 @@ class DatabaseSchemaTests(unittest.TestCase):
                            1,1,0,1,1405,8,14,5)"""
             )
 
+        # The movement pair must be bound to this settlement and payment component.
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO financial_account_movements
+                   (id,store_id,business_event_id,financial_account_id,payment_component_id,settlement_event_id,amount_delta_rial,created_at_utc_us)
+                   VALUES ('bad-settlement-movement',?,'settlement-event','card-clearing','card-component','settlement-a',-999,5)""",
+                (self.store,),
+            )
+        self.db.execute(
+            """INSERT INTO financial_account_movements
+               (id,store_id,business_event_id,financial_account_id,payment_component_id,settlement_event_id,amount_delta_rial,created_at_utc_us)
+               VALUES ('settlement-clearing-out',?,'settlement-event','card-clearing','card-component','settlement-a',-1000,5),
+                      ('settlement-bank-in',?,'settlement-event','settlement-bank','card-component','settlement-a',980,5)""",
+            (self.store,self.store),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO financial_account_movements
+                   (id,store_id,business_event_id,financial_account_id,payment_component_id,settlement_event_id,amount_delta_rial,created_at_utc_us)
+                   VALUES ('duplicate-clearing-movement',?,'settlement-event','card-clearing','card-component','settlement-a',-1000,6)""",
+                (self.store,),
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO payment_settlement_postings
+                   (id,store_id,settlement_event_id,clearing_movement_id,bank_movement_id,journal_entry_id,confirmed_at_utc_us)
+                   VALUES ('premature-settlement-posting',?,'settlement-a','settlement-clearing-out','settlement-bank-in','missing-journal',7)""",
+                (self.store,),
+            )
+        self.assertEqual(
+            self.db.execute("SELECT posting_status FROM v_card_settlement_posting_status WHERE settlement_event_id='settlement-a'").fetchone()[0],
+            "pending",
+        )
+
     def test_cheque_transfer_chain_is_traceable_and_holder_contiguous(self) -> None:
         self.db.execute(
             """INSERT INTO persons(id,store_id,display_name,created_at_utc_us,updated_at_utc_us)
