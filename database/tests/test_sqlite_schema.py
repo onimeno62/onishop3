@@ -1666,6 +1666,15 @@ class DatabaseSchemaTests(unittest.TestCase):
                            'collected',1405,8,15,6)""",
                 (self.store,),
             )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """INSERT INTO cheque_events
+                   (id,store_id,cheque_id,business_event_id,event_type,event_jy,event_jm,event_jd,
+                    transfer_event_id,created_at_utc_us)
+                   VALUES ('cheque-collected-stale-link',?,'transfer-cheque','cheque-collection-event',
+                           'collected',1405,8,15,'transfer-a',7)""",
+                (self.store,),
+            )
         self.db.execute(
             """INSERT INTO cheque_events
                (id,store_id,cheque_id,business_event_id,event_type,event_jy,event_jm,event_jd,
