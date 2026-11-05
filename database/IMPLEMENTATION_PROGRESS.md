@@ -1,6 +1,6 @@
 # وضعیت اجرای دیتابیس Stage 1
 
-آخرین بازبینی: 2026-11-04  
+آخرین بازبینی: 2026-11-05  
 شاخه: `chore/project-scaffold`  
 PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 
@@ -12,11 +12,11 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Documents / events | **In progress** | ریشه سند و event، خطوط، subtypeها، finalization link و revision؛ migration `0011` شماره‌گذاری سالانه شمسی و تخصیص immutable را enforce می‌کند؛ void-number workflow و transaction integration در برنامه کاربردی باقی است |
 | Inventory / FIFO provenance | **Done** | stock movements، origin layers، allocation، transfer و سقف برگشت خرید |
 | WAC storage | **In progress** | migration `0014` ترتیب قطعی رویدادها، sequence immutable، preview/approval برای خرید backdated، مرجع snapshot و FIFO برای مرجوعی، و ورودی‌های تعدیل مثبت را enforce می‌کند؛ محاسبه واقعی WAC و replay execution متعلق به application transaction است |
-| Payments / obligations | **In progress** | split payment، installments، cheque lifecycle، card settlement gross/fee/net و migration `0012` oldest-due/direction/party/payment-total guards؛ migration `0016` اجزای پرداخت تأیید/برگشت‌شده را immutable می‌کند؛ تخصیص‌ها از قبل append-only هستند؛ atomic posting integration هنوز لازم است |
+| Payments / obligations | **In progress** | split payment، installments، cheque lifecycle، card settlement gross/fee/net و migration `0012` oldest-due/direction/party/payment-total guards؛ migration `0016` اجزای پرداخت تأیید/برگشت‌شده را immutable می‌کند؛ migration `0017` تطابق provenance مرجوعی خرید، ترتیب snapshot هم‌روز و journal الزامی تعدیل مثبت را enforce می‌کند؛ تخصیص‌ها append-only هستند؛ atomic posting integration هنوز لازم است |
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **33 tests passed** | GitHub Actions run #132 موفق؛ 33 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
+| SQLite verification | **34 tests passed** | GitHub Actions run #150 موفق؛ 34 تست SQLite و SQL float-money scan موفق؛ foreign_key_check و integrity_check در test suite موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -37,12 +37,13 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 14. `0014_wac_order_replay_and_valuation_guards.sql` — stable WAC ordering, backdated replay approval and return/adjustment valuation prerequisites
 15. `0015_scoped_number_uniqueness_and_wac_approval.sql` — D-125 display-number uniqueness scoped by store/type/year and immutable approved WAC preview inputs
 16. `0016_payment_allocation_immutability.sql` — freeze payment-component details and deletion once the parent payment leaves draft
+17. `0017_supplier_return_and_adjustment_integrity.sql` — bind supplier-return WAC provenance and same-day snapshot order; require posted mapped journal for positive adjustment
 
 ## Verification record
 
-- GitHub Actions run: [SQLite database verification #132](https://github.com/onimeno62/onishop3/actions/runs/41983548280)
+- GitHub Actions run: [SQLite database verification #150](https://github.com/onimeno62/onishop3/actions/runs/41984738814)
 - Python: 3.12
-- SQLite-backed tests: **33 passed, 0 failed**
+- SQLite-backed tests: **34 passed, 0 failed**
 - `PRAGMA foreign_key_check`: no rows
 - `PRAGMA integrity_check`: `ok`
 - schema scan: no REAL/FLOAT/DOUBLE declarations in migrations
@@ -54,8 +55,8 @@ The owner approved all former OPEN-01..OPEN-10 policy gates on 2026-11-04; they 
 
 Remaining database/application handoff work:
 - Implement the WAC arithmetic and replay executor; SQL now fixes the ordering and requires approved/checksummed preview before backdated purchase cost events.
-- Complete a positive-path supplier-return integration test with real purchase-origin FIFO allocation and historical WAC snapshot; SQL rejects missing provenance/snapshot and keeps recoverable tax separate.
-- Connect positive-adjustment events to the active mapped journal; SQL requires current WAC snapshot or manual unit cost plus reason when pool WAC is unavailable.
+- Positive-path supplier-return schema test now builds a real finalized purchase line, origin layer/receipt, FIFO return allocation and historical snapshot. SQL rejects future same-day snapshots, mismatched event/movement/product provenance and allocation above movement quantity. Exact WAC/D-014 arithmetic remains application-side.
+- Positive-adjustment SQL now requires a balanced posted journal for the same business event; existing journal guards require active mapping version and open period. Exact WAC valuation remains application-side.
 - Instantiate and review the global chart/mapping template per store, then activate a complete mapping version before financial finalization.
 - Complete atomic card settlement posting: paired gross clearing outflow, net bank inflow and balanced fee journal in one transaction.
 - Integrate cheque transfer chain with subsequent collection/bounce lifecycle events in the application transaction.
