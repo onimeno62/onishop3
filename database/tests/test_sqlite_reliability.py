@@ -15,6 +15,10 @@ from database.tools.sqlite_backup import (
     validate_interchange_batch,
     validate_sqlite_database,
 )
+from database.tools.sqlite_benchmark import (
+    create_synthetic_inventory,
+    query_plan_report,
+)
 
 try:
     from test_sqlite_schema import apply_migrations
@@ -48,11 +52,14 @@ class SQLiteBackupTests(unittest.TestCase):
     def test_backup_refuses_source_alias_and_existing_destination(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "source.sqlite"
+            destination = Path(directory) / "existing.sqlite"
             self._database(source)
             with self.assertRaises(ValueError):
                 backup_database(source, source)
+            destination.write_bytes(b"existing")
             with self.assertRaises(FileExistsError):
-                backup_database(source, source)
+                backup_database(source, destination)
+            self.assertEqual(destination.read_bytes(), b"existing")
 
     def test_corrupt_candidate_is_rejected_without_touching_source(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -65,12 +72,11 @@ class SQLiteBackupTests(unittest.TestCase):
                 validate_sqlite_database(candidate)
             self.assertEqual(source.read_bytes(), before)
 
-    def test_backup_destination_is_not_left_behind_when_validation_fails(self) -> None:
+    def test_backup_destination_is_not_left_behind_when_destination_exists(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "source.sqlite"
             destination = Path(directory) / "backup.sqlite"
             self._database(source)
-            # A destination cannot be replaced implicitly.
             destination.write_bytes(b"existing")
             with self.assertRaises(FileExistsError):
                 backup_database(source, destination)
@@ -152,6 +158,7 @@ class SQLiteFileConcurrencyTests(unittest.TestCase):
                     db.execute("INSERT INTO records(value) VALUES ('must-rollback')")
                     raise RuntimeError("injected failure")
             db.execute("INSERT INTO records(value) VALUES ('durable')")
+            db.commit()
             db.close()
             reopened = sqlite3.connect(path)
             try:
@@ -227,6 +234,11 @@ class SQLiteInterchangeTests(unittest.TestCase):
                 known_references={"product_id": {"existing"}},
             )
 
+    def test_idempotency_payload_conflict_is_rejected(self) -> None:
+        row = {"id": "a", "store_id": "s", "idempotency_key": "k", "payload_hash": "new"}
+        with self.assertRaises(ValueError):
+            validate_interchange_batch([row], existing_idempotency={"k": "old"})
+
     def test_atomic_promotion_rolls_back_all_rows_on_writer_failure(self) -> None:
         db = sqlite3.connect(":memory:")
         db.execute("CREATE TABLE imported(id TEXT PRIMARY KEY, amount_rial INTEGER NOT NULL)")
@@ -241,6 +253,21 @@ class SQLiteInterchangeTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             atomic_promote(db, rows, writer)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM imported").fetchone()[0], 0)
+        db.close()
+
+
+class SQLiteSyntheticBenchmarkTests(unittest.TestCase):
+    def test_synthetic_fixture_is_deterministic_and_query_plans_are_captured(self) -> None:
+        db = sqlite3.connect(":memory:")
+        db.execute("PRAGMA foreign_keys=ON")
+        apply_migrations(db)
+        first = create_synthetic_inventory(db, products=3, movements_per_product=4)
+        self.assertEqual(first["movement_count"], 12)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM stock_movements").fetchone()[0], 12)
+        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+        plans = query_plan_report(db, first["store_id"], first["product_ids"][0], first["warehouse_id"])
+        self.assertIn("stock_on_hand", plans)
+        self.assertTrue(plans["stock_on_hand"])
         db.close()
 
 
