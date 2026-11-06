@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-import os
 import sqlite3
 import subprocess
 import sys
@@ -10,14 +8,17 @@ import unittest
 from pathlib import Path
 
 from database.tools.sqlite_backup import (
-    atomic_promote,
     backup_database,
+    parse_interchange_csv,
+    parse_interchange_json,
+    validate_and_promote,
     validate_interchange_batch,
     validate_sqlite_database,
 )
 from database.tools.sqlite_benchmark import (
     create_synthetic_inventory,
     query_plan_report,
+    run_smoke_benchmark,
 )
 
 try:
@@ -49,6 +50,29 @@ class SQLiteBackupTests(unittest.TestCase):
             self.assertTrue(destination.is_file())
             self.assertEqual(validate_sqlite_database(destination)["integrity"], "ok")
 
+    def test_online_backup_contains_only_committed_snapshot_during_wal_write(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.sqlite"
+            destination = Path(directory) / "backup.sqlite"
+            self._database(source)
+            writer = sqlite3.connect(source, isolation_level=None)
+            try:
+                writer.execute("PRAGMA journal_mode=WAL")
+                writer.execute("BEGIN IMMEDIATE")
+                writer.execute(
+                    "INSERT INTO stores(id,name,created_at_utc_us,updated_at_utc_us) VALUES ('uncommitted','Pending',2,2)"
+                )
+                report = backup_database(source, destination)
+                self.assertEqual(report["row_counts"]["stores"], 1)
+                writer.execute("ROLLBACK")
+            finally:
+                writer.close()
+            restored = sqlite3.connect(destination)
+            try:
+                self.assertEqual(restored.execute("SELECT COUNT(*) FROM stores").fetchone()[0], 1)
+            finally:
+                restored.close()
+
     def test_backup_refuses_source_alias_and_existing_destination(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "source.sqlite"
@@ -71,16 +95,6 @@ class SQLiteBackupTests(unittest.TestCase):
             with self.assertRaises((sqlite3.DatabaseError, ValueError)):
                 validate_sqlite_database(candidate)
             self.assertEqual(source.read_bytes(), before)
-
-    def test_backup_destination_is_not_left_behind_when_destination_exists(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "source.sqlite"
-            destination = Path(directory) / "backup.sqlite"
-            self._database(source)
-            destination.write_bytes(b"existing")
-            with self.assertRaises(FileExistsError):
-                backup_database(source, destination)
-            self.assertEqual(destination.read_bytes(), b"existing")
 
 
 class SQLiteFileConcurrencyTests(unittest.TestCase):
@@ -202,28 +216,27 @@ class SQLiteInterchangeTests(unittest.TestCase):
             [valid],
             required_references=("product_id",),
             known_references={"product_id": {"product-1"}},
+            reference_owners={"product_id": {"product-1": "store-1"}},
         )
         self.assertEqual(report["valid_count"], 1)
         for bad_amount in (12.5, "12.5", True, -1):
-            invalid = dict(valid, amount_rial=bad_amount)
             with self.assertRaises(ValueError):
-                validate_interchange_batch([invalid])
+                validate_interchange_batch([dict(valid, amount_rial=bad_amount)])
         for bad_date in (
             {"jy": 1405, "jm": 8},
             {"jy": 1405, "jm": 13, "jd": 1},
-            {"jy": 1405, "jm": 8, "jd": 32},
+            {"jy": 1405, "jm": 8, "jd": 31},
         ):
-            invalid = dict(valid, business_date=bad_date)
             with self.assertRaises(ValueError):
-                validate_interchange_batch([invalid])
+                validate_interchange_batch([dict(valid, business_date=bad_date)])
 
-    def test_duplicate_ids_and_unknown_references_are_rejected(self) -> None:
+    def test_duplicate_ids_and_unknown_or_cross_store_references_are_rejected(self) -> None:
         base = {
             "id": "same",
             "store_id": "store-1",
             "amount_rial": 1,
             "business_date": {"jy": 1405, "jm": 1, "jd": 1},
-            "references": {"product_id": "missing"},
+            "references": {"product_id": "product-1"},
         }
         with self.assertRaises(ValueError):
             validate_interchange_batch([base, dict(base)], required_references=("product_id",))
@@ -233,16 +246,38 @@ class SQLiteInterchangeTests(unittest.TestCase):
                 required_references=("product_id",),
                 known_references={"product_id": {"existing"}},
             )
+        with self.assertRaises(ValueError):
+            validate_interchange_batch(
+                [base],
+                reference_owners={"product_id": {"product-1": "another-store"}},
+            )
+
+    def test_json_and_csv_parsers_reject_malformed_or_non_integer_values(self) -> None:
+        parsed_json = parse_interchange_json('[{"id":"a","store_id":"s","amount_rial":10}]')
+        self.assertEqual(parsed_json[0]["amount_rial"], 10)
+        with self.assertRaises(ValueError):
+            parse_interchange_json('[{"id":"a","id":"b"}]')
+        with self.assertRaises(ValueError):
+            parse_interchange_json('[{"amount":NaN}]')
+
+        csv_rows = parse_interchange_csv(
+            "id,store_id,amount_rial,business_jy,business_jm,business_jd,ref_product_id\n"
+            "a,s,100,1405,8,13,p1\n"
+        )
+        self.assertEqual(csv_rows[0]["amount_rial"], 100)
+        self.assertEqual(csv_rows[0]["references"]["product_id"], "p1")
+        with self.assertRaises(ValueError):
+            parse_interchange_csv("id,store_id,amount_rial\na,s,10.5\n")
 
     def test_idempotency_payload_conflict_is_rejected(self) -> None:
         row = {"id": "a", "store_id": "s", "idempotency_key": "k", "payload_hash": "new"}
         with self.assertRaises(ValueError):
             validate_interchange_batch([row], existing_idempotency={"k": "old"})
 
-    def test_atomic_promotion_rolls_back_all_rows_on_writer_failure(self) -> None:
+    def test_validation_precedes_atomic_promotion_and_rolls_back_failures(self) -> None:
         db = sqlite3.connect(":memory:")
         db.execute("CREATE TABLE imported(id TEXT PRIMARY KEY, amount_rial INTEGER NOT NULL)")
-        rows = [{"id": "a", "amount_rial": 10}, {"id": "b", "amount_rial": 20}]
+        rows = [{"id": "a", "store_id": "s", "amount_rial": 10}, {"id": "b", "store_id": "s", "amount_rial": 20}]
         def writer(connection: sqlite3.Connection, row: dict[str, object]) -> None:
             connection.execute(
                 "INSERT INTO imported(id,amount_rial) VALUES (?,?)",
@@ -251,7 +286,10 @@ class SQLiteInterchangeTests(unittest.TestCase):
             if row["id"] == "b":
                 raise RuntimeError("injected promotion failure")
         with self.assertRaises(RuntimeError):
-            atomic_promote(db, rows, writer)
+            validate_and_promote(db, rows, writer)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM imported").fetchone()[0], 0)
+        with self.assertRaises(ValueError):
+            validate_and_promote(db, [dict(rows[0], amount_rial=1.5)], writer)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM imported").fetchone()[0], 0)
         db.close()
 
@@ -268,6 +306,9 @@ class SQLiteSyntheticBenchmarkTests(unittest.TestCase):
         plans = query_plan_report(db, first["store_id"], first["product_ids"][0], first["warehouse_id"])
         self.assertIn("stock_on_hand", plans)
         self.assertTrue(plans["stock_on_hand"])
+        report = run_smoke_benchmark(db, first, repetitions=3)
+        self.assertEqual(report["dataset"]["stock_movements"], 12)
+        self.assertEqual(len(report["elapsed_ns"]), 3)
         db.close()
 
 

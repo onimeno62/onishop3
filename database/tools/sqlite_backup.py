@@ -5,7 +5,11 @@ application restore workflow or a production import API.
 """
 from __future__ import annotations
 
+import csv
+import io
+import json
 import os
+import re
 import sqlite3
 import tempfile
 from collections.abc import Callable, Iterable, Mapping
@@ -29,8 +33,7 @@ def validate_sqlite_database(path: str | os.PathLike[str]) -> dict[str, Any]:
     if not database_path.is_file():
         raise FileNotFoundError(database_path)
 
-    uri = database_path.as_uri() + "?mode=ro"
-    connection = sqlite3.connect(uri, uri=True, timeout=5.0)
+    connection = sqlite3.connect(database_path.as_uri() + "?mode=ro", uri=True, timeout=5.0)
     try:
         integrity_rows = connection.execute("PRAGMA integrity_check").fetchall()
         integrity = integrity_rows[0][0] if len(integrity_rows) == 1 else None
@@ -78,13 +81,11 @@ def validate_sqlite_database(path: str | os.PathLike[str]) -> dict[str, Any]:
 def backup_database(
     source: str | os.PathLike[str],
     destination: str | os.PathLike[str],
-    *,
-    overwrite: bool = False,
 ) -> dict[str, Any]:
-    """Create and validate an online backup without implicitly overwriting files.
+    """Create and validate an online backup without overwriting any file.
 
-    The temporary snapshot is validated before it is published. Publication uses
-    a same-filesystem hard link, which fails atomically if the destination exists.
+    The temporary snapshot is validated before publication. A same-filesystem
+    hard link publishes it atomically and fails if the destination already exists.
     """
     source_path = Path(source).expanduser().resolve()
     destination_path = Path(destination).expanduser().resolve()
@@ -94,9 +95,7 @@ def backup_database(
     if source_path == destination_path:
         raise ValueError("Backup source and destination must be different files")
     if destination_path.exists():
-        if not overwrite:
-            raise FileExistsError(destination_path)
-        raise ValueError("Overwrite is intentionally unsupported by this safe helper")
+        raise FileExistsError(destination_path)
     if not destination_path.parent.is_dir():
         raise FileNotFoundError(destination_path.parent)
 
@@ -109,8 +108,7 @@ def backup_database(
     temporary_path = Path(temporary_name)
 
     try:
-        source_uri = source_path.as_uri() + "?mode=ro"
-        source_db = sqlite3.connect(source_uri, uri=True, timeout=5.0)
+        source_db = sqlite3.connect(source_path.as_uri() + "?mode=ro", uri=True, timeout=5.0)
         target_db = sqlite3.connect(temporary_path, timeout=5.0)
         try:
             source_db.backup(target_db, pages=256, sleep=0.01)
@@ -122,7 +120,6 @@ def backup_database(
             os.fsync(backup_file.fileno())
 
         report = validate_sqlite_database(temporary_path)
-        # link() provides atomic no-replace publication on the same filesystem.
         os.link(temporary_path, destination_path)
         temporary_path.unlink()
         report["destination"] = str(destination_path)
@@ -135,16 +132,90 @@ def backup_database(
             pass
 
 
+def parse_interchange_json(payload: str) -> list[dict[str, Any]]:
+    """Parse a JSON array of objects, rejecting duplicate keys and non-JSON numbers."""
+    def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate JSON object key: {key}")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> None:
+        raise ValueError(f"Non-standard JSON numeric constant: {value}")
+
+    try:
+        decoded = json.loads(
+            payload,
+            object_pairs_hook=unique_object,
+            parse_constant=reject_constant,
+        )
+    except json.JSONDecodeError as error:
+        raise ValueError(f"Invalid JSON interchange payload: {error}") from error
+    if not isinstance(decoded, list) or any(not isinstance(row, dict) for row in decoded):
+        raise ValueError("JSON interchange root must be an array of objects")
+    return decoded
+
+
+def parse_interchange_csv(payload: str) -> list[dict[str, Any]]:
+    """Parse flat CSV into typed staging records; ref_ columns become references."""
+    reader = csv.DictReader(io.StringIO(payload, newline=""))
+    if not reader.fieldnames or any(not name or not name.strip() for name in reader.fieldnames):
+        raise ValueError("CSV interchange requires non-empty column headers")
+    if len(set(reader.fieldnames)) != len(reader.fieldnames):
+        raise ValueError("CSV interchange contains duplicate column headers")
+
+    records: list[dict[str, Any]] = []
+    numeric_fields = {"amount_rial", "business_jy", "business_jm", "business_jd"}
+    for line_number, raw in enumerate(reader, start=2):
+        if None in raw:
+            raise ValueError(f"CSV line {line_number}: more values than headers")
+        row: dict[str, Any] = {key: value for key, value in raw.items()}
+        for field in numeric_fields.intersection(row):
+            value = row.pop(field)
+            if value == "":
+                continue
+            if re.fullmatch(r"-?(0|[1-9][0-9]*)", value) is None:
+                raise ValueError(f"CSV line {line_number}: {field} must be a base-10 integer")
+            row[field] = int(value)
+
+        reference_fields = {
+            key[4:]: row.pop(key)
+            for key in tuple(row)
+            if key.startswith("ref_") and row[key] != ""
+        }
+        for key in tuple(row):
+            if key.startswith("ref_"):
+                row.pop(key)
+        if reference_fields:
+            row["references"] = reference_fields
+
+        date_fields = ("business_jy", "business_jm", "business_jd")
+        if any(field in row for field in date_fields):
+            if not all(field in row for field in date_fields):
+                raise ValueError(f"CSV line {line_number}: business date tuple is incomplete")
+            row["business_date"] = {
+                "jy": row.pop("business_jy"),
+                "jm": row.pop("business_jm"),
+                "jd": row.pop("business_jd"),
+            }
+        records.append(row)
+    return records
+
+
 def validate_interchange_batch(
     records: Iterable[Mapping[str, Any]],
     *,
     required_references: Iterable[str] = (),
     known_references: Mapping[str, set[str] | frozenset[str]] | None = None,
+    reference_owners: Mapping[str, Mapping[str, str]] | None = None,
     existing_idempotency: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Validate a generic CSV/JSON staging batch; no SQL is executed here."""
     required = tuple(required_references)
     known = known_references or {}
+    owners = reference_owners or {}
     existing_keys = existing_idempotency or {}
     seen_ids: set[str] = set()
     seen_idempotency: dict[str, str] = {}
@@ -171,14 +242,13 @@ def validate_interchange_batch(
 
         if "business_date" in record:
             business_date = record["business_date"]
-            if not isinstance(business_date, Mapping):
-                raise ValueError(f"Row {index}: business_date must be an object")
-            if set(business_date) != {"jy", "jm", "jd"}:
+            if not isinstance(business_date, Mapping) or set(business_date) != {"jy", "jm", "jd"}:
                 raise ValueError(f"Row {index}: business_date requires jy, jm and jd")
             jy, jm, jd = (business_date[key] for key in ("jy", "jm", "jd"))
             if any(isinstance(value, bool) or not isinstance(value, int) for value in (jy, jm, jd)):
                 raise ValueError(f"Row {index}: Jalali date fields must be integers")
-            if jy < 1 or not 1 <= jm <= 12 or not 1 <= jd <= 31:
+            max_day = 31 if jm <= 6 else 30
+            if jy < 1 or not 1 <= jm <= 12 or not 1 <= jd <= max_day:
                 raise ValueError(f"Row {index}: Jalali date tuple is out of basic range")
 
         references = record.get("references", {})
@@ -192,6 +262,10 @@ def validate_interchange_batch(
             reference_id = references.get(field)
             if reference_id is not None and reference_id not in allowed_values:
                 raise ValueError(f"Row {index}: unknown {field} reference {reference_id!r}")
+        for field, owner_map in owners.items():
+            reference_id = references.get(field)
+            if reference_id is not None and owner_map.get(reference_id) != store_id:
+                raise ValueError(f"Row {index}: {field} reference belongs to another store")
 
         idempotency_key = record.get("idempotency_key")
         payload_hash = record.get("payload_hash")
@@ -204,9 +278,9 @@ def validate_interchange_batch(
             if previous_hash is not None and previous_hash != payload_hash:
                 raise ValueError(f"Row {index}: idempotency key payload conflict")
             batch_hash = seen_idempotency.get(idempotency_key)
-            if batch_hash is not None and batch_hash != payload_hash:
-                raise ValueError(f"Row {index}: duplicate idempotency key has different payload")
             if batch_hash is not None:
+                if batch_hash != payload_hash:
+                    raise ValueError(f"Row {index}: duplicate idempotency key has different payload")
                 raise ValueError(f"Row {index}: duplicate idempotency key in batch")
             seen_idempotency[idempotency_key] = payload_hash
 
@@ -220,7 +294,7 @@ def atomic_promote(
     records: Iterable[Mapping[str, Any]],
     writer: Callable[[sqlite3.Connection, Mapping[str, Any]], None],
 ) -> int:
-    """Run a caller-supplied staging promotion callback atomically via SAVEPOINT."""
+    """Run a caller-supplied validated staging promotion callback atomically."""
     savepoint = "interchange_batch_promotion"
     connection.execute(f"SAVEPOINT {savepoint}")
     count = 0
@@ -234,3 +308,16 @@ def atomic_promote(
         connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
         connection.execute(f"RELEASE SAVEPOINT {savepoint}")
         raise
+
+
+def validate_and_promote(
+    connection: sqlite3.Connection,
+    records: Iterable[Mapping[str, Any]],
+    writer: Callable[[sqlite3.Connection, Mapping[str, Any]], None],
+    **validation_options: Any,
+) -> dict[str, int]:
+    """Validate the complete batch before opening the atomic promotion savepoint."""
+    staged_records = list(records)
+    validation = validate_interchange_batch(staged_records, **validation_options)
+    promoted = atomic_promote(connection, staged_records, writer)
+    return {"valid_count": validation["valid_count"], "promoted_count": promoted}
