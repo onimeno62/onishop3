@@ -19,6 +19,7 @@ import 'db_exception.dart';
 import 'generated/migrations_bundle.dart' show kMigrations, kSeeds;
 import 'migration_runner.dart';
 import 'migrations_source.dart';
+
 /// Open result: the drift database plus whether migrations changed anything.
 class OpenedDatabase {
   const OpenedDatabase({required this.database, required this.migrations});

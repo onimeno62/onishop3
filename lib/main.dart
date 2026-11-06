@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'l10n/generated/app_localizations.dart';
+
 // Placeholder entry point.
 //
 // Owner constraint for this mission: NO screens, dashboards or UI work.
@@ -17,15 +19,27 @@ class OnishopPlaceholderApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Onishop',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: const Color(0xFF101418),
-        body: const Center(
-          child: Text(
-            'هسته دیتابیس آماده است — رابط کاربری در مرحله بعدی توسعه',
-            style: TextStyle(color: Colors.white70, fontSize: 14),
-          ),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const PlaceholderHome(),
+    );
+  }
+}
+
+/// Own build context sits below MaterialApp, so localized lookups resolve.
+class PlaceholderHome extends StatelessWidget {
+  const PlaceholderHome({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF101418),
+      body: Center(
+        child: Text(
+          AppLocalizations.of(context)!.databaseCoreReadyMessage,
+          style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
       ),
     );

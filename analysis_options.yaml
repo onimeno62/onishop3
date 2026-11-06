@@ -5,6 +5,7 @@ analyzer:
     strict-casts: true
   exclude:
     - lib/core/database/generated/**
+    - lib/l10n/generated/**
     - build/**
     - android/**
 

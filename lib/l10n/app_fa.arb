@@ -1,0 +1,11 @@
+{
+  "@@locale": "fa",
+  "appTitle": "Onishop",
+  "@appTitle": {
+    "description": "Application display title shown in task switchers and window headers."
+  },
+  "databaseCoreReadyMessage": "هسته دیتابیس آماده است — رابط کاربری در مرحله بعدی توسعه",
+  "@databaseCoreReadyMessage": {
+    "description": "Placeholder screen text shown until the application stage ships the first real screens."
+  }
+}
