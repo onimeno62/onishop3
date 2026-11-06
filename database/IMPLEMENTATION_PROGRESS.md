@@ -92,3 +92,45 @@ No SQLCipher, backup encryption, Dart/Flutter data access, production DB creatio
 - Query-plan evidence: stock-on-hand uses `ix_stock_movements_balance`; annual numbering uses `ux_numbering_sequences_annual_scope`; card settlement uses indexed event/posting lookups. Business-event chronology uses a temporary B-tree for ordering; the WAC view uses the replay index but a temporary B-tree for its final order term. No speculative index was added from this small smoke dataset.
 - SQL floating-point money declaration scan: passed. Existing migration/schema suite includes `foreign_key_check` and `integrity_check` assertions.
 - PR #3 remains open, Draft, and unmerged. `main` remains unchanged and the feature branch has no divergence behind `main`. No merge was performed.
+
+## Flutter/Dart database-layer integration — 2026-11-06 (addendum)
+
+Correction to the section above: PR #3 was subsequently merged and its
+`chore/project-scaffold` branch deleted; `main` advanced to
+`1f409b0` ("docs: merge database architecture design references"). The
+"PR #3 remains open, Draft, and unmerged" statement described the state at
+the time of writing and is now historical.
+
+New integration work lives on `feat/flutter-database-integration` (PR to
+`main`) and adds the Dart data layer that consumes this database package:
+
+- `tool/generate_migrations.dart` + `lib/core/database/generated/`: the repo's
+  `database/migrations` and `database/seeds` SQL is bundled into Dart with
+  checksums; CI regenerates and diffs to prevent divergence. The SQL files
+  remain the single source of truth.
+- `lib/core/database/migration_runner.dart`: implements the README protocol
+  (BEGIN IMMEDIATE per migration, version row in the same transaction,
+  foreign_key_check/integrity_check after, fail-closed on newer databases and
+  on tampered history; seed application tracked in `app_metadata`).
+- `lib/core/database/connection_pragmas.dart` + `app_database.dart`: per-
+  connection `foreign_keys=ON` (verified), WAL, `synchronous=FULL`,
+  `busy_timeout=5000ms`; Drift is used as executor/typed-read only.
+- `lib/core/database/bootstrap_service.dart`: atomic initial-store bootstrap
+  (store, default warehouse, cash customer, store-wide WAC pool, Jalali
+  period, D-125 year-scoped numbering rows, modules, D-123 chart
+  instantiation as DRAFT; activation via `MappingActivationService`).
+- `lib/core/database/backup_service.dart`: `VACUUM INTO` snapshots with
+  validation and restore-to-new-file only (live swap is a later
+  user-confirmed flow; D-113 encryption is a separate workstream).
+- `lib/core/usecase/`, `lib/features/*/data/`: transactional use-case
+  pattern, idempotency service (key + payload hash against
+  `business_events`), and read repositories over the derived views.
+- Tests under `test/` mirror the Python harness on the Dart/driver level:
+  fresh migration, idempotent re-run, partial upgrade then completion,
+  restart durability, newer-database refusal, WAL concurrency, SIGKILL crash
+  recovery, backup/restore, and a bundled-SQLite STRICT compatibility proof
+  (`tool/build_bundled_sqlite.sh`).
+
+Still intentionally not done here: Flutter UI, document finalize use cases
+(sales/purchases/payments/WAC arithmetic), SQLCipher enablement, encrypted
+backups, and on-device (Android hardware/emulator) verification.

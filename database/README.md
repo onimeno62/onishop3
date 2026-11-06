@@ -9,7 +9,14 @@ The application implementation is owned by the separate z.ai coding agent. This 
 - `migrations/`: ordered, forward-only SQLite schema migrations.
 - `seeds/`: stable global reference data only; no store-specific or accounting assumptions.
 - `tests/`: executable Python standard-library tests against SQLite itself.
-- `contracts/`: SQL-facing contracts and unresolved decision gates for the application agent.
+- `tools/`: reliability utilities (query-plan benchmark, backup verification).
+
+Historical note (2026-11-06): an earlier revision of this file referenced a
+`contracts/` directory that was never created. The SQL-facing integration
+contracts live in `docs/architecture/database-schema-v1-implementation-contract.md`
+(historical design input, superseded where inconsistent with D-117..D-126 and
+these migrations) and in the "Data contracts", "Bootstrap responsibilities"
+and "Application-agent integration contract" sections below.
 
 ## Applying migrations
 

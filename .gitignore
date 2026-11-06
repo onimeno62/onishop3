@@ -60,3 +60,6 @@ dist/
 *.sqlite3
 *.sqlite-*
 *.bak
+
+# Flutter IDE module files
+*.iml
