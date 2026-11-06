@@ -63,3 +63,7 @@ dist/
 
 # Flutter IDE module files
 *.iml
+
+# Python bytecode
+__pycache__/
+*.pyc

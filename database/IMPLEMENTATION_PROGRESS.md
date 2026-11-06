@@ -1,8 +1,8 @@
 # وضعیت اجرای دیتابیس Stage 1
 
-آخرین بازبینی: 2026-11-05  
-شاخه: `chore/project-scaffold`  
-PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
+آخرین بازبینی: 2026-11-06  
+شاخه: `feat/flutter-database-integration`  
+PR: [#4](https://github.com/onimeno62/onishop3/pull/4)
 
 ## وضعیت
 
@@ -16,8 +16,8 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **50 tests passed** | GitHub Actions #206 و PR run #207 موفق؛ benchmark smoke و SQL float-money scan نیز موفق |
-| Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
+| SQLite verification | **50 Python tests passed** | GitHub Actions #206 و PR run #207 موفق؛ benchmark smoke و SQL float-money scan نیز موفق؛ مجموعه Dart (`flutter test`، ۳۴ تست) در CI `dart-database.yml` سبز است |
+| Application integration | **Stage 1 DB integration: Delivered** | لایه داده Dart روی این شاخه اجرا شده است (executor/migrations/bootstrap/idempotency/backup/use-case + repositories؛ ضمیمه پایین سند). Flutter UI و use caseهای finalize اسناد و WAC هنوز باقی است — گزارش: `docs/development/reports/2026-11-06-database-integration-final-report.md` |
 
 ## Migration sequence
 
@@ -99,7 +99,11 @@ Correction to the section above: PR #3 was subsequently merged and its
 `chore/project-scaffold` branch deleted; `main` advanced to
 `1f409b0` ("docs: merge database architecture design references"). The
 "PR #3 remains open, Draft, and unmerged" statement described the state at
-the time of writing and is now historical.
+the time of writing and is now historical. The same applies to the
+"No SQLCipher, backup encryption, Dart/Flutter data access" statements in
+the PR #3-era sections: this branch ships a Dart data layer (below) and a
+SQLCipher compatibility spike (`tool/build_sqlcipher_spike.sh`), while
+production encryption and encrypted backups remain unimplemented.
 
 New integration work lives on `feat/flutter-database-integration` (PR to
 `main`) and adds the Dart data layer that consumes this database package:
