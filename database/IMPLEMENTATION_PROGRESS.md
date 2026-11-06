@@ -16,7 +16,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **Operational harness added** | تست‌های فایل‌محور backup/restore validation، WAL/concurrency، crash recovery، CSV/JSON staging و query-plan benchmark؛ نتیجه نهایی در Verification record ثبت می‌شود |
+| SQLite verification | **50 tests passed** | GitHub Actions #206 و PR run #207 موفق؛ benchmark smoke و SQL float-money scan نیز موفق |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -78,5 +78,17 @@ No SQLCipher, backup encryption, Dart/Flutter data access, production DB creatio
 - Added `database/tools/sqlite_backup.py`: SQLite Online Backup API snapshot, read-only integrity/FK/schema validation, restore into a new file only, strict JSON/CSV parsing, integer-Rial/Jalali tuple/reference/idempotency validation, and atomic batch promotion.
 - Added `database/tools/sqlite_benchmark.py`: deterministic schema-backed inventory fixture generator, representative query-plan capture, and opt-in benchmark report.
 - Added `database/tests/test_sqlite_reliability.py`: file-backed backup/restore, WAL snapshot consistency during an uncommitted write, multi-connection locking, crash recovery, interchange validation and deterministic benchmark tests.
-- CI additionally executes a bounded query-plan benchmark smoke run. Exact test count and final run URL are recorded only after the final commit completes.
+- CI additionally executes a bounded query-plan benchmark smoke run. Final commit `d870b0278645293aa549aa5c78e88b16c3f52337` passed 50 tests; push run #206 and PR run #207 both succeeded.
 - Production app restore/encryption and Flutter/Drift platform integration are intentionally not claimed here; see the README reliability section and design document.
+
+
+## Final verification — 2026-11-06
+
+- Final branch commit: `d870b0278645293aa549aa5c78e88b16c3f52337`.
+- GitHub Actions push run #206: [success](https://github.com/onimeno62/onishop3/actions/runs/42198638224).
+- GitHub Actions pull-request run #207: [success](https://github.com/onimeno62/onishop3/actions/runs/42198645264).
+- Python 3.12.16 / SQLite 3.46.1: **50 tests passed, 0 failed**.
+- Deterministic CI benchmark: 100 products, 500 stock movements, 3 query repetitions; sample median 26,149 ns. This is an environment-specific smoke measurement, not a product performance guarantee.
+- Query-plan evidence: stock-on-hand uses `ix_stock_movements_balance`; annual numbering uses `ux_numbering_sequences_annual_scope`; card settlement uses indexed event/posting lookups. Business-event chronology uses a temporary B-tree for ordering; the WAC view uses the replay index but a temporary B-tree for its final order term. No speculative index was added from this small smoke dataset.
+- SQL floating-point money declaration scan: passed. Existing migration/schema suite includes `foreign_key_check` and `integrity_check` assertions.
+- PR #3 remains open, Draft, and unmerged. `main` remains unchanged; the feature branch is 258 commits ahead and 0 behind `main`. No merge was performed.

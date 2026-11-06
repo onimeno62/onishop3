@@ -42,3 +42,14 @@
 - Never report a test as run unless a local command or GitHub Actions result confirms it.
 - If GitHub Actions cannot run or a connector operation fails, report the missing evidence explicitly.
 - Keep each commit on the named branch with expected-SHA protection; never force push.
+
+
+## Execution result — 2026-11-06
+
+- [x] Task 1: online backup snapshot, read-only validation and new-file restore verification.
+- [x] Task 2: file-backed WAL, connection-local FK, busy-timeout, rollback/durability and abrupt-process recovery tests.
+- [x] Task 3: deterministic schema-backed inventory fixture, query-plan report and opt-in benchmark.
+- [x] Task 4: CSV/JSON parsing, strict Rial/Jalali/reference/idempotency validation and atomic promotion tests.
+- [x] Task 5: CI smoke benchmark, README/progress handoff, final diff and PR state checks.
+- Final commit `d870b0278645293aa549aa5c78e88b16c3f52337`: 50 tests passed; Actions #206 and #207 succeeded.
+- Scope audit: no Flutter/Dart/UI files changed; migrations 0001–0020 unchanged in this reliability work; PR #3 remains Draft and unmerged.
