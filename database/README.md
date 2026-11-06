@@ -90,3 +90,17 @@ The application agent must:
 ## Important limits of the current SQL layer
 
 SQLite now also enforces annual Jalali number allocations, oldest-due allocation policy, safe-integer bounds, deterministic WAC event ordering, approved replay prerequisites, supplier-return FIFO/event/product/date provenance and same-day WAC snapshot chronology, positive-adjustment mapped-journal requirement, card settlement limits and final posted-bundle confirmation, cheque holder continuity, transfer-to-collection/bounce lifecycle links, and immutable confirmed/reversed payment-component details. It still cannot replace application validation for Persian leap years, exact rational unit conversion, WAC arithmetic/replay execution, exact D-014 rounding/allocation, store-specific chart bootstrap/completeness, or atomic multi-ledger posting. Those remain application transaction-service responsibilities and must be tested against this schema.
+
+
+## Reliability verification utilities (2026-11-06)
+
+The reliability harness adds file-backed SQLite checks alongside the existing in-memory schema suite:
+
+- Run all schema and operational tests: `python -m unittest discover -s database/tests -v`.
+- Run a deterministic, schema-backed query-plan benchmark: `python database/tools/sqlite_benchmark.py --products 1000 --movements-per-product 10 --repetitions 5`.
+- CI runs a bounded benchmark smoke case (100 products × 5 stock movements) and records query-plan output. Larger runs are opt-in and report timings rather than enforcing unstable wall-clock thresholds.
+- `database/tools/sqlite_backup.py` exposes Python-standard-library verification helpers: Online Backup API snapshot, read-only integrity/FK/schema validation, and restore to a **new** file. Existing destinations and source/destination aliases are rejected. It deliberately does not replace a live database.
+- CSV/JSON parsing and staging validation reject duplicate JSON keys, non-standard numeric constants, non-integer/negative Rial amounts, malformed or incomplete Jalali tuples, duplicate IDs, unknown/cross-store references, and idempotency payload conflicts. A validated batch can be promoted through one SQLite savepoint/transaction boundary.
+- Concurrency tests use independent file-backed connections to verify connection-local FK enforcement, WAL reader/writer behavior, bounded busy timeout, rollback/durability, and recovery after an uncommitted writer process exits.
+
+**Important boundaries:** this is a Python/SQLite verification harness, not the production Flutter/Drift data layer. The application agent must re-run equivalent tests against the selected native SQLite driver and platform file APIs. Full Persian-calendar leap-year validation, SQLCipher, D-113 AES-256-GCM/Argon2id backup encryption, secure key storage, user-confirmed live restore, emergency backup, and platform-atomic database replacement remain application integration work. CSV/JSON interchange is not a restorable backup.

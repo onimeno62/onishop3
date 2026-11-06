@@ -16,7 +16,7 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **35 tests passed** | GitHub Actions run #191 موفق؛ 35 تست SQLite، SQL float-money scan، foreign_key_check و integrity_check موفق |
+| SQLite verification | **Operational harness added** | تست‌های فایل‌محور backup/restore validation، WAL/concurrency، crash recovery، CSV/JSON staging و query-plan benchmark؛ نتیجه نهایی در Verification record ثبت می‌شود |
 | Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
 
 ## Migration sequence
@@ -69,3 +69,14 @@ Remaining database/application handoff work:
 Until each dependent path has executable rules and passing tests, it must remain fail-closed.
 
 No SQLCipher, backup encryption, Dart/Flutter data access, production DB creation, or PR merge has been performed.
+
+
+## Reliability verification work — 2026-11-06
+
+- Design: `docs/superpowers/specs/2026-11-06-sqlite-reliability-design.md`.
+- Execution plan: `docs/superpowers/plans/2026-11-06-sqlite-reliability-implementation-plan.md`.
+- Added `database/tools/sqlite_backup.py`: SQLite Online Backup API snapshot, read-only integrity/FK/schema validation, restore into a new file only, strict JSON/CSV parsing, integer-Rial/Jalali tuple/reference/idempotency validation, and atomic batch promotion.
+- Added `database/tools/sqlite_benchmark.py`: deterministic schema-backed inventory fixture generator, representative query-plan capture, and opt-in benchmark report.
+- Added `database/tests/test_sqlite_reliability.py`: file-backed backup/restore, WAL snapshot consistency during an uncommitted write, multi-connection locking, crash recovery, interchange validation and deterministic benchmark tests.
+- CI additionally executes a bounded query-plan benchmark smoke run. Exact test count and final run URL are recorded only after the final commit completes.
+- Production app restore/encryption and Flutter/Drift platform integration are intentionally not claimed here; see the README reliability section and design document.

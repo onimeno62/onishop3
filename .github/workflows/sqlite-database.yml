@@ -18,6 +18,8 @@ jobs:
           python-version: "3.12"
       - name: Run SQLite schema and integrity tests
         run: python -m unittest discover -s database/tests -v
+      - name: Run deterministic SQLite query-plan smoke benchmark
+        run: python database/tools/sqlite_benchmark.py --products 100 --movements-per-product 5 --repetitions 3
       - name: Check migration SQL for floating-point money declarations
         run: |
           if grep -Eni '(^|[[:space:]])(REAL|FLOAT|DOUBLE)([[:space:]]|,|\))' database/migrations/*.sql; then

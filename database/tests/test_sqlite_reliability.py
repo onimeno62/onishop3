@@ -11,6 +11,7 @@ from database.tools.sqlite_backup import (
     backup_database,
     parse_interchange_csv,
     parse_interchange_json,
+    restore_backup_to_new_file,
     validate_and_promote,
     validate_interchange_batch,
     validate_sqlite_database,
@@ -49,6 +50,10 @@ class SQLiteBackupTests(unittest.TestCase):
             self.assertEqual(report["row_counts"]["stores"], 1)
             self.assertTrue(destination.is_file())
             self.assertEqual(validate_sqlite_database(destination)["integrity"], "ok")
+            restored = Path(directory) / "restored.sqlite"
+            restore_report = restore_backup_to_new_file(destination, restored)
+            self.assertEqual(restore_report["row_counts"]["stores"], 1)
+            self.assertTrue(restored.is_file())
 
     def test_online_backup_contains_only_committed_snapshot_during_wal_write(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

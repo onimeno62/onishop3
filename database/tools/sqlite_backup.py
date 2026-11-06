@@ -132,6 +132,20 @@ def backup_database(
             pass
 
 
+def restore_backup_to_new_file(backup_path: str | os.PathLike[str], destination: str | os.PathLike[str]) -> dict[str, Any]:
+    """Restore a validated backup into a new file; never replace a live database."""
+    backup_report = validate_sqlite_database(backup_path)
+    restored_report = backup_database(backup_path, destination)
+    if restored_report["schema_version"] != backup_report["schema_version"]:
+        Path(destination).unlink(missing_ok=True)
+        raise ValueError("Restored database schema version does not match backup")
+    if restored_report["row_counts"] != backup_report["row_counts"]:
+        Path(destination).unlink(missing_ok=True)
+        raise ValueError("Restored database row counts do not match backup")
+    restored_report["restored_from"] = str(Path(backup_path).expanduser().resolve())
+    return restored_report
+
+
 def parse_interchange_json(payload: str) -> list[dict[str, Any]]:
     """Parse a JSON array of objects, rejecting duplicate keys and non-JSON numbers."""
     def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
