@@ -131,7 +131,7 @@ class AppDatabase extends GeneratedDatabase {
   /// Drift's own create/migration machinery is unused: the repository's SQL
   /// files are the only schema source, applied by [MigrationRunner].
   @override
-  Iterable<TableInfo> get allTables => const [];
+  Iterable<TableInfo<Table, dynamic>> get allTables => const [];
 }
 
 /// Default source: the generated bundle built from database/migrations + seeds.
