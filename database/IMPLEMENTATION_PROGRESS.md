@@ -84,11 +84,11 @@ No SQLCipher, backup encryption, Dart/Flutter data access, production DB creatio
 
 ## Final verification — 2026-11-06
 
-- Final branch commit: `d870b0278645293aa549aa5c78e88b16c3f52337`.
+- Verified implementation code commit: `d870b0278645293aa549aa5c78e88b16c3f52337`.
 - GitHub Actions push run #206: [success](https://github.com/onimeno62/onishop3/actions/runs/42198638224).
 - GitHub Actions pull-request run #207: [success](https://github.com/onimeno62/onishop3/actions/runs/42198645264).
 - Python 3.12.16 / SQLite 3.46.1: **50 tests passed, 0 failed**.
 - Deterministic CI benchmark: 100 products, 500 stock movements, 3 query repetitions; sample median 26,149 ns. This is an environment-specific smoke measurement, not a product performance guarantee.
 - Query-plan evidence: stock-on-hand uses `ix_stock_movements_balance`; annual numbering uses `ux_numbering_sequences_annual_scope`; card settlement uses indexed event/posting lookups. Business-event chronology uses a temporary B-tree for ordering; the WAC view uses the replay index but a temporary B-tree for its final order term. No speculative index was added from this small smoke dataset.
 - SQL floating-point money declaration scan: passed. Existing migration/schema suite includes `foreign_key_check` and `integrity_check` assertions.
-- PR #3 remains open, Draft, and unmerged. `main` remains unchanged; the feature branch is 258 commits ahead and 0 behind `main`. No merge was performed.
+- PR #3 remains open, Draft, and unmerged. `main` remains unchanged and the feature branch has no divergence behind `main`. No merge was performed.
