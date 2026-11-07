@@ -1,0 +1,59 @@
+name: Dart database layer
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  dart-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Migration bundle is in sync with database/ (single source of truth)
+        run: |
+          dart run tool/generate_migrations.dart
+          git diff --exit-code lib/core/database/generated/
+      - name: Analyze
+        run: flutter analyze
+      - name: Build bundled SQLite engine (sqlite3_flutter_libs approach)
+        run: |
+          echo "ONISHOP_BUNDLED_SQLITE=$(tool/build_bundled_sqlite.sh)" >> "$GITHUB_ENV"
+      - name: Build SQLCipher spike engine (D-112 compatibility proof)
+        run: |
+          echo "ONISHOP_SQLCIPHER_LIB=$(tool/build_sqlcipher_spike.sh)" >> "$GITHUB_ENV"
+      - name: Run Dart test suite (migrations, bootstrap, transactions, backup)
+        env:
+          ONISHOP_DART_BIN: dart
+        run: flutter test
+
+  android-compile:
+    runs-on: ubuntu-latest
+    needs: dart-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+      - name: Compile Android debug APK (device run is a manual QA gate)
+        run: flutter build apk --debug
+      - name: Archive debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: onishop-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7

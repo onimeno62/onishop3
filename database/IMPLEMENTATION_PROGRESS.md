@@ -1,8 +1,8 @@
 # وضعیت اجرای دیتابیس Stage 1
 
-آخرین بازبینی: 2026-11-05  
-شاخه: `chore/project-scaffold`  
-PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
+آخرین بازبینی: 2026-11-06  
+شاخه: `feat/flutter-database-integration`  
+PR: [#4](https://github.com/onimeno62/onishop3/pull/4)
 
 ## وضعیت
 
@@ -16,8 +16,8 @@ PR: [#3](https://github.com/onimeno62/onishop3/pull/3)
 | Accounting schema | **In progress** | chart/mapping version و journal/balance guards؛ seed عمومی نسخه ۱ در `0002_generic_chart_templates.sql` اضافه شده؛ store-specific bootstrap، review و activation باقی است |
 | Attachments / audit | **Done** | FKهای صریح، audit event و immutable revision/link |
 | Reference seeds | **Done** | واحدهای پایه در migration و optional module catalog در seed |
-| SQLite verification | **50 tests passed** | GitHub Actions #206 و PR run #207 موفق؛ benchmark smoke و SQL float-money scan نیز موفق |
-| Application integration | **Not in scope** | متعلق به ایجنت z.ai؛ این شاخه هیچ Flutter/Dart/UI ندارد |
+| SQLite verification | **50 Python tests passed** | GitHub Actions #206 و PR run #207 موفق؛ benchmark smoke و SQL float-money scan نیز موفق؛ مجموعه Dart (`flutter test`، ۳۴ تست) در CI `dart-database.yml` سبز است |
+| Application integration | **Stage 1 DB integration: Delivered** | لایه داده Dart روی این شاخه اجرا شده است (executor/migrations/bootstrap/idempotency/backup/use-case + repositories؛ ضمیمه پایین سند). Flutter UI و use caseهای finalize اسناد و WAC هنوز باقی است — گزارش: `docs/development/reports/2026-11-06-database-integration-final-report.md` |
 
 ## Migration sequence
 
@@ -92,3 +92,49 @@ No SQLCipher, backup encryption, Dart/Flutter data access, production DB creatio
 - Query-plan evidence: stock-on-hand uses `ix_stock_movements_balance`; annual numbering uses `ux_numbering_sequences_annual_scope`; card settlement uses indexed event/posting lookups. Business-event chronology uses a temporary B-tree for ordering; the WAC view uses the replay index but a temporary B-tree for its final order term. No speculative index was added from this small smoke dataset.
 - SQL floating-point money declaration scan: passed. Existing migration/schema suite includes `foreign_key_check` and `integrity_check` assertions.
 - PR #3 remains open, Draft, and unmerged. `main` remains unchanged and the feature branch has no divergence behind `main`. No merge was performed.
+
+## Flutter/Dart database-layer integration — 2026-11-06 (addendum)
+
+Correction to the section above: PR #3 was subsequently merged and its
+`chore/project-scaffold` branch deleted; `main` advanced to
+`1f409b0` ("docs: merge database architecture design references"). The
+"PR #3 remains open, Draft, and unmerged" statement described the state at
+the time of writing and is now historical. The same applies to the
+"No SQLCipher, backup encryption, Dart/Flutter data access" statements in
+the PR #3-era sections: this branch ships a Dart data layer (below) and a
+SQLCipher compatibility spike (`tool/build_sqlcipher_spike.sh`), while
+production encryption and encrypted backups remain unimplemented.
+
+New integration work lives on `feat/flutter-database-integration` (PR to
+`main`) and adds the Dart data layer that consumes this database package:
+
+- `tool/generate_migrations.dart` + `lib/core/database/generated/`: the repo's
+  `database/migrations` and `database/seeds` SQL is bundled into Dart with
+  checksums; CI regenerates and diffs to prevent divergence. The SQL files
+  remain the single source of truth.
+- `lib/core/database/migration_runner.dart`: implements the README protocol
+  (BEGIN IMMEDIATE per migration, version row in the same transaction,
+  foreign_key_check/integrity_check after, fail-closed on newer databases and
+  on tampered history; seed application tracked in `app_metadata`).
+- `lib/core/database/connection_pragmas.dart` + `app_database.dart`: per-
+  connection `foreign_keys=ON` (verified), WAL, `synchronous=FULL`,
+  `busy_timeout=5000ms`; Drift is used as executor/typed-read only.
+- `lib/core/database/bootstrap_service.dart`: atomic initial-store bootstrap
+  (store, default warehouse, cash customer, store-wide WAC pool, Jalali
+  period, D-125 year-scoped numbering rows, modules, D-123 chart
+  instantiation as DRAFT; activation via `MappingActivationService`).
+- `lib/core/database/backup_service.dart`: `VACUUM INTO` snapshots with
+  validation and restore-to-new-file only (live swap is a later
+  user-confirmed flow; D-113 encryption is a separate workstream).
+- `lib/core/usecase/`, `lib/features/*/data/`: transactional use-case
+  pattern, idempotency service (key + payload hash against
+  `business_events`), and read repositories over the derived views.
+- Tests under `test/` mirror the Python harness on the Dart/driver level:
+  fresh migration, idempotent re-run, partial upgrade then completion,
+  restart durability, newer-database refusal, WAL concurrency, SIGKILL crash
+  recovery, backup/restore, and a bundled-SQLite STRICT compatibility proof
+  (`tool/build_bundled_sqlite.sh`).
+
+Still intentionally not done here: Flutter UI, document finalize use cases
+(sales/purchases/payments/WAC arithmetic), SQLCipher enablement, encrypted
+backups, and on-device (Android hardware/emulator) verification.

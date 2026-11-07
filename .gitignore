@@ -60,3 +60,10 @@ dist/
 *.sqlite3
 *.sqlite-*
 *.bak
+
+# Flutter IDE module files
+*.iml
+
+# Python bytecode
+__pycache__/
+*.pyc

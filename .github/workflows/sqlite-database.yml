@@ -3,10 +3,8 @@ name: SQLite database verification
 on:
   push:
     branches:
-      - chore/project-scaffold
-  pull_request:
-    branches:
       - main
+  pull_request:
 
 jobs:
   sqlite-schema-tests:

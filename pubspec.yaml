@@ -1,0 +1,32 @@
+name: onishop
+description: >-
+  Onishop store and warehouse management app. This repository's `database/`
+  package is the authoritative SQLite schema; `lib/core/database` consumes it.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  drift: ^2.20.0
+  sqlite3: ^2.4.0
+  path: ^1.9.0
+  uuid: ^4.4.0
+  shamsi_date: ^1.0.4
+  crypto: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  test: ^1.25.0
+  lints: ^5.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
