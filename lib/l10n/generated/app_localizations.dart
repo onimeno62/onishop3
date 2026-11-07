@@ -1,14 +1,68 @@
-// GENERATED CODE — regenerate with `flutter gen-l10n` (source: lib/l10n/*.arb).
-// Committed so `flutter analyze` resolves the import without a build step.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
 
-/// Generated localization access for the Onishop app (Persian template).
+import 'app_localizations_fa.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -19,35 +73,38 @@ abstract class AppLocalizations {
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
 
-  /// A const list of all delegates the app needs for localization.
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
-  /// A list of supported locales.
+  /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
   /// Application display title shown in task switchers and window headers.
+  ///
+  /// In fa, this message translates to:
+  /// **'oniShop'**
   String get appTitle;
 
-  /// Placeholder screen text shown until the application stage ships the
-  /// first real screens.
+  /// Placeholder screen text shown until the application stage ships the first real screens.
+  ///
+  /// In fa, this message translates to:
+  /// **'هسته دیتابیس آماده است — رابط کاربری در مرحله بعدی توسعه'**
   String get databaseCoreReadyMessage;
-}
-
-class AppLocalizationsFa extends AppLocalizations {
-  AppLocalizationsFa(String locale) : super(locale);
-
-  @override
-  String get appTitle => 'Onishop';
-
-  @override
-  String get databaseCoreReadyMessage =>
-      'هسته دیتابیس آماده است — رابط کاربری در مرحله بعدی توسعه';
 }
 
 class _AppLocalizationsDelegate
@@ -68,13 +125,15 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-  // The template locale (fa) also serves as the fallback for unsupported
-  // locales, matching gen-l10n behavior for a single-language app.
-  return AppLocalizationsFa(canonicalizedLocale(locale.toString()));
-}
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'fa':
+      return AppLocalizationsFa();
+  }
 
-String canonicalizedLocale(String locale) {
-  // Normalize separators/case the way package:intl canonicalizes locales;
-  // kept dependency-free so the committed file never drifts on pub solve.
-  return locale.replaceAll('_', '-');
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

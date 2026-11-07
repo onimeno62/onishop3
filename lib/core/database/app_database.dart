@@ -116,7 +116,7 @@ class AppDatabase extends GeneratedDatabase {
       transaction(() async {
         try {
           return await action();
-        } on OnishopDbException {
+        } on OniShopDbException {
           rethrow; // typed failures already signal rollback semantics
         } catch (error) {
           final mapped = unwrapAndMap(error);

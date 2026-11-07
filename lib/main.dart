@@ -10,11 +10,11 @@ import 'l10n/generated/app_localizations.dart';
 // test/). App wiring (path_provider location, SQLCipher option, backup UI)
 // arrives with the application-stage mission.
 void main() {
-  runApp(const OnishopPlaceholderApp());
+  runApp(const OniShopPlaceholderApp());
 }
 
-class OnishopPlaceholderApp extends StatelessWidget {
-  const OnishopPlaceholderApp({super.key});
+class OniShopPlaceholderApp extends StatelessWidget {
+  const OniShopPlaceholderApp({super.key});
 
   @override
   Widget build(BuildContext context) {

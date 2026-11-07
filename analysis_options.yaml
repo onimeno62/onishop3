@@ -6,6 +6,9 @@ analyzer:
     strict-inference: true
     strict-raw-types: true
   exclude:
+    # dart format also honors this exclude: the migrations bundle and the
+    # l10n output must stay in the canonical form their generators emit,
+    # because CI regenerates both and fails the build on any diff.
     - lib/core/database/generated/**
     - lib/l10n/generated/**
     - build/**

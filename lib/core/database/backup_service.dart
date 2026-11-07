@@ -85,7 +85,8 @@ class BackupValidation {
       var fk = const <dynamic>[];
       var integrity = 'ok';
       try {
-        backupVersion = db.select(
+        backupVersion = db
+            .select(
                 'SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations')
             .first
             .values
@@ -100,7 +101,8 @@ class BackupValidation {
             'onishop database: ${error.message}');
       }
       if (backupVersion > source.latestSchemaVersion) {
-        throw DatabaseTooNewException(backupVersion, source.latestSchemaVersion);
+        throw DatabaseTooNewException(
+            backupVersion, source.latestSchemaVersion);
       }
       if (backupVersion < source.latestSchemaVersion) {
         throw BackupValidationException(

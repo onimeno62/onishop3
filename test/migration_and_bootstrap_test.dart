@@ -38,23 +38,31 @@ void main() {
       expect(result.appliedMigrations, hasLength(20));
       expect(result.appliedSeeds, hasLength(2));
 
-      final check = sqlite3.sqlite3.open(tmp.path, mode: sqlite3.OpenMode.readOnly);
-      final counts = check.select(
-        "SELECT"
-        " (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'),"
-        " (SELECT COUNT(*) FROM sqlite_master WHERE type='view'),"
-        " (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger'),"
-        " (SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%')",
-      ).first.values;
+      final check =
+          sqlite3.sqlite3.open(tmp.path, mode: sqlite3.OpenMode.readOnly);
+      final counts = check
+          .select(
+            "SELECT"
+            " (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'),"
+            " (SELECT COUNT(*) FROM sqlite_master WHERE type='view'),"
+            " (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger'),"
+            " (SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%')",
+          )
+          .first
+          .values;
       expect(counts[0], 72, reason: 'tables');
       expect(counts[1], 8, reason: 'views');
       expect(counts[2], 177, reason: 'triggers');
       expect(counts[3], 29, reason: 'indexes');
 
-      expect(check.select('SELECT COUNT(*) FROM modules').first.values.first, 5);
       expect(
-        check.select('SELECT COUNT(*) FROM chart_account_templates')
-            .first.values.first,
+          check.select('SELECT COUNT(*) FROM modules').first.values.first, 5);
+      expect(
+        check
+            .select('SELECT COUNT(*) FROM chart_account_templates')
+            .first
+            .values
+            .first,
         18,
       );
       expect(check.select('PRAGMA foreign_key_check'), isEmpty);
@@ -76,7 +84,8 @@ void main() {
       expect(second.appliedMigrations, isEmpty);
       expect(second.appliedSeeds, isEmpty);
       expect(
-        db.select('SELECT COUNT(*) FROM chart_account_templates')
+        db
+            .select('SELECT COUNT(*) FROM chart_account_templates')
             .first
             .values
             .first,
@@ -85,18 +94,21 @@ void main() {
       db.dispose();
     });
 
-    test('partial upgrade: apply up to version 2, then finish later',
-        () async {
+    test('partial upgrade: apply up to version 2, then finish later', () async {
       final db = sqlite3.sqlite3.open(tmp.path);
       final runner = MigrationRunner(source: testMigrationsSource);
       final partial = runner.run(db, upToVersion: 2);
       expect(partial.toVersion, 2);
       expect(partial.appliedMigrations, [1, 2]);
       // 0011 adds the year-scoped numbering columns; it is not there yet.
-      final hasJalaliYear = db.select(
-        "SELECT COUNT(*) FROM pragma_table_info('numbering_sequences')"
-        " WHERE name = 'jalali_year'",
-      ).first.values.first;
+      final hasJalaliYear = db
+          .select(
+            "SELECT COUNT(*) FROM pragma_table_info('numbering_sequences')"
+            " WHERE name = 'jalali_year'",
+          )
+          .first
+          .values
+          .first;
       expect(hasJalaliYear, 0);
 
       final full = runner.run(db);
@@ -105,8 +117,7 @@ void main() {
       db.dispose();
     });
 
-    test('refuses a database newer than the bundled migrations',
-        () async {
+    test('refuses a database newer than the bundled migrations', () async {
       final db = sqlite3.sqlite3.open(tmp.path);
       final runner = MigrationRunner(source: testMigrationsSource);
       runner.run(db);
@@ -133,8 +144,7 @@ void main() {
       db.dispose();
     });
 
-    test('failed migration leaves the file at its previous version',
-        () async {
+    test('failed migration leaves the file at its previous version', () async {
       final db = sqlite3.sqlite3.open(tmp.path);
       final runner = MigrationRunner(source: testMigrationsSource);
       runner.run(db, upToVersion: 2);
@@ -162,8 +172,8 @@ void main() {
         ],
         const [],
       );
-      final brokenRunner = MigrationRunner(
-          source: corruptedSource, applySeeds: false);
+      final brokenRunner =
+          MigrationRunner(source: corruptedSource, applySeeds: false);
       expect(
         () => brokenRunner.run(db),
         throwsA(isA<MigrationFailedException>()),
@@ -177,8 +187,8 @@ void main() {
 
   group('AppDatabase open + connection policy', () {
     test('opens with WAL, verified foreign_keys and full schema', () async {
-      final opened = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = opened.database;
       expect(opened.migrations.changed, isTrue);
 
@@ -188,16 +198,15 @@ void main() {
       expect(fk, 1);
       final timeout = await db.scalar('PRAGMA busy_timeout');
       expect(timeout, 5000);
-      final version = await db.scalar(
-          'SELECT COALESCE(MAX(version), 0) FROM schema_migrations');
+      final version = await db
+          .scalar('SELECT COALESCE(MAX(version), 0) FROM schema_migrations');
       expect(version, 20);
       await db.close();
     });
 
-    test('persists data across close/reopen (restart durability)',
-        () async {
-      final first = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+    test('persists data across close/reopen (restart durability)', () async {
+      final first =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       await InitialStoreBootstrap(first.database).run(
         storeName: 'ممیزی تست',
         defaultWarehouseName: 'انبار ۱',
@@ -211,8 +220,8 @@ void main() {
       );
       await first.database.close();
 
-      final second = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+      final second =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = second.database;
       expect(second.migrations.changed, isFalse);
 
@@ -241,10 +250,9 @@ void main() {
   });
 
   group('initial store bootstrap', () {
-    test('creates the full bootstrap contract in one transaction',
-        () async {
-      final opened = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+    test('creates the full bootstrap contract in one transaction', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = opened.database;
 
       final report = await InitialStoreBootstrap(db).run(
@@ -268,8 +276,10 @@ void main() {
       );
       expect(cashCustomer, isNotNull);
       expect(cashCustomer!['role'], 'customer');
-      expect(await db.scalar('SELECT COUNT(*) FROM stock_cost_pools'
-          ' WHERE pool_key = \'store-wide\' AND is_active = 1'), 1);
+      expect(
+          await db.scalar('SELECT COUNT(*) FROM stock_cost_pools'
+              ' WHERE pool_key = \'store-wide\' AND is_active = 1'),
+          1);
       final period = await db.queryOne(
         'SELECT start_jy, start_jm, start_jd, end_jy, end_jm, end_jd, status'
         ' FROM financial_periods',
@@ -321,10 +331,9 @@ void main() {
       await db.close();
     });
 
-    test('is idempotent: second run is a no-op with the same store',
-        () async {
-      final opened = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+    test('is idempotent: second run is a no-op with the same store', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = opened.database;
       final bootstrap = InitialStoreBootstrap(db);
 
@@ -351,10 +360,9 @@ void main() {
       await db.close();
     });
 
-    test('mapping activation is an explicit, audited action (D-123)',
-        () async {
-      final opened = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+    test('mapping activation is an explicit, audited action (D-123)', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = opened.database;
       final bootstrap = InitialStoreBootstrap(db);
       final report = await bootstrap.run(
@@ -404,8 +412,8 @@ void main() {
 
   group('guard triggers surface as typed errors', () {
     test('foreign key violation on person insert', () async {
-      final opened = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = opened.database;
       await InitialStoreBootstrap(db).run(
         storeName: 'فروشگاه',
@@ -419,15 +427,15 @@ void main() {
           ' VALUES (?, ?, \'normal\', ?, 0, 1, 1)',
           ['x', 'nonexistent-store', 'بدون فروشگاه'],
         ),
-        throwsA(isA<OnishopDbException>()),
+        throwsA(isA<OniShopDbException>()),
       );
       await db.close();
     });
 
     test('negative stock is rejected by the schema trigger (Stage 1)',
         () async {
-      final opened = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = opened.database;
       final report = await InitialStoreBootstrap(db).run(
         storeName: 'فروشگاه',
@@ -484,7 +492,7 @@ void main() {
             testToday.day,
           ],
         ),
-        throwsA(isA<OnishopDbException>()),
+        throwsA(isA<OniShopDbException>()),
         reason: 'Stage 1 disables negative stock at the database level',
       );
       await db.close();
@@ -508,10 +516,10 @@ void main() {
       expect(PersianDate(1403, 12, 30), isA<PersianDate>());
       expect(() => PersianDate(1405, 12, 30), throwsA(anything));
       expect(() => PersianDate(1405, 13, 1), throwsA(anything));
-      expect(PersianDate(1405, 1, 15).isBeforeOrEqual(
-          PersianDate(1405, 2, 1)), isTrue);
-      expect(PersianDate(1405, 2, 1).isBeforeOrEqual(
-          PersianDate(1405, 1, 15)), isFalse);
+      expect(PersianDate(1405, 1, 15).isBeforeOrEqual(PersianDate(1405, 2, 1)),
+          isTrue);
+      expect(PersianDate(1405, 2, 1).isBeforeOrEqual(PersianDate(1405, 1, 15)),
+          isFalse);
     });
   });
 
@@ -529,8 +537,7 @@ void main() {
     });
   });
 
-  test('ConnectionPragmas refuses a connection without FK support',
-      () async {
+  test('ConnectionPragmas refuses a connection without FK support', () async {
     final raw = sqlite3.sqlite3.open(tmp.path);
     const ConnectionPragmas().apply(raw, fileBacked: false);
     raw.dispose();

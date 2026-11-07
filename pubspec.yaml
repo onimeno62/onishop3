@@ -1,6 +1,6 @@
 name: onishop
 description: >-
-  Onishop store and warehouse management app. This repository's `database/`
+  oniShop store and warehouse management app. This repository's `database/`
   package is the authoritative SQLite schema; `lib/core/database` consumes it.
 publish_to: "none"
 version: 0.1.0+1

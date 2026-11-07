@@ -75,7 +75,8 @@ class InitialStoreBootstrap {
     required String defaultWarehouseName,
     required PersianDate today,
   }) {
-    return _db.runInTransaction(() => _run(storeName, defaultWarehouseName, today));
+    return _db
+        .runInTransaction(() => _run(storeName, defaultWarehouseName, today));
   }
 
   Future<BootstrapReport> _run(
@@ -84,7 +85,8 @@ class InitialStoreBootstrap {
     PersianDate today,
   ) async {
     final existing = await _db
-        .customSelect('SELECT id FROM stores ORDER BY created_at_utc_us LIMIT 1')
+        .customSelect(
+            'SELECT id FROM stores ORDER BY created_at_utc_us LIMIT 1')
         .get();
     if (existing.isNotEmpty) {
       return BootstrapReport(
@@ -111,8 +113,13 @@ class InitialStoreBootstrap {
     await _db.customInsert(
       'INSERT INTO warehouses (id, store_id, name, is_default,'
       ' created_at_utc_us, updated_at_utc_us) VALUES (?, ?, ?, 1, ?, ?)',
-      variables: [Variable(warehouseId), Variable(storeId),
-          Variable(defaultWarehouseName), Variable(now), Variable(now)],
+      variables: [
+        Variable(warehouseId),
+        Variable(storeId),
+        Variable(defaultWarehouseName),
+        Variable(now),
+        Variable(now)
+      ],
     );
 
     // Built-in cash customer: cannot be deleted, has no account, no credit.
@@ -120,22 +127,36 @@ class InitialStoreBootstrap {
       'INSERT INTO persons (id, store_id, person_kind, display_name,'
       ' is_archived, created_at_utc_us, updated_at_utc_us)'
       " VALUES (?, ?, 'cash_customer', ?, 0, ?, ?)",
-      variables: [Variable(cashCustomerId), Variable(storeId),
-          Variable.withString('مشتری نقدی'), Variable(now), Variable(now)],
+      variables: [
+        Variable(cashCustomerId),
+        Variable(storeId),
+        Variable.withString('مشتری نقدی'),
+        Variable(now),
+        Variable(now)
+      ],
     );
     await _db.customInsert(
       "INSERT INTO person_roles (id, store_id, person_id, role,"
       ' created_at_utc_us) VALUES (?, ?, ?, ?, ?)',
-      variables: [Variable(newId()), Variable(storeId),
-          Variable(cashCustomerId), Variable.withString('customer'), Variable(now)],
+      variables: [
+        Variable(newId()),
+        Variable(storeId),
+        Variable(cashCustomerId),
+        Variable.withString('customer'),
+        Variable(now)
+      ],
     );
 
     // Store-wide shared WAC pool (D-111), active.
     await _db.customInsert(
       "INSERT INTO stock_cost_pools (id, store_id, pool_key, is_active,"
       ' created_at_utc_us) VALUES (?, ?, ?, 1, ?)',
-      variables: [Variable(newId()), Variable(storeId),
-          Variable.withString('store-wide'), Variable(now)],
+      variables: [
+        Variable(newId()),
+        Variable(storeId),
+        Variable.withString('store-wide'),
+        Variable(now)
+      ],
     );
 
     // Current-Jalali-year financial period.
@@ -182,8 +203,12 @@ class InitialStoreBootstrap {
         'INSERT INTO store_modules (id, store_id, module_id, is_enabled,'
         ' configuration_json, version, updated_at_utc_us)'
         " VALUES (?, ?, ?, 0, '{}', 1, ?)",
-        variables: [Variable(newId()), Variable(storeId),
-            Variable(module.data['id'] as String), Variable(now)],
+        variables: [
+          Variable(newId()),
+          Variable(storeId),
+          Variable(module.data['id'] as String),
+          Variable(now)
+        ],
       );
     }
 
@@ -221,8 +246,7 @@ class InitialStoreBootstrap {
     int now,
   ) async {
     final versionRow = await _db
-        .customSelect(
-            'SELECT COALESCE(MAX(template_version), 0) AS v FROM'
+        .customSelect('SELECT COALESCE(MAX(template_version), 0) AS v FROM'
             ' chart_account_templates')
         .getSingle();
     final templateVersion = versionRow.data['v'] as int;
@@ -231,14 +255,12 @@ class InitialStoreBootstrap {
           'seed 0002 (chart templates) is missing; cannot bootstrap the chart');
     }
 
-    final accounts = await _db
-        .customSelect(
-          'SELECT account_code, parent_account_code, name_fa, account_type,'
-          ' normal_balance FROM chart_account_templates'
-          ' WHERE template_version = ? ORDER BY account_code',
-          variables: [Variable(templateVersion)],
-        )
-        .get();
+    final accounts = await _db.customSelect(
+      'SELECT account_code, parent_account_code, name_fa, account_type,'
+      ' normal_balance FROM chart_account_templates'
+      ' WHERE template_version = ? ORDER BY account_code',
+      variables: [Variable(templateVersion)],
+    ).get();
 
     final idByCode = <String, String>{};
     for (final account in accounts) {
@@ -252,7 +274,8 @@ class InitialStoreBootstrap {
         variables: [
           Variable(id),
           Variable(storeId),
-          Variable(_parentIdOrNull(account.data['parent_account_code'] as String?, idByCode)),
+          Variable(_parentIdOrNull(
+              account.data['parent_account_code'] as String?, idByCode)),
           Variable(account.data['account_code']),
           Variable(account.data['name_fa']),
           Variable(account.data['account_type']),
@@ -279,13 +302,11 @@ class InitialStoreBootstrap {
       ],
     );
 
-    final mappings = await _db
-        .customSelect(
-          'SELECT event_type, line_role, account_code, debit_credit FROM'
-          ' chart_mapping_templates WHERE template_version = ?',
-          variables: [Variable(templateVersion)],
-        )
-        .get();
+    final mappings = await _db.customSelect(
+      'SELECT event_type, line_role, account_code, debit_credit FROM'
+      ' chart_mapping_templates WHERE template_version = ?',
+      variables: [Variable(templateVersion)],
+    ).get();
     for (final mapping in mappings) {
       await _db.customInsert(
         'INSERT INTO account_mappings (id, store_id, mapping_version_id,'

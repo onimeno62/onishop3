@@ -107,7 +107,8 @@ class CreatePersonUseCase extends TransactionalUseCase<String> {
       throw const ConstraintViolationException('person name is empty');
     }
     if (roles.isEmpty) {
-      throw const ConstraintViolationException('person needs at least one role');
+      throw const ConstraintViolationException(
+          'person needs at least one role');
     }
     for (final role in roles) {
       if (!_allowedRoles.contains(role)) {

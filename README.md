@@ -1,6 +1,6 @@
-# Onishop3 — Store Management App
+# oniShop — Store Management App
 
-Onishop3 is an offline-first store and warehouse management application. The approved product design specifies Flutter, Android first, followed by Windows and web.
+oniShop is an offline-first store and warehouse management application. The approved product design specifies Flutter, Android first, followed by Windows and web. (The GitHub repository slug stays `onimeno62/onishop3`; the official product name is **oniShop**.)
 
 ## Documentation map
 

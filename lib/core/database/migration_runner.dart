@@ -28,8 +28,7 @@ class MigrationRunResult {
   final List<int> appliedMigrations;
   final List<int> appliedSeeds;
 
-  bool get changed =>
-      appliedMigrations.isNotEmpty || appliedSeeds.isNotEmpty;
+  bool get changed => appliedMigrations.isNotEmpty || appliedSeeds.isNotEmpty;
 }
 
 class MigrationRunner {
@@ -67,8 +66,11 @@ class MigrationRunner {
       "name='schema_migrations'",
     );
     if (exists.isEmpty) return 0;
-    return db.select('SELECT COUNT(*) FROM schema_migrations').first
-        .values.first as int;
+    return db
+        .select('SELECT COUNT(*) FROM schema_migrations')
+        .first
+        .values
+        .first as int;
   }
 
   /// Applies pending migrations (and optionally seeds) on [db].
@@ -84,9 +86,8 @@ class MigrationRunner {
     if (from > _source.latestSchemaVersion) {
       throw DatabaseTooNewException(from, _source.latestSchemaVersion);
     }
-    final expectedRows = _source.migrations
-        .where((m) => m.version <= from)
-        .length;
+    final expectedRows =
+        _source.migrations.where((m) => m.version <= from).length;
     final actualRows = recordedRowCount(db);
     if (actualRows != expectedRows) {
       throw MigrationFailedException(

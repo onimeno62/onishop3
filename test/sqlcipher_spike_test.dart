@@ -44,8 +44,9 @@ void main() {
 
     // Every sqlite3 call in this isolate now uses the SQLCipher engine.
     open.overrideFor(OperatingSystem.linux, _openSqlCipher);
-    final cipherVersion = _pragmaScalar(
-        ':memory:', "PRAGMA key = 'k'", 'cipher_version') as String?;
+    final cipherVersion =
+        _pragmaScalar(':memory:', "PRAGMA key = 'k'", 'cipher_version')
+            as String?;
     expect(cipherVersion, isNotNull,
         reason: 'engine must report a cipher_version (SQLCipher)');
 
@@ -75,7 +76,9 @@ void main() {
 
       // Seeds applied once; FK guard still active on the encrypted store.
       expect(
-        db.select('SELECT COUNT(*) FROM chart_account_templates').first
+        db
+            .select('SELECT COUNT(*) FROM chart_account_templates')
+            .first
             .values
             .first,
         18,
@@ -94,7 +97,9 @@ void main() {
       final reopen = sqlite3.sqlite3.open(tmp.path);
       reopen.execute("PRAGMA key = '$key'");
       expect(
-        reopen.select('SELECT COUNT(*) FROM chart_account_templates').first
+        reopen
+            .select('SELECT COUNT(*) FROM chart_account_templates')
+            .first
             .values
             .first,
         18,
@@ -148,8 +153,8 @@ class _SpikeRunner {
     }
     for (final seed in _seedScripts) {
       final marker = 'seed:${seed.name}';
-      final already = _db
-          .select('SELECT 1 FROM app_metadata WHERE key = ?', [marker]);
+      final already =
+          _db.select('SELECT 1 FROM app_metadata WHERE key = ?', [marker]);
       if (already.isNotEmpty) continue;
       _db.execute('BEGIN IMMEDIATE');
       _db.execute(seed.sql);
@@ -204,8 +209,7 @@ List<SqlSeedRef> _loadSeeds() {
     ..sort((a, b) => a.path.compareTo(b.path));
   return [
     for (final file in files)
-      SqlSeedRef(
-          file.uri.pathSegments.last.replaceAll('.sql', ''),
+      SqlSeedRef(file.uri.pathSegments.last.replaceAll('.sql', ''),
           file.readAsStringSync()),
   ];
 }

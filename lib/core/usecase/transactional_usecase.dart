@@ -25,7 +25,7 @@ class UseCaseSuccess<T> extends UseCaseResult<T> {
 
 class UseCaseFailure<T> extends UseCaseResult<T> {
   const UseCaseFailure(this.failure);
-  final OnishopDbException failure;
+  final OniShopDbException failure;
 }
 
 /// Base class for write use cases.
@@ -41,12 +41,12 @@ abstract class TransactionalUseCase<T> {
   final AppDatabase db;
 
   /// Executes and returns a typed result instead of throwing for expected
-  /// domain failures ([OnishopDbException]); unexpected errors propagate.
+  /// domain failures ([OniShopDbException]); unexpected errors propagate.
   Future<UseCaseResult<T>> execute() async {
     try {
       final value = await db.runInTransaction(action);
       return UseCaseSuccess<T>(value);
-    } on OnishopDbException catch (error) {
+    } on OniShopDbException catch (error) {
       return UseCaseFailure<T>(error);
     }
   }

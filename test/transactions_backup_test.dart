@@ -32,7 +32,8 @@ class _FailingUseCase extends TransactionalUseCase<String> {
       ' created_at_utc_us, updated_at_utc_us) VALUES (?, ?, ?, 0, 1, 1)',
       ['wh-fail', storeId, name],
     );
-    throw const OperationRejectedException('injected failure after first write');
+    throw const OperationRejectedException(
+        'injected failure after first write');
   }
 }
 
@@ -46,8 +47,8 @@ void main() {
     tmp = createTempDb(label: 'pkg2');
     opened = await openBootstrappedApp(tmp);
     db = opened.database;
-    storeId = (await db.queryOne('SELECT id FROM stores LIMIT 1'))!['id']
-        as String;
+    storeId =
+        (await db.queryOne('SELECT id FROM stores LIMIT 1'))!['id'] as String;
   });
 
   tearDown(() async {
@@ -77,8 +78,10 @@ void main() {
       expect(second.$2, isTrue);
       expect(second.$1, first.$1);
       expect(
-        await db.scalar('SELECT COUNT(*) FROM business_events'
-            ' WHERE idempotency_key = ?', ['transfer-1']),
+        await db.scalar(
+            'SELECT COUNT(*) FROM business_events'
+            ' WHERE idempotency_key = ?',
+            ['transfer-1']),
         1,
       );
     });
@@ -129,11 +132,12 @@ void main() {
       final personId = result.valueOrThrow;
 
       final person = await db.queryOne(
-        'SELECT display_name FROM persons WHERE id = ?', [personId]);
+          'SELECT display_name FROM persons WHERE id = ?', [personId]);
       expect(person!['display_name'], 'تأمین‌کننده نمونه');
       final roles = await db.query(
-        'SELECT role FROM person_roles WHERE person_id = ?'
-        ' ORDER BY role', [personId]);
+          'SELECT role FROM person_roles WHERE person_id = ?'
+          ' ORDER BY role',
+          [personId]);
       expect(roles.map((r) => r['role']), ['customer', 'supplier']);
     });
 
@@ -146,11 +150,10 @@ void main() {
       );
       final result = await useCase.execute();
       expect(result.isSuccess, isFalse);
-      expect(() => result.valueOrThrow, throwsA(isA<OnishopDbException>()));
+      expect(() => result.valueOrThrow, throwsA(isA<OniShopDbException>()));
     });
 
-    test('a failure after the first write rolls back everything',
-        () async {
+    test('a failure after the first write rolls back everything', () async {
       final before = await db.scalar('SELECT COUNT(*) FROM warehouses');
       final useCase = _FailingUseCase(db, storeId: storeId, name: 'ناموفق');
       final result = await useCase.execute();
@@ -191,7 +194,8 @@ void main() {
       }
 
       expect(secondWriter, throwsA(anything),
-          reason: 'busy_timeout(200ms) expires while the writer holds the lock');
+          reason:
+              'busy_timeout(200ms) expires while the writer holds the lock');
       raw.execute('COMMIT');
       raw.dispose();
 
@@ -201,17 +205,13 @@ void main() {
       other.dispose();
     });
 
-    test('reader sees the last committed snapshot during a write',
-        () async {
+    test('reader sees the last committed snapshot during a write', () async {
       final reader = sqlite3.sqlite3.open(tmp.path);
       const ConnectionPragmas(busyTimeoutMs: 500)
           .apply(reader, fileBacked: true);
 
-      final before = reader
-          .select('SELECT COUNT(*) FROM warehouses')
-          .first
-          .values
-          .first;
+      final before =
+          reader.select('SELECT COUNT(*) FROM warehouses').first.values.first;
 
       final writer = sqlite3.sqlite3.open(tmp.path);
       const ConnectionPragmas(busyTimeoutMs: 500)
@@ -240,12 +240,11 @@ void main() {
   });
 
   group('crash recovery', () {
-    test('SIGKILL with an open transaction leaves no partial rows',
-        () async {
+    test('SIGKILL with an open transaction leaves no partial rows', () async {
       final crashDb = createTempDb(label: 'crash');
       try {
-        final pre = await AppDatabase.open(crashDb.file,
-            source: testMigrationsSource);
+        final pre =
+            await AppDatabase.open(crashDb.file, source: testMigrationsSource);
         await InitialStoreBootstrap(pre.database).run(
           storeName: 'پیش از کرش',
           defaultWarehouseName: 'انبار',
@@ -277,12 +276,12 @@ void main() {
         process.kill(ProcessSignal.sigkill);
         await process.exitCode.timeout(const Duration(seconds: 30));
 
-        final after = await AppDatabase.open(crashDb.file,
-            source: testMigrationsSource);
+        final after =
+            await AppDatabase.open(crashDb.file, source: testMigrationsSource);
         final adb = after.database;
         expect(
-          await adb.scalar(
-              "SELECT COUNT(*) FROM warehouses WHERE name = 'کرش'"),
+          await adb
+              .scalar("SELECT COUNT(*) FROM warehouses WHERE name = 'کرش'"),
           0,
           reason: 'the uncommitted transaction must have rolled back',
         );
@@ -304,10 +303,9 @@ void main() {
 
   group('backup and restore', () {
     test('backup validates and restore reproduces the data', () async {
-      final backupFile =
-          File('${tmp.directory.path}/backup/store-backup.db');
-      final service = BackupService(
-          sourceFile: tmp.file, source: testMigrationsSource);
+      final backupFile = File('${tmp.directory.path}/backup/store-backup.db');
+      final service =
+          BackupService(sourceFile: tmp.file, source: testMigrationsSource);
       final created = service.createBackup(backupFile);
       expect(created.existsSync(), isTrue);
       expect(created.lengthSync(), greaterThan(0));
@@ -317,8 +315,8 @@ void main() {
       final restored = RestoreService(source: testMigrationsSource)
           .restoreToNewFile(backupFile, restoreTarget);
 
-      final reopened = await AppDatabase.open(restored,
-          source: testMigrationsSource);
+      final reopened =
+          await AppDatabase.open(restored, source: testMigrationsSource);
       expect(
         await reopened.database.scalar('SELECT COUNT(*) FROM stores'),
         1,
@@ -333,8 +331,8 @@ void main() {
 
     test('refuses an existing restore destination', () async {
       final backupFile = File('${tmp.directory.path}/b2.db');
-      final service = BackupService(
-          sourceFile: tmp.file, source: testMigrationsSource);
+      final service =
+          BackupService(sourceFile: tmp.file, source: testMigrationsSource);
       service.createBackup(backupFile);
 
       final existing = File('${tmp.directory.path}/target.db');
@@ -356,7 +354,7 @@ void main() {
           source: testMigrationsSource,
           pragmas: const ConnectionPragmas(),
         ),
-        throwsA(isA<OnishopDbException>()),
+        throwsA(isA<OniShopDbException>()),
       );
     });
 
@@ -364,8 +362,8 @@ void main() {
         () async {
       final fresh = createTempDb(label: 'preboot');
       try {
-        final migrated = await AppDatabase.open(fresh.file,
-            source: testMigrationsSource);
+        final migrated =
+            await AppDatabase.open(fresh.file, source: testMigrationsSource);
         await migrated.database.close();
 
         final backupFile = File('${fresh.directory.path}/b.db');
@@ -376,10 +374,9 @@ void main() {
         final restored = RestoreService(source: testMigrationsSource)
             .restoreToNewFile(backupFile, restoredFile);
 
-        final bootstrapped = await AppDatabase.open(restored,
-            source: testMigrationsSource);
-        final report = await InitialStoreBootstrap(bootstrapped.database)
-            .run(
+        final bootstrapped =
+            await AppDatabase.open(restored, source: testMigrationsSource);
+        final report = await InitialStoreBootstrap(bootstrapped.database).run(
           storeName: 'روی نسخه بازگردانی‌شده',
           defaultWarehouseName: 'انبار',
           today: testToday,
@@ -412,8 +409,8 @@ void main() {
           await CardSettlementStatusRepository(db).forStore(storeId);
       expect(settlements, isEmpty);
 
-      final cost = await ProductCostRepository(db)
-          .latest(storeId, 'no-such-product');
+      final cost =
+          await ProductCostRepository(db).latest(storeId, 'no-such-product');
       expect(cost, isNull);
 
       final cash = await PersonRepository(db).cashCustomer(storeId);

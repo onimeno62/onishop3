@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds SQLCipher from source for the compatibility spike (Package 3).
 #
-# SQLCipher 4.20.0 bundles SQLite core 3.54.1, so the onishop STRICT-table
+# SQLCipher 4.20.0 bundles SQLite core 3.54.1, so the oniShop STRICT-table
 # schema is in range. The amalgamation is generated with the vendored
 # jimsh0 interpreter (no system tclsh needed) and compiled against OpenSSL.
 #
