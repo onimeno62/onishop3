@@ -18,6 +18,20 @@ class MigrationFailedException extends OniShopDbException {
   final Object? cause;
 }
 
+/// The `schema_migrations` history contradicts the bundled migration chain
+/// (duplicate, missing, renamed or out-of-sequence version rows). The
+/// database is treated as tampered or foreign and must not open.
+class HistoryInconsistencyException extends MigrationFailedException {
+  const HistoryInconsistencyException(this.issues)
+      : super('schema_migrations history is inconsistent with the bundled '
+            'migration chain; refusing to continue (fail-closed)');
+
+  final List<String> issues;
+
+  @override
+  String toString() => '$runtimeType: ${issues.join('; ')}';
+}
+
 /// The database file was written by a newer schema than this app supports.
 class DatabaseTooNewException extends OniShopDbException {
   const DatabaseTooNewException(this.databaseVersion, this.supportedVersion)

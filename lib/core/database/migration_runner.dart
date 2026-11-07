@@ -73,6 +73,84 @@ class MigrationRunner {
         .first as int;
   }
 
+  /// Validates the recorded migration history against the bundled chain,
+  /// far beyond the MAX(version)/row-count probes:
+  ///
+  ///   1. every recorded version appears exactly once (no duplicates),
+  ///   2. the versions form the exact bundled prefix 0001..k in order
+  ///      (no gaps, no out-of-sequence or unknown versions),
+  ///   3. each version carries the exact name of the bundled migration,
+  ///   4. there are never more recorded rows than bundled migrations.
+  ///
+  /// A database newer than the bundle is rejected by the caller
+  /// ([DatabaseTooNewException]) before this runs.
+  ///
+  /// Any inconsistency throws [HistoryInconsistencyException] — the history
+  /// is fail-closed: the database is treated as tampered or foreign and is
+  /// never "repaired" by re-running migrations over it.
+  static void validateHistory(Database db, MigrationsSource source) {
+    final exists = db.select(
+      "SELECT 1 FROM sqlite_master WHERE type='table' AND "
+      "name='schema_migrations'",
+    );
+    if (exists.isEmpty) return; // fresh file: nothing recorded yet
+
+    final rows = db.select(
+      'SELECT version, name FROM schema_migrations ORDER BY version',
+    );
+    if (rows.isEmpty) return; // table exists but is empty (pre-0001 crash)
+
+    final bundled = source.migrations;
+    final issues = <String>[];
+
+    if (rows.length > bundled.length) {
+      issues.add(
+        'history has ${rows.length} rows but the bundle only contains '
+        '${bundled.length} migrations',
+      );
+    }
+
+    // Duplicate versions (count-based so ordering cannot hide them).
+    final counts = <int, int>{};
+    for (final row in rows) {
+      final version = row.values.first as int;
+      counts[version] = (counts[version] ?? 0) + 1;
+    }
+    for (final entry in counts.entries.where((e) => e.value > 1)) {
+      issues.add(
+        'version ${entry.key} is recorded ${entry.value} times '
+        '(duplicated history row)',
+      );
+    }
+
+    // Exact prefix match: version sequence and names.
+    final bundledVersions = [for (final m in bundled) m.version];
+    final bundledByName = {for (final m in bundled) m.version: m.name};
+    for (var i = 0; i < rows.length && i < bundled.length; i++) {
+      final version = rows[i].values.first as int;
+      final name = rows[i].values.last as String;
+      if (version != bundledVersions[i]) {
+        issues.add(
+          'history position ${i + 1} is version $version but the bundle '
+          'expects version ${bundledVersions[i]} (gap, unknown or '
+          'out-of-sequence version)',
+        );
+        continue;
+      }
+      final expectedName = bundledByName[version];
+      if (name != expectedName) {
+        issues.add(
+          'version $version is recorded with name "$name" but the bundled '
+          'migration is named "$expectedName"',
+        );
+      }
+    }
+
+    if (issues.isNotEmpty) {
+      throw HistoryInconsistencyException(issues);
+    }
+  }
+
   /// Applies pending migrations (and optionally seeds) on [db].
   ///
   /// Pass `fileBacked: false` for in-memory test databases (WAL does not
@@ -86,16 +164,10 @@ class MigrationRunner {
     if (from > _source.latestSchemaVersion) {
       throw DatabaseTooNewException(from, _source.latestSchemaVersion);
     }
-    final expectedRows =
-        _source.migrations.where((m) => m.version <= from).length;
-    final actualRows = recordedRowCount(db);
-    if (actualRows != expectedRows) {
-      throw MigrationFailedException(
-        'schema_migrations has $actualRows rows for version $from; expected '
-        '$expectedRows (file is incomplete or tampered)',
-        version: from,
-      );
-    }
+    // Full history validation before anything is applied or skipped: a
+    // MAX(version)/row-count probe alone cannot see duplicates, renames or
+    // gaps that leave both numbers plausible.
+    validateHistory(db, _source);
 
     final appliedMigrations = <int>[];
     for (final migration in _source.migrations) {

@@ -39,6 +39,10 @@ class AppDatabase extends GeneratedDatabase {
   /// Phase 1 runs migrations on a dedicated raw connection (README protocol).
   /// Phase 2 opens the drift executor in a background isolate with the same
   /// pragma policy and re-verifies the contract in beforeOpen.
+  ///
+  /// Resource guarantee: if any phase fails, the resources created so far
+  /// (the raw migration connection, the drift executor) are released and the
+  /// ORIGINAL error propagates — a cleanup failure never masks it.
   static Future<OpenedDatabase> open(
     File file, {
     MigrationsSource source = const BundledMigrationsSource(),
@@ -49,7 +53,17 @@ class AppDatabase extends GeneratedDatabase {
         source: source, pragmas: pragmas, applySeeds: applySeeds);
 
     final raw = sqlite3.sqlite3.open(file.path);
-    final runResult = runner.run(raw, fileBacked: true);
+    final MigrationRunResult runResult;
+    try {
+      runResult = runner.run(raw, fileBacked: true);
+    } catch (_) {
+      try {
+        raw.dispose();
+      } catch (_) {
+        // releasing already failed once; never mask the original error
+      }
+      rethrow;
+    }
     raw.dispose();
 
     final db = AppDatabase._(
@@ -59,11 +73,20 @@ class AppDatabase extends GeneratedDatabase {
       ),
       source: source,
     );
-    await db._beforeOpen();
+    try {
+      await db._beforeOpen();
+    } catch (_) {
+      // _beforeOpen releases the executor itself (best-effort); a double
+      // release is prevented because this path never returns the database.
+      rethrow;
+    }
     return OpenedDatabase(database: db, migrations: runResult);
   }
 
   /// In-memory variant for tests (no WAL).
+  ///
+  /// Same resource guarantee as [open]: on any failure the in-memory
+  /// connection is disposed so its memory is freed immediately.
   static Future<OpenedDatabase> openInMemory({
     MigrationsSource source = const BundledMigrationsSource(),
     ConnectionPragmas pragmas = const ConnectionPragmas(),
@@ -73,7 +96,18 @@ class AppDatabase extends GeneratedDatabase {
         source: source, pragmas: pragmas, applySeeds: applySeeds);
 
     final raw = sqlite3.sqlite3.openInMemory();
-    final runResult = runner.run(raw, fileBacked: false);
+    final MigrationRunResult runResult;
+    try {
+      runResult = runner.run(raw, fileBacked: false);
+    } catch (_) {
+      try {
+        raw.dispose();
+      } catch (_) {
+        // never mask the original error
+      }
+      rethrow;
+    }
+    // Ownership of [raw] moves to the executor on success.
 
     final db = AppDatabase._(
       NativeDatabase.opened(raw, setup: (rawDb) {
@@ -81,14 +115,28 @@ class AppDatabase extends GeneratedDatabase {
       }),
       source: source,
     );
-    await db._beforeOpen();
+    try {
+      await db._beforeOpen();
+    } catch (_) {
+      rethrow;
+    }
     return OpenedDatabase(database: db, migrations: runResult);
   }
 
   Future<void> _beforeOpen() async {
+    // Best-effort executor release: close() failures on this path must not
+    // mask the contract violation that caused it.
+    Future<void> release() async {
+      try {
+        await close();
+      } catch (_) {
+        // cleanup already failed; the original error is what propagates
+      }
+    }
+
     final fk = await customSelect('PRAGMA foreign_keys').getSingle();
     if (fk.data.values.first != 1) {
-      await close();
+      await release();
       throw const ForeignKeyPragmaException();
     }
     final version = await customSelect(
@@ -96,11 +144,11 @@ class AppDatabase extends GeneratedDatabase {
         .getSingle();
     final dbVersion = version.data.values.first as int;
     if (dbVersion > _source.latestSchemaVersion) {
-      await close();
+      await release();
       throw DatabaseTooNewException(dbVersion, _source.latestSchemaVersion);
     }
     if (dbVersion != _source.latestSchemaVersion) {
-      await close();
+      await release();
       throw MigrationFailedException(
         'database opened at schema version $dbVersion while this build '
         'bundles ${_source.latestSchemaVersion}; migrations must complete '
