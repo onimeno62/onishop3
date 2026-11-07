@@ -1,8 +1,8 @@
 # وضعیت اجرای دیتابیس Stage 1
 
-آخرین بازبینی: 2026-11-06  
-شاخه: `feat/flutter-database-integration`  
-PR: [#4](https://github.com/onimeno62/onishop3/pull/4)
+آخرین بازبینی: 2026-11-07  
+شاخه: `feat/android-sqlite-and-onishop-branding`  
+PR: [#5](https://github.com/onimeno62/onishop3/pull/5) (PR #4 مرج‌شده است)
 
 ## وضعیت
 
@@ -138,3 +138,13 @@ New integration work lives on `feat/flutter-database-integration` (PR to
 Still intentionally not done here: Flutter UI, document finalize use cases
 (sales/purchases/payments/WAC arithmetic), SQLCipher enablement, encrypted
 backups, and on-device (Android hardware/emulator) verification.
+
+
+## زیرساخت Android و سخت‌سازی بازکردن دیتابیس — 2026-11-07
+
+- نام رسمی محصول رویه‌های نمایشی به **oniShop** یکپارچه شد (گزارش: `docs/development/reports/2026-11-07-onishop-name-unification-report.md`)؛ شناسه‌های فنی (package، applicationId، ONISHOP_*، نام مخزن) طبق قواعد سازگاری حفظ شدند.
+- `sqlite3_flutter_libs` + `path_provider` اضافه شد: موتور SQLite اخیر به‌تفکیک ABI داخل APK باندل می‌شود؛ نسخه و STRICT در زمان اجرا توسط E2E اثبات می‌شود. راهنما: `docs/development/android-sqlite-runtime.md`.
+- مجموعه E2E مشترک (`test/support/database_e2e_scenarios.dart`) هم روی میزبان و هم روی Android emulator (CI job جدید `android-database-tests`، API 34/x86_64 با KVM) اجرا می‌شود: ۱۵ سناریو از ساخت فایل تازه تا بازگشایی و integrity gates.
+- `AppDatabase.open/openInMemory`: آزادسازی تضمینی منابع در همه مسیرهای شکست و حفظ خطای اصلی.
+- `MigrationRunner.validateHistory`: تطبیق کامل نسخه/نام/ترتیب/تکراری/مفقود تاریخچه؛ fail-closed با `HistoryInconsistencyException`. checksum به‌صورت طرح پیشنهادی ثبت شد (نیازمند تصمیم مالک برای migration 0021 و تغییر پروتکل).
+- گزارش کامل مأموریت: `docs/development/reports/2026-11-07-android-database-mission-report.md`.
