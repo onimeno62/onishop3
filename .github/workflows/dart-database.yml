@@ -71,23 +71,44 @@ jobs:
           test -e /dev/kvm || { echo "KVM is not available on this runner"; exit 1; }
       - name: Install dependencies
         run: flutter pub get
-      - name: Database E2E suite on the Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          # Gradle's distribution/dependency downloads go through upstream
-          # hosts that occasionally 504 (2026-11-08 incident); retry inside
-          # the booted emulator session before failing the whole job, and
-          # the first success seeds the setup-gradle cache.
-          script: |
-            for attempt in 1 2 3; do
-              flutter test integration_test --timeout 25m && exit 0
-              echo "::warning::attempt $attempt failed (upstream artifact hosts may be 504-ing)"
-              if [ "$attempt" -lt 3 ]; then sleep 60; fi
+      - name: Boot the Android emulator (crashes mid-boot are retried; the
+          community runner action cannot retry its own boot phase)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          AVDM="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          IMG="system-images;android-34;google_apis;x86_64"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "$IMG" >/dev/null
+          "$AVDM" create avd -n ci -k "$IMG" -d pixel_5 < /dev/null
+          for attempt in 1 2 3; do
+            "$ANDROID_HOME/emulator/emulator" -avd ci -no-window \
+              -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
+            pid=$!
+            booted=0
+            for i in $(seq 1 60); do
+              b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+              if [ "$b" = "1" ]; then booted=1; break; fi
+              kill -0 "$pid" 2>/dev/null || break
+              sleep 10
             done
-            exit 1
+            if [ "$booted" = 1 ]; then
+              echo "emulator ready (attempt $attempt)"
+              exit 0
+            fi
+            echo "::warning::emulator boot attempt $attempt failed; restarting"
+            adb emu kill >/dev/null 2>&1 || true
+            kill "$pid" >/dev/null 2>&1 || true
+            sleep 20
+          done
+          exit 1
+      - name: Database E2E suite on the Android emulator
+        run: |
+          for attempt in 1 2 3; do
+            flutter test integration_test --timeout 25m && exit 0
+            echo "::warning::attempt $attempt failed (upstream artifact hosts may be 504-ing)"
+            if [ "$attempt" -lt 3 ]; then sleep 60; fi
+          done
+          exit 1
 
   android-compile:
     runs-on: ubuntu-latest
