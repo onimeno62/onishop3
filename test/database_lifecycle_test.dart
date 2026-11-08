@@ -2,9 +2,12 @@
 // schema_migrations history validation.
 
 import 'package:onishop/core/database/app_database.dart';
+import 'package:onishop/core/database/bootstrap_service.dart';
 import 'package:onishop/core/database/connection_pragmas.dart';
 import 'package:onishop/core/database/db_access.dart';
 import 'package:onishop/core/database/db_exception.dart';
+import 'package:onishop/core/database/generated/migrations_bundle.dart'
+    show kMigrations, kSeeds;
 import 'package:onishop/core/database/migration_runner.dart';
 import 'package:onishop/core/database/migrations_source.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
@@ -39,6 +42,36 @@ GeneratedMigrationsSource _brokenSource() {
     [for (final s in broken) s!],
     const [],
   );
+}
+
+/// Returns the real latest version for the first [goodReads] reads, then
+/// misbehaves. The raw migration phase of AppDatabase.open reads
+/// `latestSchemaVersion` exactly 5 times, so read 6+ is the
+/// `_beforeOpen` version gate — this injects failures (typed or unexpected)
+/// at exactly that point.
+class _MisbehavingLatestSource extends GeneratedMigrationsSource {
+  _MisbehavingLatestSource({
+    this.goodReads = 5,
+    this.afterValue,
+  }) : super(kMigrations, kSeeds);
+
+  final int goodReads;
+
+  /// When null, the getter throws (unexpected failure); otherwise it
+  /// returns this value (typed failure at the version gate).
+  final int? afterValue;
+
+  int reads = 0;
+
+  @override
+  int get latestSchemaVersion {
+    reads++;
+    if (reads <= goodReads) return super.latestSchemaVersion;
+    if (afterValue == null) {
+      throw StateError('injected _beforeOpen failure');
+    }
+    return afterValue!;
+  }
 }
 
 void main() {
@@ -143,6 +176,76 @@ void main() {
         opened.database.scalar('SELECT 1'),
         throwsA(anything),
       );
+    });
+  });
+
+  group('beforeOpen failure paths release the executor', () {
+    test(
+        'an unexpected error inside _beforeOpen releases the executor and '
+        'the file stays usable', () async {
+      final source = _MisbehavingLatestSource(goodReads: 5);
+      await expectLater(
+        AppDatabase.open(tmp.file, source: source),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            'injected _beforeOpen failure',
+          ),
+        ),
+      );
+      expect(source.reads, greaterThanOrEqualTo(6),
+          reason: 'the failure must have been injected at the _beforeOpen '
+              'version gate, not the raw migration phase');
+
+      // The released executor must leave the file fully usable.
+      final reopened = await AppDatabase.open(
+        tmp.file,
+        source: testMigrationsSource,
+      );
+      expect(reopened.migrations.changed, isFalse);
+      expect(reopened.migrations.toVersion, 20);
+      final bootstrap = await InitialStoreBootstrap(reopened.database).run(
+        storeName: 'فروشگاه پس از شکست',
+        defaultWarehouseName: 'انبار مرکزی',
+        today: testToday,
+      );
+      expect(bootstrap.created, isTrue);
+      await reopened.database.close();
+    });
+
+    test(
+        'a typed version-gate failure inside _beforeOpen also releases the '
+        'executor', () async {
+      // 5 reads for the raw migration phase + 1 for drift's own startup
+      // (user_version bookkeeping); read 7 is the app's version gate.
+      final source = _MisbehavingLatestSource(goodReads: 6, afterValue: 5);
+      await expectLater(
+        AppDatabase.open(tmp.file, source: source),
+        throwsA(isA<DatabaseTooNewException>()),
+      );
+      expect(source.reads, greaterThanOrEqualTo(7));
+
+      final reopened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
+      expect(reopened.migrations.changed, isFalse);
+      expect(reopened.migrations.toVersion, 20);
+      await reopened.database.close();
+    });
+
+    test(
+        'an unexpected _beforeOpen error in the in-memory variant releases '
+        'the database', () async {
+      await expectLater(
+        AppDatabase.openInMemory(
+          source: _MisbehavingLatestSource(goodReads: 5),
+        ),
+        throwsA(isA<StateError>()),
+      );
+      final reopened =
+          await AppDatabase.openInMemory(source: testMigrationsSource);
+      expect(reopened.migrations.toVersion, 20);
+      await reopened.database.close();
     });
   });
 

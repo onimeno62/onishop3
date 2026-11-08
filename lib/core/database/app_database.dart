@@ -124,37 +124,37 @@ class AppDatabase extends GeneratedDatabase {
   }
 
   Future<void> _beforeOpen() async {
-    // Best-effort executor release: close() failures on this path must not
-    // mask the contract violation that caused it.
-    Future<void> release() async {
+    try {
+      final fk = await customSelect('PRAGMA foreign_keys').getSingle();
+      if (fk.data.values.first != 1) {
+        throw const ForeignKeyPragmaException();
+      }
+      final version = await customSelect(
+              'SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations')
+          .getSingle();
+      final dbVersion = version.data.values.first as int;
+      if (dbVersion > _source.latestSchemaVersion) {
+        throw DatabaseTooNewException(dbVersion, _source.latestSchemaVersion);
+      }
+      if (dbVersion != _source.latestSchemaVersion) {
+        throw MigrationFailedException(
+          'database opened at schema version $dbVersion while this build '
+          'bundles ${_source.latestSchemaVersion}; migrations must complete '
+          'before the app opens the database',
+          version: dbVersion,
+        );
+      }
+    } catch (_) {
+      // ANY failure here — a typed contract violation above or an
+      // unexpected error from the executor/queries themselves — must
+      // release the executor before propagating, and the release must
+      // never mask the original error.
       try {
         await close();
       } catch (_) {
         // cleanup already failed; the original error is what propagates
       }
-    }
-
-    final fk = await customSelect('PRAGMA foreign_keys').getSingle();
-    if (fk.data.values.first != 1) {
-      await release();
-      throw const ForeignKeyPragmaException();
-    }
-    final version = await customSelect(
-            'SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations')
-        .getSingle();
-    final dbVersion = version.data.values.first as int;
-    if (dbVersion > _source.latestSchemaVersion) {
-      await release();
-      throw DatabaseTooNewException(dbVersion, _source.latestSchemaVersion);
-    }
-    if (dbVersion != _source.latestSchemaVersion) {
-      await release();
-      throw MigrationFailedException(
-        'database opened at schema version $dbVersion while this build '
-        'bundles ${_source.latestSchemaVersion}; migrations must complete '
-        'before the app opens the database',
-        version: dbVersion,
-      );
+      rethrow;
     }
   }
 
