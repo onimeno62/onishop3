@@ -123,15 +123,25 @@ class AppDatabase extends GeneratedDatabase {
     return OpenedDatabase(database: db, migrations: runResult);
   }
 
+  /// Test-only seam for the queries [_beforeOpen] runs: when set, every
+  /// query's SQL passes through this function first, so tests can point a
+  /// query at a deliberately failing statement executed by the real
+  /// executor (not a mocked error). Production code must never set it;
+  /// tests reset it in a `finally` block.
+  static String Function(String sql)? beforeOpenSqlRewrite;
+
+  Future<QueryRow> _beforeOpenQuery(String sql) =>
+      customSelect(AppDatabase.beforeOpenSqlRewrite?.call(sql) ?? sql)
+          .getSingle();
+
   Future<void> _beforeOpen() async {
     try {
-      final fk = await customSelect('PRAGMA foreign_keys').getSingle();
+      final fk = await _beforeOpenQuery('PRAGMA foreign_keys');
       if (fk.data.values.first != 1) {
         throw const ForeignKeyPragmaException();
       }
-      final version = await customSelect(
-              'SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations')
-          .getSingle();
+      final version = await _beforeOpenQuery(
+          'SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations');
       final dbVersion = version.data.values.first as int;
       if (dbVersion > _source.latestSchemaVersion) {
         throw DatabaseTooNewException(dbVersion, _source.latestSchemaVersion);

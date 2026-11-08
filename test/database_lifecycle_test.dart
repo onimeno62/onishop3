@@ -1,6 +1,10 @@
 // Failure-path tests: connection lifecycle guarantees and the full
 // schema_migrations history validation.
 
+// The background-isolate executor wraps executor-level errors in this
+// type; asserting on it pins the original-error-preservation contract.
+// ignore: experimental_member_use
+import 'package:drift/remote.dart' show DriftRemoteException;
 import 'package:onishop/core/database/app_database.dart';
 import 'package:onishop/core/database/bootstrap_service.dart';
 import 'package:onishop/core/database/connection_pragmas.dart';
@@ -45,13 +49,16 @@ GeneratedMigrationsSource _brokenSource() {
 }
 
 /// Returns the real latest version for the first [goodReads] reads, then
-/// misbehaves. The raw migration phase of AppDatabase.open reads
-/// `latestSchemaVersion` exactly 5 times, so read 6+ is the
-/// `_beforeOpen` version gate — this injects failures (typed or unexpected)
-/// at exactly that point.
+/// misbehaves. Read accounting for `AppDatabase.open` (measured, not
+/// assumed): the raw migration phase reads `latestSchemaVersion` 5 times
+/// and drift's own startup (user_version bookkeeping) reads it once for
+/// the in-memory executor and twice for the background-isolate (file)
+/// executor. The first read of the `_beforeOpen` version gate is
+/// therefore read 7 in-memory and read 8 file-backed — [goodReads] must
+/// be set to gate − 1 so the failure lands exactly at the app's gate.
 class _MisbehavingLatestSource extends GeneratedMigrationsSource {
   _MisbehavingLatestSource({
-    this.goodReads = 5,
+    required this.goodReads,
     this.afterValue,
   }) : super(kMigrations, kSeeds);
 
@@ -181,9 +188,12 @@ void main() {
 
   group('beforeOpen failure paths release the executor', () {
     test(
-        'an unexpected error inside _beforeOpen releases the executor and '
-        'the file stays usable', () async {
-      final source = _MisbehavingLatestSource(goodReads: 5);
+        'an unexpected version-gate error inside _beforeOpen releases the '
+        'executor and the file stays usable', () async {
+      // File-backed executor: 5 raw-phase reads + 2 drift-startup reads;
+      // the app's gate is read 8 and client-side errors propagate
+      // unwrapped.
+      final source = _MisbehavingLatestSource(goodReads: 7);
       await expectLater(
         AppDatabase.open(tmp.file, source: source),
         throwsA(
@@ -194,9 +204,10 @@ void main() {
           ),
         ),
       );
-      expect(source.reads, greaterThanOrEqualTo(6),
-          reason: 'the failure must have been injected at the _beforeOpen '
-              'version gate, not the raw migration phase');
+      expect(source.reads, greaterThanOrEqualTo(8),
+          reason: 'with goodReads 7 the misbehaving read is the _beforeOpen '
+              'version gate (read 8, the first read after the raw phase and '
+              'drift startup), never earlier');
 
       // The released executor must leave the file fully usable.
       final reopened = await AppDatabase.open(
@@ -217,14 +228,16 @@ void main() {
     test(
         'a typed version-gate failure inside _beforeOpen also releases the '
         'executor', () async {
-      // 5 reads for the raw migration phase + 1 for drift's own startup
-      // (user_version bookkeeping); read 7 is the app's version gate.
-      final source = _MisbehavingLatestSource(goodReads: 6, afterValue: 5);
+      // File-backed executor: gate is read 8 (see the unexpected test);
+      // the typed error's own message formatting reads the getter once
+      // more, so the count can be 9.
+      final source = _MisbehavingLatestSource(goodReads: 7, afterValue: 5);
       await expectLater(
         AppDatabase.open(tmp.file, source: source),
         throwsA(isA<DatabaseTooNewException>()),
       );
-      expect(source.reads, greaterThanOrEqualTo(7));
+      expect(source.reads, greaterThanOrEqualTo(8),
+          reason: 'the misbehaving read is the _beforeOpen version gate');
 
       final reopened =
           await AppDatabase.open(tmp.file, source: testMigrationsSource);
@@ -234,14 +247,79 @@ void main() {
     });
 
     test(
-        'an unexpected _beforeOpen error in the in-memory variant releases '
+        'an unexpected version-gate error in the in-memory variant releases '
         'the database', () async {
+      // In-memory executor: 5 raw-phase reads + 1 drift-startup read;
+      // the app's gate is read 7 and errors propagate unwrapped.
+      final source = _MisbehavingLatestSource(goodReads: 6);
       await expectLater(
-        AppDatabase.openInMemory(
-          source: _MisbehavingLatestSource(goodReads: 5),
-        ),
+        AppDatabase.openInMemory(source: source),
         throwsA(isA<StateError>()),
       );
+      expect(source.reads, equals(7),
+          reason: 'the failure must have been injected at the _beforeOpen '
+              'version gate, not earlier');
+      final reopened =
+          await AppDatabase.openInMemory(source: testMigrationsSource);
+      expect(reopened.migrations.toVersion, 20);
+      await reopened.database.close();
+    });
+
+    test(
+        'a direct PRAGMA-query failure inside _beforeOpen releases the '
+        'executor and the file stays usable', () async {
+      // Executor-level injection through the beforeOpenSqlRewrite seam:
+      // the first _beforeOpen query is pointed at a statement that really
+      // fails on the live drift executor — the error surfaces from the
+      // query itself, not from a mocked getter.
+      AppDatabase.beforeOpenSqlRewrite = (sql) => sql.startsWith('PRAGMA')
+          ? 'SELECT * FROM oni_injected_missing_table'
+          : sql;
+      try {
+        // The background-isolate executor wraps the original sqlite error
+        // in DriftRemoteException; remoteCause keeps it intact.
+        await expectLater(
+          AppDatabase.open(tmp.file, source: testMigrationsSource),
+          throwsA(
+            isA<DriftRemoteException>().having(
+              (e) => e.remoteCause,
+              'remoteCause',
+              isA<sqlite3.SqliteException>().having(
+                (e) => e.message,
+                'message',
+                contains('oni_injected_missing_table'),
+              ),
+            ),
+          ),
+        );
+      } finally {
+        AppDatabase.beforeOpenSqlRewrite = null;
+      }
+
+      final reopened = await AppDatabase.open(
+        tmp.file,
+        source: testMigrationsSource,
+      );
+      expect(reopened.migrations.changed, isFalse);
+      expect(reopened.migrations.toVersion, 20);
+      await reopened.database.close();
+    });
+
+    test(
+        'a direct version-query failure inside _beforeOpen in the in-memory '
+        'variant also releases the database', () async {
+      AppDatabase.beforeOpenSqlRewrite = (sql) => sql.contains('MAX(version)')
+          ? 'SELECT * FROM oni_injected_missing_table AS v'
+          : sql;
+      try {
+        await expectLater(
+          AppDatabase.openInMemory(source: testMigrationsSource),
+          throwsA(isA<sqlite3.SqliteException>()),
+        );
+      } finally {
+        AppDatabase.beforeOpenSqlRewrite = null;
+      }
+
       final reopened =
           await AppDatabase.openInMemory(source: testMigrationsSource);
       expect(reopened.migrations.toVersion, 20);
