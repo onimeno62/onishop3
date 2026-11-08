@@ -113,6 +113,10 @@ jobs:
           yes | "$SDKM" --licenses >/dev/null || true
           "$SDKM" "$IMG" >/dev/null
           "$AVDM" create avd -n ci -k "$IMG" -d pixel_5 < /dev/null
+          # The hosted runner had only ~7.3 GB free after SDK setup while the
+          # default userdata image requested ~7.37 GB. Keep CI's disposable
+          # emulator lean; this does not affect the app database test volume.
+          printf '\ndisk.dataPartition.size=2G\n' >> "$ANDROID_AVD_HOME/ci.avd/config.ini"
           for attempt in 1 2 3; do
             "$ANDROID_HOME/emulator/emulator" -avd ci -no-window \
               -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
