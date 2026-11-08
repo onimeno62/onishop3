@@ -1,6 +1,8 @@
 # گزارش نهایی مأموریت — زیرساخت دیتابیس Android، تثبیت کیفیت و نام oniShop
 
-تاریخ: ۲۰۲۶-۱۱-۰۷ · PR: [#5](https://github.com/onimeno62/onishop3/pull/5) (باز، در انتظار بازبینی مالک — مرج نشده) · شاخه: `feat/android-sqlite-and-onishop-branding`
+تاریخ: ۲۰۲۶-۱۱-۰۷ (به‌روزرسانی پس از بازبینی مستقل: ۲۰۲۶-۱۱-۰۸) · PR: [#5](https://github.com/onimeno62/onishop3/pull/5) (باز، در انتظار بازبینی مالک — مرج نشده) · شاخه: `feat/android-sqlite-and-onishop-branding`
+
+> **به‌روزرسانی پس از بازبینی مستقل (بخش ۱۳):** شکست `android-database-tests` روی `43762d9` ریشه‌یابی شد (تلف‌شدن runner میزبان — نه تست)؛ `AppDatabase._beforeOpen` اکنون در «هر» خطا executor را آزاد می‌کند؛ ۳ تست تزریقی جدید (مجموع ۵۰)؛ سقف زمانی jobهای CI. آخرین SHA: `b5a46b8` — هر ۴ job سبز.
 
 ## ۱. خلاصه تغییرات
 
@@ -40,16 +42,16 @@
 
 | سویت | نتیجه |
 |---|---|
-| Dart/Flutter (`flutter test` + E2E میزبان، ۵ اجرای متوالی لوکال — ۲ اجرا زیر بار کامل CPU) | **۴۷/۴۷ سبز** |
+| Dart/Flutter (`flutter test` + E2E میزبان؛ شامل ۱۲ تست مسیر شکست + ۳ تست تزریقی beforeOpen) | **۵۰/۵۰ سبز** |
 | Python (`database/tests`) | **۵۰/۵۰ سبز** |
 | E2E روی Android emulator (CI) | **۱/۱ سبز** — همه سناریوها |
 | `dart format` gate / `flutter analyze` | سبز / بدون مشکل |
 
-## ۷. نتیجه CI (کامیت `fcde1ac`)
+## ۷. نتیجه CI (کامیت `b5a46b8` — آخرین SHA کد)
 
 | Job | نتیجه |
 |---|---|
-| `dart-tests` (format gate، همگامی bundle، analyze، ۴۷ تست) | ✅ success |
+| `dart-tests` (format gate، همگامی bundle، analyze، ۵۰ تست) | ✅ success |
 | `android-database-tests` (emulator API 34/x86_64) | ✅ success |
 | `android-compile` (بیلد debug APK + آرشیو artifact) | ✅ success |
 | `sqlite-schema-tests` (۵۰ تست Python + benchmark + اسکن float) | ✅ success |
@@ -80,4 +82,33 @@
 
 ## ۱۲. commitها
 
-`d86482a` نام‌گذاری → `6d4528f` وابستگی‌ها → `0700265` سخت‌سازی چرخه عمر + تاریخچه → `ebcfebb` E2E + CI → `fcde1ac` fix sqlite3_flutter_libs 0.5.x (کامیت پیاده‌سازی). commit مستندات روی همین شاخه بعد از این گزارش اضافه می‌شود و وضعیت CI آن هم در PR قابل مشاهده است.
+`d86482a` نام‌گذاری → `6d4528f` وابستگی‌ها → `0700265` سخت‌سازی چرخه عمر + تاریخچه → `ebcfebb` E2E + CI → `fcde1ac` fix sqlite3_flutter_libs 0.5.x → `43762d9` مستندات مأموریت → `b5a46b8` اصلاحات بازبینی مستقل (آخرین SHA کد). commit مستندات این به‌روزرسانی روی همین شاخه اضافه می‌شود و وضعیت CI آن (فقط فایل‌های .md) در PR قابل مشاهده است.
+
+## ۱۳. به‌روزرسانی پس از بازبینی مستقل (۲۰۲۶-۱۱-۰۸)
+
+### ۱۳-۱. ریشه‌یابی شکست `android-database-tests` روی `43762d9`
+
+روش: شواهد رسمی job (زمان‌بندی stepها + annotationهای check-run) به‌دلیل حذف blob لاگ از سمت GitHub؛ سپس اجرای مجدد کنترل‌شده همان job.
+
+- **شواهد:** job از 13:25:34 تا 14:31:37Z (~۶۶ دقیقه) اجرا شد و step «Database E2E suite» هرگز نتیجه‌ای نگرفت؛ annotation رسمی: *«The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.»* لاگ کامل هم آپلود نشد (BlobNotFound).
+- **مقایسه:** همان job روی `fcde1ac` (کد یکسان، diff صرفاً .md) در **۱۰.۹ دقیقه** سبز شد.
+- **اجرای مجدد کنترل‌شده:** `rerun-failed-jobs` روی همان commit (attempt 2) → **سبز**. نتیجه: شکست در سطح زیرساخت میزبان بود، نه تست و نه تغییرات `43762d9`.
+- **اصلاح پیشگیرانه (بدون تغییر معماری):** سقف `timeout-minutes` روی هر سه job (۳۰/۵۰/۲۵) تا runner منحل‌شده در چند دقیقه با پیام روشن بشکند، نه با تلف‌شدن ساعت‌ها.
+
+### ۱۳-۲. اصلاح چرخه عمر در `AppDatabase._beforeOpen()`
+
+کل بدنه متد اکنون در یک بلوک محافظت‌شده است: هر خطا — نقض قرارداد تایپ‌شده یا خطای غیرمنتظره از executor/queryهای drift (از جمله خطای استارتاپ خود drift) — با close تلاشیِ امن آزاد می‌شود و خطای cleanup هرگز جای خطای اصلی را نمی‌گیرد (try/catch دور close + rethrow).
+
+### ۱۳-۳. تست‌های تزریقی جدید (`test/database_lifecycle_test.dart`)
+
+سورس تزریقی `_MisbehavingLatestSource` خطا را دقیقاً در گیت نسخهٔ `_beforeOpen` (خواندن ۷) تزریق می‌کند؛ ۵ خواندن اول فاز raw و خواندن ۶ استارتاپ drift با مقدار واقعی جلو می‌رود. سه تست جدید:
+1. خطای غیرمنتظره (StateError) در گیت نسخه — executor آزاد، فایل پس از شکست کامل باز می‌شود و bootstrap می‌گیرد؛
+2. خطای تایپ‌شده too-new در گیت نسخه — executor آزاد، فایل قابل بازگشایی؛
+3. همان خطای غیرمنتظره در واریانت in-memory — بازگشایی سالم.
+هیچ تست قبلی حذف یا تغییر نیافت؛ مجموعه: **۵۰/۵۰ سبز**.
+
+### ۱۳-۴. وضعیت نهایی
+
+- آخرین SHA کد: **`b5a46b8`** — هر ۴ job CI سبز (dart-tests / android-database-tests / android-compile / sqlite-schema-tests).
+- نتیجه rerun کنترل‌شده 43762d9: سبز (اثبات flake زیرساختی).
+- Migrationهای 0001..0020، D-001..D-126 و قواعد مالی/انبارداری: بدون تغییر. PR #5 همچنان باز و مرج نشده است.
