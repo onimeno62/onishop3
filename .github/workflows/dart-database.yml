@@ -126,25 +126,35 @@ jobs:
           sed -i '/^disk\.dataPartition\.size=/d' "$ANDROID_AVD_HOME/ci.avd/config.ini"
           printf 'disk.dataPartition.size=2048M\n' >> "$ANDROID_AVD_HOME/ci.avd/config.ini"
           grep '^disk.dataPartition.size=' "$ANDROID_AVD_HOME/ci.avd/config.ini"
+          # Start ADB before QEMU; lazy daemon startup races emulator registration.
+          adb start-server
+          adb devices -l
           for attempt in 1 2 3; do
             "$ANDROID_HOME/emulator/emulator" -avd ci -no-window \
               -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
             pid=$!
             booted=0
-            for i in $(seq 1 60); do
-              b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
-              if [ "$b" = "1" ]; then booted=1; break; fi
+            for i in $(seq 1 90); do
+              state=$(adb devices | awk '$1 == "emulator-5554" { print $2; exit }')
+              if [ "$state" = "device" ]; then
+                b=$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+                if [ "$b" = "1" ]; then booted=1; break; fi
+              elif [ "$state" = "offline" ]; then
+                adb reconnect offline >/dev/null 2>&1 || true
+              fi
               kill -0 "$pid" 2>/dev/null || break
-              sleep 10
+              sleep 5
             done
             if [ "$booted" = 1 ]; then
               echo "emulator ready (attempt $attempt)"
+              adb -s emulator-5554 shell getprop sys.boot_completed
               exit 0
             fi
-            echo "::warning::emulator boot attempt $attempt failed; restarting"
-            adb emu kill >/dev/null 2>&1 || true
+            echo "::warning::emulator boot attempt $attempt failed"
+            adb devices -l || true
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
             kill "$pid" >/dev/null 2>&1 || true
-            sleep 20
+            sleep 10
           done
           exit 1
       - name: Database E2E suite on the Android emulator
