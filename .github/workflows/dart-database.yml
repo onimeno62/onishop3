@@ -126,7 +126,10 @@ jobs:
           sed -i '/^disk\.dataPartition\.size=/d' "$ANDROID_AVD_HOME/ci.avd/config.ini"
           printf 'disk.dataPartition.size=2048M\n' >> "$ANDROID_AVD_HOME/ci.avd/config.ini"
           grep '^disk.dataPartition.size=' "$ANDROID_AVD_HOME/ci.avd/config.ini"
+          # platform-tools is not guaranteed to be on PATH on hosted images.
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           # Start ADB before QEMU; lazy daemon startup races emulator registration.
+          command -v adb
           adb start-server
           adb devices -l
           for attempt in 1 2 3; do
