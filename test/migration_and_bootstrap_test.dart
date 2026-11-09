@@ -144,6 +144,22 @@ void main() {
       db.dispose();
     });
 
+    test('rejects an empty migration history table as tampered', () async {
+      final db = sqlite3.sqlite3.open(tmp.path);
+      db.execute(
+        'CREATE TABLE schema_migrations ('
+        'version INTEGER PRIMARY KEY, '
+        'name TEXT NOT NULL, '
+        'applied_at_utc_us INTEGER NOT NULL)',
+      );
+      final runner = MigrationRunner(source: testMigrationsSource);
+      expect(
+        () => runner.run(db),
+        throwsA(isA<HistoryInconsistencyException>()),
+      );
+      db.dispose();
+    });
+
     test('failed migration leaves the file at its previous version', () async {
       final db = sqlite3.sqlite3.open(tmp.path);
       final runner = MigrationRunner(source: testMigrationsSource);
