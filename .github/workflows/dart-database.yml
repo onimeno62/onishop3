@@ -19,6 +19,13 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Free hosted-runner disk space for the Android emulator
+        run: |
+          # This job needs the Android SDK/system image; remove unrelated preinstalled
+          # toolchains that consume the small amount of remaining runner disk space.
+          sudo rm -rf /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
+          sudo apt-get clean
+          df -h /
       - name: Formatting gate (generated files are excluded here and
           regenerated right after)
         run: |
