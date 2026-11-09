@@ -98,7 +98,14 @@ class MigrationRunner {
     final rows = db.select(
       'SELECT version, name FROM schema_migrations ORDER BY version',
     );
-    if (rows.isEmpty) return; // table exists but is empty (pre-0001 crash)
+    if (rows.isEmpty) {
+      // Migration 0001 creates this table and inserts its history row inside
+      // the same BEGIN IMMEDIATE transaction. A crash cannot leave an empty
+      // table behind; treat one as foreign/tampered rather than re-running 0001.
+      throw const HistoryInconsistencyException([
+        'schema_migrations exists but contains no migration rows',
+      ]);
+    }
 
     final bundled = source.migrations;
     final issues = <String>[];
