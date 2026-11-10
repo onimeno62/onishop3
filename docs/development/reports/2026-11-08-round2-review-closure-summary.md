@@ -1,6 +1,6 @@
 # بستهٔ تکمیل بازبینی مستقل — PR #5 (گرد دوم، ۲۰۲۶-۱۱-۰۸)
 
-PR: باز و **مرج نشده** · شاخه: `feat/android-sqlite-and-onishop-branding` · آخرین SHA: **`1aa046a`**
+PR: باز و **مرج نشده** · شاخه: `feat/android-sqlite-and-onishop-branding` · آخرین SHA محتوایی: **`67c1a69`** (فیکس رگرسیون ۲۰۲۶-۱۱-۱۰؛ این پیوست در کامیت docs بلافاصله پس از آن ثبت می‌شود)
 
 ## چه انجام شد (ارتباط با کامنت مالک)
 
@@ -26,6 +26,15 @@ PR: باز و **مرج نشده** · شاخه: `feat/android-sqlite-and-onishop-
 - outage پایدار `github.com/*/releases/download/*` در ۲۰۲۶-۱۱-۰۸ از کنترل مخزن خارج است؛ با init script/mirror/rerun مدیریت می‌شود.
 - boot نوسانی emulator: با retry سه‌گانه بوت پوشش داده شد؛ شمار حوادث: ۱ crash در ~۹ اجرا.
 - flake سند D-123 (۱ مورد در این نوبت، در اجرای بعدی سبز) طبق §۱۱ گزارش همچنان ردیابی می‌شود.
+
+## پیوست ۲۰۲۶-۱۱-۱۰ — رگرسیون اعتبارسنجی بازه در `run()` و سبزی کامل CI
+
+- **رگرسیون (`ea5ed55`، سرِ `d1481b8`):** اعتبارسنجی جدید بازه نسخه هدف، `_source.latestSchemaVersion` را در شرط برای بار دوم می‌خواند و هر دو خواندن را قبل از فاز pragma برده بود؛ کاریوگرافی کالیبره‌شدهٔ §۱ (۵ خواندن فاز raw، همه بعد از pragmas) به ۶ خواندن رسید و خواندن هشتم به داخل `beforeOpen` ایزولیت سرور درفت افت — StateError تزریق‌شده در `DriftRemoteException` پیچیده شد. نتیجه: dart-tests **۱/۵۴ قرمز** (`database_lifecycle_test`) و دو job اندروید به‌دلیل `needs: dart-tests` خودکار skip.
+- **تشخیص از لاگ CI** (کامنت PR: `6762555430`) و **دستور مالک** (کامنت: `6765965940`): فقط گزینه ۱ سمت production؛ matcher تغییر نکند.
+- **فیکس (`67c1a69`):** در `MigrationRunner.run` اول `_pragmas.apply`، سپس خواندن واحد getter در `latest`، اعتبارسنجی `0..latest` روی مقدار محلی با همان `RangeError.range`؛ بقیه خواندن‌های کالیبره (گیت DatabaseTooNew، validateHistory، fullyMigrated و چک نهایی) دست‌نخورده. قرارداد «رد هدف نامعتبر پیش از هر mutation» همچنان برقرار است و توسط تست موجود pin شده (pragmas جدول/سطری نمی‌سازند).
+- **راست‌آزمایی لوکال (همان نسخه CI، Flutter 3.47.9):** pub get، format gate، bundle sync، analyze، build bundled-sqlite و sqlcipher spike، و کل مجموعه **۵۴/۵۴ سبز** شامل همان تست قبلاً قرمز.
+- **CI روی `67c1a69` (از API):** هر چهار چک **سبز کامل**: `dart-tests` ✓، `sqlite-schema-tests` ✓، `android-compile` ✓، `android-database-tests` ✓ — اولین سبزی کامل job ایزولیت E2E پس از زنجیرهٔ حادثهٔ ۲۰۲۶-۱۱-۰۸.
+- Migrationها و `decisions.md`: دست‌نخورده. PR #5 طبق دستور باز و مرج نشده.
 
 ## فایل‌های مرتبط
 
