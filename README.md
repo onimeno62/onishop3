@@ -1,6 +1,6 @@
-# Onishop3 — Store Management App
+# oniShop — Store Management App
 
-Onishop3 is an offline-first store and warehouse management application. The approved product design specifies Flutter, Android first, followed by Windows and web.
+oniShop is an offline-first store and warehouse management application. The approved product design specifies Flutter, Android first, followed by Windows and web. (The GitHub repository slug stays `onimeno62/onishop3`; the official product name is **oniShop**.)
 
 ## Documentation map
 
@@ -28,4 +28,8 @@ The approved product design, staged delivery plan, store-business-rules skill, a
 ## Open repository decisions
 
 - **License:** not selected. No license file is added until the owner chooses the intended reuse and distribution terms. Do not assume a license from the repository contents.
-- **Automation:** this branch currently contains documentation and project guidance, not a Flutter package or executable test suite. Add CI when there is a stable, repository-owned validation command; avoid a workflow that cannot yet validate the project meaningfully.
+- **License:** unchanged (see above). Automation now exists: `.github/workflows/dart-database.yml` (format gate, migration-bundle sync, analyzer, full Dart suite including the host end-to-end scenarios, Android emulator database suite, debug APK build) and `.github/workflows/sqlite-database.yml` (Python schema/integrity suite, query-plan smoke benchmark, float-money scan).
+
+## Testing
+
+See [docs/development/android-database-testing-guide.md](docs/development/android-database-testing-guide.md) — quick start: `flutter test`, `python -m unittest discover -s database/tests -v`. The Android emulator database suite runs in CI (`android-database-tests`).

@@ -62,8 +62,8 @@ void main() {
       probe.dispose();
 
       // Full stack: drift facade + bundled engine + repo schema + bootstrap.
-      final opened = await AppDatabase.open(tmp.file,
-          source: testMigrationsSource);
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
       final db = opened.database;
       final report = await InitialStoreBootstrap(db).run(
         storeName: 'اثبات موتور باندل‌شده',
@@ -72,8 +72,8 @@ void main() {
       );
       expect(report.created, isTrue);
       expect(
-        await db.scalar(
-            'SELECT COALESCE(MAX(version), 0) FROM schema_migrations'),
+        await db
+            .scalar('SELECT COALESCE(MAX(version), 0) FROM schema_migrations'),
         20,
       );
       expect(
@@ -95,7 +95,7 @@ void main() {
           ' VALUES (?, ?, \'normal\', ?, 0, 1, 1)',
           ['x', 'missing-store', 'رد باید بشه'],
         ),
-        throwsA(isA<OnishopDbException>()),
+        throwsA(isA<OniShopDbException>()),
       );
       await db.close();
     } finally {

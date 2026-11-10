@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import 'db_exception.dart';
 
-/// Production connection policy for the onishop SQLite database.
+/// Production connection policy for the oniShop SQLite database.
 class ConnectionPragmas {
   const ConnectionPragmas({
     this.busyTimeoutMs = 5000,

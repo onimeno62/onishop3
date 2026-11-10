@@ -94,6 +94,8 @@ The application agent must:
 7. Keep SQLCipher and backup encryption as separate, optional security workstreams; do not silently enable encryption in this schema.
 8. Run the Python SQLite tests plus platform-specific integration tests before claiming database integration complete.
 
+When opening an existing database, the application must validate the recorded `schema_migrations` history against this bundle — exact version prefix in order, the bundled name for every version, no duplicates, no gaps, no extra rows — and refuse (fail-closed) any inconsistent file instead of re-running migrations over it. The bundled Dart runner implements this in `MigrationRunner.validateHistory`; per-version checksums additionally require a new migration plus a cross-runner protocol extension and remain a proposal pending owner approval.
+
 ## Important limits of the current SQL layer
 
 SQLite now also enforces annual Jalali number allocations, oldest-due allocation policy, safe-integer bounds, deterministic WAC event ordering, approved replay prerequisites, supplier-return FIFO/event/product/date provenance and same-day WAC snapshot chronology, positive-adjustment mapped-journal requirement, card settlement limits and final posted-bundle confirmation, cheque holder continuity, transfer-to-collection/bounce lifecycle links, and immutable confirmed/reversed payment-component details. It still cannot replace application validation for Persian leap years, exact rational unit conversion, WAC arithmetic/replay execution, exact D-014 rounding/allocation, store-specific chart bootstrap/completeness, or atomic multi-ledger posting. Those remain application transaction-service responsibilities and must be tested against this schema.

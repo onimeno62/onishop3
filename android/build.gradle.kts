@@ -1,5 +1,10 @@
 allprojects {
     repositories {
+        // Same rationale as settings.gradle.kts: the aliyun proxies serve
+        // artifacts directly while maven central redirects some (kotlin
+        // compiler jars) to github releases, which 504-ed on 2026-11-08.
+        maven("https://maven.aliyun.com/repository/public")
+        maven("https://maven.aliyun.com/repository/google")
         google()
         mavenCentral()
     }

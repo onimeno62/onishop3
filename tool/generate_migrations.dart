@@ -13,7 +13,8 @@ import 'package:crypto/crypto.dart';
 const _repoRoot = '.';
 const _migrationDir = '$_repoRoot/database/migrations';
 const _seedDir = '$_repoRoot/database/seeds';
-const _outFile = '$_repoRoot/lib/core/database/generated/migrations_bundle.dart';
+const _outFile =
+    '$_repoRoot/lib/core/database/generated/migrations_bundle.dart';
 
 final _versionPattern = RegExp(r'^(\d{4})_([a-z_0-9]+)\.sql$');
 
@@ -32,8 +33,10 @@ void main() {
   final buffer = StringBuffer()
     ..writeln('// GENERATED FILE - DO NOT EDIT BY HAND.')
     ..writeln('// Regenerate with: dart run tool/generate_migrations.dart')
-    ..writeln('// Source of truth: database/migrations/*.sql and database/seeds/*.sql.')
-    ..writeln('// CI regenerates this file and fails when it differs from the repo files.')
+    ..writeln(
+        '// Source of truth: database/migrations/*.sql and database/seeds/*.sql.')
+    ..writeln(
+        '// CI regenerates this file and fails when it differs from the repo files.')
     ..writeln("import '../migrations_source.dart';")
     ..writeln()
     ..writeln('const List<SqlScript> kMigrations = <SqlScript>[');
@@ -85,12 +88,12 @@ List<_FileEntry> _collect(String dir, {required bool isMigration}) {
       if (match == null) {
         throw StateError('unexpected migration file name: $fileName');
       }
-      files.add(_FileEntry(
-          int.parse(match.group(1)!), match.group(2)!, sql, digest));
+      files.add(
+          _FileEntry(int.parse(match.group(1)!), match.group(2)!, sql, digest));
     } else {
       final version = int.parse(fileName.split('_').first);
-      files.add(_FileEntry(
-          version, fileName.replaceAll('.sql', ''), sql, digest));
+      files.add(
+          _FileEntry(version, fileName.replaceAll('.sql', ''), sql, digest));
     }
   }
   return files;

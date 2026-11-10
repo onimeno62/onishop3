@@ -11,6 +11,13 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        // Aliyun proxies central/google directly; repo.maven.apache.org
+        // redirects several artifacts (e.g. kotlin-compiler-embeddable) to
+        // github releases, which sustained 504s on 2026-11-08 and failed
+        // three CI runs before any project code ran. Official repos stay
+        // as fallbacks for anything the mirror has not cached.
+        maven("https://maven.aliyun.com/repository/public")
+        maven("https://maven.aliyun.com/repository/google")
         google()
         mavenCentral()
         gradlePluginPortal()

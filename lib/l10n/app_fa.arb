@@ -1,6 +1,6 @@
 {
   "@@locale": "fa",
-  "appTitle": "Onishop",
+  "appTitle": "oniShop",
   "@appTitle": {
     "description": "Application display title shown in task switchers and window headers."
   },

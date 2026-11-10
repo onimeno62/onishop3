@@ -36,7 +36,7 @@ Object unwrapAndMap(Object error) {
       );
     }
   }
-  return cause is OnishopDbException ? cause : error;
+  return cause is OniShopDbException ? cause : error;
 }
 
 extension DatabaseAccess on AppDatabase {
