@@ -164,9 +164,17 @@ class MigrationRunner {
   /// apply there).
   MigrationRunResult run(Database db,
       {int? upToVersion, bool fileBacked = true}) {
+    final target = upToVersion ?? _source.latestSchemaVersion;
+    if (target < 0 || target > _source.latestSchemaVersion) {
+      throw RangeError.range(
+        target,
+        0,
+        _source.latestSchemaVersion,
+        'upToVersion',
+      );
+    }
     _pragmas.apply(db, fileBacked: fileBacked);
 
-    final target = upToVersion ?? _source.latestSchemaVersion;
     final from = currentVersion(db);
     if (from > _source.latestSchemaVersion) {
       throw DatabaseTooNewException(from, _source.latestSchemaVersion);
