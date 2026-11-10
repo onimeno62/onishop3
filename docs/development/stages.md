@@ -2,6 +2,12 @@
 
 Approved by the owner (design section 6). Build only the current stage. Section numbers refer to `docs/product/design.md`.
 
+## Cross-stage UI/UX work (starts now)
+
+UI/UX definition is a parallel workstream, not work deferred until the technical core is complete. Begin the Design System, information architecture, user-flow mapping and workflow validation now, alongside core technical work. Before implementing each UI module, its relevant flows, mobile wireframes and visual specification must be sufficiently defined and approved by the owner.
+
+The approved principles and execution sequence are documented in [UI/UX roadmap](../product/ui-ux-roadmap.md). Detailed Design System decisions will be maintained there and in the relevant product documents as they are approved. Do not treat unapproved concepts or draft navigation as requirements.
+
 ## Stage 1: first release for retail store and warehouse management
 - Products and multiple warehouses (sections 10, 11, 12)
 - Sales and invoices, including installment sales (section 9)
