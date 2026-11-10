@@ -117,7 +117,7 @@ void main() {
       db.dispose();
     });
 
-    test('rejects migration targets outside the bundled version range', () async {
+    test('rejects out-of-range migration targets', () async {
       final db = sqlite3.sqlite3.open(tmp.path);
       final runner = MigrationRunner(source: testMigrationsSource);
 
