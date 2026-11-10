@@ -117,6 +117,29 @@ void main() {
       db.dispose();
     });
 
+    test('rejects migration targets outside the bundled version range', () async {
+      final db = sqlite3.sqlite3.open(tmp.path);
+      final runner = MigrationRunner(source: testMigrationsSource);
+
+      expect(
+        () => runner.run(db, upToVersion: -1),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => runner.run(db, upToVersion: 21),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        db.select(
+          "SELECT 1 FROM sqlite_master WHERE type='table' "
+          "AND name='schema_migrations'",
+        ),
+        isEmpty,
+        reason: 'invalid targets must not create or mutate migration history',
+      );
+      db.dispose();
+    });
+
     test('refuses a database newer than the bundled migrations', () async {
       final db = sqlite3.sqlite3.open(tmp.path);
       final runner = MigrationRunner(source: testMigrationsSource);
