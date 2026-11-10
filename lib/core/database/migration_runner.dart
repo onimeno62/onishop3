@@ -164,16 +164,16 @@ class MigrationRunner {
   /// apply there).
   MigrationRunResult run(Database db,
       {int? upToVersion, bool fileBacked = true}) {
-    final target = upToVersion ?? _source.latestSchemaVersion;
-    if (target < 0 || target > _source.latestSchemaVersion) {
-      throw RangeError.range(
-        target,
-        0,
-        _source.latestSchemaVersion,
-        'upToVersion',
-      );
-    }
     _pragmas.apply(db, fileBacked: fileBacked);
+
+    // Single source read for the whole target computation: the lifecycle
+    // tests inject misbehavior by getter-read index, so the raw-phase read
+    // count is a pinned contract — the range check must not add another.
+    final latest = _source.latestSchemaVersion;
+    final target = upToVersion ?? latest;
+    if (target < 0 || target > latest) {
+      throw RangeError.range(target, 0, latest, 'upToVersion');
+    }
 
     final from = currentVersion(db);
     if (from > _source.latestSchemaVersion) {
