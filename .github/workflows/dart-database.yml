@@ -62,34 +62,6 @@ jobs:
       - name: Set up Gradle (caches the distribution and dependencies, so an
           upstream 504 on gradle.org/maven cannot fail the run again)
         uses: gradle/actions/setup-gradle@v4
-      - name: Route every Gradle build (incl. Flutter's included build) through
-          a direct maven proxy
-        run: |
-          # repo.maven.apache.org redirects kotlin compiler jars to github
-          # releases, which 504-ed through the 2026-11-08 incident; Flutter's
-          # flutter_tools included build declares its own repositories, so
-          # only a GRADLE_USER_HOME init script reaches it.
-          mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/oni-mirrors.gradle" <<'EOF'
-          allprojects {
-              buildscript {
-                  repositories {
-                      maven { url 'https://maven.aliyun.com/repository/public' }
-                      maven { url 'https://maven.aliyun.com/repository/google' }
-                  }
-              }
-              repositories {
-                  maven { url 'https://maven.aliyun.com/repository/public' }
-                  maven { url 'https://maven.aliyun.com/repository/google' }
-              }
-          }
-          settingsEvaluated { s ->
-              s.pluginManagement.repositories {
-                  maven { url 'https://maven.aliyun.com/repository/public' }
-                  maven { url 'https://maven.aliyun.com/repository/google' }
-              }
-          }
-          EOF
       - name: Enable KVM for hardware-accelerated emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
