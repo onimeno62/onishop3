@@ -353,7 +353,8 @@ void main() {
       expect(report.mappingCount, 50);
       expect(
         await db.scalar(
-          'SELECT COUNT(*) FROM ledger_accounts WHERE store_id = ? AND account_code IN (?, ?)',
+          'SELECT COUNT(*) FROM ledger_accounts '
+          'WHERE store_id = ? AND account_code IN (?, ?)',
           [report.storeId, '1060', '2030'],
         ),
         2,
@@ -361,8 +362,15 @@ void main() {
       );
       expect(
         await db.scalar(
-          'SELECT COUNT(*) FROM account_mappings WHERE store_id = ? AND mapping_version_id = ? AND event_type IN (?, ?)',
-          [report.storeId, report.mappingVersionId, 'cheque_received_policy_a', 'cheque_received_policy_b'],
+          'SELECT COUNT(*) FROM account_mappings '
+          'WHERE store_id = ? AND mapping_version_id = ? '
+          'AND event_type IN (?, ?)',
+          [
+            report.storeId,
+            report.mappingVersionId,
+            'cheque_received_policy_a',
+            'cheque_received_policy_b',
+          ],
         ),
         4,
         reason: 'bootstrap must copy both cheque settlement policies',
