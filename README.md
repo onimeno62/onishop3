@@ -8,14 +8,14 @@ oniShop is an offline-first store and warehouse management application. The appr
 - [Documentation index](docs/README.md)
 - [Architecture notes](docs/architecture/README.md)
 - [Business rules and agent skill](skills/store-business-rules/SKILL.md)
-- [Decision log and history through D-116](docs/decisions/decisions.md)
+- [Decision log and history through D-127](docs/decisions/decisions.md)
 - [Development stages](docs/development/stages.md)
 - [UX and localization rules](skills/store-business-rules/references/persian-ui.md)
 - [Original source archive and import notes](incoming/README.md)
 
 ## Project status
 
-The approved product design, staged delivery plan, store-business-rules skill, and decision history through D-116 are maintained in this branch. Business-rule reference documents contain the current operational rules. Open technical details remain subject to design and review before implementation.
+The approved product design, staged delivery plan, store-business-rules skill, and decision history through D-127 are maintained in this branch. Business-rule reference documents contain the current operational rules. Open technical details remain subject to design and review before implementation.
 
 ## Working principles
 
@@ -28,7 +28,7 @@ The approved product design, staged delivery plan, store-business-rules skill, a
 ## Open repository decisions
 
 - **License:** not selected. No license file is added until the owner chooses the intended reuse and distribution terms. Do not assume a license from the repository contents.
-- **License:** unchanged (see above). Automation now exists: `.github/workflows/dart-database.yml` (format gate, migration-bundle sync, analyzer, full Dart suite including the host end-to-end scenarios, Android emulator database suite, debug APK build) and `.github/workflows/sqlite-database.yml` (Python schema/integrity suite, query-plan smoke benchmark, float-money scan).
+Automation now exists: `.github/workflows/dart-database.yml` (format gate, migration-bundle sync, analyzer, full Dart suite including the host end-to-end scenarios, Android emulator database suite, debug APK build) and `.github/workflows/sqlite-database.yml` (Python schema/integrity suite, query-plan smoke benchmark, float-money scan).
 
 ## Testing
 
