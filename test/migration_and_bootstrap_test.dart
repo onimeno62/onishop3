@@ -63,7 +63,7 @@ void main() {
             .first
             .values
             .first,
-        18,
+        38,
       );
       expect(check.select('PRAGMA foreign_key_check'), isEmpty);
       check.dispose();
@@ -349,8 +349,8 @@ void main() {
       );
 
       // Chart instantiation: copied, still DRAFT (owner activation required).
-      expect(report.ledgerAccountCount, 18);
-      expect(report.mappingCount, 27);
+      expect(report.ledgerAccountCount, 20);
+      expect(report.mappingCount, 50);
       final mappingVersion = await db.queryOne(
         'SELECT status, approved_at_utc_us FROM account_mapping_versions'
         ' WHERE id = ?',
@@ -394,7 +394,7 @@ void main() {
       expect(await db.scalar('SELECT COUNT(*) FROM warehouses'), 1);
       expect(
         await db.scalar('SELECT COUNT(*) FROM chart_account_templates'),
-        18,
+        38,
       );
       await db.close();
     });
