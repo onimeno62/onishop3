@@ -358,7 +358,8 @@ void main() {
           [report.storeId, '1060', '2030'],
         ),
         2,
-        reason: 'bootstrap must instantiate the complete v2 chart, including both cheque accounts',
+        reason: 'bootstrap must instantiate the complete v2 chart, '
+            'including both cheque accounts',
       );
       expect(
         await db.scalar(
