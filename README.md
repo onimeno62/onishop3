@@ -28,7 +28,7 @@ The approved product design, staged delivery plan, store-business-rules skill, a
 ## Open repository decisions
 
 - **License:** not selected. No license file is added until the owner chooses the intended reuse and distribution terms. Do not assume a license from the repository contents.
-Automation now exists: `.github/workflows/dart-database.yml` (format gate, migration-bundle sync, analyzer, full Dart suite including the host end-to-end scenarios, Android emulator database suite, debug APK build) and `.github/workflows/sqlite-database.yml` (Python schema/integrity suite, query-plan smoke benchmark, float-money scan).
+- **Automation:** `.github/workflows/dart-database.yml` (format gate, migration-bundle sync, analyzer, full Dart suite including the host end-to-end scenarios, Android emulator database suite, debug APK build) and `.github/workflows/sqlite-database.yml` (Python schema/integrity suite, query-plan smoke benchmark, float-money scan).
 
 ## Testing
 
