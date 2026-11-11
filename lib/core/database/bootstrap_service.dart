@@ -252,7 +252,7 @@ class InitialStoreBootstrap {
     final templateVersion = versionRow.data['v'] as int;
     if (templateVersion == 0) {
       throw StateError(
-          'seed 0002 (chart templates) is missing; cannot bootstrap the chart');
+          'generic chart template seeds are missing; cannot bootstrap the chart');
     }
 
     final accounts = await _db.customSelect(
