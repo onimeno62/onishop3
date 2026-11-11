@@ -4,4 +4,8 @@ The baseline Persian and RTL rules are already captured in [the business-rules s
 
 That reference covers directionality, Persian text and digits, Jalali dates, money display, navigation, first-run setup, accessibility, and responsive layouts.
 
+## UX interaction standards
+
+- [Smart input and live interaction](smart-input-interaction.md): approved cross-module principles for live calculations, linked fields, focus and keyboard flow, safe one-tap suggestions, and validation.
+
 Additional detailed UX artifacts—such as wireframes, design tokens, component specifications, and usability findings—can be added here when they are produced and reviewed. Do not mark the imported Persian/RTL guidance as pending.
