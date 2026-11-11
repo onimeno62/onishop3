@@ -42,6 +42,11 @@ First-run onboarding and the optional, clearly separated demo-data path are appr
 - Define and implement the balanced double-entry mappings and atomic transaction boundary for every Stage 1 financial event, including the minimum D-097 cash expense; do not introduce a parallel expenses workflow (D-114).
 - Define closed-period close/reopen controls and linked correction postings before implementing finalized financial posting flows (D-115).
 - Specify the accounting treatment, settlement/refund, reversal and audit behavior for both D-110 overpayment choices before implementing payment finalization.
+- Implement and test both incoming-cheque settlement policies from D-006: store default plus per-cheque override selected before finalization; immutable effective-policy snapshot with source, actor and timestamp; default changes affecting new cheques only.
+- Test incoming cheque lifecycle separately from customer-debt settlement: pending cheque is not cash/bank; Mode A reduces receivable on receipt and restores it on a valid bounce reversal; Mode B keeps receivable open until actual clearance and does not increase it again on a pre-clearance bounce; reversal of a previously recorded clearance reverses its settlement exactly once.
+- Define and validate balanced D-114 mappings and D-123 chart accounts for both policies, including the pending-cheque settlement clearing account, receipt, clearance, bounce, post-clearance reversal and transfer. Do not finalize a financial path without a valid mapping.
+- Test allocation to multiple invoices/installments, partial clearance, over-allocation prevention, duplicate-event/idempotency protection, transferred-cheque event traceability under D-122, and no implicit clearance on transfer.
+- Test closed-period behavior under D-115: ordinary edits/postings blocked; corrections/reversals linked to the original cheque and posted in the first open period with audit trail.
 - Define the foundational double-entry event mapping and closed-period correction rules before finalizing sales, purchase and payment posting flows (D-028, D-066).
 - Negative stock is disabled in Stage 1, with no user-facing enable switch. Later enablement requires the subsequent-receipt allocation, weighted-average reprocessing and closed-period correction algorithm to be specified and tested (D-009, P-002, D-116).
 
