@@ -36,7 +36,7 @@ void main() {
       expect(result.fromVersion, 0);
       expect(result.toVersion, 20);
       expect(result.appliedMigrations, hasLength(20));
-      expect(result.appliedSeeds, hasLength(2));
+      expect(result.appliedSeeds, hasLength(3));
 
       final check =
           sqlite3.sqlite3.open(tmp.path, mode: sqlite3.OpenMode.readOnly);
