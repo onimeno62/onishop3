@@ -67,7 +67,7 @@ Seeds `0002_generic_chart_templates.sql` (template version 1, retained as histor
 
 ## Owner-approved rules and remaining implementation gates
 
-The owner approved D-117 through D-126 on 2026-11-04. See `docs/decisions/decisions.md` for the canonical wording. Approval resolves former OPEN-01..OPEN-10 policy questions, but dependent behavior is not yet implemented.
+The owner approved D-117 through D-126 on 2026-11-04 and D-127 on 2026-11-11. See `docs/decisions/decisions.md` for the canonical wording. Approval resolves former OPEN-01..OPEN-10 policy questions, but dependent behavior is not yet implemented.
 
 - D-117: migration `0014` requires each WAC event to match its business event's immutable, store-monotonic finalization sequence and effective date; `v_stock_cost_event_order` exposes deterministic Jalali-date/sequence/ID ordering.
 - D-118: a backdated purchase cost event requires an approved, checksummed WAC recalculation run with valid preview JSON. Cost events and posted snapshots remain append-only; the application must keep historical `costAtSale` and journals unchanged and post linked corrections in an open period.
