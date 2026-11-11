@@ -351,6 +351,22 @@ void main() {
       // Chart instantiation: copied, still DRAFT (owner activation required).
       expect(report.ledgerAccountCount, 20);
       expect(report.mappingCount, 50);
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM ledger_accounts WHERE store_id = ? AND account_code IN (?, ?)',
+          [report.storeId, '1060', '2030'],
+        ),
+        2,
+        reason: 'bootstrap must instantiate the complete v2 chart, including both cheque accounts',
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mappings WHERE store_id = ? AND mapping_version_id = ? AND event_type IN (?, ?)',
+          [report.storeId, report.mappingVersionId, 'cheque_received_policy_a', 'cheque_received_policy_b'],
+        ),
+        4,
+        reason: 'bootstrap must copy both cheque settlement policies',
+      );
       final mappingVersion = await db.queryOne(
         'SELECT status, approved_at_utc_us FROM account_mapping_versions'
         ' WHERE id = ?',
