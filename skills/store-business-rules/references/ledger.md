@@ -31,12 +31,18 @@ Source: design sections 5, 10, 11, 12, 14, 15, 16, 17, 20.
 - Receiving or paying: amount, method, date, note. By default settles the oldest debts first; a specific invoice or installment can be chosen. If payment exceeds the amount being settled, the user chooses at that moment whether the excess becomes a credit balance on the person's account or a separate overpayment pending later settlement/refund (D-110). Record the choice and link the excess to its source payment. Paying by cheque creates a cheque record.
 - Debt aging buckets: up to 30, 31 to 60, 61 to 90, over 90 days.
 
-## Cheques (module can be off)
-- Direction: received or issued. Fields: amount, number, bank, Jalali due date, person.
-- Statuses: pending, cashed, bounced, endorsed (a received cheque handed to a supplier).
-- A **bounced** cheque returns the debt to the customer's account.
-- Reminders before the due date; they also appear in the home "needs attention" list.
-- Optional photo of the cheque.
+## Cheques (module can be off; D-006, D-007, D-122, D-123, D-127)
+- Direction is received or issued. Retain amount in integer Rial, number, bank, Jalali due date, person/issuer, optional Sayad identifier and image, plus links to the originating receipt, invoice or installment where applicable.
+- Keep cheque lifecycle and customer-debt settlement as separate state dimensions. The lifecycle and holder/location history are append-only; transfer is not collection, cash or supplier-payment settlement.
+- For each newly received cheque, snapshot the effective settlement policy before finalization: **settle on receipt** or **settle only after actual collection**. Store the policy, whether it came from the store default or a per-cheque override, and the selection provenance. Later default changes affect only new cheques (D-006).
+- Under **settle on receipt**, the allocated customer receivable is reduced when the cheque is finalized. A bounce reverses that exact settlement once and restores the allocated receivable (D-006/D-007).
+- Under **settle after collection**, the customer receivable remains open on receipt. The cheque amount is held against the pending-customer-settlement clearing account; only confirmed collection settles the allocated receivable. A bounce before collection reverses the cheque asset and clearing entry without increasing customer debt a second time (D-006/D-007/D-114).
+- If a previously collected cheque is later returned or its collection is reversed, reverse the bank/cheque collection and the customer settlement through linked, idempotent correction events. Do not infer the required customer-debt effect from the cheque's current status alone (D-007/D-122).
+- A received cheque transferred to a supplier moves to a separately mapped transferred-cheque asset and records the actual holder, recipient, date, amount and source chain. Transfer alone does **not** reduce supplier payable; supplier payable is settled only after actual collection (D-122/D-127).
+- If a transferred cheque bounces while still held by the supplier, do not reopen supplier payable and do not pretend the cheque returned to the store. The customer-receivable counter-account for this case depends on recourse/legal status and remains unresolved; keep the posting fail-closed until that mapping is approved. Reverse the asset transfer only when the cheque physically returns to the store (D-114/D-127).
+- Issued cheques remain store obligations until actually cleared; retain payee, amount, issue/due dates, delivery, bounce, cancellation and replacement history. Never silently delete or reuse a cheque.
+- Do not implement partial cheque clearance without a separate approved decision. Bank fees and customer recovery claims are separate entries; do not combine the store's actual bank cost with an amount claimed from the customer.
+- Reminders before the due date appear in the home "needs attention" list. Optional photo of the cheque.
 
 ## Expenses (D-048, D-097)
 
@@ -78,10 +84,11 @@ Source: design sections 5, 10, 11, 12, 14, 15, 16, 17, 20.
 - When payment exceeds the amount being settled, ask at payment time whether the excess becomes a credit balance on the person's account or a separate overpayment pending settlement/refund. Preserve the source payment, person, amount, choice, actor and timestamp. The separate-overpayment option must be settled through a distinct traceable financial operation (D-110).
 - Optional customer advance credit/wallet and installment/credit-sale features must be represented by traceable ledger entries, not an editable wallet or balance field. Installment totals must reconcile exactly to the allocated invoice amount (D-107).
 
-## Cheque and banking lifecycle (D-006, D-007, D-091, D-092, D-098)
-- Received cheques are separate receivables: receipt settles the customer's invoice balance, while cheque collection status is tracked independently. Endorsement, deposit, collection, return and refund/return to customer are traceable states/events.
-- A bounced received cheque restores the original principal to the customer's debt. Bank fees and recovery claims are separate entries; do not combine the store's actual bank cost with an amount claimed from the customer.
-- Issued cheques are tracked as store obligations with payee, amount, issue/due dates, delivery, deposit/collection, bounce, cancellation and replacement history. A cheque must not be silently deleted or reused.
+## Cheque and banking lifecycle (D-006, D-007, D-091, D-092, D-098, D-114, D-122, D-123, D-127)
+- Apply the per-cheque settlement-policy snapshot and the corresponding posting rules described in the Cheques section; never assume that every received cheque settles customer debt at receipt.
+- Cheque lifecycle, holder/location, customer receivable settlement and supplier payable settlement are distinct but linked ledgers/events. Transfer to a supplier is not collection or payment; supplier payable remains open until actual collection.
+- A bounce reverses only the effects previously posted under the cheque's snapshotted policy. For a transferred cheque still held by the supplier, preserve the actual holder and fail closed on the unresolved customer-receivable counter-account; do not invent a return to store or a supplier-payable reopening.
+- Issued cheques are tracked as store obligations with payee, amount, issue/due dates, delivery, clearance, bounce, cancellation and replacement history. A cheque must not be silently deleted or reused.
 - Bank statement import/reconciliation is a matching workflow, not an automatic journal-entry generator. Preserve source rows, show exact/probable/unmatched cases, require review for ambiguous matches, and create a separate approved document for any financial adjustment. Reconciliation does not close a financial period.
 - For card-reader payments, retain the selected terminal and non-sensitive transaction references. Never store full card numbers or PINs. Multiple terminals must remain distinguishable and reconcilable with their destination bank accounts.
 
