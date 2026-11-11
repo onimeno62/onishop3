@@ -4,5 +4,17 @@ The baseline Persian and RTL rules are already captured in [the business-rules s
 
 That reference covers directionality, Persian text and digits, Jalali dates, money display, navigation, first-run setup, accessibility, and responsive layouts.
 
+## UX interaction standards
+
+- [Smart input and live interaction](smart-input-interaction.md): approved cross-module principles for live calculations, linked fields, focus and keyboard flow, safe one-tap suggestions, and validation.
+- [Collapsible checkout summary and fixed action bar](collapsible-checkout-bar.md): approved POS layout and interaction pattern that prioritizes the cart list while keeping the final amount and checkout action available.
+
 Additional detailed UX artifacts—such as wireframes, design tokens, component specifications, and usability findings—can be added here when they are produced and reviewed. Do not mark the imported Persian/RTL guidance as pending.
-- [پنجره‌های دریافت و پرداخت وجه](payment-dialogs.md): پیشنهاد UX برای دریافت عمومی، دریافت قسط مشخص و پرداخت به تأمین‌کننده؛ موارد باز مالی جداگانه مشخص شده‌اند.
+
+## UX artifacts
+
+- [فهرست اشخاص و صفحه حساب شخص](person-account.md): الزامات مصوب محصول، تصمیم‌های UX تأییدشده، وایرفریم مفهومی، قیود مالی و پیشنهادهای باز را با تفکیک وضعیت ثبت می‌کند.
+
+## UX artifacts
+
+- [پنجره‌های دریافت و پرداخت وجه](payment-dialogs.md): الگوی UX دریافت عمومی، دریافت قسط و پرداخت تأمین‌کننده؛ وضعیت تصمیم‌های تأییدشده و پرسش‌های باز به‌صورت جداگانه مشخص شده‌اند.
