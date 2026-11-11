@@ -1639,6 +1639,56 @@ class DatabaseSchemaTests(unittest.TestCase):
         self.assertGreaterEqual(len(mappings), 10)
         self.assertFalse(any("tax" in row["line_role"].lower() for row in mappings))
 
+    def test_generic_chart_template_v2_covers_approved_cheque_policies_and_transfer(self) -> None:
+        accounts = {
+            row["account_code"]: (row["account_type"], row["normal_balance"], row["parent_account_code"])
+            for row in self.db.execute(
+                "SELECT account_code,account_type,normal_balance,parent_account_code "
+                "FROM chart_account_templates WHERE template_version=2"
+            ).fetchall()
+        }
+        self.assertIn("2030", accounts)
+        self.assertEqual(accounts["2030"], ("liability", "credit", "2000"))
+        self.assertIn("1060", accounts)
+        self.assertEqual(accounts["1060"], ("asset", "debit", "1000"))
+
+        mappings = {
+            (row["event_type"], row["line_role"]): (row["account_code"], row["debit_credit"])
+            for row in self.db.execute(
+                "SELECT event_type,line_role,account_code,debit_credit "
+                "FROM chart_mapping_templates WHERE template_version=2"
+            ).fetchall()
+        }
+        required = {
+            ("cheque_received_policy_a", "cheque_receivable"): ("1040", "debit"),
+            ("cheque_received_policy_a", "customer_receivable"): ("1100", "credit"),
+            ("cheque_received_policy_b", "cheque_receivable"): ("1040", "debit"),
+            ("cheque_received_policy_b", "pending_customer_settlement"): ("2030", "credit"),
+            ("cheque_collected", "bank"): ("1020", "debit"),
+            ("cheque_collected", "cheque_receivable"): ("1040", "credit"),
+            ("cheque_collected_policy_b", "pending_customer_settlement"): ("2030", "debit"),
+            ("cheque_collected_policy_b", "customer_receivable"): ("1100", "credit"),
+            ("cheque_bounced_pre_collection_policy_a", "customer_receivable"): ("1100", "debit"),
+            ("cheque_bounced_pre_collection_policy_a", "cheque_receivable"): ("1040", "credit"),
+            ("cheque_bounced_pre_collection_policy_b", "pending_customer_settlement"): ("2030", "debit"),
+            ("cheque_bounced_pre_collection_policy_b", "cheque_receivable"): ("1040", "credit"),
+            ("cheque_transferred_to_supplier", "transferred_cheque_asset"): ("1060", "debit"),
+            ("cheque_transferred_to_supplier", "cheque_receivable"): ("1040", "credit"),
+            ("transferred_cheque_collected", "supplier_payable"): ("2000", "debit"),
+            ("transferred_cheque_collected", "transferred_cheque_asset"): ("1060", "credit"),
+            ("transferred_cheque_returned_to_store", "cheque_receivable"): ("1040", "debit"),
+            ("transferred_cheque_returned_to_store", "transferred_cheque_asset"): ("1060", "credit"),
+        }
+        for key, expected in required.items():
+            with self.subTest(mapping=key):
+                self.assertEqual(mappings.get(key), expected)
+
+        # D-127 intentionally leaves the counter-account for a bounced cheque
+        # still held by the supplier unmapped until recourse/legal treatment is approved.
+        self.assertFalse(any(event == "transferred_cheque_bounced_held_by_supplier"
+                             for event, _role in mappings))
+        self.assertFalse(any("tax" in role.lower() for (_event, role) in mappings))
+
     def test_card_terminal_settlement_tracks_gross_fee_net_and_caps_partial_total(self) -> None:
         self.db.execute(
             """INSERT INTO financial_accounts

@@ -77,7 +77,7 @@ void runDatabaseE2eScenarios() {
       expect(opened.migrations.fromVersion, 0);
       expect(opened.migrations.toVersion, 20);
       expect(opened.migrations.appliedMigrations, hasLength(20));
-      expect(opened.migrations.appliedSeeds, hasLength(2));
+      expect(opened.migrations.appliedSeeds, hasLength(3));
 
       // --- database object counts after migration ---------------------------
       expect(
@@ -121,11 +121,11 @@ void runDatabaseE2eScenarios() {
       );
       expect(
         await db.scalar('SELECT COUNT(*) FROM chart_account_templates'),
-        18,
-        reason: 'seed 0002 generic chart templates applied',
+        38,
+        reason: 'versioned generic chart template snapshots applied',
       );
-      expect(report.ledgerAccountCount, 18);
-      expect(report.mappingCount, 27);
+      expect(report.ledgerAccountCount, 20);
+      expect(report.mappingCount, 50);
       final mappingVersion = await db.queryOne(
         'SELECT status FROM account_mapping_versions WHERE id = ?',
         [report.mappingVersionId],
