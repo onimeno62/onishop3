@@ -4,6 +4,10 @@ The baseline Persian and RTL rules are already captured in [the business-rules s
 
 That reference covers directionality, Persian text and digits, Jalali dates, money display, navigation, first-run setup, accessibility, and responsive layouts.
 
+## UX design workflow
+
+- [UX design workflow](design-workflow.md): approved three-stage process—structural wireframe, behavior and interactions, then visual design—with explicit decision status, scope discipline, and approval traceability.
+
 ## UX interaction standards
 
 - [Smart input and live interaction](smart-input-interaction.md): approved cross-module principles for live calculations, linked fields, focus and keyboard flow, safe one-tap suggestions, and validation.
@@ -26,3 +30,5 @@ Additional detailed UX artifacts—such as wireframes, design tokens, component 
 - [دسته‌بندی، ویژگی‌ها، تنوع کالا و محل نگهداری](product-categories-variants-warehouses.md): ساختار دسته‌بندی و برچسب‌ها، ویژگی‌های ارث‌رسیده، تنوع‌های قابل فروش، قیمت و موجودی تنوع‌ها و ساختار انعطاف‌پذیر محل نگهداری در انبار.
 
 - [فرم ثبت و ویرایش کالا](product-form.md): ثبت سریع چهارفیلدی، کد داخلی قابل الگوسازی، واحدها و بارکدها، قیمت‌گذاری، ویژگی‌ها و تنوع‌ها، موجودی اولیه و هشدار حداقل موجودی.
+
+- [جزئیات کالا](product-details.md): جهت کلی پذیرفته‌شده صفحه جزئیات کالا، قیود دامنه‌ای لازم‌الرعایه، تفکیک پیشنهادها از تصمیم‌های تأییدشده و کارهای باز برای وایرفریم، تعاملات و طراحی بصری.
