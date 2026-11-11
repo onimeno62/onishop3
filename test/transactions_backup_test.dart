@@ -324,7 +324,7 @@ void main() {
       expect(
         await reopened.database
             .scalar('SELECT COUNT(*) FROM chart_account_templates'),
-        18,
+        38,
       );
       await reopened.database.close();
     });
