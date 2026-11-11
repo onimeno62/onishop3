@@ -1,6 +1,6 @@
 # UX: Product details
 
-**Status:** Initial overview direction accepted; detailed behavior and visual specification remain in progress.  
+**Status:** Structural direction accepted; behavior and interaction specification completed; visual design pending.  
 **Platform:** Android-first, mobile-first, Persian RTL.
 
 This document defines the product-details screen only. It does not specify the full warehouse operations module.
@@ -9,35 +9,193 @@ This document defines the product-details screen only. It does not specify the f
 
 The product-details screen is the read-oriented place to inspect one product's identity, current commercial information, inventory summary, and related detail sections. Editing and operational actions are available through explicit entry points; the page must not imply that stock can be edited directly.
 
-## 2. Accepted overview direction
+## 2. Accepted overview structure
 
-The user accepted the overall direction of a mobile product-details overview with the following hierarchy:
+The accepted mobile hierarchy is:
 
 1. **Page header:** back navigation, page title, and overflow menu.
 2. **Product identity:** optional product image, product name, internal code, category, and active/archive status.
 3. **At-a-glance summary:** concise stock and pricing/status information, presented as separate summary items rather than a dense block.
-4. **Section navigation:** access to the product's overview and related information areas.
+4. **Section navigation:** access to the product overview and related information areas.
 5. **Overview content:** primary product information and a compact inventory summary, followed by relevant warnings/status.
 
-This is an accepted structural direction, not a final pixel specification. Exact card count, order, dimensions, sticky behavior, and visual styling remain subject to the later interaction and visual-design stages.
+This is an accepted structural direction, not a final pixel specification. Exact dimensions and visual styling remain part of the visual-design stage.
 
-## 3. Candidate section navigation
+## 3. Section navigation model
 
-The following sections are the current design proposal for organizing product information:
+### 3.1 Sections
+
+The product-details page uses these sections:
 
 - Overview
 - Inventory
 - Prices
 - Units and barcodes
-- Variants
+- Variants (only when the product has variants / the feature is relevant)
 - Stock movements
 - Related documents/history
 
-The section names, grouping, horizontal scrolling behavior, and whether every section is shown as a tab or opened through another navigation pattern are not yet approved.
+### 3.2 Navigation behavior
 
-## 4. Domain constraints that the screen must respect
+- The section bar is **sticky**: after the user scrolls past it, it remains pinned below the app/page header and available while scrolling the selected section.
+- The section bar is a **horizontally scrollable row**. It does not collapse the less frequently used sections into a separate “More” menu.
+- The selected section is visually identifiable and remains selected until the user chooses another section or leaves the product.
+- Selecting a section changes the displayed content without navigating to a separate top-level destination.
+- When a section is selected programmatically (for example, by tapping the stock summary card), the corresponding tab becomes selected and is brought into view if necessary.
+- Horizontal tab scrolling and vertical content scrolling are independent.
+- Returning to a section within the same product should preserve its scroll position where practical. Switching sections must not reset unrelated section state.
+- A section that is not relevant to the product is omitted rather than shown as a confusing disabled tab. In particular, Variants is omitted for a product without variants.
 
-These are existing approved product rules and must remain consistent in this screen:
+### 3.3 Small-screen and RTL behavior
+
+- The tab row scrolls horizontally; it must not shrink labels until they become unreadable.
+- In Persian RTL, the initial/leading section is Overview («نمای کلی»), and directional scrolling follows the platform's RTL conventions.
+- The currently selected tab must remain visible after a selection or programmatic jump.
+- Tab labels remain concise; longer labels may use a compact approved Persian wording in visual design.
+
+## 4. Header and product identity interactions
+
+### Back navigation
+- Back returns to the product list and restores the prior list state: search query, filters, sort order, selected view mode, and scroll position.
+- If the list was opened from another in-app context, return to that originating context rather than creating a new product-list destination.
+- State restoration must not preserve stale product data as authoritative; the list may refresh its data while retaining the user's navigation context.
+
+### Product image
+- The image is optional.
+- Tapping an available image opens a larger image viewer; closing it returns to the same details position.
+- If no image exists, show a neutral product placeholder. Do not show a broken-image state or imply that an image is required.
+
+### Product code
+- The internal code is read-only on this screen.
+- Provide a copy action when the code is tapped or through its contextual affordance, with clear success feedback.
+- Code uniqueness and editing remain governed by the product form rules.
+
+### Edit action
+- An explicit Edit action opens the existing product-edit flow.
+- The details screen itself remains read-oriented; inline editing is not used for core product fields or stock.
+- After a successful save, refresh the affected details content and remain on the same product. Preserve the current section when it is still valid.
+- If the user leaves the edit form with unsaved changes, ask whether to discard them.
+- A failed save keeps the user in the edit flow and presents an actionable error; it must not silently discard entered data.
+- Changes to finalized historical documents or their snapshots are never made by editing current product information.
+
+## 5. Overflow menu
+
+The overflow menu contains secondary product-level actions, not routine navigation.
+
+Proposed menu items:
+- Archive / Reactivate
+- Create a copy of this product
+- Print product label / details
+- View change history
+- Share or export product information
+
+Behavior:
+- Archive and Reactivate require confirmation and show the resulting status after success.
+- Archiving does not delete the product or its history. Archived products remain searchable and viewable but cannot be selected in new sales.
+- Creating a copy starts a new-product flow prefilled with eligible descriptive fields. It must not copy stock, historical movements, document links, or identity values such as the internal ID. The new product receives a new unique code according to product-code rules.
+- Print, share, and export actions are shown only when the corresponding capability is available in the app. Do not show dead or unreleased actions.
+- Change history opens a read-only history view/section.
+- Destructive or state-changing actions require confirmation; informational actions do not.
+- The menu must not offer direct stock editing or deletion of a product with operational history.
+
+The exact availability of print/share/export actions depends on the implemented Stage 1 capabilities and must not be represented as available before they exist.
+
+## 6. Summary cards and shortcuts
+
+Summary items are interactive entry points:
+
+| Summary item | Tap behavior |
+|---|---|
+| Stock quantity | Select and reveal the Inventory section |
+| Default sales price | Select and reveal the Prices section |
+| Stock / product status | Reveal the relevant status explanation or warning in the appropriate section |
+
+Additional behavior:
+- A summary item must communicate its destination through its label and affordance.
+- Zero stock is shown as a valid stock state, not as missing data.
+- If no valid sales price is configured, show “Price required” («نیازمند تعیین قیمت») rather than presenting zero as an ordinary usable selling price.
+- A minimum-sales-price threshold violation is a warning, not an automatic price change.
+- Any displayed inventory value must come from the authoritative inventory/accounting source and approved costing method. The UI must not calculate it independently.
+- Tapping a warning navigates to the relevant information or corrective entry point; it must not silently execute a correction.
+
+## 7. Section content and interaction boundaries
+
+### Overview
+- Read-only product identity and primary attributes.
+- Compact inventory summary grouped by warehouse.
+- Relevant warnings and status explanations.
+- Shortcuts may open the appropriate operational entry point, but never directly mutate stock.
+
+### Inventory
+- Show quantities independently by warehouse, and by variant when applicable.
+- Show the general/unallocated warehouse quantity when no exact storage location is assigned.
+- Low-stock thresholds are evaluated per product and warehouse where configured.
+- Inventory-related actions are entry points to their own document-based flows. Their detailed forms and validations are outside this screen's scope.
+
+### Prices
+- Show the configured sales price levels and identify the store default / product override where relevant.
+- Distinguish manually entered prices from formula-derived prices where the domain model exposes that information.
+- Show persistent review warnings when a reference-price change requires review of manually maintained prices.
+- Show optional purchase reference price as informational only, clearly distinct from actual inventory cost.
+- Show the optional minimum sales price as a warning threshold.
+- The UI displays pricing results from centralized pricing logic; it does not independently calculate them.
+
+### Units and barcodes
+- Show the base unit, additional purchase/sales units, conversion factors, and associated barcodes.
+- Barcodes are displayed as identifiers; this screen does not silently reassign or duplicate them.
+- Editing these values uses the product-edit flow and its validation.
+
+### Variants
+- Show only real, sellable variant combinations.
+- Each variant has its own identity and stock; show its own barcode and price only when configured.
+- Shared versus independent variant pricing must be represented according to the product's saved configuration.
+- Do not generate or imply nonexistent Cartesian combinations.
+
+### Stock movements
+- Read-only chronological movement history with movement type, date, quantity, warehouse, and source document where available.
+- Opening a source document navigates to its read-only detail view, subject to access permissions.
+- A movement record is not directly editable from this list. Corrections use the appropriate document-based correction flow.
+
+### Related documents/history
+- Show linked purchase, sales, return, transfer, adjustment, and other relevant documents when applicable.
+- Opening a document navigates to its detail view.
+- Product attribute change history is read-only and should be distinguishable from stock movement history.
+
+## 8. Special product states
+
+### No image
+Show a neutral placeholder; all other product actions remain available.
+
+### Zero stock
+Show zero as a valid quantity and retain access to movements and documents. Do not offer a direct “edit quantity” control.
+
+### Archived product
+Show a persistent Archived status. The product remains searchable and viewable. It cannot be selected for new sales. Reactivation is available through the overflow menu, subject to confirmation.
+
+### Product with variants
+Show total stock only as a clearly labelled aggregate where useful; variant-level stock remains available in Inventory and Variants. Do not imply that the aggregate can be edited.
+
+### Missing or invalid selling price
+Show “Price required” or the relevant warning. Follow the approved sales rule that such a product cannot be selected/finalized in an ordinary sale until a valid price is available.
+
+### No movement or related documents
+Show a concise empty state that explains no records exist yet. Do not show fabricated sample records.
+
+## 9. Loading, offline, error, and access states
+
+- **Initial loading:** use lightweight skeleton placeholders for identity, summary, and section content; avoid blocking the whole page if independent content can load separately.
+- **Section loading:** keep the header and sticky section bar available while the selected section loads.
+- **Empty state:** distinguish “no records exist” from “data could not be loaded.”
+- **Error:** provide a clear retry action. Do not replace valid cached content with an empty state when refresh fails.
+- **Offline:** use locally stored data in the offline-first app and communicate when information may be stale. Do not imply a successful refresh while offline.
+- **Stale data:** show last-updated information where it materially affects interpretation.
+- **Restricted access:** hide or disable unavailable operations with an understandable explanation, while preserving permitted read-only information.
+- **No permission to edit:** retain the details view and omit or disable Edit with a clear reason.
+- **Partial failure:** if one section fails, other successfully loaded sections remain usable.
+
+## 10. Domain and integrity constraints
+
+These existing approved product rules must remain consistent in this screen:
 
 - Product stock is derived from valid stock movements/documents; it is never directly edited on the product form or details screen.
 - Stock is tracked independently per warehouse.
@@ -48,39 +206,26 @@ These are existing approved product rules and must remain consistent in this scr
 - If inventory value is displayed, it must use the approved costing method and authoritative inventory/accounting data; the UI must not calculate it independently.
 - The optional minimum sales price is a warning threshold, not a replacement for the selected sales price.
 - Archived products remain viewable/searchable but cannot be selected for new sales.
-- The product image is optional and must not be treated as required information.
+- The product image is optional.
+- Historical finalized documents and their snapshots are not rewritten by changes to current product data.
 
-## 5. Entry points to other operations
-
-The overview may expose shortcuts to relevant inventory actions. At this stage, these are only entry points. Their forms, document lifecycle, validation, and detailed flows belong to the later warehouse-operations UX phase and are not defined here.
-
-No shortcut may bypass the document-based inventory rules or directly mutate stock.
-
-## 6. Open design work
-
-### Structural wireframe
-- Confirm the exact summary information shown above the section navigation.
-- Confirm the overview information grouping and reading order.
-- Determine how section navigation behaves on narrow screens.
-- Define how product image absence and long product names/codes are handled.
-
-### Behavior and interactions
-- Define edit and overflow-menu actions.
-- Define navigation and state preservation between product sections.
-- Define tap behavior for stock, price, warning, and status summaries.
-- Define empty, unavailable, offline, loading, and error states.
-- Define permissions and read-only behavior for archived products.
-
-### Visual design
-- Establish final spacing, card density, typography, colors, icons, and responsive behavior.
-- Validate the design on small Android screens and with Persian RTL text.
-
-## 7. Explicitly not specified here
+## 11. Out of scope
 
 - Full warehouse receipt, issue, transfer, counting, and adjustment flows.
 - Warehouse document list and document-detail screens.
 - Final pricing or costing calculations.
-- Exact visual tokens or pixel measurements.
+- Pixel-level visual tokens, spacing, typography, colors, and icon specifications.
 - Implementation architecture or code.
 
 These topics must be handled in their own design scope and must reuse the approved product/domain rules.
+
+## 12. Visual-design handoff
+
+The visual-design stage must validate:
+- Sticky header and sticky tab-bar stacking without covering content.
+- Horizontal tab scrolling in Persian RTL on narrow Android screens.
+- Clear selected-tab indication and readable labels.
+- Summary-card tap affordances and warning hierarchy.
+- Long product names/codes, no-image placeholder, zero-stock, archived, and variant states.
+- Loading, offline, partial-error, and empty states.
+- Touch target sizes and performance on lower-end Android devices.
