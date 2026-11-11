@@ -24,7 +24,9 @@ If sources conflict, do not silently choose. Identify the conflict and ask the o
 - Do not weaken financial correctness, auditability, backup safety, or security for performance tiers.
 
 ## Workflow
-- Work on `chore/project-scaffold` and its pull request until explicitly instructed otherwise; do not push routine changes directly to `main`.
+- Create a focused topic branch from the current `main` for each coherent change set; do not rely on a hard-coded or historical branch name.
+- Keep routine changes off `main`: push the topic branch, open a pull request, review its diff and checks, then merge only when explicitly authorized.
+- After a merge, verify the resulting `main` head and CI status; delete only merged topic branches when cleanup is authorized.
 - Implement only the current approved stage.
 - Read the relevant business-rule reference before changing a domain.
 - Tests must precede calculation implementation. Run format, analyzer, and tests when a codebase is available.
