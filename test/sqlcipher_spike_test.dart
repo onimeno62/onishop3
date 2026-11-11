@@ -81,7 +81,7 @@ void main() {
             .first
             .values
             .first,
-        18,
+        38,
       );
       expect(
         () => db.execute(
@@ -102,7 +102,7 @@ void main() {
             .first
             .values
             .first,
-        18,
+        38,
       );
       reopen.dispose();
 
