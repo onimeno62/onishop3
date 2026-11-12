@@ -1,6 +1,6 @@
-# UX proposal: sales and purchase invoice workflows
+# UX specification: sales and purchase invoice workflows
 
-**Status:** UX proposal — Stage 1 product and financial-domain decisions pending approval.  
+**Status:** Approved UX baseline for Stage 1. The ten product decisions in Section 9 are approved as workflow rules; statutory tax fields and detailed financial policy values remain explicitly open for domain/legal confirmation.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Sales and purchase invoice lifecycle, document linkage, line editing, totals, finalization, status presentation, and correction entry points. Visual styling, tax/legal compliance conclusions, accounting implementation, and database schema are out of scope.
 
@@ -121,18 +121,25 @@ Invoices record the commercial transaction and its financial implications. They 
 - Rial storage and configured Rial/Toman display are consistent.
 - Totals and balances come from authoritative domain logic.
 
-## 9. Product and domain decisions required
+## 9. Approved product decisions and remaining domain clarifications
 
-1. **Invoice-to-order cardinality:** Should Stage 1 allow multiple invoices for one order, one invoice for multiple orders, or only one order per invoice? Proposal: multiple invoices per order; one source order per invoice for simpler traceability.
-2. **Standalone invoices:** Confirm direct sales and direct purchase invoices may be created without an order.
-3. **Invoice timing:** Confirm sales invoices may be created before, during, or after fulfillment, and purchase invoices before, during, or after receipts, without automatically changing physical stock.
-4. **Quantity caps:** Should order-linked invoice quantities be capped at remaining uninvoiced order quantity? Proposal: yes, with explicit amendment/correction rather than silent over-invoicing.
-5. **Finalized invoice correction:** Which Stage 1 model is required: full cancellation/reversal only, or also partial credit/debit adjustment documents? Do not assume local legal/tax treatment.
-6. **Tax and statutory fields:** Which tax/VAT fields, identifiers, and invoice numbering requirements are in scope for the initial Iranian market? Requires domain/legal confirmation before specification.
-7. **Dates and backdating:** Should invoice dates be editable/backdatable independently of system-created audit timestamps? Proposal: preserve both document date and immutable system creation/finalization timestamps.
-8. **Discounts and rounding:** Confirm allowed invoice-level and line-level discounts, rounding precision, and whether tax is calculated before or after discounts. Must align with authoritative financial rules.
-9. **Payment allocation:** Should Stage 1 support explicit allocation of one payment across multiple invoices and one invoice settled by multiple payments? Proposal: yes for partial payments; exact allocation UX to be specified with the financial workflow.
-10. **Price snapshots:** Confirm finalized invoice lines preserve the exact product name, code, unit, quantity, unit price, discount, and tax treatment used at finalization.
+1. **Invoice-to-order cardinality:** Stage 1 supports multiple invoices against one order. Each order-linked invoice references one source order only. Combining multiple orders into one invoice is out of scope for Stage 1.
+2. **Standalone invoices:** Direct sales and direct purchase invoices may be created without an order. Such invoices still require the applicable customer/supplier and normal validation.
+3. **Invoice timing:** Sales invoices may be created before, during, or after fulfillment; purchase invoices may be created before, during, or after receipts. Invoice finalization does not itself change physical stock, except the explicitly coordinated POS immediate-handover flow.
+4. **Quantity caps:** For order-linked invoices, invoiced quantities cannot exceed the remaining uninvoiced quantity. Changes to confirmed order quantities must use the controlled amendment workflow; over-invoicing is not silently allowed.
+5. **Finalized invoice correction:** Finalized invoices are immutable and cannot be physically deleted. Corrections must use explicit linked, auditable correction workflows. Whether the legal/financial document type is cancellation/reversal, credit/debit note, or another mechanism remains a domain/legal clarification; the UX must not invent that policy.
+6. **Tax and statutory fields:** No tax rate, VAT field set, statutory identifier, numbering format, or compliance claim is approved by this UX decision. These remain blocked pending confirmation for the target Iranian market by qualified domain/legal sources. Until then, tax-related fields are configurable only where separately specified and must not be inferred by the app.
+7. **Dates and backdating:** The invoice has a document date that may be entered/edited according to the business workflow, independently of immutable system-created and system-finalized timestamps. Exact permitted date range and backdating controls remain a financial/domain policy clarification.
+8. **Discounts and rounding:** The UX supports line-level and invoice-level discount presentation where enabled. Calculation order, allowed discount limits, tax interaction, monetary precision, and rounding rules must come from authoritative financial-domain rules; no UI-only or guessed calculation is permitted.
+9. **Payment allocation:** Stage 1 supports partial payments against invoices and explicit allocation of a payment across multiple invoices. One invoice may be settled by multiple payments. Exact allocation, unapplied advance, overpayment, and refund handling must follow the financial workflow specification.
+10. **Price snapshots:** On finalization, each invoice line preserves the exact product/service name, code, variant, unit, quantity, unit price, discount, and applicable tax treatment used for that invoice. Later product or price-list edits never rewrite finalized invoice history.
+
+### Domain clarifications that remain open
+
+- Confirm statutory invoice fields, numbering, tax/VAT treatment, and any mandatory document types for the target market.
+- Define the exact document taxonomy and accounting treatment for full and partial finalized-invoice corrections.
+- Define invoice date bounds/backdating policy, discount limits, calculation order, rounding precision, and tax interaction in the authoritative financial rules.
+- Define payment allocation edge cases, including unapplied advances, overpayments, and refunds.
 
 ## 10. Out of scope
 
