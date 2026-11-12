@@ -264,7 +264,89 @@ All stock-changing operations must use the shared workflows and domain validatio
 - A store without separately managed warehouses can complete core inventory operations using the system-managed «موجودی فروشگاه» context, without creating a warehouse or configuring physical locations.
 - Enabling separate warehouse management does not bypass the canonical stock-document ledger or silently rewrite historical movements.
 
-## 9. Open UX decisions
+
+## 9.1 Approved UX: internal location transfer form
+
+**Status:** Approved UX interaction specification.  
+**Scope:** Internal stock transfer within one warehouse, between two distinct physical locations and/or the warehouse-level unallocated-stock bucket. This is not a transfer between separate warehouses.
+
+### Form structure and context
+
+The form is a canonical inventory-document workflow launched from the warehouse Locations context. It must use the same inventory ledger and domain validation as other stock documents; it must not mutate stock directly.
+
+The form is organized into these logical stages:
+
+1. Transfer context (warehouse, source, destination).
+2. Product/variant lines.
+3. Quantity and unit validation for each line.
+4. Review of the complete transfer.
+5. Save as draft or finalize.
+
+The current warehouse is fixed as the document context. Source and destination are selected from that warehouse's active physical locations or its special **unallocated stock** bucket. Unallocated stock is a valid transfer endpoint but is not a physical location. Source and destination must be different.
+
+When launched from an explicit location action, prefill that location on the corresponding side (source for a transfer-out action; destination for a transfer-in action). Do not infer a direction when the entry point does not express one; require the user to select both endpoints. The user may change prefilled endpoints if permitted.
+
+### Product and variant lines
+
+- A single transfer document may contain multiple product/variant lines.
+- All lines in one document share the same source and destination. To transfer stock between different endpoint pairs, the user creates separate documents.
+- Search products by name, internal code, or barcode.
+- Only stock-managed products are eligible; services and non-stock items are excluded.
+- If a product has variants, the user must select the exact stock-managed variant. Do not silently transfer an aggregate across variants.
+- Each line displays the product/variant identity, available transferable quantity at the selected source, quantity to transfer, and the applicable unit.
+- Each line can be removed while the document is still a draft.
+- The document may include an optional note.
+
+### Quantity validation and live feedback
+
+- Transfer quantity must be positive and conform to the unit's configured precision.
+- Quantity must not exceed the currently transferable source quantity for that product/variant.
+- Show the source's available quantity with its unit before the user enters the transfer quantity.
+- Revalidate availability when the source, product, variant, or quantity changes.
+- If the entered quantity exceeds availability, block progression/finalization and show the current permitted quantity. Do not silently reduce the entered quantity.
+- If source availability is zero, the line cannot be transferred; explain why and allow the user to change the source or remove the line.
+- Revalidate all lines against authoritative current stock at finalization. A value displayed earlier in the form is informational and cannot guarantee that stock remains available.
+
+### Review and document lifecycle
+
+Before finalization, show a review summary containing the warehouse, source, destination, and every product/variant line with its quantity and unit. The review must make the common source/destination relationship clear.
+
+- **Save draft:** stores the document without changing stock. Drafts can be reopened, edited, or cancelled.
+- **Resume draft:** reloads its saved lines and endpoints, then refreshes current availability. A draft with newly insufficient source stock remains editable but cannot be finalized until corrected.
+- **Finalize:** after explicit user confirmation and server/domain revalidation, atomically decreases stock at the source and increases stock at the destination for all lines. Either every line is applied or none is; partial finalization and temporary double-counting are prohibited.
+- **After successful finalization:** show a success state and the finalized document reference; return to the originating warehouse context and refresh affected inventory/location/movement/document data.
+- **Cancel form:** leave stock unchanged. If the draft has unsaved changes, use the app's standard unsaved-change protection.
+- **Finalized document:** read-only and cannot be edited or deleted. Correction is made only by a linked reverse-transfer document.
+
+### Error and exceptional states
+
+- Missing source or destination: require selection before adding/finalizing lines.
+- Same source and destination: block continuation and identify the conflicting endpoints.
+- Inactive/deactivated location: unavailable for new source/destination selection; historical documents remain readable.
+- Empty line list: prevent saving/finalizing an empty transfer.
+- Zero or invalid quantity: identify the affected line and explain the valid quantity/precision requirement.
+- Insufficient source stock: identify the affected line and display the latest available quantity; preserve the user's entered data.
+- Stock changed after review or while a draft was open: block finalization, refresh availability, identify affected lines, and allow correction. Never finalize against stale availability.
+- Save/finalization failure: do not apply any stock change; preserve entered data where possible and provide a recoverable retry path.
+- Offline or partial data failure: do not present unavailable stock as zero and do not permit finalization without authoritative validation.
+
+### Acceptance criteria
+
+- One document supports multiple product/variant lines with one shared source and destination.
+- Source and destination are selected from the current warehouse's active physical locations or unallocated stock.
+- Unallocated stock is clearly distinguished from physical locations and is valid on either side.
+- Same-endpoint transfers are rejected.
+- Only stock-managed products/variants can be transferred; exact variant selection is mandatory when applicable.
+- Every line shows its unit and current source availability.
+- Positive quantity and configured unit precision are enforced.
+- Source availability is checked during editing and authoritatively rechecked at finalization.
+- Draft save/resume/cancel never changes stock.
+- Finalization applies all lines atomically or applies none.
+- A failed finalization never leaves partial stock changes and preserves entered data where possible.
+- Successful finalization returns to the originating warehouse context and refreshes affected views.
+- Finalized documents are immutable and correction uses a linked reverse-transfer document.
+
+## 10. Open UX decisions
 
 The following details remain open and require a separate interaction-design decision or specification:
 
@@ -274,7 +356,7 @@ The following details remain open and require a separate interaction-design deci
 - Exact interaction details for location deletion/deactivation and hierarchy moves (confirmation copy, destination selection, and presentation of validation errors).
 - Exact interaction details for the internal-transfer form (field order, confirmation copy, and presentation of validation errors).
 
-## 10. Out of scope
+## 11. Out of scope
 
 - Visual design tokens, colors, typography, icons, spacing, and pixel-level layout.
 - Detailed receive, transfer, stocktake, adjustment, and internal-location movement forms.
