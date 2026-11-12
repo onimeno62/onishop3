@@ -1,6 +1,6 @@
-# UX proposal: purchase returns and customer sales returns
+# UX specification: purchase returns and customer sales returns
 
-**Status:** UX proposal — Stage 1 product decisions pending approval.  
+**Status:** Approved UX for Stage 1. The six product decisions in Section 8 are approved.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Physical goods return workflows linked to original purchase/sales documents, stock disposition, and financial-document boundaries. Visual styling, accounting journal implementation, and database schema are out of scope.
 
@@ -141,14 +141,14 @@ The return document is not itself a cash movement.
 - Original and return documents link to each other from document and product movement history.
 - Offline, stale, validation, loading, and failure states are distinguishable.
 
-## 8. Product decisions required
+## 8. Approved product decisions
 
-1. **Source requirement:** approve that Stage 1 returns always require a reference to the original finalized purchase/sales document; no standalone return.
-2. **Purchase return stock rule:** approve that only physically received and currently available quantities may be returned; quantities already consumed/moved must first be recovered through a valid workflow.
-3. **Customer return inspection:** approve three dispositions—saleable, damaged/non-saleable, and pending inspection—with only saleable quantity entering available stock.
-4. **Financial separation:** approve that stock return finalization does not automatically issue supplier payment, customer refund, payment reversal, or account settlement; those remain linked financial actions.
-5. **Partial returns:** approve multiple partial returns against one source document, with cumulative quantity capped at the remaining returnable quantity.
-6. **Stage 1 date and audit:** approve system-generated non-backdatable return timestamps, required reason, optional note, and immutable finalized returns corrected only through linked correction documents.
+1. **Approved — Source requirement:** Stage 1 returns always require Stage 1 returns always require a reference to the original finalized purchase/sales document; no standalone return.
+2. **Approved — Purchase return stock rule:** only only physically received and currently available quantities may be returned; quantities already consumed/moved must first be recovered through a valid workflow.
+3. **Approved — Customer return inspection:** use three dispositions—saleable, damaged/non-saleable, and pending inspection—with only saleable quantity entering available stock.
+4. **Approved — Financial separation:** stock return finalization does not automatically issue supplier payment, customer refund, payment reversal, or account settlement; those remain linked financial actions.
+5. **Approved — Partial returns:** multiple partial returns against one source document, with cumulative quantity capped at the remaining returnable quantity.
+6. **Approved — Stage 1 date and audit:** use system-generated non-backdatable return timestamps, required reason, optional note, and immutable finalized returns corrected only through linked correction documents.
 
 ## 9. Out of scope
 
