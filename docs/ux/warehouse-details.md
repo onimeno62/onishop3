@@ -1,6 +1,6 @@
 # UX: Warehouse details
 
-**Status:** Four warehouse-page UX decisions and one store-level inventory architecture principle are approved; remaining page structure and detailed interaction rules are a working proposal pending review.  
+**Status:** Five warehouse-page UX decisions and one store-level inventory architecture principle are approved; remaining page structure and detailed interaction rules are a working proposal pending review.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
 **Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, operation entry points, and the simplified inventory experience for a store without separate warehouses. Detailed stock-document forms and visual styling are out of scope.
 
@@ -12,6 +12,7 @@ The following warehouse-page decisions were explicitly approved:
 - **Storage locations:** hierarchical tree.
 - **Operations:** prominent actions visible near the top of the page.
 - **Location selection:** selecting a tree node displays that location's contents within the same Locations tab; it does not navigate to a separate page.
+- **Location management entry point:** when detailed location management is enabled, users can create and edit locations directly from the Locations tab; they do not need to leave for warehouse settings for routine location management.
 
 The following store-level inventory architecture principle was also approved:
 
@@ -146,6 +147,12 @@ Approved selection behavior:
 - The contents view shows stock-bearing products/variants assigned to the selected location, with each quantity and its unit. Do not combine unlike units.
 - Selecting a product from the location contents opens Product details and retains both warehouse and location context for return navigation.
 
+Approved location-management behavior:
+- Provide create and edit entry points from the Locations tab, in the context of the selected warehouse and, when applicable, the selected parent location.
+- Creating a child location from a selected node must preserve the parent relationship and arbitrary hierarchy depth.
+- Editing a location must not silently change stock quantities or rewrite historical movements/documents.
+- Location-management controls are available only when the capability is enabled and the user has the required permission. In simple store mode, do not expose these controls by default.
+
 Other proposed tree behavior:
 - Expand and collapse each parent node independently.
 - Support arbitrary hierarchy depth; do not assume fixed levels such as aisle/rack/shelf.
@@ -252,7 +259,7 @@ All stock-changing operations must use the shared workflows and domain validatio
 The following details remain proposals and require review before being marked approved:
 
 - Whether the tab selector is sticky and how tab scroll state is preserved.
-- Whether location creation/editing is in scope for this page or remains in warehouse settings.
+- Detailed rules for moving, deactivating, or deleting a location, including behavior when it contains stock or child locations.
 - Exact filters and row density for Inventory, Movements, and Documents.
 - Which warehouse metrics are shown in the summary area.
 - Overflow-menu actions and their confirmation rules.
