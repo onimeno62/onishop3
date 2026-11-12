@@ -15,6 +15,7 @@ The following warehouse-page decisions were explicitly approved:
 - **Location management entry point:** when detailed location management is enabled, users can create and edit locations directly from the Locations tab; they do not need to leave for warehouse settings for routine location management.
 - **Internal location transfers:** moving stock between two locations in the same warehouse is recorded as a separate, traceable inventory document/workflow, not as a direct quantity edit. It must preserve the movement history and must not change the warehouse's total stock. The warehouse-level unallocated stock is also a valid source and destination: stock may move from unallocated stock to a physical location, or from a physical location back to unallocated stock.
 - **Internal transfer document rules:** the source and destination may each be a physical location or warehouse-level unallocated stock, but they must be different. Transfers identify a specific stock-managed product or variant; services and non-stock items are excluded. Quantity must be positive and respect the product unit's permitted precision. The transfer quantity cannot exceed transferable stock at the source. Saving a draft does not affect stock; drafts may be edited or cancelled. Finalization atomically decreases source quantity and increases destination quantity, so no partial update or temporary double-counting is allowed. Finalized documents cannot be edited or deleted. A finalized transfer can be corrected only through a traceable reverse-transfer document linked to the original. The document must appear in the inventory movement history for the product and both locations. If saving/finalization fails, no partial stock change is allowed and entered data should be preserved where possible.
+- **Location lifecycle and hierarchy:** a location containing stock or child locations cannot be deleted directly. Before deletion, its stock must be transferred out through inventory documents and its child locations must be moved or otherwise resolved. A deactivated location remains visible in historical records but cannot be selected for new transfers or other new stock operations. Moving a location under another parent is allowed, provided the move cannot create a hierarchy cycle (including moving a node under itself or one of its descendants) and historical movements/documents retain their original location references and meaning.
 
 The following store-level inventory architecture principle was also approved:
 
@@ -153,6 +154,9 @@ Approved location-management behavior:
 - Provide create and edit entry points from the Locations tab, in the context of the selected warehouse and, when applicable, the selected parent location.
 - Creating a child location from a selected node must preserve the parent relationship and arbitrary hierarchy depth.
 - Editing a location must not silently change stock quantities or rewrite historical movements/documents.
+- A location containing stock or child locations cannot be deleted directly. Stock must first be transferred out using traceable inventory documents, and child locations must be moved or otherwise resolved before deletion.
+- A deactivated location remains available in historical views and document references but cannot be selected for new transfers or other new stock operations.
+- Moving a location under another parent is permitted only if it does not create a hierarchy cycle; a node cannot be moved under itself or any of its descendants. The move changes the current hierarchy only and must not rewrite historical location references in movements/documents.
 - Location-management controls are available only when the capability is enabled and the user has the required permission. In simple store mode, do not expose these controls by default.
 
 Other proposed tree behavior:
@@ -242,6 +246,9 @@ All stock-changing operations must use the shared workflows and domain validatio
 
 - The page has independent Overview, Inventory, Locations, Movements, and Documents tabs when a separately managed warehouse exists.
 - The Locations tab represents the configured arbitrary-depth hierarchy as a tree.
+- Locations containing stock or child locations cannot be deleted directly; stock and children must be resolved first.
+- Deactivated locations remain visible in historical records but are unavailable for new stock operations.
+- Moving a location in the hierarchy cannot create a cycle and does not rewrite historical movement/document references.
 - Selecting a location displays its assigned inventory within the same tab, with a visible hierarchy path and a way back to the full tree.
 - Unallocated stock is visible but is not represented as a physical location.
 - Primary warehouse operations are prominently accessible and carry the correct warehouse context.
@@ -262,7 +269,7 @@ All stock-changing operations must use the shared workflows and domain validatio
 The following details remain proposals and require review before being marked approved:
 
 - Whether the tab selector is sticky and how tab scroll state is preserved.
-- Detailed rules for moving, deactivating, or deleting a location, including behavior when it contains stock or child locations.
+- Exact interaction details for location deletion/deactivation and hierarchy moves (confirmation copy, destination selection, and presentation of validation errors).
 - Exact filters and row density for Inventory, Movements, and Documents.
 - Which warehouse metrics are shown in the summary area.
 - Overflow-menu actions and their confirmation rules.
