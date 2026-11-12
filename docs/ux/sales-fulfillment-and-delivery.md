@@ -1,6 +1,6 @@
-# UX proposal: sales fulfillment and delivery
+# UX specification: sales fulfillment and delivery
 
-**Status:** UX proposal — Stage 1 product decisions pending approval.  
+**Status:** Approved UX for Stage 1. All seven product decisions in Section 9 are approved.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Physical fulfillment of customer sales, stock issue, partial handover, delivery evidence, and linkage to sales orders/invoices. Visual styling, accounting implementation, and database schema are out of scope.
 
@@ -102,15 +102,15 @@ The direct POS checkout path needs an explicit product-level rule:
 - Order, invoice, fulfillment, and payment statuses are shown separately.
 - Simple «موجودی فروشگاه» mode works without warehouse configuration.
 
-## 9. Product decisions required
+## 9. Approved product decisions
 
-1. **Source document:** approve that order-based fulfillment must reference a confirmed sales order; direct POS handover may reference the finalized sale/invoice. No standalone fulfillment without a source sale/order.
-2. **Partial fulfillment:** approve multiple partial fulfillment documents per order/sale, with cumulative quantities capped at outstanding quantities.
-3. **Stock source:** approve one stock source per fulfillment document for Stage 1; split fulfillment into separate documents when stock is drawn from multiple warehouses/locations.
-4. **POS immediate handover:** approve that POS checkout explicitly asks/records whether goods are handed over now or delivered later; immediate handover posts stock issue as part of the coordinated checkout, later delivery requires a separate fulfillment.
-5. **Customer acknowledgment:** should Stage 1 require a customer signature/photo/proof-of-delivery? Proposed default: no; optional note/recipient name only, to avoid device and privacy complexity.
-6. **Backdating:** approve system-generated non-backdatable fulfillment timestamps, consistent with other Stage 1 inventory documents.
-7. **Corrections:** approve finalized fulfillment as immutable, with mistakes corrected only through linked return/correction workflows; never edit/delete the original stock movement.
+1. **Source document:** Order-based fulfillment must reference a confirmed sales order. Direct POS handover may reference the finalized sale/invoice. Standalone fulfillment without a source sale/order is not allowed.
+2. **Partial fulfillment:** Multiple partial fulfillment documents are allowed per order/sale. Cumulative fulfilled quantities cannot exceed the eligible outstanding quantities.
+3. **Stock source:** Each Stage 1 fulfillment document uses one stock source. If goods are drawn from multiple warehouses/locations, create separate fulfillment documents.
+4. **POS immediate handover:** POS checkout must explicitly record whether goods are handed over immediately or delivered later. Immediate handover posts stock issue as part of the coordinated checkout; later delivery requires a separate fulfillment. The flow must prevent double stock deduction.
+5. **Customer acknowledgment:** Stage 1 does not require customer signature, photo, or proof-of-delivery. Recipient name and note may be recorded optionally.
+6. **Backdating:** Fulfillment timestamps are system-generated and cannot be backdated, consistent with other Stage 1 inventory documents.
+7. **Corrections:** Finalized fulfillment documents are immutable. Mistakes are corrected only through linked return/correction workflows; the original document and stock movement are never edited or deleted.
 
 ## 10. Out of scope
 
