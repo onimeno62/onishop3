@@ -14,6 +14,7 @@ The following warehouse-page decisions were explicitly approved:
 - **Location selection:** selecting a tree node displays that location's contents within the same Locations tab; it does not navigate to a separate page.
 - **Location management entry point:** when detailed location management is enabled, users can create and edit locations directly from the Locations tab; they do not need to leave for warehouse settings for routine location management.
 - **Internal location transfers:** moving stock between two locations in the same warehouse is recorded as a separate, traceable inventory document/workflow, not as a direct quantity edit. It must preserve the movement history and must not change the warehouse's total stock. The warehouse-level unallocated stock is also a valid source and destination: stock may move from unallocated stock to a physical location, or from a physical location back to unallocated stock.
+- **Internal transfer document rules:** the source and destination may each be a physical location or warehouse-level unallocated stock, but they must be different. Transfers identify a specific stock-managed product or variant; services and non-stock items are excluded. Quantity must be positive and respect the product unit's permitted precision. The transfer quantity cannot exceed transferable stock at the source. Saving a draft does not affect stock; drafts may be edited or cancelled. Finalization atomically decreases source quantity and increases destination quantity, so no partial update or temporary double-counting is allowed. Finalized documents cannot be edited or deleted. A finalized transfer can be corrected only through a traceable reverse-transfer document linked to the original. The document must appear in the inventory movement history for the product and both locations. If saving/finalization fails, no partial stock change is allowed and entered data should be preserved where possible.
 
 The following store-level inventory architecture principle was also approved:
 
@@ -161,7 +162,7 @@ Other proposed tree behavior:
 - Search should find a location by name/code and reveal its path in the tree.
 - When search is active, matching nodes and the ancestor path needed to locate them remain visible.
 - Empty locations remain discoverable if the product supports creating and managing locations.
-- The warehouse-level **unallocated stock** must be shown as a separate, clearly labelled special entry. It is not a physical location and must not be represented as a normal child location.
+- The warehouse-level **unallocated stock** must be shown as a separate, clearly labelled special entry. It is not a physical location and must not be represented as a normal child location. It may be selected as the source or destination of an internal transfer. The source and destination must differ; the transferred item must be a stock-managed product/variant; the quantity must be positive, respect unit precision, and not exceed available source stock. Draft creation has no stock effect. Finalization atomically decreases the source and increases the destination. A finalized transfer is immutable; correction requires a linked reverse-transfer document.
 - Moving stock between locations within the same warehouse must use the approved separate, traceable internal-location transfer document/workflow. It must not change the warehouse total and must retain movement history. The unallocated warehouse-level stock may be selected as either the source or destination, enabling assignment to a physical location or return to unallocated stock.
 
 The tree must not imply that every product has a precise location. Unallocated stock remains valid and visible.
@@ -230,7 +231,7 @@ All stock-changing operations must use the shared workflows and domain validatio
 
 - Stock values come from authoritative inventory/domain data; the UI does not calculate or independently edit stock.
 - Warehouse totals must reconcile with location-level quantities plus unallocated warehouse-level quantities.
-- Internal location transfers are recorded through a separate, traceable inventory document/workflow and do not change the warehouse total. Unallocated warehouse-level stock is a permitted source and destination.
+- Internal location transfers are recorded through a separate, traceable inventory document/workflow and do not change the warehouse total. Unallocated warehouse-level stock is a permitted source and destination. Source and destination must differ; only stock-managed products/variants are eligible; quantity must be positive, respect unit precision, and not exceed source availability. Drafts do not affect stock and can be edited or cancelled. Finalization atomically decreases source and increases destination. Finalized documents are immutable; correction requires a linked reverse transfer. Failed finalization must never leave a partial stock update.
 - Product and variant identities remain distinct.
 - Quantities always display with their own units.
 - Do not aggregate unlike units into a single total.
@@ -246,7 +247,7 @@ All stock-changing operations must use the shared workflows and domain validatio
 - Primary warehouse operations are prominently accessible and carry the correct warehouse context.
 - Transfer in/out direction is unambiguous.
 - Every stock-changing action launches the shared canonical document workflow.
-- Internal location transfers are separately documented and traceable, with no change to warehouse-level total stock.
+- Internal location transfers are separately documented and traceable, with no change to warehouse-level total stock; source and destination may include unallocated stock; quantity and source-availability validation apply; drafts do not affect stock; finalization is atomic; finalized documents are immutable and corrected through linked reverse transfers.
 - No direct stock mutation is possible from this page.
 - Product/variant quantities retain their units and are not misleadingly summed.
 - Inventory reconciles across physical locations and unallocated stock.
@@ -265,7 +266,7 @@ The following details remain proposals and require review before being marked ap
 - Exact filters and row density for Inventory, Movements, and Documents.
 - Which warehouse metrics are shown in the summary area.
 - Overflow-menu actions and their confirmation rules.
-- Detailed internal-transfer workflow rules: source/destination selection beyond the approved unallocated-stock rule, quantity validation, confirmation behavior, and document lifecycle.
+- Exact interaction details for the internal-transfer form (field order, confirmation copy, and presentation of validation errors).
 
 ## 10. Out of scope
 
