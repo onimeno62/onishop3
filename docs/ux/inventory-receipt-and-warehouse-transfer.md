@@ -1,6 +1,6 @@
 # UX proposal: inventory receipt and inter-warehouse transfer
 
-**Status:** UX proposal for review — not yet approved.  
+**Status:** Mixed — inventory receipt remains a UX proposal for review; the inter-warehouse transfer lifecycle is approved for Stage 1, while detailed domain rules remain open.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Interaction and behavior for receiving stock into one warehouse and transferring stock between two distinct warehouses. Costing/accounting formulas, document numbering, domain implementation, and visual styling are out of scope.
 
@@ -146,7 +146,7 @@ This workflow moves existing stock from one separately managed warehouse to anot
 - Transfer must be traceable from both warehouse histories and product movement history.
 - Internal movements within one warehouse continue to use the approved internal-location transfer form in warehouse-details.md.
 
-**Proposed lifecycle requiring domain confirmation:** a two-step dispatch/receipt lifecycle, where the source warehouse dispatches goods and the destination confirms actual receipt. This avoids treating goods in transit as available in both warehouses. Whether an explicit in-transit stock bucket is required, and the exact ledger treatment at dispatch, are domain decisions. The UX below treats dispatched-but-not-received quantities as in transit and unavailable for sale/transfer until confirmed.
+**Approved Stage 1 lifecycle:** inter-warehouse transfers always use a two-step dispatch/receipt lifecycle. The source warehouse dispatches the goods; the destination separately confirms the actual quantity received. A configurable choice between one-step and two-step transfer is intentionally excluded from Stage 1 because it would require two parallel document lifecycles, stock-posting rules, status models, discrepancy handling, and reporting paths. Dispatched-but-not-yet-received quantities are treated as in transit and are unavailable for sale or another transfer. The exact ledger representation and posting treatment remain domain decisions; this UX approval does not prescribe a database or accounting implementation.
 
 ### 3.2 Entry points and context
 
@@ -226,7 +226,7 @@ The accounting for shortage, excess, damage, and cancellation after dispatch req
 - Cancelled: permitted before dispatch only, unless a separately approved reversal/return-in-transit workflow exists.
 - Discrepancy / exception: review state for shortage, excess, damage, or unresolved quantity; not itself a stock movement.
 
-These statuses depend on domain approval of in-transit inventory and discrepancy accounting.
+These statuses follow the approved two-step Stage 1 lifecycle. The precise ledger treatment of in-transit inventory and discrepancy accounting remains open.
 
 ### 3.6 Validation and exceptional states
 
