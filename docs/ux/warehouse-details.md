@@ -1,6 +1,6 @@
 # UX: Warehouse details
 
-**Status:** Six warehouse-page UX decisions and one store-level inventory architecture principle are approved; remaining page structure and detailed interaction rules are a working proposal pending review.  
+**Status:** Warehouse page structure, tab navigation, information hierarchy, inventory browsing, movement/document lists, location lifecycle, internal transfer rules, and store-level inventory architecture are approved; detailed form interactions and visual styling remain out of scope.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
 **Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, operation entry points, and the simplified inventory experience for a store without separate warehouses. Detailed stock-document forms and visual styling are out of scope.
 
@@ -101,9 +101,9 @@ The proposed tab set is:
 
 Tabs are independent content sections within the same warehouse details destination; selecting a tab must not open a new top-level destination.
 
-Proposed interaction rules, pending approval:
+Approved tab-navigation behavior:
 
-- Keep the tab selector visible while scrolling the selected tab's content.
+- Keep the tab selector visible while scrolling the selected tab's content (sticky tab selector).
 - Allow horizontal tab scrolling if all tabs do not fit.
 - Keep horizontal tab navigation independent from vertical content scrolling.
 - Preserve each tab's scroll position when switching tabs where practical.
@@ -116,7 +116,7 @@ Proposed interaction rules, pending approval:
 
 Purpose: provide a concise operational snapshot, not duplicate the full inventory list.
 
-Proposed content:
+Approved content:
 - Key warehouse metrics from section 3.2.
 - Recent finalized stock activity.
 - Low-stock products, based only on configured product thresholds and authoritative stock data.
@@ -129,9 +129,9 @@ Do not invent a low-stock threshold at warehouse level if the product/store rule
 
 Show the stock-bearing products and variants in this warehouse.
 
-Proposed behavior:
+Approved behavior:
 - Search by product name, internal code, or barcode.
-- Filters for all, in stock, low stock, and out of stock; show only filters whose meaning can be supported by the underlying data.
+- Provide filters for all, in stock, low stock, and out of stock. The low-stock filter is available only when a minimum-stock threshold is configured for the relevant product; do not invent a threshold.
 - Each row shows product identity, variant where relevant, quantity with its unit, and any meaningful stock warning.
 - Do not merge variant-level quantities into an ambiguous product quantity. If a product-level aggregate is shown, label it clearly and provide the variant breakdown.
 - A product may have stock in multiple locations; the inventory total for this warehouse must reconcile with the sum of its assigned-location quantities plus its unallocated warehouse-level quantity.
@@ -175,7 +175,7 @@ The tree must not imply that every product has a precise location. Unallocated s
 
 Show finalized stock movements associated with this warehouse.
 
-Proposed row information:
+Approved row information:
 - Date/time.
 - Product and variant, if applicable.
 - Movement type and direction.
@@ -183,7 +183,7 @@ Proposed row information:
 - Related document reference, when available.
 - For transfers, the other warehouse.
 
-Proposed filters:
+Approved filters:
 - Inbound.
 - Outbound.
 - Transfer in.
@@ -198,7 +198,7 @@ Selecting a movement opens its source document in read-only mode, subject to per
 
 Show documents related to this warehouse, including receipts, transfers, stocktakes, and other supported inventory documents.
 
-Proposed filters:
+Approved filters:
 - Document type.
 - Status (draft/finalized/cancelled, where applicable).
 - Date range.
@@ -266,13 +266,12 @@ All stock-changing operations must use the shared workflows and domain validatio
 
 ## 9. Open UX decisions
 
-The following details remain proposals and require review before being marked approved:
+The following details remain open and require a separate interaction-design decision or specification:
 
-- Whether the tab selector is sticky and how tab scroll state is preserved.
-- Exact interaction details for location deletion/deactivation and hierarchy moves (confirmation copy, destination selection, and presentation of validation errors).
-- Exact filters and row density for Inventory, Movements, and Documents.
-- Which warehouse metrics are shown in the summary area.
+- Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters.
+- Which warehouse metrics are shown in the summary area and their precise definitions where the data model offers alternatives.
 - Overflow-menu actions and their confirmation rules.
+- Exact interaction details for location deletion/deactivation and hierarchy moves (confirmation copy, destination selection, and presentation of validation errors).
 - Exact interaction details for the internal-transfer form (field order, confirmation copy, and presentation of validation errors).
 
 ## 10. Out of scope
