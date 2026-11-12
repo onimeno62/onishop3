@@ -13,7 +13,7 @@ The following warehouse-page decisions were explicitly approved:
 - **Operations:** prominent actions visible near the top of the page.
 - **Location selection:** selecting a tree node displays that location's contents within the same Locations tab; it does not navigate to a separate page.
 - **Location management entry point:** when detailed location management is enabled, users can create and edit locations directly from the Locations tab; they do not need to leave for warehouse settings for routine location management.
-- **Internal location transfers:** moving stock between two locations in the same warehouse is recorded as a separate, traceable inventory document/workflow, not as a direct quantity edit. It must preserve the movement history and must not change the warehouse's total stock.
+- **Internal location transfers:** moving stock between two locations in the same warehouse is recorded as a separate, traceable inventory document/workflow, not as a direct quantity edit. It must preserve the movement history and must not change the warehouse's total stock. The warehouse-level unallocated stock is also a valid source and destination: stock may move from unallocated stock to a physical location, or from a physical location back to unallocated stock.
 
 The following store-level inventory architecture principle was also approved:
 
@@ -162,7 +162,7 @@ Other proposed tree behavior:
 - When search is active, matching nodes and the ancestor path needed to locate them remain visible.
 - Empty locations remain discoverable if the product supports creating and managing locations.
 - The warehouse-level **unallocated stock** must be shown as a separate, clearly labelled special entry. It is not a physical location and must not be represented as a normal child location.
-- Moving stock between locations within the same warehouse must use the approved separate, traceable internal-location transfer document/workflow. It must not change the warehouse total and must retain movement history.
+- Moving stock between locations within the same warehouse must use the approved separate, traceable internal-location transfer document/workflow. It must not change the warehouse total and must retain movement history. The unallocated warehouse-level stock may be selected as either the source or destination, enabling assignment to a physical location or return to unallocated stock.
 
 The tree must not imply that every product has a precise location. Unallocated stock remains valid and visible.
 
@@ -230,7 +230,7 @@ All stock-changing operations must use the shared workflows and domain validatio
 
 - Stock values come from authoritative inventory/domain data; the UI does not calculate or independently edit stock.
 - Warehouse totals must reconcile with location-level quantities plus unallocated warehouse-level quantities.
-- Internal location transfers are recorded through a separate, traceable inventory document/workflow and do not change the warehouse total.
+- Internal location transfers are recorded through a separate, traceable inventory document/workflow and do not change the warehouse total. Unallocated warehouse-level stock is a permitted source and destination.
 - Product and variant identities remain distinct.
 - Quantities always display with their own units.
 - Do not aggregate unlike units into a single total.
@@ -265,7 +265,7 @@ The following details remain proposals and require review before being marked ap
 - Exact filters and row density for Inventory, Movements, and Documents.
 - Which warehouse metrics are shown in the summary area.
 - Overflow-menu actions and their confirmation rules.
-- Detailed internal-transfer workflow rules: treatment of unallocated stock, source/destination selection, validation and confirmation behavior, and document lifecycle.
+- Detailed internal-transfer workflow rules: source/destination selection beyond the approved unallocated-stock rule, quantity validation, confirmation behavior, and document lifecycle.
 
 ## 10. Out of scope
 
