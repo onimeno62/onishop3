@@ -1,25 +1,44 @@
 # UX: Warehouse details
 
-**Status:** Four UX decisions approved; remaining page structure and detailed interaction rules are a working proposal pending review.  
+**Status:** Four warehouse-page UX decisions and one store-level inventory architecture principle are approved; remaining page structure and detailed interaction rules are a working proposal pending review.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
-**Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, and operation entry points. Detailed stock-document forms and visual styling are out of scope.
+**Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, operation entry points, and the simplified inventory experience for a store without separate warehouses. Detailed stock-document forms and visual styling are out of scope.
 
 ## 1. Approved UX decisions
 
-The following decisions were explicitly approved:
+The following warehouse-page decisions were explicitly approved:
 
 - **Navigation:** independent tabs.
 - **Storage locations:** hierarchical tree.
 - **Operations:** prominent actions visible near the top of the page.
 - **Location selection:** selecting a tree node displays that location's contents within the same Locations tab; it does not navigate to a separate page.
 
-These are UX decisions, not visual styling specifications. Colors, typography, iconography, spacing, and component skin belong to the visual-design and implementation stage.
+The following store-level inventory architecture principle was also approved:
+
+- **A store does not have to configure a separate warehouse.** Every store starts with a system-managed primary stock-holding location/container, presented in the simple experience as **«موجودی فروشگاه»**. A small store can manage all stock there without creating a warehouse or defining shelves and bins.
+- **Warehouse management and detailed physical locations are optional capabilities.** They can be enabled when the store's operation requires them. The simple experience must not force the user through warehouse setup or expose warehouse-management complexity unnecessarily.
+- **The underlying stock/document model remains consistent.** Purchases, sales, returns, stocktakes, and other inventory operations use the same canonical documents and stock rules in both simple and multi-warehouse modes. The system-managed primary stock location is a valid inventory context, not an informal quantity field.
+- **When separate warehouses are enabled**, the user can manage those warehouses and their optional location hierarchies. The system must preserve the same authoritative stock ledger and reconciliation rules.
+
+These are product/UX behavior decisions, not visual styling specifications. Colors, typography, iconography, spacing, and component skin belong to the visual-design and implementation stage.
 
 ## 2. Page purpose and context
 
-Warehouse details is the operational view of one warehouse. It must let the user understand the warehouse's current state, inspect its inventory and storage structure, and start the appropriate stock-document workflow without directly changing stock.
+Warehouse details is the operational view of one separately managed warehouse. It must let the user understand the warehouse's current state, inspect its inventory and storage structure, and start the appropriate stock-document workflow without directly changing stock.
 
 The page receives a warehouse identity as its required context. When opened from Product details > Inventory, it may also receive a product context; in that case, the warehouse view should retain that product context for the relevant return path and filtering behavior.
+
+### 2.1 Store without separately managed warehouses
+
+A small store may keep all goods within the store itself and have no separate warehouse. This is a supported first-class operating mode, not an incomplete setup.
+
+- During setup, the system provides a system-managed primary stock context, presented to the user as **«موجودی فروشگاه»**.
+- The user can receive, sell, return, and count stock using the standard inventory documents without first creating a warehouse.
+- Creating a warehouse, defining a location tree, and assigning products to shelves/bins are optional.
+- In this simple mode, do not require or expose the full warehouse-management page and its warehouse-specific tabs/tree. Provide a simplified store-inventory experience with the same core inventory operations.
+- If the store later enables separate warehouse management, provide a clear migration/setup flow to add warehouses and, where needed, transfer or assign stock through auditable inventory documents. Do not silently relocate or rewrite historical stock movements.
+
+The system-managed primary stock context must be treated as a real stock-holding context by domain logic, even though the UI does not ask the user to manage it as a warehouse.
 
 ## 3. Proposed page structure
 
@@ -208,10 +227,11 @@ All stock-changing operations must use the shared workflows and domain validatio
 - Quantities always display with their own units.
 - Do not aggregate unlike units into a single total.
 - Historical finalized documents and their snapshots are not rewritten by current product or warehouse edits.
+- The system-managed primary stock context used by a store without separate warehouses must follow the same authoritative movement/document ledger and reconciliation rules.
 
 ## 8. Acceptance criteria
 
-- The page has independent Overview, Inventory, Locations, Movements, and Documents tabs.
+- The page has independent Overview, Inventory, Locations, Movements, and Documents tabs when a separately managed warehouse exists.
 - The Locations tab represents the configured arbitrary-depth hierarchy as a tree.
 - Selecting a location displays its assigned inventory within the same tab, with a visible hierarchy path and a way back to the full tree.
 - Unallocated stock is visible but is not represented as a physical location.
@@ -224,6 +244,8 @@ All stock-changing operations must use the shared workflows and domain validatio
 - Selecting a product retains warehouse context for return navigation.
 - Loading, empty, offline, partial failure, inactive, and permission states are distinguishable.
 - Finalized movement rows and historical documents are read-only.
+- A store without separately managed warehouses can complete core inventory operations using the system-managed «موجودی فروشگاه» context, without creating a warehouse or configuring physical locations.
+- Enabling separate warehouse management does not bypass the canonical stock-document ledger or silently rewrite historical movements.
 
 ## 9. Open UX decisions
 
