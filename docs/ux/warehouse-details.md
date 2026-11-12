@@ -1,0 +1,236 @@
+# UX: Warehouse details
+
+**Status:** Three navigation/action decisions approved; page structure and detailed interaction rules are a working proposal pending review.  
+**Platform:** Android-first, mobile-first, Persian RTL.  
+**Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, and operation entry points. Detailed stock-document forms and visual styling are out of scope.
+
+## 1. Approved UX decisions
+
+The following decisions were explicitly approved:
+
+- **Navigation:** independent tabs.
+- **Storage locations:** hierarchical tree.
+- **Operations:** prominent actions visible near the top of the page.
+
+These are UX decisions, not visual styling specifications. Colors, typography, iconography, spacing, and component skin belong to the visual-design and implementation stage.
+
+## 2. Page purpose and context
+
+Warehouse details is the operational view of one warehouse. It must let the user understand the warehouse's current state, inspect its inventory and storage structure, and start the appropriate stock-document workflow without directly changing stock.
+
+The page receives a warehouse identity as its required context. When opened from Product details > Inventory, it may also receive a product context; in that case, the warehouse view should retain that product context for the relevant return path and filtering behavior.
+
+## 3. Proposed page structure
+
+### 3.1 Header and warehouse identity
+
+- Back navigation.
+- Page title: warehouse details.
+- Overflow menu for secondary warehouse-level actions, subject to permissions and product capabilities.
+- Warehouse name and internal code.
+- Active/inactive status.
+- Optional descriptive note/address if those fields are supported by the warehouse model.
+
+The identity area must remain unambiguous when the user navigates between warehouses.
+
+### 3.2 Summary area
+
+Proposed summary information:
+
+- **Products with stock:** number of distinct products with positive stock in this warehouse.
+- **Inventory lines:** number of stock-bearing product/variant records in this warehouse, if the domain model exposes this metric consistently.
+- **Storage locations:** number of active physical location nodes, if configured.
+- **Last stock activity:** date/time and movement type of the latest finalized movement, when available.
+
+Do not show a single grand total of quantities across products with different units. Quantities such as pieces, kilograms, meters, and liters are not additive. Any aggregate quantity metric must be explicitly defined and unit-consistent. Per-product quantities must retain their own units.
+
+A zero-stock product is not counted as a product with stock. Distinguish zero from missing or unavailable data.
+
+### 3.3 Prominent operations
+
+The following warehouse-context actions are proposed as visible primary actions near the top:
+
+1. **Receive stock** — current warehouse preselected as destination.
+2. **Transfer to another warehouse** — current warehouse preselected as source.
+3. **Receive from another warehouse** — current warehouse preselected as destination.
+4. **Stocktake** — current warehouse preselected as the counting warehouse.
+
+These actions must launch the canonical document workflows defined in `product-inventory-entry-points.md`. They must not implement separate stock logic.
+
+- Do not add a generic direct “decrease stock” action.
+- Sales, returns, waste, and other outgoing movements must use their proper document workflows.
+- Stock movement history is accessed through its tab, not represented as a stock-mutating action.
+- If the warehouse is inactive, actions that create new stock activity must be unavailable with a clear explanation.
+- If the user lacks permission, hide or disable the relevant action consistently with the app's permission model.
+
+The number and arrangement of prominent actions must remain usable on narrow Android screens. The exact responsive presentation is a visual-design decision.
+
+### 3.4 Tabs
+
+The proposed tab set is:
+
+1. **Overview**
+2. **Inventory**
+3. **Locations**
+4. **Movements**
+5. **Documents**
+
+Tabs are independent content sections within the same warehouse details destination; selecting a tab must not open a new top-level destination.
+
+Proposed interaction rules, pending approval:
+
+- Keep the tab selector visible while scrolling the selected tab's content.
+- Allow horizontal tab scrolling if all tabs do not fit.
+- Keep horizontal tab navigation independent from vertical content scrolling.
+- Preserve each tab's scroll position when switching tabs where practical.
+- Opening a warehouse from a product's inventory context may activate Inventory and apply the originating product filter.
+- Back navigation restores the prior screen and its relevant list/filter/scroll state.
+
+## 4. Tab content
+
+### 4.1 Overview
+
+Purpose: provide a concise operational snapshot, not duplicate the full inventory list.
+
+Proposed content:
+- Key warehouse metrics from section 3.2.
+- Recent finalized stock activity.
+- Low-stock products, based only on configured product thresholds and authoritative stock data.
+- Empty-state guidance when no inventory or activity exists.
+- A shortcut to the relevant tab when a summary item is selected.
+
+Do not invent a low-stock threshold at warehouse level if the product/store rule does not define one.
+
+### 4.2 Inventory
+
+Show the stock-bearing products and variants in this warehouse.
+
+Proposed behavior:
+- Search by product name, internal code, or barcode.
+- Filters for all, in stock, low stock, and out of stock; show only filters whose meaning can be supported by the underlying data.
+- Each row shows product identity, variant where relevant, quantity with its unit, and any meaningful stock warning.
+- Do not merge variant-level quantities into an ambiguous product quantity. If a product-level aggregate is shown, label it clearly and provide the variant breakdown.
+- A product may have stock in multiple locations; the inventory total for this warehouse must reconcile with the sum of its assigned-location quantities plus its unallocated warehouse-level quantity.
+- Selecting a product opens Product details while retaining the warehouse as the return context.
+- No inline quantity editing.
+
+### 4.3 Locations — hierarchical tree
+
+Display the warehouse's configurable, arbitrary-depth location hierarchy as a tree.
+
+Proposed behavior:
+- Expand and collapse each parent node independently.
+- Support arbitrary hierarchy depth; do not assume fixed levels such as aisle/rack/shelf.
+- Each node may show its name, location code if available, and a count of distinct products or stock lines. Do not sum heterogeneous quantities at parent nodes.
+- Selecting a location opens its contents (or a location-focused detail state) without changing the warehouse's overall stock.
+- Search should find a location by name/code and reveal its path in the tree.
+- When search is active, matching nodes and the ancestor path needed to locate them remain visible.
+- Empty locations remain discoverable if the product supports creating and managing locations.
+- The warehouse-level **unallocated stock** must be shown as a separate, clearly labelled special entry. It is not a physical location and must not be represented as a normal child location.
+- Moving stock between locations within the same warehouse must not change the warehouse total. It must use the appropriate internal-location movement workflow and retain movement history.
+
+The tree must not imply that every product has a precise location. Unallocated stock remains valid and visible.
+
+### 4.4 Movements
+
+Show finalized stock movements associated with this warehouse.
+
+Proposed row information:
+- Date/time.
+- Product and variant, if applicable.
+- Movement type and direction.
+- Quantity and unit.
+- Related document reference, when available.
+- For transfers, the other warehouse.
+
+Proposed filters:
+- Inbound.
+- Outbound.
+- Transfer in.
+- Transfer out.
+- Internal location movement, if supported.
+- Stocktake/correction.
+- Returns, where represented by the domain's movement types.
+
+Selecting a movement opens its source document in read-only mode, subject to permissions. A movement row is not directly editable; corrections must use the appropriate correction document.
+
+### 4.5 Documents
+
+Show documents related to this warehouse, including receipts, transfers, stocktakes, and other supported inventory documents.
+
+Proposed filters:
+- Document type.
+- Status (draft/finalized/cancelled, where applicable).
+- Date range.
+- Search by document number/reference.
+
+Draft and finalized documents must be visually and semantically distinguishable. Opening a document follows the document's supported detail/edit permissions; historical finalized documents remain read-only.
+
+## 5. Warehouse status and exceptional states
+
+- **Active warehouse:** permitted operations are available according to user permissions.
+- **Inactive warehouse:** historical inventory, movements, and documents remain viewable; new operations that create stock activity are restricted. Reactivation, if supported, follows an explicit confirmation flow.
+- **Empty warehouse:** show a useful empty state and the permitted receive-stock action.
+- **No location hierarchy configured:** show the inventory and unallocated stock; offer location setup only if the user has permission and the feature is supported.
+- **Zero stock:** distinguish a genuine zero from missing or failed data.
+- **No movement/documents:** show separate empty states for each tab.
+- **Loading/partial failure/offline:** preserve the selected tab and available cached information; identify stale or unavailable sections rather than presenting them as zero.
+- **Restricted permissions:** preserve read-only access where allowed and explain unavailable actions.
+- **Document failure:** retain the originating warehouse context and preserve entered data in the canonical workflow where possible.
+
+## 6. Navigation and workflow handoff
+
+- Operations launched here pass the current warehouse as the correct source or destination context.
+- Transfer direction must be explicit in the action label and document.
+- Source and destination warehouses must differ.
+- Available source stock is validated; Stage 1 prohibits negative stock.
+- After successful finalization, return to this warehouse and refresh affected data.
+- On cancellation, return without changing stock.
+- On failure, do not present stock as changed; preserve the workflow data where possible.
+- If the user opened this screen from a product, retain that product context for the return path.
+
+All stock-changing operations must use the shared workflows and domain validations. The page itself never mutates stock.
+
+## 7. Data integrity and calculation rules
+
+- Stock values come from authoritative inventory/domain data; the UI does not calculate or independently edit stock.
+- Warehouse totals must reconcile with location-level quantities plus unallocated warehouse-level quantities.
+- Internal location transfers do not change the warehouse total.
+- Product and variant identities remain distinct.
+- Quantities always display with their own units.
+- Do not aggregate unlike units into a single total.
+- Historical finalized documents and their snapshots are not rewritten by current product or warehouse edits.
+
+## 8. Acceptance criteria
+
+- The page has independent Overview, Inventory, Locations, Movements, and Documents tabs.
+- The Locations tab represents the configured arbitrary-depth hierarchy as a tree.
+- Unallocated stock is visible but is not represented as a physical location.
+- Primary warehouse operations are prominently accessible and carry the correct warehouse context.
+- Transfer in/out direction is unambiguous.
+- Every stock-changing action launches the shared canonical document workflow.
+- No direct stock mutation is possible from this page.
+- Product/variant quantities retain their units and are not misleadingly summed.
+- Inventory reconciles across physical locations and unallocated stock.
+- Selecting a product retains warehouse context for return navigation.
+- Loading, empty, offline, partial failure, inactive, and permission states are distinguishable.
+- Finalized movement rows and historical documents are read-only.
+
+## 9. Open UX decisions
+
+The following details remain proposals and require review before being marked approved:
+
+- Whether the tab selector is sticky and how tab scroll state is preserved.
+- Whether selecting a location opens an inline contents view, a nested location-detail destination, or a dedicated location screen.
+- Whether location creation/editing is in scope for this page or remains in warehouse settings.
+- Exact filters and row density for Inventory, Movements, and Documents.
+- Which warehouse metrics are shown in the summary area.
+- Overflow-menu actions and their confirmation rules.
+- Exact behavior for internal stock movement between locations.
+
+## 10. Out of scope
+
+- Visual design tokens, colors, typography, icons, spacing, and pixel-level layout.
+- Detailed receive, transfer, stocktake, adjustment, and internal-location movement forms.
+- Costing/accounting calculations.
+- Implementation code.
