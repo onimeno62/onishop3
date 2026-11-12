@@ -1,6 +1,6 @@
-# UX proposal: purchase and sales orders
+# UX specification: purchase and sales orders
 
-**Status:** UX proposal — Stage 1 product decisions pending approval.  
+**Status:** Approved UX for Stage 1. All seven product decisions in Section 8 are approved.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Order intake, fulfillment lifecycle, conversion to operational documents, and boundaries between orders, invoices, stock receipts, delivery, and payment. Visual styling, accounting implementation, and database schema are out of scope.
 
@@ -149,15 +149,15 @@ A sales invoice may be created from the order before, during, or after fulfillme
 - Stock validation, offline state, failure handling, and idempotent finalization are explicit.
 - The simple store stock context works without requiring warehouse setup.
 
-## 8. Product decisions required
+## 8. Approved product decisions
 
-1. **Sales stock reservation:** should confirming a sales order reserve available stock (making it unavailable to other orders/sales), or should it only show a live availability warning and allocate stock at fulfillment? Proposed simpler Stage 1 default: no reservation.
-2. **Partial fulfillment:** approve multiple partial deliveries/fulfillments against one sales order, with cumulative quantity capped at outstanding quantity.
-3. **Purchase receiving:** approve multiple partial receipts against one purchase order, governed by the already-approved purchase receipt workflow; over-receipt remains blocked.
-4. **Post-confirmation edits:** approve controlled amendments with a reason and history snapshot; never silently rewrite confirmed order lines.
-5. **Cancellation:** approve cancellation of the whole order only before any physical receipt/fulfillment; after that, only the outstanding balance can be cancelled.
-6. **Invoice timing:** should Stage 1 allow invoices independently before/during/after fulfillment (linked to order), or require invoice creation at fulfillment/checkout? Proposed default: allow linked invoice creation independently, while keeping invoice and physical fulfillment statuses separate.
-7. **Advances/deposits:** approve recording partial advance payments through the existing payment workflow linked to the order, without treating the order itself as a financial document.
+1. **Approved — Sales stock reservation:** confirming a sales order does not reserve stock. Show current availability as informational only; allocate and validate stock at fulfillment.
+2. **Approved — Partial fulfillment:** multiple partial deliveries/fulfillments are allowed against one sales order; cumulative fulfilled quantity cannot exceed the outstanding quantity.
+3. **Approved — Purchase receiving:** multiple partial receipts are allowed against one purchase order, governed by the already-approved purchase receipt workflow; over-receipt remains blocked.
+4. **Approved — Post-confirmation edits:** confirmed orders can only be changed through controlled amendments with a required reason and preserved history; no silent rewriting.
+5. **Approved — Cancellation:** whole-order cancellation is allowed only before any physical receipt/fulfillment. After that, only the outstanding balance can be cancelled; completed quantities and movements remain intact.
+6. **Approved — Invoice timing:** linked invoices may be created independently before, during, or after fulfillment. Invoice status and physical fulfillment status remain separate.
+7. **Approved — Advances/deposits:** partial advances are recorded through the existing payment workflow and linked to the order; the order itself is not a financial document.
 
 ## 9. Out of scope
 
