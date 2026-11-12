@@ -59,7 +59,7 @@ The identity area must remain unambiguous when the user navigates between wareho
 
 ### 3.2 Summary area
 
-Proposed summary information:
+Approved summary information:
 
 - **Products with stock:** number of distinct products with positive stock in this warehouse.
 - **Inventory lines:** number of stock-bearing product/variant records in this warehouse, if the domain model exposes this metric consistently.
@@ -269,7 +269,7 @@ All stock-changing operations must use the shared workflows and domain validatio
 The following details remain open and require a separate interaction-design decision or specification:
 
 - Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters.
-- Which warehouse metrics are shown in the summary area and their precise definitions where the data model offers alternatives.
+- Precise metric definitions where the data model offers multiple valid interpretations.
 - Overflow-menu actions and their confirmation rules.
 - Exact interaction details for location deletion/deactivation and hierarchy moves (confirmation copy, destination selection, and presentation of validation errors).
 - Exact interaction details for the internal-transfer form (field order, confirmation copy, and presentation of validation errors).
