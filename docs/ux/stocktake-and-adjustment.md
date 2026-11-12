@@ -1,6 +1,6 @@
 # UX: Stocktake and inventory adjustment
 
-**Status:** UX proposal for Stage 1 review; not yet approved.  
+**Status:** Approved UX for Stage 1. Product decisions in section 7 are approved; remaining items are implementation/domain clarifications.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
 **Scope:** Physical stock counting, reconciliation, and traceable correction documents. This document defines recommended user behavior, not database schema or accounting implementation.
 
@@ -62,7 +62,7 @@ Each line shows:
 - Physical counted quantity input.
 - Count status: not counted / counted / needs review.
 
-Recommended anti-bias interaction: do not show the expected system quantity beside the input before the first count is saved. After saving the physical count, reveal system quantity and variance in the review state. This is a UX recommendation and may be revised if operational testing shows it slows counting.
+Approved anti-bias interaction: do not show the expected system quantity beside the input before the physical count is saved. After saving the physical count, reveal system quantity and variance in the review state.
 
 Rules:
 - Empty means not counted; it never means zero.
@@ -84,11 +84,7 @@ Do not calculate or persist authoritative stock balances in the UI. The domain l
 
 Movements may continue while counting. Recommended rule: compare the count against the stock position at the count line's recorded time, then reconcile subsequent valid movements so the adjustment does not erase sales, receipts, transfers, or other movements that occurred after the count. If the system cannot reconstruct a reliable comparison, block finalization and request a refreshed/recounted line rather than guessing.
 
-Uncounted lines are visibly separate and excluded from adjustment. The user must explicitly choose whether to:
-- Finalize only counted lines, leaving uncounted items unchanged; or
-- Return to counting and complete remaining lines.
-
-Default action: **Finalize counted lines only**, with a clear warning that uncounted items will remain unchanged. Never silently treat uncounted lines as zero.
+Uncounted lines are visibly separate and excluded from adjustment. The user may finalize counted lines only, leaving uncounted items unchanged, or return to counting. The finalization review must clearly warn that uncounted items will remain unchanged. Never silently treat uncounted lines as zero.
 
 ### Step 5 — Confirm reconciliation
 
@@ -117,7 +113,7 @@ After success:
 - No-difference lines remain in the stocktake for audit but create no quantity movement.
 - A positive variance increases stock; a negative variance decreases stock.
 - If a negative adjustment would make available stock negative, block finalization for the affected stocktake rather than silently allowing negative stock or clamping to zero.
-- Recommended Stage 1 behavior: do not permit partial finalization around blocked lines. Show the affected lines and require correction/recount or a separate, explicitly scoped stocktake.
+- Approved Stage 1 behavior: do not permit partial finalization around blocked lines. Show the affected lines and require correction/recount or a separate, explicitly scoped stocktake.
 - Do not allow editing or deleting finalized stocktakes or their adjustment movements.
 - Correct a finalized stocktake only through a linked reversal/correction document that preserves the original and records the reason.
 - Stocktake corrections must not rewrite purchase cost, sales history, or prior document snapshots. Cost valuation treatment belongs to domain/accounting rules and must be specified separately.
@@ -154,14 +150,16 @@ After success:
 - Historical stock movements and document snapshots remain intact.
 - Loading, empty, offline, stale, validation, and failure states are distinguishable.
 
-## 7. Decisions requiring product approval
+## 7. Remaining implementation and domain clarifications
 
-1. Approve the recommended stocktake scope: one store-stock context or one warehouse per stocktake; no cross-warehouse stocktake.
-2. Approve whether expected quantities are hidden until a physical count is entered (anti-bias mode).
-3. Approve allowing finalization of counted lines only while uncounted lines remain unchanged, or require every in-scope line to be counted.
-4. Approve the recommended strict behavior when any adjustment would create negative stock: block the entire stocktake finalization.
-5. Approve movement reconciliation during counting using count timestamps and the authoritative movement ledger; block when reliable reconstruction is unavailable.
-6. Confirm whether stocktake adjustment documents should be generated as a distinct document type linked to the stocktake, rather than embedding direct stock changes in the stocktake document.
+The following do not reopen the approved user-facing behavior. They must be resolved during domain/technical design without weakening the approved safeguards:
+
+1. Exact ledger representation and transaction boundaries for stocktake adjustment documents.
+2. Precise timestamp precision, event ordering, and reconciliation algorithm for movements occurring during counting.
+3. Idempotency key and retry handling for finalization and adjustment posting.
+4. Audit metadata required to link each adjustment to its stocktake, count line, operator, and correction reason.
+5. Accounting and cost-valuation treatment of surplus and shortage adjustments.
+6. Offline finalization guarantees and the authoritative validation boundary for the local ledger.
 
 ## 8. Out of scope
 
