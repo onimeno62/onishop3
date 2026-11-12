@@ -1,6 +1,6 @@
-# UX proposal: finalized inventory document corrections and reversals
+# UX: finalized inventory document corrections and reversals
 
-**Status:** UX proposal — product decisions pending approval.  
+**Status:** Approved UX for Stage 1 — all product decisions in section 8 are approved; remaining details are implementation/domain clarifications.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Shared correction principles and user flows for finalized inventory documents. This proposal does not define database schema, accounting postings, or visual styling.
 
@@ -97,25 +97,25 @@ The user must explicitly confirm the operation.
 
 A receipt correction must not alter the purchase invoice or supplier payable by itself. It corrects the physical stock receipt through a linked inventory document. If the correction affects purchase received/remaining quantities, the purchase domain must validate and update those derived figures consistently.
 
-**Open:** Whether Stage 1 supports partial receipt reversal, and how to handle stock already sold, transferred, or otherwise consumed after receipt.
+Approved Stage 1: partial correction is allowed only when the domain can validate the remaining correctable quantity. If received stock has already been sold, transferred, or consumed, block correction until that quantity is returned/recovered through a valid workflow. Do not force negative stock or rewrite downstream documents.
 
 ### 5.2 Internal location transfer
 
 Correction must reverse the actual source/destination movement and preserve the original location history. It must not be represented as an unrelated stock decrease/increase.
 
-**Open:** Whether partial reversal is supported in Stage 1 or the entire original transfer must be reversed as a whole.
+Approved Stage 1: partial line/quantity correction is allowed only when the workflow can validate the remaining correctable quantity; otherwise require full-document reversal.
 
 ### 5.3 Inter-warehouse transfer
 
 Before dispatch, the draft may be cancelled under the transfer workflow. After dispatch, ordinary cancellation remains prohibited. A return/reverse transfer must follow explicit dispatch and destination receipt stages. In-transit, received, damaged, and unresolved discrepancy quantities must remain distinct.
 
-**Open:** Whether a return may be initiated for only selected received quantities while the original transfer remains partially open, and the exact relationship between return and unresolved discrepancy resolution.
+Approved Stage 1: after dispatch, return uses a linked return transfer with dispatch and destination receipt stages; ordinary cancellation is unavailable. Returned quantities and unresolved discrepancies remain distinct.
 
 ### 5.4 Stocktake and adjustment
 
 A finalized stocktake and its adjustment movements remain immutable. A correction document links to the stocktake and identifies the adjustment lines being compensated. It must not rewrite the physical count or original expected quantity.
 
-**Open:** Whether correction can target selected adjustment lines/quantities or must reverse the complete adjustment set. Current stock and the no-negative-stock rule must be revalidated.
+Approved Stage 1: correction targets only the specific adjustment lines/quantities being corrected, where supported. The original count is never rewritten; current stock and the no-negative-stock rule are revalidated.
 
 ## 6. States and exceptional cases
 
@@ -145,16 +145,27 @@ A finalized stocktake and its adjustment movements remain immutable. A correctio
 - Original and correction records link to each other from document and movement history.
 - Failure never leaves a partial correction.
 
-## 8. Product decisions required
+## 8. Approved Stage 1 product decisions
 
-1. **Correction model:** approve the shared linked-correction model and prohibit direct editing/deletion of finalized inventory documents.
-2. **Partial corrections:** approve partial line/quantity corrections only where the specific workflow can validate remaining correctable quantity; otherwise require full-document reversal.
-3. **Receipt correction after downstream use:** if received stock has already been sold, transferred, or consumed, block the correction until the quantity is returned/recovered through a valid workflow; do not force stock negative or rewrite downstream documents.
-4. **Reason and audit:** require a correction reason for every finalized correction; optional explanatory note; system-generated timestamp and operator context.
-5. **Inter-warehouse return:** after dispatch, use a linked return transfer with dispatch and destination receipt stages; do not use ordinary cancellation.
-6. **Stocktake correction:** target only the specific adjustment lines/quantities being corrected, where supported; never rewrite the original count.
+1. **Correction model:** approved — the shared linked-correction model and prohibit direct editing/deletion of finalized inventory documents.
+2. **Partial corrections:** approved — partial line/quantity corrections only where the specific workflow can validate remaining correctable quantity; otherwise require full-document reversal.
+3. **Receipt correction after downstream use:** approved — if received stock has already been sold, transferred, or consumed, block the correction until the quantity is returned/recovered through a valid workflow; do not force stock negative or rewrite downstream documents.
+4. **Reason and audit:** approved — require a correction reason for every finalized correction; optional explanatory note; system-generated timestamp and operator context.
+5. **Inter-warehouse return:** approved — after dispatch, use a linked return transfer with dispatch and destination receipt stages; do not use ordinary cancellation.
+6. **Stocktake correction:** approved — target only the specific adjustment lines/quantities being corrected, where supported; never rewrite the original count.
 
-## 9. Out of scope
+## 9. Remaining implementation/domain clarifications
+
+These details must be resolved during domain design without reopening the approved user-facing rules:
+
+1. Exact document types and ledger event representation for each correction workflow.
+2. Controlled correction reason catalog and required audit metadata fields.
+3. Transaction boundaries and idempotency keys for correction posting and retries.
+4. Exact derivation of remaining correctable quantities across linked partial corrections.
+5. Handling of location/warehouse deactivation when historical corrections still reference them.
+6. Accounting treatment of correction documents and any related supplier/customer financial documents.
+
+## 10. Out of scope
 
 - Visual styling, component dimensions, colors, typography, and icons.
 - Database schema, ledger event structure, and accounting journal implementation.
