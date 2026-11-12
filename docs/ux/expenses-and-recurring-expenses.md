@@ -1,6 +1,6 @@
-# UX proposal: expense management and recurring expenses
+# UX specification: expense management and recurring expenses
 
-**Status:** UX proposal — product and UX decisions pending approval.  
+**Status:** Approved UX for Stage 1. All eleven product and UX decisions in Section 10 are approved.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Operating expenses, expense categories, payment linkage, attachments, recurring expense schedules, expense review and reporting. This document complements the approved payment, invoice, person-account, and inventory-cost workflows; it does not replace or redefine them.
 
@@ -179,19 +179,19 @@ Reports must distinguish expense recognition date from payment date. A report mu
 
 Dashboard summaries should be concise: current-period expense total, unpaid/overdue expenses, and upcoming recurring items. Each summary must open the filtered source list.
 
-## 10. Product and UX decisions required
+## 10. Approved product and UX decisions
 
-1. **Expense lifecycle:** Should an expense be finalized when recorded, or should the user be able to save a draft and finalize it later? Proposal: support both draft and explicit finalization.
-2. **Payment separation:** Approve that recording an expense does not imply payment; payment is a separate linked operation using the existing payment workflow.
-3. **Partial settlement:** Should one expense support multiple partial payments? Proposal: yes, subject to authoritative financial allocation rules.
-4. **Recurring generation:** Should a due schedule create a draft occurrence for review, or automatically finalize an expense? Proposal: create a draft/review item only; never auto-post a payment.
-5. **Variable recurring amount:** Should recurring templates allow a variable amount (e.g., utility bills)? Proposal: yes; require actual amount confirmation before finalization when marked variable.
-6. **Missed schedule behavior:** When the app has been offline across multiple due dates, should it present each missed occurrence for review, or consolidate them? Proposal: present individual due occurrences with a safe catch-up preview; no automatic bulk posting.
-7. **Categories:** Approve editable hierarchical categories with a starter list, archive/deactivate rather than hard-delete when used historically, and preserve historical category labels on finalized expenses.
-8. **Attachments:** Approve optional photo/PDF evidence, with traceable changes after finalization and no partial finalization if required file storage fails.
-9. **Expense date and reporting:** Approve separate expense/document date and payment date; default expense reports to expense/document date and provide an explicit payment-date view/filter.
-10. **Stage 1 reports:** Approve category breakdown, paid/unpaid status, recurring/one-time distinction, drill-down, and filtered export; exact accounting/profit formulas remain governed by finance-domain rules.
-11. **Inventory-cost boundary:** Approve that inventory-attributable purchase costs remain in the purchase-cost workflow and are excluded from ordinary operating expense totals to prevent double counting.
+1. **Expense lifecycle — approved:** Support both draft saving and explicit finalization. Drafts do not affect finalized financial balances.
+2. **Payment separation — approved:** Recording an expense does not imply payment. Payment is a separate linked operation using the existing payment workflow.
+3. **Partial settlement — approved:** One expense may be settled through multiple partial payments, subject to authoritative financial allocation rules.
+4. **Recurring generation — approved:** A due schedule creates a draft/review item only; it never automatically posts a payment.
+5. **Variable recurring amount — approved:** Recurring templates may use variable amounts; actual amount confirmation is required before finalization when marked variable.
+6. **Missed schedule behavior — approved:** After offline periods, present individual missed occurrences with a safe catch-up preview; do not automatically bulk-post them.
+7. **Categories — approved:** Use editable hierarchical categories with a starter list. Deactivate rather than hard-delete categories used historically, and preserve historical category labels on finalized expenses.
+8. **Attachments — approved:** Support optional photo/PDF evidence. Changes after finalization must be traceable, and file-storage failure must not cause partial finalization.
+9. **Expense date and reporting — approved:** Keep expense/document date separate from payment date. Default expense reports to expense/document date and provide an explicit payment-date view/filter.
+10. **Stage 1 reports — approved:** Support category breakdown, paid/unpaid status, recurring/one-time distinction, drill-down, and filtered export. Accounting and profit formulas remain governed by finance-domain rules.
+11. **Inventory-cost boundary — approved:** Inventory-attributable purchase costs remain in the purchase-cost workflow and are excluded from ordinary operating expense totals to prevent double counting.
 
 ## 11. Acceptance criteria
 
