@@ -1,6 +1,6 @@
 # UX proposal: inventory receipt and inter-warehouse transfer
 
-**Status:** Mixed — inventory receipt remains a UX proposal for review; the inter-warehouse transfer lifecycle is approved for Stage 1, while detailed domain rules remain open.  
+**Status:** Approved for Stage 1 — inventory receipt workflow and inter-warehouse transfer lifecycle/domain behavior. Visual styling and implementation remain out of scope.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Interaction and behavior for receiving stock into one warehouse and transferring stock between two distinct warehouses. Costing/accounting formulas, document numbering, domain implementation, and visual styling are out of scope.
 
@@ -277,9 +277,9 @@ These statuses follow the approved two-step Stage 1 lifecycle. The precise ledge
 - Destructive actions (cancel draft/discard changes) use standard confirmation.
 - Do not rely on color alone to distinguish statuses.
 
-## 5. Recommended Stage 1 defaults — for product approval
+## 5. Approved Stage 1 product/domain rules
 
-The following are recommendations to reduce Stage 1 complexity. They are not approved product decisions until explicitly accepted.
+All rules in this section are approved product decisions for Stage 1.
 
 ### 5.1 Receipt scope and purchase relationship
 
@@ -340,14 +340,14 @@ These rules are designed to preserve stock traceability. They do not prescribe d
 - Both dispatch and receipt are atomic across the submitted lines. A failed operation changes no subset of lines.
 - Destination receipt is not available to the source operator as a substitute for destination confirmation; the receiving step is explicitly performed from the destination context.
 
-## 5. Decisions requiring product/domain approval
+## 5.5 Remaining implementation clarifications
 
-1. Which standalone receipt reasons are supported, and which incoming stock events require separate document types?
-2. Is receipt always a separate document linked to a purchase, or can purchase invoice finalization itself post stock? How are partial deliveries represented?
-3. Can received quantity exceed purchase expected quantity, and what permission/approval is required?
-4. Approve or revise the recommended ledger and discrepancy behavior in section 5.3.
-5. Approve or revise the one-source-location-per-line rule in section 5.3.
-6. Confirm the Stage 1 permission boundary and non-backdatable event timestamps in section 5.3.
+The Stage 1 product behavior is approved. The following details must be resolved during domain design without changing the approved user-facing rules:
+
+1. Exact data/ledger representation for in-transit, damaged, and unresolved discrepancy quantities.
+2. Exact supported reason codes and audit metadata for opening-inventory setup.
+3. Atomic transaction boundaries, idempotency, and retry behavior for dispatch, receipt, and discrepancy resolution.
+4. Exact capability/permission identifiers and audit events, preserving the approved single-user Stage 1 behavior.
 
 ## 6. Out of scope
 
