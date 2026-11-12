@@ -1,6 +1,6 @@
 # UX: Warehouse details
 
-**Status:** Three navigation/action decisions approved; page structure and detailed interaction rules are a working proposal pending review.  
+**Status:** Four UX decisions approved; remaining page structure and detailed interaction rules are a working proposal pending review.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
 **Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, and operation entry points. Detailed stock-document forms and visual styling are out of scope.
 
@@ -11,6 +11,7 @@ The following decisions were explicitly approved:
 - **Navigation:** independent tabs.
 - **Storage locations:** hierarchical tree.
 - **Operations:** prominent actions visible near the top of the page.
+- **Location selection:** selecting a tree node displays that location's contents within the same Locations tab; it does not navigate to a separate page.
 
 These are UX decisions, not visual styling specifications. Colors, typography, iconography, spacing, and component skin belong to the visual-design and implementation stage.
 
@@ -118,11 +119,18 @@ Proposed behavior:
 
 Display the warehouse's configurable, arbitrary-depth location hierarchy as a tree.
 
-Proposed behavior:
+Approved selection behavior:
+- Selecting a location node displays that location's contents within the same Locations tab. It must not navigate to a separate page or top-level destination.
+- Keep the user within the Locations tab and preserve the warehouse context.
+- Show the selected location's path (breadcrumb) so the user can understand where they are in the hierarchy and move back to an ancestor or the full tree without losing the warehouse context.
+- Provide a clear way to return to the full tree view.
+- The contents view shows stock-bearing products/variants assigned to the selected location, with each quantity and its unit. Do not combine unlike units.
+- Selecting a product from the location contents opens Product details and retains both warehouse and location context for return navigation.
+
+Other proposed tree behavior:
 - Expand and collapse each parent node independently.
 - Support arbitrary hierarchy depth; do not assume fixed levels such as aisle/rack/shelf.
 - Each node may show its name, location code if available, and a count of distinct products or stock lines. Do not sum heterogeneous quantities at parent nodes.
-- Selecting a location opens its contents (or a location-focused detail state) without changing the warehouse's overall stock.
 - Search should find a location by name/code and reveal its path in the tree.
 - When search is active, matching nodes and the ancestor path needed to locate them remain visible.
 - Empty locations remain discoverable if the product supports creating and managing locations.
@@ -205,6 +213,7 @@ All stock-changing operations must use the shared workflows and domain validatio
 
 - The page has independent Overview, Inventory, Locations, Movements, and Documents tabs.
 - The Locations tab represents the configured arbitrary-depth hierarchy as a tree.
+- Selecting a location displays its assigned inventory within the same tab, with a visible hierarchy path and a way back to the full tree.
 - Unallocated stock is visible but is not represented as a physical location.
 - Primary warehouse operations are prominently accessible and carry the correct warehouse context.
 - Transfer in/out direction is unambiguous.
@@ -221,7 +230,6 @@ All stock-changing operations must use the shared workflows and domain validatio
 The following details remain proposals and require review before being marked approved:
 
 - Whether the tab selector is sticky and how tab scroll state is preserved.
-- Whether selecting a location opens an inline contents view, a nested location-detail destination, or a dedicated location screen.
 - Whether location creation/editing is in scope for this page or remains in warehouse settings.
 - Exact filters and row density for Inventory, Movements, and Documents.
 - Which warehouse metrics are shown in the summary area.
