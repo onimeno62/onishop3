@@ -1,6 +1,6 @@
 # UX: Warehouse details
 
-**Status:** Warehouse page structure, tab navigation, information hierarchy, inventory browsing, movement/document lists, location lifecycle, internal transfer rules, and store-level inventory architecture are approved; detailed form interactions and visual styling remain out of scope.  
+**Status:** Warehouse page structure, tab navigation, information hierarchy, inventory browsing, movement/document lists, location lifecycle and management interactions, internal transfer rules and form interactions, and store-level inventory architecture are approved; visual styling remains out of scope.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
 **Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, operation entry points, and the simplified inventory experience for a store without separate warehouses. Detailed stock-document forms and visual styling are out of scope.
 
@@ -346,6 +346,135 @@ Before finalization, show a review summary containing the warehouse, source, des
 - Successful finalization returns to the originating warehouse context and refreshes affected views.
 - Finalized documents are immutable and correction uses a linked reverse-transfer document.
 
+
+## 9.2 Approved UX: location lifecycle and hierarchy management
+
+**Status:** Approved UX interaction specification.  
+**Scope:** Creating, editing, moving, deactivating, reactivating, and deleting physical locations within a separately managed warehouse. This section defines the user-facing management behavior; it does not authorize direct stock changes or historical-record rewrites.
+
+### Entry points and action availability
+
+Location-management actions are available from the warehouse Locations tab when detailed location management is enabled and the user has the required permission.
+
+- **Add location:** creates a root-level location unless a parent is explicitly selected.
+- **Add child location:** creates a child under the currently selected location and preselects that parent.
+- **Edit location:** edits the selected location's descriptive fields.
+- **Move location:** changes the selected location's parent in the current hierarchy.
+- **Deactivate / Reactivate:** changes whether the location can be used in new stock operations.
+- **Delete:** available only when the location has no stock, no child locations, and no historical document or movement references.
+
+Actions are scoped to the selected location. Hide actions that are not applicable; where a visible action is disabled, explain the reason. Respect capability and permission checks consistently. In simple store mode, do not expose detailed location-management controls by default.
+
+### Create location
+
+The create form supports:
+
+- Required location name.
+- Optional location code, if supported by the domain model.
+- Optional parent location.
+- Optional description/note, if supported.
+- Initial status set to active.
+
+When opened through **Add child location**, prefill the selected location as parent. When opened through **Add location** without a selected parent, create a root-level node unless the user explicitly chooses a parent.
+
+On successful save, show the new node at the correct position in the tree and keep its parent expanded so the result is discoverable. Validate required name and code uniqueness where codes are supported. Do not treat unavailable validation data as proof that a value is unique.
+
+### Edit location
+
+Allow editing supported descriptive fields such as name, code, and description.
+
+- The location's stable identity/ID must not change.
+- Editing descriptive fields must not change stock, reassign inventory, or rewrite historical movements/documents.
+- Validate duplicate or invalid codes and show the error beside the relevant field.
+- Protect unsaved changes using the app's standard confirmation behavior.
+- After save, refresh the tree and preserve the user's current warehouse and Locations-tab context; retain the selected node where possible.
+
+### Move location to another parent
+
+Moving a location changes the current hierarchy only. It is not a stock transfer and must not change any stock quantity or inventory movement.
+
+Interaction:
+
+1. Open **Move location** for the selected node.
+2. Show its current full path.
+3. Let the user choose a new eligible parent, including a root-level option.
+4. Exclude the selected node itself and all its descendants from eligible destinations.
+5. Show the proposed new path before confirmation.
+6. Show the number of descendant location nodes and the number of stock-bearing product/variant lines in the subtree, when authoritative data is available.
+7. Require explicit confirmation before applying the move.
+8. On success, refresh the tree, reveal the moved subtree at its new location, and preserve selection/context where practical.
+
+Validation rules:
+
+- A node cannot be moved under itself.
+- A node cannot be moved under any descendant.
+- A move that creates any hierarchy cycle is rejected.
+- Inactive or otherwise ineligible destination parents cannot be selected for a new hierarchy move.
+- If the destination becomes invalid before save, reject the move and explain why.
+- The move must preserve all descendant relationships within the moved subtree.
+- Existing stock assignments remain attached to the same stable location identities.
+- Historical movements and documents retain their original location references and meaning; changing the current tree path must not rewrite historical snapshots or references.
+
+### Deactivate and reactivate
+
+Deactivation prevents a location from being selected for new transfers or other new stock operations. The location remains visible in the current hierarchy and in historical document/movement views, with its inactive status clearly indicated.
+
+**Safety rule — approved:** a location cannot be deactivated while it contains transferable stock or has active child locations.
+
+Before deactivation, the system checks authoritative stock and child-location state:
+
+- If stock remains at the location, block deactivation and direct the user to transfer it out using the approved traceable inventory-document workflow.
+- If active child locations remain, block deactivation until those children are moved or otherwise resolved.
+- If the location is clear of stock and active children, show a confirmation that explains the effect on future operations and historical visibility.
+- If stock/child data is unavailable or stale, do not treat it as zero/none; block the action until validation can be completed.
+
+Reactivation is an explicit action. Confirm the change and explain that the location becomes eligible for new operations again, subject to permissions and other domain constraints. Reactivation does not alter stock or historical records.
+
+### Delete location
+
+Physical deletion is intentionally restrictive to protect stock and document references.
+
+| Location state | Expected behavior |
+|---|---|
+| Contains stock | Block deletion; transfer stock out through traceable inventory documents first. |
+| Has child locations | Block deletion; move or resolve child locations first. |
+| Has historical document or movement references | Hard deletion is forbidden; offer deactivation instead. |
+| Empty, no children, and no historical references | Deletion may be offered with explicit confirmation. |
+| Inactive but has historical references | Preserve the location and its historical references; do not hard-delete it. |
+
+Before deletion, revalidate stock, children, and historical references. If any condition has changed or cannot be authoritatively verified, block deletion and explain the reason. Deletion must never cascade into child locations, inventory, or historical documents.
+
+### Error, empty, and exceptional states
+
+- **Missing name:** block creation/save and identify the required field.
+- **Duplicate/invalid code:** block save and show a field-level explanation.
+- **Invalid parent destination:** explain whether the destination is self, a descendant, inactive, or otherwise ineligible.
+- **Stock remains:** block deactivation/deletion and provide the approved transfer-out route.
+- **Active children remain:** block deactivation/deletion and require the hierarchy to be resolved.
+- **Historical references exist:** block hard deletion and explain that deactivation preserves history.
+- **No eligible destination:** explain why the move cannot proceed; do not offer invalid nodes.
+- **Save failure:** retain entered data where possible and allow a recoverable retry.
+- **Offline/partial data failure:** do not present unavailable stock, child, or history checks as empty/zero; block safety-critical changes until authoritative validation is possible.
+- **Insufficient permission or disabled capability:** do not expose an executable action; provide a clear explanation where the action is shown as unavailable.
+
+### Acceptance criteria
+
+- Users with the required capability and permission can create root and child locations from the Locations tab.
+- Creating a child from a selected node preserves that parent relationship at arbitrary hierarchy depth.
+- Users can edit supported descriptive fields without changing location identity, stock, or historical records.
+- Users can move a location and its entire subtree to an eligible parent, including root, without changing stock.
+- Self/descendant moves and any cycle-producing move are rejected.
+- The move preview shows current and proposed paths and, where authoritative data is available, subtree and stock-line counts.
+- Historical document and movement references remain unchanged after hierarchy moves.
+- A location with stock or active children cannot be deactivated.
+- A location with stock or child locations cannot be deleted.
+- A location with historical references cannot be hard-deleted; deactivation preserves it for history.
+- Only a verified empty location with no children and no historical references may be deleted, after explicit confirmation.
+- Deactivated locations remain visible for historical review but cannot be selected for new stock operations.
+- Reactivation is explicit and does not change stock or history.
+- Safety-critical actions are blocked when required state cannot be authoritatively verified.
+- All actions respect capability and permission rules.
+
 ## 10. Open UX decisions
 
 The following details remain open and require a separate interaction-design decision or specification:
@@ -353,7 +482,6 @@ The following details remain open and require a separate interaction-design deci
 - Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters.
 - Precise metric definitions where the data model offers multiple valid interpretations.
 - Overflow-menu actions and their confirmation rules.
-- Exact interaction details for location deletion/deactivation and hierarchy moves (confirmation copy, destination selection, and presentation of validation errors).
 - Exact interaction details for the internal-transfer form (field order, confirmation copy, and presentation of validation errors).
 
 ## 11. Out of scope
