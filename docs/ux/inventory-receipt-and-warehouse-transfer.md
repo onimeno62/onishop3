@@ -1,0 +1,296 @@
+# UX proposal: inventory receipt and inter-warehouse transfer
+
+**Status:** UX proposal for review — not yet approved.  
+**Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
+**Scope:** Interaction and behavior for receiving stock into one warehouse and transferring stock between two distinct warehouses. Costing/accounting formulas, document numbering, domain implementation, and visual styling are out of scope.
+
+## 1. Shared principles
+
+Both workflows are canonical inventory-document flows. Product details and warehouse details provide entry points and context only; they must not implement separate stock logic.
+
+- One document may contain multiple product/variant lines.
+- Only stock-managed products and exact stock-managed variants are eligible. Services and non-stock items are excluded.
+- Quantities must be positive and respect configured unit precision.
+- Availability and stock balances come from authoritative inventory/domain data. The UI must not calculate or mutate stock independently.
+- Saving a draft does not change stock.
+- Finalization revalidates all relevant data and applies the complete document atomically: all lines or none.
+- Finalized documents are immutable. Corrections use an appropriate linked reversal/correction document.
+- Preserve entered data on validation/save failures wherever possible.
+- Never display unavailable or stale stock as zero.
+- Preserve originating product/warehouse, selected tab, filters, and scroll context for return navigation.
+- In simple store mode, use the system-managed «موجودی فروشگاه» context; do not require a separate warehouse or physical locations.
+- Detailed physical locations are optional. When disabled, the workflow operates at warehouse level.
+
+## 2. Inventory receipt
+
+### 2.1 Purpose and boundary
+
+The receipt workflow records stock entering a stock-holding context. It must be distinguished from a purchase invoice and from a stock adjustment.
+
+**Proposed boundary:**
+- A receipt may link to an existing purchase document/reference when goods are received against a purchase.
+- The receipt records actual received quantities and their stock destination.
+- Supplier payable, purchase price, purchase-cost allocation, freight, and other financial postings remain owned by the purchase/accounting workflow. Do not duplicate them as receipt-form fields or create a second supplier balance entry.
+- A receipt without a purchase reference must carry an explicit supported receipt reason and follow an approved domain rule. It must not become a generic “increase stock” shortcut.
+- Customer returns, sales returns, transfers, and stocktake corrections use their own canonical document types, not the receipt form.
+
+The supported standalone receipt reasons and whether partial receipts are separate documents or received quantities against a purchase remain product/domain decisions.
+
+### 2.2 Entry points and context
+
+- Warehouse details > Receive stock: preselect current warehouse as destination.
+- Product details > Inventory > Receive stock: preselect product; require destination warehouse or the simple-store stock context.
+- Purchase document > Receive goods: preselect purchase reference and destination where known.
+- Simple store mode: preselect «موجودی فروشگاه» and hide inapplicable warehouse/location selection.
+
+Destination changes must be explicit, permission-checked, and visible in the review step.
+
+### 2.3 Form structure
+
+Use one staged document workflow:
+
+1. Document context and destination.
+2. Optional purchase reference or supported receipt reason.
+3. Product and variant lines.
+4. Optional destination location per line, when detailed locations are enabled.
+5. Review.
+6. Save draft or finalize receipt.
+
+**Header fields**
+- Document date/time, defaulted from the app's local date; editable only if domain rules permit backdating.
+- Destination warehouse or «موجودی فروشگاه».
+- Optional purchase document/reference.
+- Receipt reason, required when no purchase reference is attached; values must come from supported domain options.
+- Optional external reference/delivery-note number, if supported.
+- Optional note.
+- System-managed document status.
+
+If a purchase reference is selected, show supplier/reference summary read-only and provide navigation to the purchase document where permitted. Do not add supplier accounting fields to this form.
+
+### 2.4 Receipt lines
+
+Search by product name, internal code, or barcode. Each line contains:
+- Product identity.
+- Exact variant selector when the product has variants.
+- Received quantity and its unit.
+- Optional destination physical location, if location management is enabled.
+- Optional line note, if supported.
+
+Rules:
+- Prevent adding services and non-stock products.
+- Require exact variant selection; do not receive into an ambiguous parent-product aggregate.
+- If linked to a purchase, show expected/ordered quantity and previously received quantity where available. Do not silently cap or rewrite the entered quantity.
+- If partial or excess receipt is supported, flag the difference and apply the relevant domain validation. Whether excess requires override/approval remains open.
+- Prevent duplicate lines from obscuring totals; consolidate safely or distinguish them clearly.
+- Lines may be removed while draft.
+- Quantity must be positive and conform to configured unit precision.
+- A selected destination location must belong to the selected warehouse and be active.
+- If no exact location is selected, record stock in the warehouse-level unallocated bucket, not in a fabricated physical location.
+
+### 2.5 Review and lifecycle
+
+Before finalization show destination, purchase reference/reason, all product/variant lines, quantities and units, destination locations/unallocated status, and any variance from linked purchase expectations. State clearly that finalization posts the received quantities to stock.
+
+**Save draft**
+- No stock effect.
+- Draft can be resumed, edited, or cancelled.
+- On resume, refresh reference status, destination eligibility, and relevant purchase quantities.
+
+**Finalize receipt**
+- Revalidate product/variant eligibility, destination and location status, quantity precision, purchase-reference state, and applicable domain rules.
+- Apply all lines atomically. Never partially post a multi-line receipt.
+- After success, show document reference/status, return to origin, and refresh inventory, movements, and documents.
+- Do not report success or show stock as changed before persistence/finalization succeeds.
+
+### 2.6 Validation and exceptional states
+
+- Missing destination: require a valid destination.
+- Inactive/unauthorized destination: block selection and explain why.
+- Missing/unsupported receipt reason without purchase reference: block continuation.
+- Purchase reference unavailable, cancelled, fully received, or otherwise ineligible: show its current state and apply domain rules; never assume eligibility.
+- Service/non-stock product: prevent adding.
+- Missing variant: require exact variant.
+- Zero, negative, or excessive precision: line-level error.
+- Duplicate line: safely consolidate or explain without losing quantities.
+- Inactive or foreign-warehouse destination location: reject.
+- Purchase quantity mismatch: show variance; apply only an approved excess/shortage rule.
+- Stock/reference changed while open: refresh and revalidate before finalization.
+- Offline/partial data failure: preserve draft; do not finalize if required authoritative checks cannot complete.
+- Save/finalization failure: no partial stock change; retain entered data where possible.
+- Unsaved changes: use standard leave-confirmation behavior.
+
+### 2.7 Receipt acceptance criteria
+
+- Same canonical workflow is used from all entry points.
+- Warehouse context is prefilled correctly; product context is preselected when applicable.
+- «موجودی فروشگاه» works as destination in simple mode.
+- Multiple product/variant lines are supported.
+- Services/non-stock products are excluded; exact variants are required.
+- Quantity and unit precision are validated.
+- Optional location belongs to the destination warehouse and is active.
+- No location means unallocated warehouse stock.
+- Purchase accounting/costs are not duplicated by receipt.
+- Drafts do not change stock; finalization revalidates and is atomic.
+- Failed finalization never leaves partial stock changes.
+- Finalized receipt is read-only; correction uses an appropriate linked document.
+- Return navigation restores origin and refreshes only after success.
+
+## 3. Inter-warehouse transfer
+
+### 3.1 Purpose and boundary
+
+This workflow moves existing stock from one separately managed warehouse to another. It is not a purchase, sale, supplier receipt, or internal location transfer.
+
+- Source and destination warehouses must differ.
+- Stage 1 prohibits negative stock.
+- Transfer must be traceable from both warehouse histories and product movement history.
+- Internal movements within one warehouse continue to use the approved internal-location transfer form in warehouse-details.md.
+
+**Proposed lifecycle requiring domain confirmation:** a two-step dispatch/receipt lifecycle, where the source warehouse dispatches goods and the destination confirms actual receipt. This avoids treating goods in transit as available in both warehouses. Whether an explicit in-transit stock bucket is required, and the exact ledger treatment at dispatch, are domain decisions. The UX below treats dispatched-but-not-received quantities as in transit and unavailable for sale/transfer until confirmed.
+
+### 3.2 Entry points and context
+
+- Source warehouse > Transfer to another warehouse: preselect current warehouse as source.
+- Destination warehouse > Receive from another warehouse: preselect current warehouse as destination; user selects/identifies the incoming transfer.
+- Product details > Inventory > Transfer: preselect product; require source and destination.
+- Simple store mode: do not expose inter-warehouse transfer when separate warehouses are disabled; use the «موجودی فروشگاه» context and supported stock workflows.
+
+Endpoint changes are explicit and permission-checked. Source and destination cannot be the same.
+
+### 3.3 Create transfer form
+
+**Header**
+- Source warehouse.
+- Destination warehouse.
+- Transfer date/time, subject to backdating rules.
+- Optional reference/reason and note, if supported.
+- System-managed status.
+
+When launched from a warehouse, prefill the corresponding endpoint. Do not infer the other endpoint. When launched from product details, require both.
+
+**Product/variant lines**
+
+One document supports multiple lines sharing the same source and destination warehouses. Each line shows:
+- Product and exact variant identity.
+- Available quantity at source.
+- Quantity to transfer and unit.
+- Optional source and destination physical locations when detailed locations are enabled.
+- Optional line note, if supported.
+
+Rules:
+- Only stock-managed products/variants are eligible; exact variant is mandatory where applicable.
+- Quantity must be positive, respect unit precision, and not exceed transferable source stock.
+- Revalidate when source, product, variant, location, or quantity changes. Never silently reduce entered quantity.
+- If a source location is selected, validate availability at that location.
+- If no source location is selected while detailed locations are enabled, do not silently consume from arbitrary physical locations. Use unallocated stock only if available and explicitly supported; otherwise require a source location or a defined allocation workflow.
+- Destination location is optional; if omitted, receive into destination unallocated stock.
+- Selected locations must be active and belong to their respective warehouses.
+- If stock is spread across multiple source locations, do not silently aggregate and choose locations. Require explicit source-location selection or a clearly defined allocation workflow.
+
+### 3.4 Review, dispatch, and destination receipt
+
+Before dispatch show source and destination clearly, every product/variant line with quantity/unit, source availability/location, destination location or unallocated status, and validation warnings.
+
+**Save draft**
+- No stock effect.
+- Draft can be resumed, edited, or cancelled.
+- On resume, refresh source availability and endpoint/location eligibility.
+
+**Dispatch**
+- Require explicit confirmation.
+- Revalidate source stock, product/variant eligibility, endpoints, locations, quantity precision, and permissions.
+- Apply source-side dispatch atomically for all lines.
+- Make dispatched quantities unavailable at source and track them as in transit if the domain supports that concept.
+- Create one immutable transfer reference for destination receipt.
+- If any line fails validation, dispatch none.
+
+**Receive at destination**
+- Destination opens incoming transfers or the specific transfer reference.
+- Show expected lines/quantities as read-only expectations.
+- Record actual received quantity per line. Partial receipt is permitted only if domain rules support it.
+- Record shortages, excesses, or damaged quantities explicitly; never silently adjust.
+- Confirm destination locations per line when enabled; otherwise receive into unallocated destination stock.
+- Review actual quantities and discrepancies before confirmation.
+- On success, atomically post received quantities to destination stock and reconcile in-transit balance according to approved discrepancy rules.
+- A transfer with remaining in-transit quantity stays open/partially received.
+- Once fully received or otherwise resolved, show final status and retain history in both warehouses.
+
+The accounting for shortage, excess, damage, and cancellation after dispatch requires domain approval. UX must capture discrepancies but must not invent write-off, supplier claim, or adjustment postings.
+
+### 3.5 Proposed transfer statuses
+
+- Draft: editable/cancellable; no stock effect.
+- Dispatched / In transit: source dispatch succeeded; destination has not fully confirmed receipt; outstanding quantity is tracked separately from available stock.
+- Partially received: some destination quantities confirmed; remaining quantity stays in transit.
+- Received: all expected quantities resolved and destination receipt confirmed.
+- Cancelled: permitted before dispatch only, unless a separately approved reversal/return-in-transit workflow exists.
+- Discrepancy / exception: review state for shortage, excess, damage, or unresolved quantity; not itself a stock movement.
+
+These statuses depend on domain approval of in-transit inventory and discrepancy accounting.
+
+### 3.6 Validation and exceptional states
+
+- Missing source/destination: require both.
+- Same source and destination: block.
+- Inactive/unauthorized warehouse: block.
+- Insufficient source stock: block dispatch and show current available quantity.
+- Service/non-stock product: prevent adding.
+- Missing variant: require exact variant.
+- Invalid quantity/precision: line-level error.
+- Invalid source/destination location: reject and explain ownership/status.
+- Stock changed after review: refresh and require correction.
+- Destination quantity above dispatched quantity: block unless an approved excess rule exists.
+- Destination quantity below dispatched quantity: record explicit discrepancy; do not silently close or write off.
+- Partial receipt: preserve outstanding in-transit quantity and status.
+- Cancellation after dispatch: block ordinary cancellation; require approved traceable reversal/return workflow.
+- Offline: drafts may be saved locally if persistence succeeds; dispatch/receipt confirmation follows supported transaction rules. Do not claim finalization/synchronization that did not occur.
+- Failure: no partial line posting; preserve data and provide retry.
+- Partial data load: do not treat missing stock or transfer lines as zero/empty.
+
+### 3.7 Transfer acceptance criteria
+
+- One transfer has one source and one destination warehouse, which must differ.
+- Multiple product/variant lines are supported.
+- Only stock-managed products/variants are eligible; exact variant selection is mandatory where relevant.
+- Source availability is shown and authoritatively revalidated before dispatch.
+- Quantity precision and source sufficiency are enforced.
+- Optional locations belong to their respective warehouses and are active.
+- Omitted destination location maps to unallocated destination stock.
+- Drafts have no stock effect.
+- Dispatch applies all source lines atomically or none.
+- Destination receipt is separately traceable; partial receipt only if domain rules permit.
+- Discrepancies are explicit; no silent write-off or excess posting.
+- In-transit quantity is not shown as available stock.
+- Finalized stages are immutable; corrections use traceable documents.
+- Both warehouses and product movement history expose the same transfer reference.
+- Offline, loading, permission, and failure states are distinguishable.
+- Return navigation restores the exact originating context.
+
+## 4. Shared navigation and accessibility
+
+- Focus order: document context → line search → line fields → review → primary action.
+- After adding a line, return focus to product search for efficient repeated entry.
+- On validation failure, focus/navigate to the first invalid field and preserve all other lines.
+- Announce quantity/unit and validation errors for assistive technology.
+- Support Persian RTL and Jalali dates under app localization rules.
+- Avoid dense multi-column forms on narrow screens; expandable line details must not hide validation status.
+- Destructive actions (cancel draft/discard changes) use standard confirmation.
+- Do not rely on color alone to distinguish statuses.
+
+## 5. Decisions requiring product/domain approval
+
+1. Which standalone receipt reasons are supported, and which incoming stock events require separate document types?
+2. Is receipt always a separate document linked to a purchase, or can purchase invoice finalization itself post stock? How are partial deliveries represented?
+3. Can received quantity exceed purchase expected quantity, and what permission/approval is required?
+4. Is inter-warehouse transfer two-step with explicit in-transit stock, or one-step atomic source-to-destination?
+5. If two-step, what is exact ledger treatment at dispatch, partial receipt, shortage, excess, damage, and cancellation?
+6. Can one transfer line draw from multiple source locations, or must users create separate lines per source location?
+7. Which permissions allow dispatch, receipt, discrepancy approval, and reversal?
+8. Are document dates editable/backdatable, and what constraints apply?
+
+## 6. Out of scope
+
+- Purchase pricing, supplier balance, weighted-average costing, freight/cost allocation, tax/accounting postings.
+- Stocktake, adjustment, returns, waste, and internal-location transfer forms.
+- Visual styling, colors, typography, icons, spacing, and pixel-level layout.
+- Flutter implementation and domain/database schema.
