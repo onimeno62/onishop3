@@ -1,6 +1,6 @@
-# UX proposal: person account ledger and financial reconciliation
+# UX specification: person account ledger and financial reconciliation
 
-**Status:** UX proposal — cross-module presentation decisions pending approval.  
+**Status:** Approved UX for Stage 1. All eight product decisions in Section 10 are approved.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Unified customer/supplier account statement, balance explanation, links between invoices and payments, unapplied amounts, and reconciliation-oriented review. This document complements `person-account.md`, `payment-dialogs.md`, and `sales-and-purchase-invoices.md`; it does not replace their approved rules or redefine accounting policy.
 
@@ -149,17 +149,18 @@ For each payment/receipt, show:
 - Statement filters and PDF export preserve the selected report scope and authoritative values.
 - Missing or stale financial data never produces a fabricated balance.
 
-## 10. Product and UX decisions required
+## 10. Approved product and UX decisions
 
-1. **Role presentation:** For a person who is both customer and supplier, approve separate account contexts with a shared identity header; no automatic netting of receivable and payable.
-2. **Combined overview:** Should the account offer an optional overview showing gross receivables and gross payables side by side? Proposal: yes, but no automatic offset and no single net amount as the primary balance.
-3. **Statement date basis:** Which date should be the default statement filter/order basis: document date, effective date, or system registration date? Proposal: document date by default, with explicit alternative filters where supported by the financial query.
-4. **Running balance:** Approve showing a running balance on every statement row only when returned by the authoritative financial source; if unavailable or incomplete, show no computed balance and explain why.
-5. **Opening balance visibility:** Approve a distinct opening-balance row with source/setup reference, rather than silently folding it into the first transaction.
-6. **Unapplied amounts:** Approve separate sections for customer credit, independent customer overpayment, supplier advance, and independent supplier overpayment, with explicit links to their source payment and later allocation/refund.
-7. **Reconciliation summary:** Should the account page include a compact reconciliation panel (invoice totals, allocated payments, outstanding balances, unapplied amounts, and pending checks)? Proposal: yes, with each figure drillable to its source records.
-8. **Statement export:** Approve PDF as the Stage 1 statement export format, with selected date range, role context, filters, opening/closing balance where authoritative, and generated timestamp.
+All eight decisions below are approved for the Stage 1 UX baseline.
 
+1. **Role presentation — approved:** A person who is both customer and supplier has separate customer and supplier account contexts under a shared identity header. Receivables and payables are never automatically netted.
+2. **Combined overview — approved:** An optional overview may show gross receivables and gross payables side by side. A single net amount is not the primary balance and must not imply automatic offsetting.
+3. **Statement date basis — approved:** Document date is the default statement date/filter basis. Effective date and system registration date may be offered as explicit alternatives where supported by the authoritative financial query.
+4. **Running balance — approved:** Show a running balance on statement rows only when supplied by the authoritative financial source. If the result is unavailable or incomplete, suppress the running balance and explain why; never calculate a substitute in the UI.
+5. **Opening balance visibility — approved:** Show opening balance as a distinct statement row with its source/setup reference; do not silently fold it into the first transaction.
+6. **Unapplied amounts — approved:** Keep customer credit, independent customer overpayment, supplier advance, and independent supplier overpayment as separate classifications, each linked to its source payment and any later allocation/refund.
+7. **Reconciliation summary — approved:** Include a compact reconciliation panel for invoice totals, allocated payments, outstanding balances, unapplied amounts, and pending checks. Every displayed figure must be drillable to its authoritative source records.
+8. **Statement export — approved:** Support PDF statement export in Stage 1, preserving the selected date range, role context, and filters. Include opening/closing balances only where authoritative values are available, plus the generated timestamp.
 ## 11. Out of scope
 
 - General ledger account screens, trial balance, journal entry editing, and accountant-only reconciliation tools.
