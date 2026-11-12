@@ -277,16 +277,77 @@ These statuses follow the approved two-step Stage 1 lifecycle. The precise ledge
 - Destructive actions (cancel draft/discard changes) use standard confirmation.
 - Do not rely on color alone to distinguish statuses.
 
+## 5. Recommended Stage 1 defaults — for product approval
+
+The following are recommendations to reduce Stage 1 complexity. They are not approved product decisions until explicitly accepted.
+
+### 5.1 Receipt scope and purchase relationship
+
+1. **Separate receipt document:** purchase invoice finalization does not automatically increase stock. Actual goods receipt is recorded in a distinct receipt document linked to the purchase. This keeps financial recognition and physical arrival independently traceable.
+2. **Multiple deliveries:** one purchase may have multiple receipt documents. Each receipt records only the quantities physically received in that delivery; the purchase shows cumulative received and remaining quantities.
+3. **Over-receipt:** block receipt quantities above the remaining expected quantity in Stage 1. The user must correct the purchase first; do not add an override path initially.
+4. **Standalone receipt:** do not provide a general-purpose “other stock increase” reason in Stage 1. Opening stock is handled by the guided initial inventory/setup workflow. Returns, transfers, and stocktake corrections retain their own document types.
+5. **No purchase reference:** only allow a receipt when it is explicitly created by an authorized opening-inventory/setup workflow. Ordinary receipt entry requires a purchase reference.
+6. **Receipt date:** default to current local date/time. Backdating is disabled in Stage 1 to avoid ambiguous historical stock and cost reconstruction.
+
+### 5.2 Receipt form interaction detail
+
+Recommended compact mobile flow:
+
+1. **Destination and purchase:** destination is prefilled from the entry point; select an eligible open purchase. Show supplier, purchase reference, purchase date, and remaining receivable quantities as read-only context.
+2. **Add products:** search by name, internal code, or barcode. For purchase-linked receipts, default the product list to outstanding purchase lines; allow adding only eligible lines from that purchase.
+3. **Enter actual received quantity:** show ordered quantity, previously received quantity, remaining quantity, and this-delivery quantity together. Do not prefill the delivery quantity with the entire remaining quantity when that could imply a physical count; use an empty/neutral input with a clear unit.
+4. **Destination placement:** if detailed locations are enabled, choose an active location per line; otherwise use the warehouse-level unallocated stock.
+5. **Review:** show destination, purchase reference, line quantities, cumulative received quantity, and remaining quantity after this receipt.
+6. **Save draft / Finalize receipt:** draft does not affect stock. Finalization revalidates the purchase and destination and posts all lines atomically.
+
+Line interaction:
+- Product search result identifies product and variant distinctly.
+- A variant product requires a specific variant line; parent aggregate is not receivable.
+- Each line is a compact expandable row/card. Collapsed state shows product/variant, this-delivery quantity, and validation status; expanded state shows expected, previously received, remaining, destination location, and note.
+- Adding a product already present in the draft focuses the existing line instead of silently creating a duplicate.
+- Removing a line is allowed only in draft.
+- Changing destination after lines exist requires revalidating all destination locations; invalid selections are cleared with an explanation, never silently reassigned.
+- Review action is unavailable while any line is invalid or has no positive quantity.
+- After successful finalization, return to the originating page and refresh stock, movements, purchase received quantities, and document lists.
+
+### 5.3 Recommended inter-warehouse transfer ledger and discrepancy behavior
+
+1. **At dispatch:** reduce source available stock and increase a distinct in-transit balance by the dispatched quantity in one atomic transaction. In-transit stock is not available for sale, reservation, or another transfer.
+2. **At destination receipt:** move the confirmed good quantity from in-transit to destination stock atomically. Never add destination stock before the destination confirms physical receipt.
+3. **Partial receipt:** allow partial receipt. The unreceived balance remains in transit and the transfer remains open.
+4. **Shortage:** record the short quantity as an unresolved discrepancy. Do not silently write it off or mark the transfer fully received. A separately authorized discrepancy-resolution document/action is required before the in-transit balance can be cleared.
+5. **Damage:** record damaged quantity separately from good received quantity. Damaged goods do not enter saleable stock. Keep their quantity in a pending-disposition state until an authorized disposition (return to source, repair/usable conversion where supported, or stock write-off through the appropriate correction document) is recorded.
+6. **Excess:** block confirmation above the dispatched quantity. The destination cannot create stock merely by reporting more than the source dispatched.
+7. **Cancellation after dispatch:** ordinary cancellation is prohibited. Use a linked reverse transfer/return movement, with dispatch and destination receipt steps, to return goods.
+8. **Source locations:** one transfer line uses one source location. If stock must be taken from multiple locations, create separate lines for the same product/variant, one per source location. This avoids hidden allocation logic in Stage 1.
+9. **Permissions:** in the single-user Stage 1, the store owner/operator may create, dispatch, receive, and resolve discrepancies. Keep capability boundaries in the domain model so role-based permissions can be introduced later without redesigning the UX.
+10. **Dates:** dispatch and receipt timestamps are system-generated and not backdatable in Stage 1. Notes can explain a delayed physical movement without falsifying event time.
+
+These rules are designed to preserve stock traceability. They do not prescribe database tables or general-ledger accounting.
+
+### 5.4 Transfer form interaction detail
+
+- Transfer creation has one source and one destination selected before product lines are added.
+- The product search is scoped to stock available at the selected source.
+- Each line identifies one product/variant and one source location (or the unallocated source bucket); a second source location for the same product requires a separate line.
+- The review screen summarizes total line count, source, destination, and quantities by product/unit; never add heterogeneous units into one grand total.
+- Dispatch confirmation clearly states that source available stock will decrease and the dispatched quantity will become unavailable while in transit.
+- The destination receives an incoming-transfer card with source, transfer reference, dispatch time, expected lines, and outstanding quantities.
+- Receipt entry records good quantity and damaged quantity separately per line. The sum of good + damaged + unresolved shortage must not exceed dispatched quantity.
+- Partial receipt leaves the outstanding quantity visible and the transfer open.
+- A discrepancy resolution action is separate from ordinary receipt confirmation and must show the exact effect before confirmation.
+- Both dispatch and receipt are atomic across the submitted lines. A failed operation changes no subset of lines.
+- Destination receipt is not available to the source operator as a substitute for destination confirmation; the receiving step is explicitly performed from the destination context.
+
 ## 5. Decisions requiring product/domain approval
 
 1. Which standalone receipt reasons are supported, and which incoming stock events require separate document types?
 2. Is receipt always a separate document linked to a purchase, or can purchase invoice finalization itself post stock? How are partial deliveries represented?
 3. Can received quantity exceed purchase expected quantity, and what permission/approval is required?
-4. Is inter-warehouse transfer two-step with explicit in-transit stock, or one-step atomic source-to-destination?
-5. If two-step, what is exact ledger treatment at dispatch, partial receipt, shortage, excess, damage, and cancellation?
-6. Can one transfer line draw from multiple source locations, or must users create separate lines per source location?
-7. Which permissions allow dispatch, receipt, discrepancy approval, and reversal?
-8. Are document dates editable/backdatable, and what constraints apply?
+4. Approve or revise the recommended ledger and discrepancy behavior in section 5.3.
+5. Approve or revise the one-source-location-per-line rule in section 5.3.
+6. Confirm the Stage 1 permission boundary and non-backdatable event timestamps in section 5.3.
 
 ## 6. Out of scope
 
