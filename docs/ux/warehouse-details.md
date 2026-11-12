@@ -1,8 +1,8 @@
 # UX: Warehouse details
 
-**Status:** Warehouse page structure, tab navigation, information hierarchy, inventory browsing, movement/document lists, location lifecycle and management interactions, internal transfer rules and form interactions, and store-level inventory architecture are approved; visual styling remains out of scope.  
+**Status:** Warehouse page structure, tab navigation, information hierarchy, inventory browsing, movement/document lists, location lifecycle and management interactions, internal-location transfer rules and form interactions, and store-level inventory architecture are approved. Receipt and inter-warehouse transfer forms are specified separately as unapproved UX proposals; visual styling remains out of scope.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
-**Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, operation entry points, and the simplified inventory experience for a store without separate warehouses. Detailed stock-document forms and visual styling are out of scope.
+**Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, operation entry points, and the simplified inventory experience for a store without separate warehouses. Detailed receipt and inter-warehouse transfer proposals are maintained in inventory-receipt-and-warehouse-transfer.md. Other stock-document forms and visual styling are out of scope.
 
 ## 1. Approved UX decisions
 
@@ -482,7 +482,7 @@ The following details remain open and require a separate interaction-design deci
 - Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters.
 - Precise metric definitions where the data model offers multiple valid interpretations.
 - Overflow-menu actions and their confirmation rules.
-- Exact interaction details for the internal-transfer form (field order, confirmation copy, and presentation of validation errors).
+- Exact interaction details for the approved internal-location transfer form (field order, confirmation copy, and presentation of validation errors).
 
 ## 11. Out of scope
 
