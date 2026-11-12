@@ -2,7 +2,7 @@
 
 **Status:** Entry-point decision approved; interaction specification completed.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
-**Scope:** Inventory operations launched from product details and warehouse details. This document defines navigation context and handoff behavior, not the detailed warehouse-document forms.
+**Scope:** Inventory operations launched from product details and warehouse details. This document defines navigation context and handoff behavior; proposed detailed receipt and inter-warehouse transfer forms are documented separately in inventory-receipt-and-warehouse-transfer.md.
 
 ## 1. Approved decision
 
@@ -106,7 +106,7 @@ Within Product details > Inventory:
 
 ## 10. Out of scope
 
-- Detailed receipt, transfer, stocktake, issue, return, and adjustment forms.
+- Detailed stocktake, issue, return, and adjustment forms. Receipt and inter-warehouse transfer form proposals are in inventory-receipt-and-warehouse-transfer.md and remain unapproved.
 - Full warehouse-management navigation and warehouse list UX.
 - Costing/accounting calculations and document numbering rules.
 - Visual styling, color, typography, and pixel-level component specifications.
