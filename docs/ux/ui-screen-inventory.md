@@ -181,3 +181,117 @@ A Stage 1 screen may be marked **Implementation-ready** only when:
 - The owner has approved the relevant design package.
 
 After the inventory is reviewed and all in-scope screens meet the required status, run the mandatory D-130 audit. Do not infer 100% completion from document count or module-level approvals.
+
+
+## 6. Second-pass coverage: individual destinations and workflow paths
+
+This pass compares the baseline against the approved Stage 1 boundary in `docs/development/stages.md`, product sections 9–22 and 27, and the UX artifact index. It refines coverage; it does not approve new product scope.
+
+### 6.1 Additional screen-level entries to track separately
+
+The following entries were hidden inside broader rows or were not explicit enough in the first pass. Track each independently during wireframing and review.
+
+| Screen / surface | Source artifact | Coverage status |
+|---|---|---|
+| Product category and subcategory list/form | product-categories-variants-warehouses.md; product design §10 | Product rules exist; screen-level UX/UI incomplete |
+| Product attribute/value management | product-categories-variants-warehouses.md | Rules exist; screen-level UX/UI incomplete |
+| Product barcode add/edit and duplicate handling | product-form.md; product-list.md | Partial interaction rules; dedicated states incomplete |
+| Product archive/reactivate confirmation | product-details.md; product design §10–12 | Lifecycle rule exists; confirmation and blocked-selection states incomplete |
+| Warehouse list and create/edit | warehouse-details.md | Structure/decisions exist; individual forms and empty states to verify |
+| Warehouse location create/edit/reorder/disable | warehouse-details.md | Rules exist; individual screens and confirmation states incomplete |
+| Internal location move confirmation/result | warehouse-details.md | Flow documented; result/error states to verify |
+| Inventory receipt — select purchase reference / direct opening | inventory-receipt-and-warehouse-transfer.md | Workflow documented; entry variants to wireframe |
+| Inventory receipt — line quantity, condition and destination | inventory-receipt-and-warehouse-transfer.md | Workflow documented; detailed interaction states incomplete |
+| Transfer — draft/review/dispatch | inventory-receipt-and-warehouse-transfer.md | Lifecycle documented; separate states/screens to verify |
+| Transfer — destination receipt, partial receipt and discrepancy | inventory-receipt-and-warehouse-transfer.md | Lifecycle documented; separate states/screens to verify |
+| Stocktake — start/select scope and blind count | stocktake-and-adjustment.md | Rules documented; screen-level UI incomplete |
+| Stocktake — review differences and finalize | stocktake-and-adjustment.md | Safeguards documented; screen-level UI incomplete |
+| Inventory document correction — select original / reason / review | inventory-document-corrections.md | Flow documented; step-by-step UI incomplete |
+| Sales order — list, create/edit draft, details and close/cancel balance | purchase-and-sales-orders.md | Workflow documented; separate screens/states incomplete |
+| Sales invoice — list, draft editor, proforma/preview, final detail | sales-and-purchase-invoices.md | Workflow documented; screen boundaries and UI incomplete |
+| Sales invoice — edit/cancel reason and history | sales-and-purchase-invoices.md | Domain safeguards documented; dialogs/history presentation incomplete |
+| Sales fulfillment — select source, quantities, warehouse and finalize | sales-fulfillment-and-delivery.md | Rules documented; detailed wireframe incomplete |
+| Sales return — select original lines, disposition, review and finalize | purchase-and-sales-returns.md | Rules documented; detailed wireframe incomplete |
+| Purchase order — list, create/edit, details and cancel remaining quantity | purchase-and-sales-orders.md | Workflow documented; separate screens/states incomplete |
+| Purchase invoice — list, draft editor, preview and final detail | sales-and-purchase-invoices.md | Workflow documented; screen boundaries and UI incomplete |
+| Purchase invoice — edit/cancel reason and history | sales-and-purchase-invoices.md | Domain safeguards documented; dialogs/history presentation incomplete |
+| Purchase return — select original lines, disposition, review and finalize | purchase-and-sales-returns.md | Rules documented; detailed wireframe incomplete |
+| Person account — customer/supplier role and balance summary | person-account.md; person-account-ledger-and-reconciliation.md | Financial rules documented; screen-level UX incomplete |
+| Person account — statement filters/date basis and reconciliation panel | person-account-ledger-and-reconciliation.md | UX specification approved; visual UI and all states incomplete |
+| Person account — opening balance / unallocated credit explanation | person-account-ledger-and-reconciliation.md | Rules documented; row/detail presentation to verify |
+| Installment schedule — list, detail, due/overdue and receive action | person-account.md; payment-dialogs.md | Rules documented; screen-level UI incomplete |
+| Cheque — register/list, detail, event history and action confirmation | cash-bank-checks-and-reconciliation.md | Lifecycle rules documented; individual screens/states incomplete |
+| Cashbox/bank — list, create/edit, detail and transfer | cash-bank-checks-and-reconciliation.md | UX baseline approved; individual screens/UI incomplete |
+| Cash count — enter count, review difference and post | cash-bank-checks-and-reconciliation.md | Rules documented; screen-level UI incomplete |
+| Bank reconciliation — import/enter lines, match, resolve and close | cash-bank-checks-and-reconciliation.md | UX baseline approved; screen-level UI incomplete |
+| Debtors report — overview/list, filters and person drill-down | product design §18; Stage 1 scope | Stage 1 requirement confirmed; dedicated UX artifact and wireframe missing |
+| Financial dashboard — cash/bank/check cards and each drill-down | financial-dashboard-and-reports.md | Four-card and drill-down rules approved; target screens need one-to-one mapping |
+| Reports — category landing and report navigation | financial-dashboard-and-reports.md | Navigation approved; landing wireframe/UI incomplete |
+| Simple cash expense — entry, cashbox selection, review and result | D-097; development/stages.md | Stage 1 minimum confirmed; do not expand to full Expenses module |
+| Backup — choose scope/options, destination, progress and result | Product design §21; backup UX/domain docs | Product requirements exist; screen/state inventory incomplete |
+| Restore — choose backup, inspect/validate, confirm and recover/failure result | Product design §21; backup UX/domain docs | Safety requirements exist; screen/state inventory incomplete |
+| App lock — setup, unlock, timeout and recovery/blocked state | Product design §21 and §27 | Product requirement exists; screen/state inventory incomplete |
+| Settings — store profile, currency/date/number display and feature toggles | Product design; approved decisions | Stage 1 relevant settings need exact route and screen inventory |
+| Settings — navigation slot customization | dashboard-and-navigation.md | Behavior approved; wireframe/UI incomplete |
+| Receipt — preview, printer selection, print progress and failure/retry | Product design §22 | Capability confirmed; UI states incomplete |
+| Barcode — permission denied, unavailable camera, no match and multiple matches | Product design §22; product-list.md | Capability confirmed; exceptional states incomplete |
+
+### 6.2 Stage 1 workflow coverage matrix
+
+A workflow is not complete merely because its start screen exists. The design package must cover the entry point, normal path, alternate path, final state, source-record traceability and failure/recovery behavior.
+
+| Workflow | Required path and terminal state | Current design coverage |
+|---|---|---|
+| First run | Launch → onboarding → optional demo or guided setup → store configuration → Home; skip/resume setup | Product flow defined; consolidated screen wireframes and states missing |
+| Product lifecycle | Product list/search/scan → quick add or full form → save → details → edit/archive/reactivate | Several module specs exist; end-to-end wireframe and states incomplete |
+| Initial stock | Create product → opening receipt → choose warehouse/location → review → finalize → stock/movement trace | Product rule exists; complete linked UX path to verify |
+| Inventory receipt | Purchase reference/direct source → line quantities/condition → warehouse/location → review → finalize → receipt detail | Workflow rules exist; wireframe incomplete |
+| Internal transfer | Select source/destination → lines → review → dispatch → in-transit → destination receipt/discrepancy → close | Rules exist; full state path and screens incomplete |
+| Stocktake/correction | Start count → blind entry → review differences → finalize adjustment → history/correction if needed | Rules exist; wireframe and exceptional states incomplete |
+| Quick sale | Home/Product list → search or scan → active cart → line/price/discount → checkout → payment → finalize → receipt | POS patterns exist; complete integration and final UI incomplete |
+| Mixed settlement | Checkout → cash/card/cheque/credit components → validate sum and customer requirements → finalize → allocations/receipt | Dialog patterns exist; integrated flow and edge cases incomplete |
+| Sales order/fulfillment | Create order → details → partial/full fulfillment → remaining balance/history → close/cancel remainder | Domain UX exists; screen-level end-to-end path incomplete |
+| Sales return | Original invoice → select eligible lines/quantities → disposition → financial settlement route → finalize → linked history | Domain UX exists; integrated UX incomplete |
+| Purchase/order/receipt | Supplier → purchase order → purchase invoice → one or more physical receipts → payment/allocation → source history | Domain UX exists; integrated path and screen UI incomplete |
+| Supplier return | Original purchase/receipt → eligible lines and disposition → financial adjustment → finalize → linked history | Domain UX exists; integrated UX incomplete |
+| Receive customer payment | Person/invoice/installment → receive dialog → method(s)/allocation → finalize → account/cheque history | Dialog and ledger rules exist; integrated UX incomplete |
+| Pay supplier | Supplier obligation → payment method(s)/allocation → finalize → supplier ledger and bank/cash effect | Dialog and ledger rules exist; integrated UX incomplete |
+| Cheque lifecycle | Register/receive → pending → clearance/transfer/bounce events → reversal where valid → event history | Domain rules extensive; screen/state sequence incomplete |
+| Cash/bank control | Cashbox/bank overview → transfer or count/reconciliation → review/post → traceable ledger result | UX specification exists; detailed screen package incomplete |
+| Reports and drill-down | Reports landing → select report/period/date basis → metric/list → exact source records → return preserving context | Sales/purchase/inventory reports specified; debtors report and unified navigation incomplete |
+| Simple cash expense | Authorized entry point → amount/reason/cashbox/date → review → atomic finalization → expense and cash movement trace | D-097 scope confirmed; screen UX missing |
+| Backup/restore | Configure backup → progress/result → select/validate backup → explicit restore confirmation → safe result/recovery | Product safety rules exist; screen-level flows incomplete |
+| App protection | Setup lock → unlock → timeout/re-entry → recovery/error handling | Product requirement exists; detailed UX missing |
+| Receipt/scan peripherals | Request permission → operate → success/no match/denied/unavailable → manual fallback or retry → print result | Capability exists; failure/fallback states incomplete |
+
+### 6.3 Cross-cutting states required on applicable screens
+
+Do not duplicate these as independent destinations unless they have a real navigation purpose. Include them in the owning screen/flow specification:
+
+- Loading, refresh, empty-first-use, empty-after-filter, zero-value, unavailable and stale/offline data.
+- Validation error, save failure, retry, duplicate submission, interrupted operation and safe recovery.
+- Read-only/finalized/archived/disabled states and permission/module-disabled states.
+- Unsaved changes, draft autosave, discard confirmation and interrupted-draft recovery.
+- Long names, large quantities, decimal precision, Persian/Latin digits, Jalali date selection and RTL keyboard/focus order.
+- Confirmation and reason capture for irreversible or financially consequential actions.
+- Success state with reference number and direct navigation to the resulting source record.
+- Accessibility: touch target, contrast, screen-reader labels and dynamic text sizing.
+
+### 6.4 Scope clarifications from this pass
+
+- **Debtors report is Stage 1.** It must be designed as a dedicated report, not assumed to be covered by the person-account statement.
+- **The four financial dashboard cards are entry metrics, not four standalone reports.** Each must map to its canonical ledger/record destination and preserve the metric's scope.
+- **Simple cash expense is Stage 1 only under D-097.** It is a narrow cashbox-paid finalized transaction, not a new full Expenses navigation module.
+- **Global search and a standalone notifications inbox are not yet confirmed as Stage 1 destinations.** Search inside Products and the assistant/dashboard alert entry points are documented; do not add a global screen until the product scope explicitly confirms it.
+- **Product financial tab and product-level interactive charts are Stage 2** under the approved stage boundary, even though the broad product design document describes them.
+- **Advanced pricing formulas, full Expenses, independent Profit & Loss, PSP reconciliation and live POS integration remain excluded** as already listed above.
+
+### 6.5 Next design sequence
+
+1. Complete the real-store workflow validation required by the Stage 1 gate.
+2. Finish the missing dedicated Stage 1 UX packages: debtors report, simple cash expense, backup/restore, app lock, settings, receipt/scan exceptional states and the reports landing.
+3. Consolidate the existing product/inventory, sales, purchase, people/payment and cash/bank specifications into end-to-end screen flows using the entries above.
+4. Approve structural wireframes and behavior/state specifications before visual styling.
+5. Create and approve the shared Design System, then apply it to each Stage 1 screen.
+6. Reconcile every row and workflow against this inventory before running D-130.
+
