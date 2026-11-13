@@ -5,6 +5,7 @@ The baseline Persian and RTL rules are already captured in [the business-rules s
 That reference covers directionality, Persian text and digits, Jalali dates, money display, navigation, first-run setup, accessibility, and responsive layouts.
 
 ## UX design workflow
+- [Stage 1 UX completion backlog](stage1-ux-completion-backlog.md): fast-track execution baseline listing only remaining design work, explicit exclusions, completion criteria and approved areas that must not be reopened.
 
 - [UX design workflow](design-workflow.md): approved three-stage process—structural wireframe, behavior and interactions, then visual design—with explicit decision status, scope discipline, and approval traceability.
 - [Pre-implementation design audit](pre-implementation-design-audit.md): mandatory D-130 gate requiring a documented, skill-assisted audit of the complete Stage 1 design before main implementation begins.
