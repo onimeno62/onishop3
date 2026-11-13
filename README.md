@@ -15,7 +15,7 @@ oniShop is an offline-first store and warehouse management application. The appr
 
 ## Project status
 
-The approved product design, staged delivery plan, store-business-rules skill, and decision history through D-127 are maintained in this branch. Business-rule reference documents contain the current operational rules. Open technical details remain subject to design and review before implementation.
+The approved product design, staged delivery plan, store-business-rules skill, and decision history through D-129 are maintained in this branch. Business-rule reference documents contain the current operational rules. Open technical details remain subject to design and review before implementation.
 
 ## Working principles
 
