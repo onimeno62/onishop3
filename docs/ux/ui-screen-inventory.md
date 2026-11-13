@@ -151,7 +151,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 |---|---|---|
 | Simple cash expense entry (D-097 only) | expenses-and-recurring-expenses.md; development/stages.md | Scope constrained to simple finalized cash expense; dedicated screen/entry point to verify |
 | Barcode scan interaction / permission / fallback | barcode-and-receipt-device-states-stage1.md; Product design §22; D-030 | UX draft created; camera/external scanner, unknown/ambiguous barcode, permission and recovery states documented; hardware validation pending |
-| Receipt preview / print options | barcode-and-receipt-device-states-stage1.md; Product design §22 | UX draft created; 58/80 mm preview, ESC/POS, Bluetooth/USB and print status/failure states documented; printer compatibility testing pending |t requirement defined; screen and error states to verify |
+| Receipt preview / print options | barcode-and-receipt-device-states-stage1.md; Product design §22 | UX draft created; 58/80 mm preview, ESC/POS, Bluetooth/USB and print status/failure states documented; printer compatibility testing pending |
 
 ## 3. Explicit Stage 1 exclusions
 
@@ -229,17 +229,17 @@ The following entries were hidden inside broader rows or were not explicit enoug
 | Cashbox/bank — list, create/edit, detail and transfer | cash-bank-checks-and-reconciliation.md | UX baseline approved; individual screens/UI incomplete |
 | Cash count — enter count, review difference and post | cash-bank-checks-and-reconciliation.md | Rules documented; screen-level UI incomplete |
 | Bank reconciliation — import/enter lines, match, resolve and close | cash-bank-checks-and-reconciliation.md | UX baseline approved; screen-level UI incomplete |
-| Debtors report — overview/list, filters and person drill-down | product design §18; Stage 1 scope | Stage 1 requirement confirmed; dedicated UX artifact and wireframe missing |
+| Debtors report — overview/list, filters and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md | UX draft created; aging basis and historical financial source remain open; implementation blocked |
 | Financial dashboard — cash/bank/check cards and each drill-down | financial-dashboard-and-reports.md | Four-card and drill-down rules approved; target screens need one-to-one mapping |
-| Reports — category landing and report navigation | financial-dashboard-and-reports.md | Navigation approved; landing wireframe/UI incomplete |
+| Reports — category landing and report navigation | reports-landing-stage1.md; financial-dashboard-and-reports.md | UX draft created; Stage 1 grouping and scope boundaries documented; landing wireframe and route integration require owner review |
 | Simple cash expense — entry, cashbox selection, review and result | D-097; development/stages.md | Stage 1 minimum confirmed; do not expand to full Expenses module |
 | Backup — choose scope/options, destination, progress and result | Product design §21; backup UX/domain docs | Product requirements exist; screen/state inventory incomplete |
 | Restore — choose backup, inspect/validate, confirm and recover/failure result | Product design §21; backup UX/domain docs | Safety requirements exist; screen/state inventory incomplete |
 | App lock — setup, unlock, timeout and recovery/blocked state | Product design §21 and §27 | Product requirement exists; screen/state inventory incomplete |
-| Settings — store profile, currency/date/number display and feature toggles | Product design; approved decisions | Stage 1 relevant settings need exact route and screen inventory |
-| Settings — navigation slot customization | dashboard-and-navigation.md | Behavior approved; wireframe/UI incomplete |
-| Receipt — preview, printer selection, print progress and failure/retry | Product design §22 | Capability confirmed; UI states incomplete |
-| Barcode — permission denied, unavailable camera, no match and multiple matches | Product design §22; product-list.md | Capability confirmed; exceptional states incomplete |
+| Settings — store profile, currency/date/number display and feature toggles | settings-stage1.md; Product design; D-011/D-055/D-056/D-063/D-103 | UX draft created; settings/setup separation and display/storage rules documented; wireframe and exact toggle matrix require review |
+| Settings — navigation slot customization | settings-stage1.md; financial-dashboard-and-reports.md | UX draft created; configurable fourth destination and Home customization documented; wireframe/UI incomplete |
+| Receipt — preview, printer selection, print progress and failure/retry | barcode-and-receipt-device-states-stage1.md; Product design §22 | UX draft created; printer selection, preview, progress, retry and duplicate-print safeguards documented; real hardware validation pending |
+| Barcode — permission denied, unavailable camera, no match and multiple matches | barcode-and-receipt-device-states-stage1.md; Product design §22; product-list.md | UX draft created; camera permission, fallback, unknown/ambiguous and duplicate scan states documented |
 
 ### 6.2 Stage 1 workflow coverage matrix
 
@@ -263,11 +263,11 @@ A workflow is not complete merely because its start screen exists. The design pa
 | Pay supplier | Supplier obligation → payment method(s)/allocation → finalize → supplier ledger and bank/cash effect | Dialog and ledger rules exist; integrated UX incomplete |
 | Cheque lifecycle | Register/receive → pending → clearance/transfer/bounce events → reversal where valid → event history | Domain rules extensive; screen/state sequence incomplete |
 | Cash/bank control | Cashbox/bank overview → transfer or count/reconciliation → review/post → traceable ledger result | UX specification exists; detailed screen package incomplete |
-| Reports and drill-down | Reports landing → select report/period/date basis → metric/list → exact source records → return preserving context | Sales/purchase/inventory reports specified; debtors report and unified navigation incomplete |
+| Reports and drill-down | Reports landing → select report/period/date basis → metric/list → exact source records → return preserving context | Sales/purchase/inventory reports specified; reports landing and debtors report drafts created; aging basis and final route integration remain open |
 | Simple cash expense | Authorized entry point → amount/reason/cashbox/date → review → atomic finalization → expense and cash movement trace | D-097 scope confirmed; screen UX missing |
 | Backup/restore | Configure backup → progress/result → select/validate backup → explicit restore confirmation → safe result/recovery | Product safety rules exist; screen-level flows incomplete |
 | App protection | Setup lock → unlock → timeout/re-entry → recovery/error handling | Product requirement exists; detailed UX missing |
-| Receipt/scan peripherals | Request permission → operate → success/no match/denied/unavailable → manual fallback or retry → print result | Capability exists; failure/fallback states incomplete |
+| Receipt/scan peripherals | Request permission → operate → success/no match/denied/unavailable → manual fallback or retry → print result | Dedicated UX draft created; device compatibility and final visual states remain pending |
 
 ### 6.3 Cross-cutting states required on applicable screens
 
@@ -293,10 +293,11 @@ Do not duplicate these as independent destinations unless they have a real navig
 
 ### 6.5 Next design sequence
 
-1. Complete the real-store workflow validation required by the Stage 1 gate.
-2. Finish the missing dedicated Stage 1 UX packages: debtors report, settings, receipt/scan exceptional states and the reports landing. Review the app-lock-stage1.md draft and resolve security policy/Android lifecycle dependencies. Review the backup-restore-stage1.md draft and resolve its security/restore-engine dependencies. Review the new simple-cash-expense-stage1.md draft and resolve its finance/domain dependencies.
-3. Consolidate the existing product/inventory, sales, purchase, people/payment and cash/bank specifications into end-to-end screen flows using the entries above.
-4. Approve structural wireframes and behavior/state specifications before visual styling.
-5. Create and approve the shared Design System, then apply it to each Stage 1 screen.
-6. Reconcile every row and workflow against this inventory before running D-130.
+1. Validate the real-store end-to-end workflows against representative retail scenarios and record unresolved domain questions.
+2. Consolidate product/inventory, sales, purchase, people/payment, cash/bank and reporting specifications into connected screen flows; preserve each source document's approved rules and open questions.
+3. Review the existing drafts for simple cash expense, backup/restore, app lock, debtors report, settings, reports landing and barcode/receipt device states; resolve their documented dependencies before marking them complete.
+4. Complete one-to-one screen coverage, structural wireframes, interaction/state specifications and acceptance/test scenarios for every Stage 1 screen.
+5. Approve structural wireframes and behavior/state specifications before visual styling.
+6. Create and approve the shared Design System, then apply it to each Stage 1 screen.
+7. Reconcile every row and workflow against this inventory before running D-130.
 
