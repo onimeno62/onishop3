@@ -132,13 +132,18 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| Reports destination / category landing | financial-dashboard-and-reports.md; dashboard-and-navigation.md | Navigation decision approved; landing screen UI to verify |
+| Reports destination / category landing | reports-landing-stage1.md; financial-dashboard-and-reports.md | UX draft created; Stage 1 groups and scope boundaries documented; landing wireframe and end-to-end links require owner review |
 | Debtors report — overview, aging groups, customer list and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md | UX draft created; aging basis and historical financial source remain open; implementation blocked |
 | Financial dashboard drill-down destinations | financial-dashboard-and-reports.md | Entry and drill-down rules documented; target screen coverage to verify |
 | Manual backup — configuration, encryption choice, destination, progress and result | backup-restore-stage1.md; Product design §21; D-023/D-113 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
 | Backup restore — file selection, temporary validation, conflict preview, emergency backup, atomic replacement and result | backup-restore-stage1.md; Product design §21; D-023/D-025 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
 | App lock — setup, unlock, timeout, privacy cover and recovery/error states | app-lock-stage1.md; D-057; Product design §21 | UX draft created; security policy and Android lifecycle dependencies remain; implementation blocked |
-| Settings relevant to Stage 1 | Product design; dashboard/navigation | Screen inventory and visual UI incomplete |
+| Settings landing and groups | settings-stage1.md; Product design §§5, 6, 20, 21, 27; D-055/D-056/D-062/D-063 | UX draft created; settings/setup separation and Stage 1 groups documented; wireframe and exact toggle inventory require owner review |
+| Store profile and basic information settings | settings-stage1.md; Product design §27; D-063 | Scope documented; safe post-setup profile-change workflow remains blocked pending migration/preview design |
+| Regional display settings (currency, language, calendar, digits) | settings-stage1.md; D-011/D-056/D-103 | UX draft created; display/storage separation documented; detailed field states and validation UI to complete |
+| Optional module toggles and dependency states | settings-stage1.md; Product design §5; D-063 | UX draft created; exact Stage 1 module/dependency matrix remains open |
+| Navigation slot and home dashboard customization | settings-stage1.md; financial-dashboard-and-reports.md; Product design §13 | UX draft created; configurable fourth destination and home personalization documented; visual UI to complete |
+| Theme and appearance settings | settings-stage1.md; D-055 | Approved product behavior documented; screen-level wireframe and contrast states to complete |
 
 ### H. Stage 1 minimal expense capability and peripherals
 
