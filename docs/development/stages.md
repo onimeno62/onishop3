@@ -4,9 +4,9 @@ Approved by the owner (design section 6). Build only the current stage. Section 
 
 ## Cross-stage UI/UX work (starts now)
 
-UI/UX definition is a parallel workstream, not work deferred until the technical core is complete. Begin the Design System, information architecture, user-flow mapping and workflow validation now, alongside core technical work. Before implementing each UI module, its relevant flows, mobile wireframes and visual specification must be sufficiently defined and approved by the owner.
+UI/UX definition is a parallel workstream, not work deferred until the technical core is complete. In addition to the module-level approval gate below, the complete Stage 1 design must pass the mandatory D-130 pre-implementation design audit before the main implementation assignment begins. This global gate does not retroactively invalidate existing database or infrastructure groundwork. Begin the Design System, information architecture, user-flow mapping and workflow validation now, alongside core technical work. Before implementing each UI module, its relevant flows, mobile wireframes and visual specification must be sufficiently defined and approved by the owner.
 
-The approved principles and execution sequence are documented in [UI/UX roadmap](../product/ui-ux-roadmap.md). Detailed Design System decisions will be maintained there and in the relevant product documents as they are approved. Do not treat unapproved concepts or draft navigation as requirements.
+The approved principles and execution sequence are documented in [UI/UX roadmap](../product/ui-ux-roadmap.md), the [Stage 1 screen inventory](../ux/ui-screen-inventory.md), and the [pre-implementation design audit](../ux/pre-implementation-design-audit.md). Detailed Design System decisions will be maintained there and in the relevant product documents as they are approved. Do not treat unapproved concepts or draft navigation as requirements.
 
 ## Stage 1: first release for retail store and warehouse management
 - Products and multiple warehouses (sections 10, 11, 12)
