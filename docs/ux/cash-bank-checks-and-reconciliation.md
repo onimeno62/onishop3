@@ -1,6 +1,6 @@
-# UX proposal: cash, bank accounts, checks, and reconciliation
+# UX specification: cash, bank accounts, checks, and reconciliation
 
-**Status:** UX proposal — product and UX decisions pending approval.  
+**Status:** Approved UX for Stage 1. All twelve product and UX decisions in Section 10 are approved.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Cash registers, bank accounts, cash/bank transactions, check portfolio, account transfers, reconciliation, and financial summaries. This document complements approved payment dialogs, person-account ledger, invoices, and expenses; it does not replace their domain rules.
 
@@ -149,7 +149,7 @@ Safety requirements:
 - Never present unknown balance as zero.
 - Clearly distinguish draft, posted, pending, cleared, returned, and reconciled states.
 
-## 10. Product and UX decisions required
+## 10. Approved product and UX decisions
 
 1. **Finance navigation:** Approve one Finance area with Overview, Cash, Bank, Checks, Transfers, and Reconciliation sub-sections, while dashboard cards deep-link to relevant filtered views.
 2. **Cash registers:** Should Stage 1 support multiple named cash registers? Proposal: yes, with one default primary register and optional additional registers.
