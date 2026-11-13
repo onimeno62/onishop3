@@ -133,7 +133,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
 | Reports destination / category landing | financial-dashboard-and-reports.md; dashboard-and-navigation.md | Navigation decision approved; landing screen UI to verify |
-| Debtors report | Stage 1 scope; person-account-ledger-and-reconciliation.md | Screen-specific UX artifact/coverage to verify |
+| Debtors report — overview, aging groups, customer list and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md | UX draft created; aging basis and historical financial source remain open; implementation blocked |
 | Financial dashboard drill-down destinations | financial-dashboard-and-reports.md | Entry and drill-down rules documented; target screen coverage to verify |
 | Manual backup — configuration, encryption choice, destination, progress and result | backup-restore-stage1.md; Product design §21; D-023/D-113 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
 | Backup restore — file selection, temporary validation, conflict preview, emergency backup, atomic replacement and result | backup-restore-stage1.md; Product design §21; D-023/D-025 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
