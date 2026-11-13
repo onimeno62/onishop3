@@ -7,8 +7,8 @@
 ## 1. Purpose and reporting boundaries
 
 The sales report must distinguish:
-1. Finalized sales invoices and their net sales value.
-2. Discounts recorded on those invoices.
+1. Gross value of finalized sales invoices, before invoice discounts and before returns/credit adjustments.
+2. Discounts recorded on those invoices, shown separately from gross invoice value.
 3. Sales returns and linked credit adjustments.
 4. Actual receipts/payments registered against customer obligations.
 5. Customer receivables and remaining balances.
@@ -110,12 +110,12 @@ Document date, effective date, and system registration timestamp remain distinct
 ## 6. Profit presentation
 
 The owner approved both:
-- Profit information within the sales report, conditional on valid cost data and a defined, reliable calculation method.
-- A separate Profit and Loss report as an independent analytical destination.
+- Profit information within the Stage 1 sales report, conditional on valid cost data and a defined, reliable calculation method.
+- A separate Stage 2 Profit and Loss report as an independent analytical destination.
 
 The sales report may show the approved profit measures already defined in D-008:
 1. Simple profit: sales price compared with the applicable purchase-price basis.
-2. Gross/actual profit: net sales after discounts less actual cost of goods sold, including attributable allocable costs according to the approved costing rules.
+2. Gross/actual profit: net sales after invoice discounts and applicable sales returns/credit adjustments, less actual cost of goods sold, including attributable allocable costs according to the approved costing rules and D-129 date treatment.
 
 These measures must be labeled distinctly and must not be conflated. If cost data, allocation, or the calculation method is incomplete or unreliable, do not show a definitive or misleading estimated profit. Explain why it is unavailable. Later purchase-cost corrections, sales returns, and other authoritative adjustments may affect historical profit under the existing domain rules while preserving audit history.
 
