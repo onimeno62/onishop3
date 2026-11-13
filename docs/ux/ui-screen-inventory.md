@@ -32,10 +32,10 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
 | App launch / initial loading and recovery | Product design; architecture | Screen-level UX/UI inventory required |
-| Intro / onboarding pages | Product design §27; D-062/D-063 | Product flow defined; screen-level wireframes/UI to verify |
-| Optional demo environment selection and confirmation | Product design §27 | Product flow defined; screen-level states to verify |
-| Demo data deletion preview and confirmation | Product design §27 | Safety rules defined; screen-level UX/UI to verify |
-| Guided store setup wizard | Product design §27 | Product requirements defined; screen-level UX/UI to verify |
+| Intro / onboarding pages | onboarding-stage1.md; Product design §27; D-062/D-063 | Structural screen flow drafted; visual UI and owner review pending |
+| Optional demo environment selection and confirmation | onboarding-stage1.md; Product design §27 | Structural flow and confirmation states drafted; visual UI and owner review pending |
+| Demo data deletion preview and confirmation | onboarding-stage1.md; Product design §27 | Scope preview, dependency block and recovery states drafted; visual UI and owner review pending |
+| Guided store setup wizard | onboarding-stage1.md; Product design §27 | Step sequence, skip/resume and core states drafted; visual UI and owner review pending |
 | Home dashboard | dashboard-and-navigation.md | Structure and key decisions approved; detailed wireframe/UI incomplete |
 | Smart assistant card / alerts | dashboard-and-navigation.md | Behavior principles defined; screen states and final UI to verify |
 | Main bottom navigation | dashboard-and-navigation.md | Navigation rule approved; final visual component/UI to verify |
