@@ -27,6 +27,7 @@ UX work must proceed in three explicit stages:
 - Record approved decisions in the relevant UX document after the design section is complete.
 - Keep unresolved details in an explicit open-items section.
 - Do not implement code based only on a wireframe or an unapproved proposal; UX approval is required before implementation.
+- Before the main Stage 1 implementation assignment begins, the complete Stage 1 design must also pass the read-only D-130 pre-implementation design audit. The audit does not replace approval of each module's UX/UI package.
 
 ## Scope discipline
 
@@ -36,6 +37,8 @@ UX work must proceed in three explicit stages:
 - Prefer precise text/component wireframes over generating images when the goal is to validate layout or behavior.
 
 ## Traceability
+
+The project-wide gate and its report requirements are defined in [Pre-Implementation Design Audit](pre-implementation-design-audit.md); individual screen coverage is tracked in [Stage 1 UI Screen Inventory](ui-screen-inventory.md).
 
 Each UX artifact should state:
 - platform and layout context (for example, Android-first, mobile-first, Persian RTL);
