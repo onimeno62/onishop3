@@ -1,6 +1,6 @@
 # UX specification: sales report
 
-**Status:** Proposed UX baseline for Stage 1. The date-basis rule in Section 4.2 and the profit-reporting rule referenced by D-128 are approved; the complete report wireframe and remaining interaction details are awaiting owner approval.
+**Status:** Approved UX baseline for Stage 1. The complete mobile-first report wireframe, six overview metrics, filter set, view structure, drill-down behavior, independent metric date bases, and conditional profit presentation were explicitly approved by the owner on 2026-11-13.
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.
 **Scope:** Sales invoices, discounts, returns, receipts, fulfillment, customer balances, product sales, and conditional profit presentation. This is a read-only reporting specification and does not replace sales, inventory, payment, or accounting domain rules.
 
@@ -47,9 +47,10 @@ Proposed overview metrics:
 - **Discounts:** discounts recorded on finalized sales documents, with invoice-level discounts allocated to lines according to the approved discount rules.
 - **Actual receipts:** payments/receipts actually registered and attributable under authoritative allocation rules.
 - **Outstanding receivables:** authoritative customer balance at the report cutoff; do not calculate it as a simple subtraction unless the financial domain confirms that equivalence.
-- **Finalized invoice count:** count of finalized invoices, excluding drafts.
-- **Fulfilled quantity/value:** physical quantities delivered according to finalized fulfillment records; this is a separate operational metric, not a second sales amount.
+- **Fulfilled quantity:** physical quantities delivered according to finalized fulfillment records; this is a separate operational metric, not a second sales amount.
 - **Profit:** show the approved profit measures only when authoritative cost data and the applicable method are available.
+
+The six overview cards are exactly: Finalized invoice sales, Discounts, Actual receipts, Outstanding receivables, Fulfilled quantity, and Profit. Finalized invoice count is supporting information in the invoice view and must not become a seventh overview card.
 
 Metric definitions, date basis, cutoff, filters, return treatment, and source limitations must be explicit. If the source records cannot explain a displayed total, show an incomplete-data state rather than a fabricated value.
 
@@ -149,13 +150,60 @@ The independent Profit and Loss report provides the broader income, cost, and ex
 - The report is read-only and does not recalculate authoritative balances in the UI.
 - Missing, stale, offline, and incomplete data states are explicit.
 
-## 9. Items still awaiting UX approval
+## 9. Approved mobile-first wireframe and interaction specification
 
-- Complete wireframe layout and ordering of overview cards.
-- Final chart type and sales trend presentation.
-- Exact filter placement and compact mobile interaction.
-- Whether the invoice/product/customer views use tabs, subpages, or another navigation pattern.
-- Export actions and supported formats for the sales report.
-- Final row density, summary breakdowns, and visual hierarchy.
+**Owner approval:** 2026-11-13. The owner approved the complete proposed report wireframe with six overview cards, all proposed filters, and profit both within the sales report (conditionally) and in a separate Profit and Loss report.
 
-These items remain proposals until the owner explicitly approves the complete report wireframe.
+### 9.1 Overview layout
+
+The mobile overview follows this order:
+1. Report title and entry context.
+2. Jalali reporting-period selector: today, this week, current month, current year, and custom range.
+3. Six metric cards in a compact two-column grid: finalized invoice sales, discounts, actual receipts, outstanding receivables, fulfilled quantity, and profit.
+4. Sales trend chart, based by default on finalized invoice document date.
+5. Profit analysis area, showing the approved profit measures only when reliable cost data exists, with a direct route to the independent Profit and Loss report.
+6. Filter controls, accessible without permanently consuming the screen's vertical space.
+7. Four report views: Overview, Invoices, Products, and Customers.
+
+Cards must display the metric value, a concise date-basis/cutoff label, and a clear drill-down affordance. On narrow screens they remain readable without horizontal scrolling. No illustrative/demo amount may be presented as actual store data; empty, loading, stale, offline, and incomplete states must be explicit.
+
+### 9.2 Filters
+
+The owner approved the full proposed filter set:
+- Jalali period presets and custom date range.
+- Customer selection, including customer type where applicable.
+- Invoice status: all, finalized, draft, and return/credit adjustment where applicable.
+- Payment status: all, settled, partially paid, unpaid.
+- Fulfillment status: all, fully fulfilled, partially fulfilled, not fulfilled.
+- Product and variant filters where applicable.
+
+Filters are presented in a compact expandable/filter panel. Active filters remain visible as removable chips or an equivalent compact summary. Provide clear-all and apply behavior where needed. Filter combinations must preserve each metric's independent date basis under D-129; the UI must never silently change the date semantics of unrelated metrics.
+
+### 9.3 Views and navigation
+
+The four approved views are Overview, Invoices, Products, and Customers. They may be implemented as compact tabs or equivalent mobile navigation, provided all four destinations are discoverable, the selected view is evident, and report context is preserved when moving between views.
+
+- Invoice rows expose invoice number, customer, document date, finalized amount, discount, payment status, and fulfillment status.
+- Product rows distinguish invoiced quantity from fulfilled quantity and preserve variant identity.
+- Customer rows distinguish finalized sales, actual receipts, and outstanding receivables.
+- Invoice count is secondary supporting information, not a seventh overview card.
+
+### 9.4 Drill-down and return behavior
+
+Every metric, chart segment, and relevant row is actionable. A drill-down opens the canonical source record when there is one result, or a filtered source list when there are multiple results. The destination must carry the relevant metric-specific date basis, report period, customer/product scope, and applicable status filters. Returning to the report should restore the prior view, filters, and scroll position where feasible. If a destination or filter cannot be honored, explain the limitation rather than navigating to an unrelated screen.
+
+### 9.5 Profit and independent Profit and Loss report
+
+The owner approved both conditional profit presentation in the sales report and a separate Profit and Loss report. Profit must not be shown as a definitive value when cost data or method is incomplete. Simple profit and gross/actual profit remain separately labeled according to D-008 and existing costing decisions. The sales report's profit area links to the independent Profit and Loss destination; neither report may use net cash flow as a proxy for profit.
+
+### 9.6 Read-only behavior and state preservation
+
+The report remains read-only. Corrections, returns, receipts, fulfillment, and invoice changes must be performed in their canonical workflows. Returning from a source workflow should restore the report context where feasible. Offline or stale figures must be identified as such, and missing source coverage must never be represented as a valid zero.
+
+## 10. Approval record
+
+- **2026-11-13:** Owner approved the complete sales report wireframe and its interaction structure.
+- Approved overview: exactly six cards—finalized invoice sales, discounts, actual receipts, outstanding receivables, fulfilled quantity, and conditional profit.
+- Approved filters: full proposed set, including Jalali period, customer, invoice, payment, fulfillment, product, and variant filters where applicable.
+- Approved profit presentation: conditional profit within the sales report plus a separate Profit and Loss report.
+- D-128 and D-129 remain the governing product decisions for profit reporting and independent metric date bases.
