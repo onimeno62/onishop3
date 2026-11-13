@@ -1,6 +1,6 @@
 # Stage 1 Design System — foundation proposal
 
-**Status:** Draft proposal for owner review. The owner has selected the olive-green / warm-cream direction as the current candidate (option 4); this is not final palette approval. Typography and component measurements also remain unapproved.
+**Status:** Draft proposal for owner review. Stage 1 visual direction is based on reference images 5 and 6 in `docs/` on `main`: the practical Persian retail dashboard structure of image 5 and the calm, natural, minimal visual language of image 6. Exact palette tokens, typography and component measurements remain provisional until visual review.
 **Platform:** Flutter / Android-first / mobile-first / Persian RTL.
 **Purpose:** Establish one shared visual and interaction language before applying final styling to Stage 1 screens.
 
@@ -17,7 +17,9 @@
 
 ## 2. Proposed visual direction
 
-**Current candidate direction (owner selection: option 4):** olive green primary, restrained warm-gold accent, warm cream surfaces, and dark green-charcoal text. The selection chooses the visual direction only; the exact tokens below remain provisional pending contrast and phone-size review.
+**Stage 1 direction (owner-approved reference direction, not final token approval):** combine the practical Persian retail dashboard composition in reference image 5 with the calm sage/moss, ivory and warm-neutral language in reference image 6. Keep the interface professional, readable and information-oriented. Use a restrained natural primary color and warm neutral surfaces; any orange/gold brand accent must remain limited and must not compete with primary actions. The exact palette values below are candidates only and require phone-size, contrast and component-state review.
+
+The four recent comparison variants (Calm Sage, Amber, Deep Teal, Lavender Coral) were color-palette variations of one shared layout—not four different skins. Do not describe them as independent skins or build a theme picker for them in Stage 1.
 
 ### 2.1 Light theme candidate — olive and warm cream
 
@@ -89,7 +91,7 @@ These are proposed starting sizes; validate with the smallest supported phone wi
 - Standard card radius: 12–16 dp.
 - Compact input/button radius: 10–12 dp.
 - Minimum touch target: 48×48 dp.
-- Prefer thin borders and restrained elevation; avoid stacking shadows.
+- The owner considers the current restrained level of raised effects sufficient. Prefer thin borders and subtle, limited elevation; do not increase the number or strength of shadows, add stacked shadows, or apply Neumorphism to every component.
 - Use consistent vertical rhythm; do not let each screen invent its own spacing.
 
 ## 5. Component inventory
@@ -145,10 +147,11 @@ Destructive and financial actions require explicit confirmation at the owning wo
 
 ## 9. Owner review items
 
-1. Review the selected olive-green / warm-cream direction and approve or revise the exact light/dark tokens.
-2. Approve the Persian typography direction and size hierarchy.
-3. Approve the spacing/radius scale after viewing it on a phone-sized preview.
-4. Confirm that Stage 1 uses one skin with light/dark/system modes; additional skins remain future work unless separately approved.
+1. Review and approve or revise the exact light/dark color tokens against reference images 5 and 6; the reference direction is approved, but exact hex values are not.
+2. Review the Persian typography family and size hierarchy on representative small Android screens.
+3. Review the spacing/radius scale and component states on phone-sized previews.
+4. Confirm the final Home and operational-screen visual hierarchy and restrained elevation.
+5. Stage 1 uses one shared skin with light/dark/system appearance modes. Real multi-skin customization is deferred; future skins may vary typography, corner radii, elevation, card/control/icon styling and density/spacing, while preserving the same information architecture and business behavior.
 
 ## 10. Acceptance criteria
 
@@ -159,4 +162,4 @@ Destructive and financial actions require explicit confirmation at the owning wo
 - No screen introduces unapproved colors, typography or interaction patterns.
 - The visual system remains performant on lower-end Android devices.
 
-**Next:** Apply this candidate palette to the Home dashboard preview for owner review; validate contrast and dark mode before treating any token as approved, then propagate approved tokens to the remaining Stage 1 screen packages.
+**Next:** Build a consistent visual preview of the Stage 1 primary style using the image 5/6 direction; validate exact light/dark tokens, Persian typography, contrast, elevation and component states before approval. Then apply the approved shared system to the remaining Stage 1 screen packages. Do not design or implement a multi-skin selector in Stage 1.
