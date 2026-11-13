@@ -55,8 +55,8 @@ The following is the initial scope map derived from the current Stage 1 definiti
 |---|---|---|
 | Product list | product-list.md | UX decisions documented; full approved wireframe/UI to verify |
 | Product quick-add | product-form.md; product-list.md | Requirements documented; standalone flow/wireframe to verify |
-| Product create form | product-form.md; D-134 | Full-form information order approved; detailed structural wireframe, interaction states and visual UI remain incomplete |
-| Product edit form | product-form.md; D-134 | Approved full-form order shared with create form; edit-specific state/validation details and visual UI remain incomplete |
+| Product create form | product-form.md; D-134 | Full-form information order and structural wireframe approved by owner (2026-11-14); behavior/interaction specification is Draft for owner review; visual UI pending |
+| Product edit form | product-form.md; D-134 | Full-form information order and shared structural wireframe approved by owner (2026-11-14); edit-specific behavior/validation specification is Draft for owner review; visual UI pending |
 | Product details — overview | product-details.md | Structure and behavior documented; visual UI incomplete |
 | Product details — inventory | product-details.md | Section behavior documented; visual UI incomplete |
 | Product details — prices | product-details.md; product-pricing.md | Requirements documented; final UI incomplete |
