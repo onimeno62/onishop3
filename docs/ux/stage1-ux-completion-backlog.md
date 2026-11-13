@@ -90,6 +90,8 @@ A screen is complete only when:
 ## 7. Progress log
 
 - **Completed in this pass:** first-run/onboarding structural UX draft created at `onboarding-stage1.md`; Home dashboard structural hierarchy and state map created at `home-dashboard-stage1.md`; shared Design System foundation proposed at `design-system-stage1.md`; inventory rows and UX index updated.
+- **Palette follow-up:** owner selected option 4 (olive green / warm cream) as the current visual direction, not final approval. `design-system-stage1.md` now contains paired light/dark candidate tokens and preliminary contrast checks; `home-dashboard-stage1.md` applies the candidate to Home without closing the remaining layout choices.
+- **More menu follow-up:** `more-menu-stage1.md` now specifies search, empty, disabled-destination, offline, small-screen, RTL row interaction and return-state behavior. Exact Stage 1 destination list and offline help content remain open.
 - **Consistency fix:** `docs/development/stages.md` aligned with D-132: Stage 1 contains only a limited, lightweight, offline rules-based assistant foundation; advanced/real AI remains future-stage scope. Exact Stage 1 capabilities still require UX approval.
-- **Next package:** finish the shared Design System foundation and then close the remaining Settings/More/Assistant screen-state gaps. Do not revisit approved navigation or domain rules.
+- **Next package:** complete the detailed Settings group screens and remaining Assistant interaction/provenance states; then reconcile operational screen packages. Do not revisit approved navigation or domain rules.
 - **Still pending:** owner review of Design System palette/typography, More/Settings/Assistant detailed screen coverage, operational screen packages, one-to-one inventory reconciliation and D-130 audit.
