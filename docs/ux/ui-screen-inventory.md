@@ -39,9 +39,9 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Home dashboard | home-dashboard-stage1.md; dashboard-and-navigation.md; financial-dashboard-and-reports.md | Structural hierarchy and state map drafted; final visual layout and owner review pending |
 | Smart assistant card / alerts | dashboard-and-navigation.md | Behavior principles defined; screen states and final UI to verify |
 | Main bottom navigation | dashboard-and-navigation.md | Navigation rule approved; final visual component/UI to verify |
-| More / grouped destinations | more-menu-stage1.md; dashboard-and-navigation.md; D-132 | IA direction approved; detailed wireframe and Stage 1 destination coverage Draft |
+| More / grouped destinations | more-menu-stage1.md; dashboard-and-navigation.md; D-132 | IA direction approved; interaction/state matrix drafted; exact Stage 1 destination list and owner review remain open |
 | More — Backup Center entry and destination | backup-restore-stage1.md; more-menu-stage1.md; D-132 | Independent destination approved; restore UX and safety dependencies remain Draft/Blocked |
-| More — Smart Assistant destination | smart-assistant-stage1.md; dashboard-and-navigation.md; D-132 | Independent destination approved; capability list and detailed interaction Draft |
+| More — Smart Assistant destination | smart-assistant-stage1.md; dashboard-and-navigation.md; D-132 | Independent destination approved; entry placement fixed; capability list and detailed interaction Draft |
 | Smart Assistant — dedicated page | smart-assistant-stage1.md; D-132 | Local modular architecture approved; exact Stage 1 capability scope and screen states Draft |
 | Settings — Smart Assistant controls | settings-stage1.md; smart-assistant-stage1.md; D-132 | Settings placement approved; control matrix and detailed UI Draft |
 | Settings — SKU custom text-block builder | product-form.md; settings-stage1.md; D-132 | Custom text blocks with bounded limits approved; exact numerical limits remain open |
@@ -145,7 +145,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Manual backup — configuration, encryption choice, destination, progress and result | backup-restore-stage1.md; Product design §21; D-023/D-113 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
 | Backup restore — file selection, temporary validation, conflict preview, emergency backup, atomic replacement and result | backup-restore-stage1.md; Product design §21; D-023/D-025 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
 | App lock — setup, unlock, timeout, privacy cover and recovery/error states | app-lock-stage1.md; D-057; Product design §21 | UX draft created; security policy and Android lifecycle dependencies remain; implementation blocked |
-| Settings landing and groups | settings-stage1.md; Product design §§5, 6, 20, 21, 27; D-055/D-056/D-062/D-063 | UX draft created; settings/setup separation and Stage 1 groups documented; wireframe and exact toggle inventory require owner review |
+| Settings landing and groups | settings-stage1.md; Product design §§5, 6, 20, 21, 27; D-055/D-056/D-062/D-063 | Structural IA approved (D-131); settings state patterns documented; per-group wireframes and exact toggle inventory remain Draft |
 | Store profile and basic information settings | settings-stage1.md; Product design §27; D-063 | Scope documented; safe post-setup profile-change workflow remains blocked pending migration/preview design |
 | Regional display settings (currency, language, calendar, digits) | settings-stage1.md; D-011/D-056/D-103 | UX draft created; display/storage separation documented; detailed field states and validation UI to complete |
 | Optional module toggles and dependency states | settings-stage1.md; Product design §5; D-063 | UX draft created; exact Stage 1 module/dependency matrix remains open |
