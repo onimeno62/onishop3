@@ -150,8 +150,8 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
 | Simple cash expense entry (D-097 only) | expenses-and-recurring-expenses.md; development/stages.md | Scope constrained to simple finalized cash expense; dedicated screen/entry point to verify |
-| Barcode scan interaction / permission / fallback | Product design §22 | Product capability defined; UI states to verify |
-| Receipt preview / print options | Product design §22 | Product requirement defined; screen and error states to verify |
+| Barcode scan interaction / permission / fallback | barcode-and-receipt-device-states-stage1.md; Product design §22; D-030 | UX draft created; camera/external scanner, unknown/ambiguous barcode, permission and recovery states documented; hardware validation pending |
+| Receipt preview / print options | barcode-and-receipt-device-states-stage1.md; Product design §22 | UX draft created; 58/80 mm preview, ESC/POS, Bluetooth/USB and print status/failure states documented; printer compatibility testing pending |t requirement defined; screen and error states to verify |
 
 ## 3. Explicit Stage 1 exclusions
 
