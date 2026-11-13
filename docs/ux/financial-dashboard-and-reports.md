@@ -75,7 +75,8 @@ The detail view must preserve the metric's scope and cutoff. It must not silentl
 1. **Four financial cards:** Keep the four financial summary cards at the top of the financial dashboard: cash, bank, received uncollected checks, and issued uncleared checks.
 2. **Financial alerts:** Display actionable financial alerts on the dashboard.
 3. **Dedicated reports destination:** Reports is a separate destination/module in primary navigation, while preserving the existing configurable bottom-navigation structure.
-4. **Metric drill-down:** Selecting any financial number opens the movements and source documents that make up that number, with the same scope and cutoff.\n5. **Separate reporting bases:** Cash flow is reported separately from recorded income and expenses; neither is used as a substitute or proxy for the other.
+4. **Metric drill-down:** Selecting any financial number opens the movements and source documents that make up that number, with the same scope and cutoff.
+5. **Separate reporting bases:** Cash flow is reported separately from recorded income and expenses; neither is used as a substitute or proxy for the other.
 
 
 
@@ -99,7 +100,9 @@ The report UI must label the selected basis clearly and provide drill-down to th
 - Selecting a card or metric opens its contributing movements and source documents.
 - Drill-down preserves scope, date basis, and cutoff and exposes incomplete data.
 - Reports is independently discoverable in primary navigation and can be assigned to the configurable fourth bottom-navigation slot.
-- Reports and dashboard summaries use authoritative domain data and never mutate financial records.\n- Cash-flow totals are based on actual cash/bank movements; recorded income and expenses follow their own document/recognition rules.\n- Internal transfers do not inflate store-level income, expenses, or net cash flow; received uncollected checks are not presented as spendable cash/bank.
+- Reports and dashboard summaries use authoritative domain data and never mutate financial records.
+- Cash-flow totals are based on actual cash/bank movements; recorded income and expenses follow their own document/recognition rules.
+- Internal transfers do not inflate store-level income, expenses, or net cash flow; received uncollected checks are not presented as spendable cash/bank.
 - Unknown, stale, offline, zero, and empty states are represented distinctly.
 
 ## 8. Out of scope
