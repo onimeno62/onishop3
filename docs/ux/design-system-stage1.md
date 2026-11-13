@@ -1,6 +1,6 @@
 # Stage 1 Design System — foundation proposal
 
-**Status:** Draft proposal for owner review. No final palette, typography or component measurements are approved by this document.
+**Status:** Draft proposal for owner review. The owner has selected the olive-green / warm-cream direction as the current candidate (option 4); this is not final palette approval. Typography and component measurements also remain unapproved.
 **Platform:** Flutter / Android-first / mobile-first / Persian RTL.
 **Purpose:** Establish one shared visual and interaction language before applying final styling to Stage 1 screens.
 
@@ -17,45 +17,54 @@
 
 ## 2. Proposed visual direction
 
-**Proposal:** Deep teal as the primary brand color, a restrained warm amber accent, neutral cool surfaces, and semantic status colors. This is a starting proposal, not an approved identity.
+**Current candidate direction (owner selection: option 4):** olive green primary, restrained warm-gold accent, warm cream surfaces, and dark green-charcoal text. The selection chooses the visual direction only; the exact tokens below remain provisional pending contrast and phone-size review.
 
-### 2.1 Light theme candidate
+### 2.1 Light theme candidate — olive and warm cream
 
-| Token | Proposed value | Usage |
+| Token | Candidate value | Usage |
 |---|---|---|
-| Primary | #176B67 | Primary actions, selected navigation |
-| Primary container | #DCEFEB | Subtle selected/primary surfaces |
-| Accent | #D99A35 | Limited highlights, not general action buttons |
-| Background | #F5F7F8 | App background |
-| Surface | #FFFFFF | Cards, sheets, dialogs |
-| Surface secondary | #EEF2F3 | Muted sections and grouped backgrounds |
-| Text primary | #1D292D | Main text |
-| Text secondary | #647278 | Supporting text |
-| Border | #DCE3E5 | Dividers and outlines |
-| Success | #23845B | Successful/available state |
-| Warning | #A96F17 | Attention required |
-| Danger | #BD4545 | Error/destructive state |
-| Info | #3477A8 | Informational state |
+| Primary | #596B45 | Primary actions, selected navigation, key controls |
+| Primary pressed | #465638 | Pressed/active action state |
+| Primary container | #E5EBDD | Selected and softly emphasized surfaces |
+| Accent | #C49A5A | Limited highlights and decorative emphasis; not default text or primary action fill |
+| Background | #F3F0E8 | App background |
+| Surface | #FFFEFA | Cards, sheets, dialogs |
+| Surface secondary | #EAE5D8 | Grouped and muted sections |
+| Text primary | #343B30 | Main text |
+| Text secondary | #686B60 | Supporting text |
+| Border | #DDD9CC | Dividers and outlines |
+| Success | #28734E | Successful/available state |
+| Warning | #8A5B17 | Attention required |
+| Danger | #B33F3F | Error/destructive state |
+| Info | #356B91 | Informational state |
 
-### 2.2 Dark theme candidate
+### 2.2 Dark theme candidate — deep olive charcoal
 
-| Token | Proposed value | Usage |
+| Token | Candidate value | Usage |
 |---|---|---|
-| Primary | #70C3B8 | Primary actions and selected navigation |
-| Primary container | #203F3D | Subtle primary surfaces |
-| Accent | #E2AD58 | Limited highlights |
-| Background | #101719 | App background |
-| Surface | #182225 | Cards, sheets, dialogs |
-| Surface secondary | #202D31 | Muted sections |
-| Text primary | #EDF3F2 | Main text |
-| Text secondary | #A7B5B5 | Supporting text |
-| Border | #344347 | Dividers and outlines |
-| Success | #58B98A | Successful/available state |
-| Warning | #E4B45E | Attention required |
-| Danger | #E07878 | Error/destructive state |
-| Info | #78B5E0 | Informational state |
+| Primary | #B8C99F | Primary actions and selected navigation |
+| Primary pressed | #D0DDBD | Pressed/active state |
+| Primary container | #34432D | Selected and softly emphasized surfaces |
+| Accent | #D4AD70 | Limited highlights; pair with dark text when used as a filled surface |
+| Background | #141A15 | App background |
+| Surface | #1D261E | Cards, sheets, dialogs |
+| Surface secondary | #263127 | Grouped and muted sections |
+| Text primary | #F4F1E8 | Main text |
+| Text secondary | #B4B6A8 | Supporting text |
+| Border | #3B493A | Dividers and outlines |
+| Success | #75C49A | Successful/available state |
+| Warning | #E4BD76 | Attention required |
+| Danger | #E58B83 | Error/destructive state |
+| Info | #83B9DC | Informational state |
 
-All values require contrast validation, especially small text, disabled controls and status labels. Do not ship the proposed values without contrast checks on actual Android displays.
+### 2.3 Color-use and contrast rules
+
+- Use olive for primary actions and selected navigation; reserve warm gold for small highlights, not competing primary actions.
+- Never place small white text on the gold accent. Use the dark text token on gold-filled surfaces.
+- Status colors are semantic and remain distinct from the brand palette. Pair each with an icon or explicit label.
+- Preliminary WCAG contrast calculations: light primary #596B45 on white ≈ 5.81:1; primary on warm grouped surface #EAE5D8 ≈ 4.60:1; primary text #343B30 on background #F3F0E8 ≈ 10.16:1. The earlier secondary text candidate #77786E on cream measured ≈ 3.93:1 and has therefore been replaced by the darker #686B60.
+- These calculations are token-pair checks, not a full accessibility certification. Validate actual component combinations, disabled states, focus indicators, charts, overlays and Android high-contrast/font-scaling behavior before final approval.
+- Do not use the gold accent for small text on white; its contrast is insufficient.
 
 ## 3. Typography proposal
 
@@ -136,7 +145,7 @@ Destructive and financial actions require explicit confirmation at the owning wo
 
 ## 9. Owner review items
 
-1. Approve or revise the proposed deep-teal / warm-amber direction.
+1. Review the selected olive-green / warm-cream direction and approve or revise the exact light/dark tokens.
 2. Approve the Persian typography direction and size hierarchy.
 3. Approve the spacing/radius scale after viewing it on a phone-sized preview.
 4. Confirm that Stage 1 uses one skin with light/dark/system modes; additional skins remain future work unless separately approved.
@@ -150,4 +159,4 @@ Destructive and financial actions require explicit confirmation at the owning wo
 - No screen introduces unapproved colors, typography or interaction patterns.
 - The visual system remains performant on lower-end Android devices.
 
-**Next:** Apply this foundation to the Home dashboard for owner review, then propagate approved tokens to the remaining Stage 1 screen packages.
+**Next:** Apply this candidate palette to the Home dashboard preview for owner review; validate contrast and dark mode before treating any token as approved, then propagate approved tokens to the remaining Stage 1 screen packages.
