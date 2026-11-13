@@ -5,6 +5,8 @@
 **Source of truth:** Product design, development stages, approved decisions, and linked UX artifacts  
 **Purpose:** Establish complete screen coverage before final visual design and the D-130 pre-implementation audit.
 
+**Execution baseline:** Use [Stage 1 UX Completion Backlog](stage1-ux-completion-backlog.md) to prioritize only missing design work. Existing approved decisions and domain UX specifications must not be reopened. This inventory remains the screen-level status register; the backlog does not replace it.
+
 ## 1. Status vocabulary
 
 Each individual screen—not merely each module—must eventually receive these independent status values:
