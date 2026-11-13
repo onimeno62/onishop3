@@ -289,7 +289,7 @@ Do not duplicate these as independent destinations unless they have a real navig
 ### 6.5 Next design sequence
 
 1. Complete the real-store workflow validation required by the Stage 1 gate.
-2. Finish the missing dedicated Stage 1 UX packages: debtors report, simple cash expense, backup/restore, app lock, settings, receipt/scan exceptional states and the reports landing.
+2. Finish the missing dedicated Stage 1 UX packages: debtors report, backup/restore, app lock, settings, receipt/scan exceptional states and the reports landing. Review the new simple-cash-expense-stage1.md draft and resolve its finance/domain dependencies.
 3. Consolidate the existing product/inventory, sales, purchase, people/payment and cash/bank specifications into end-to-end screen flows using the entries above.
 4. Approve structural wireframes and behavior/state specifications before visual styling.
 5. Create and approve the shared Design System, then apply it to each Stage 1 screen.
