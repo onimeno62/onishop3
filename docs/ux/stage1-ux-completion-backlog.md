@@ -91,6 +91,8 @@ A screen is complete only when:
 
 ## 7. Progress log
 
+- **Dashboard visual pass:** created `home-dashboard-visual-review.md` with an RTL phone wireframe, responsive rules (320/360/400 dp), metric/alert/quick-action/assistant specifications, state coverage, and explicit corrections to the first generated mockup. Expanded `design-system-stage1.md` with concrete shared component specifications and semantic token roles. Both remain drafts pending owner review; no exact palette, typography, or layout measurement was silently approved.
+
 - **Completed in this pass:** first-run/onboarding structural UX draft created at `onboarding-stage1.md`; Home dashboard structural hierarchy and state map created at `home-dashboard-stage1.md`; shared Design System foundation proposed at `design-system-stage1.md`; inventory rows and UX index updated.
 - **Visual direction follow-up (D-133):** owner selected reference images 5 and 6 as the Stage 1 visual direction. The four comparison variants are palette variations only, not separate skins. One primary skin is in scope for Stage 1; true multi-skin customization is deferred. Current restrained elevation is sufficient. Exact color tokens, typography and component measurements remain open for visual review.
 - **More menu follow-up:** `more-menu-stage1.md` now specifies search, empty, disabled-destination, offline, small-screen, RTL row interaction and return-state behavior. Exact Stage 1 destination list and offline help content remain open.
