@@ -145,6 +145,50 @@ Destructive and financial actions require explicit confirmation at the owning wo
 - Theme changes must not create separate business logic or duplicated screen trees.
 - Component states must be deterministic and testable.
 
+
+## 8.1 Concrete component specifications — first review pass
+
+The following are implementation-oriented starting specifications, not final owner-approved measurements. Apply them consistently and validate on 320/360/400 dp Android widths.
+
+| Component | Structure | Candidate sizing / behavior | Required states |
+|---|---|---|---|
+| Screen scaffold | Safe area, scrollable content, persistent bottom navigation | 16 dp page inset; 12 dp only on constrained width | loading, content, error |
+| App bar | Brand/title and only approved trailing actions | Compact; avoid large decorative header artwork | default, action disabled |
+| Section heading | Title with optional semantic icon/count | 16–18 sp semibold; 8–12 dp separation from content | default, optional |
+| Metric card | Label, supplementary icon, amount, currency | 2-column grid candidate; 12–16 dp radius; thin border; equal priority | loading, zero, missing, stale, masked, error |
+| Alert row/card | Status icon, label, reason, optional count, action affordance | Semantic tint used sparingly; full-row tap target | active, resolved/hidden, unavailable |
+| Quick action | Icon + persistent text label | 48 dp minimum target; 2 columns on narrow screens | enabled, disabled, permission-needed, loading |
+| Assistant summary | Header, concise insight, source/action | Muted primary-container surface; collapsible | disabled, no insight, valid insight, stale |
+| Bottom navigation | 5 destinations: Home, Sales, Products, configurable slot, More | Persistent; labels visible; each target >=48 dp | selected, unselected, disabled |
+| Text field | Label, input, optional helper/error | 48–56 dp candidate height; clear focus/error affordance | idle, focused, invalid, disabled, read-only |
+| Primary button | Label and optional leading/trailing icon | 48 dp minimum height; olive fill candidate | enabled, pressed, loading, disabled |
+| Dialog/bottom sheet | Title, explanation, primary and safe secondary action | Content-first; avoid nested confirmation layers | open, submitting, failure, success |
+
+### Component rules
+
+- Use semantic component variants rather than per-screen color/shape overrides.
+- The whole metric card can be tappable, but nested actions must not create ambiguous hit targets.
+- Numeric amounts use tabular numerals where supported and must preserve the configured currency unit.
+- A loading state must not look like a valid zero. Missing data must not be styled as an error unless it is actually an error.
+- Disabled controls must remain legible and must not be the only way to communicate unavailable functionality.
+- Use borders and spacing for separation before adding elevation. The current restrained raised treatment is sufficient.
+- Touch targets must remain at least 48×48 dp even when the visible icon is smaller.
+- All directional arrows, back affordances and row alignment must follow RTL; non-directional symbols remain unchanged.
+
+### First-pass design token map
+
+| Token group | Shared tokens |
+|---|---|
+| Color | primary, primaryPressed, primaryContainer, accent, background, surface, surfaceSecondary, textPrimary, textSecondary, border, success, warning, danger, info |
+| Type | displayMetric, screenTitle, sectionTitle, body, bodyEmphasis, label, supporting, numeric |
+| Spacing | space4, space8, space12, space16, space20, space24, space32 |
+| Shape | radiusControl, radiusCard, radiusSheet, radiusPill |
+| Elevation | level0, level1, level2 — restrained only |
+| Motion | short feedback transitions; no continuous decorative animation |
+| Layout | pageInset, minimumTouchTarget, bottomNavigationHeight, compactGridBreakpoint |
+
+Token names are stable semantic roles; exact numeric values remain provisional until preview and device review.
+
 ## 9. Owner review items
 
 1. Review and approve or revise the exact light/dark color tokens against reference images 5 and 6; the reference direction is approved, but exact hex values are not.
