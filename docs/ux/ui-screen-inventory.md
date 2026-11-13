@@ -7,6 +7,8 @@
 
 **Execution baseline:** Use [Stage 1 UX Completion Backlog](stage1-ux-completion-backlog.md) to prioritize only missing design work. Existing approved decisions and domain UX specifications must not be reopened. This inventory remains the screen-level status register; the backlog does not replace it.
 
+**Visual baseline (D-133):** Stage 1 uses one shared primary skin guided by reference images 5 and 6 in `docs/` on `main` (image 5 for the Persian retail dashboard composition; image 6 for the calm, natural visual language). The four comparison variants are palette variations, not separate skins. Exact color tokens, typography and component measurements remain provisional until owner review. Current restrained elevation is sufficient. Real multi-skin customization is deferred to a later stage.
+
 ## 1. Status vocabulary
 
 Each individual screen—not merely each module—must eventually receive these independent status values:
