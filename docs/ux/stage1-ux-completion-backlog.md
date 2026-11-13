@@ -1,0 +1,88 @@
+# Stage 1 UX Completion Backlog — Fast Track
+
+**Status:** Working execution baseline; derived from the existing approved decisions and UX inventory. This document does not create or reopen product decisions.
+**Branch:** `docs/ux-dashboard-navigation-baseline`
+**Purpose:** Finish only missing screen-level UX/UI work, prevent duplicate design discussions, and prepare the Stage 1 package for the D-130 audit and agent handoff.
+
+## 1. Non-negotiable working rules
+
+1. Approved decisions and approved UX patterns are source constraints. Do not ask the owner to approve them again or redesign them.
+2. Existing domain specifications remain authoritative for business behavior. UX work may expose gaps but must not silently change domain rules.
+3. Distinguish four states: approved behavior, documented but incomplete UX, missing screen-level design, and implementation dependency.
+4. Do not create another wireframe for a screen whose structural design is already approved. Complete only missing states, connections, visual treatment, or acceptance criteria.
+5. Do not add Stage 2 features to Stage 1.
+6. Update the screen inventory as each package is completed. Do not mark a screen approved without explicit owner approval.
+7. No main implementation handoff before the D-130 audit and owner approval.
+
+## 2. Do not redesign / reopen
+
+Reuse the existing specifications and decisions for:
+- Sales, purchase, and inventory report business rules; the six approved sales overview metrics and D-129 date bases.
+- Person account ledger, cash/bank/check rules, payment allocation, cheque lifecycle and reconciliation rules.
+- Sales/purchase orders, fulfillment/receipts, returns, inventory corrections, stocktake, internal transfers and their audit history.
+- Simple-store inventory model: system «موجودی فروشگاه» by default; separate warehouses/locations optional; hierarchical locations and traceable two-sided internal transfers.
+- Weighted-average cost direction and the existing inventory/domain foundations.
+- Smart input, collapsible checkout bar, D-131 Settings/Reports landing IA approval, D-132 More/Backup Center/Assistant direction.
+- Stage boundaries and D-097 simple cash expense limitation.
+
+These may receive screen-level completion where the inventory says incomplete, but their approved rules must not be reconsidered.
+
+## 3. Remaining Stage 1 design work
+
+### P0 — App foundation and shared design
+- Onboarding and first-run screen-by-screen package: intro, store type, optional demo environment, demo deletion confirmation, guided setup, skip/resume and failure/recovery states.
+- Home dashboard: final mobile wireframe, metric/alert drill-down destinations, empty/stale/offline states and responsive behavior.
+- Shared Design System: color tokens, typography, spacing, surfaces, cards, fields, buttons, navigation, status semantics, dialogs, sheets, empty/error/loading states, RTL and accessibility rules.
+- Main navigation and More: finish exact Stage 1 destination visibility and final component states; preserve D-131/D-132.
+
+### P1 — Remaining screen-level operational UX
+- Products: reconcile existing product list/form/details/pricing/category/variant specifications into one-to-one screen inventory; complete only missing wireframes, state coverage and acceptance criteria.
+- Inventory: complete connected screen flows for opening stock, receipt, transfer, stocktake and correction using existing domain rules; include partial receipt, in-transit, discrepancy, damaged/inspection and safe correction states.
+- POS and sales: connect existing checkout/payment patterns to product search/scan, cart, discounts, mixed settlement, finalization, receipt and return; cover duplicate submission, interrupted payment and final-document states.
+- Purchasing: connect order, invoice, physical receipt, supplier return and payment allocation screens; preserve separation of order, invoice and physical stock receipt.
+- People and finance: complete list/form/detail screen packages for persons, cashboxes, banks, cheques and reconciliation only where absent from the inventory.
+
+### P2 — Supporting and reporting UX
+- Settings: complete the exact Stage 1 control inventory and screen states; keep backup operation out of Settings.
+- Backup Center: complete create/history/validate/restore/result flows and dependency/error states; security and restore-engine dependencies must remain explicit.
+- App lock: complete setup/unlock/timeout/recovery/privacy-cover states subject to the security policy.
+- Smart Assistant: complete list/detail/history/preferences states, source provenance, insufficient-data and duplicate-alert behavior; rules-first, offline and read-only.
+- Reports: finish landing and navigation/drill-down integration; preserve approved report definitions. Resolve debtors-report aging basis before marking ready.
+- Simple cash expense: only the D-097 fully-paid-from-cashbox Stage 1 path.
+- Barcode/receipt peripherals: finish visual states and fallback/retry behavior; real hardware validation remains a separate implementation validation item.
+
+## 4. Explicit Stage 1 exclusions
+
+Do not design or hand off as Stage 1:
+- Multi-store, multi-user, cloud synchronization, web/Windows clients.
+- Full expenses, unpaid/partial/recurring expenses and expense analytics.
+- Independent full Profit & Loss report.
+- Advanced pricing formulas.
+- PSP reconciliation and live POS integration.
+- Local LLM dependency for the assistant.
+- Product financial tab and product-level interactive charts where Stage 2 scope says excluded.
+- Global search or a standalone notifications inbox unless an approved scope decision adds them.
+
+## 5. Definition of done for each screen
+
+A screen is complete only when:
+- Stage and requirement are identified and do not conflict with approved decisions.
+- Structural wireframe is present and explicitly approved where required.
+- Normal, empty, loading, validation, failure, offline/stale, permission/disabled, duplicate and recovery states are covered as applicable.
+- Navigation in/out and source-record drill-down are explicit.
+- RTL, Jalali date, Persian/Latin digits, Rial display, keyboard/focus, accessibility and small-screen constraints are addressed where applicable.
+- Acceptance criteria and test scenarios are traceable.
+- Visual design follows the approved shared Design System.
+- Owner approval is recorded; otherwise it remains Draft/Review.
+
+## 6. Execution order
+
+1. Reconcile the inventory and this backlog; fix stale status labels and links.
+2. Complete onboarding + dashboard + shared Design System + More/Settings.
+3. Complete product and inventory screen gaps without reopening their domain rules.
+4. Complete POS/sales/purchase connected flows using existing approved patterns.
+5. Complete people/finance/report/supporting screens.
+6. Run one-to-one inventory reconciliation and D-130 audit.
+7. Resolve blockers, obtain owner approval, then prepare the coding-agent handoff package.
+
+**Efficiency rule:** Work in coherent screen packages. Do not stop for confirmation on already-approved behavior. Ask the owner only when a genuine unresolved product decision materially blocks the next screen or conflicts with an existing approval.
