@@ -1,6 +1,6 @@
 # UX: Home dashboard — Stage 1 structural wireframe
 
-**Status:** Structural draft based on approved dashboard, financial, navigation and D-131/D-132 decisions. Final layout and visual styling require owner review.
+**Status:** Structural draft based on approved dashboard, financial, navigation and D-131/D-132 decisions. Visual review companion: [home-dashboard-visual-review.md](home-dashboard-visual-review.md). Final layout and visual styling require owner review.
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.
 **Rule:** This document composes existing approved requirements. It does not create new financial metrics, change their date bases, or reopen navigation decisions.
 
