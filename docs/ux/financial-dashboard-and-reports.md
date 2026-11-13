@@ -75,7 +75,21 @@ The detail view must preserve the metric's scope and cutoff. It must not silentl
 1. **Four financial cards:** Keep the four financial summary cards at the top of the financial dashboard: cash, bank, received uncollected checks, and issued uncleared checks.
 2. **Financial alerts:** Display actionable financial alerts on the dashboard.
 3. **Dedicated reports destination:** Reports is a separate destination/module in primary navigation, while preserving the existing configurable bottom-navigation structure.
-4. **Metric drill-down:** Selecting any financial number opens the movements and source documents that make up that number, with the same scope and cutoff.
+4. **Metric drill-down:** Selecting any financial number opens the movements and source documents that make up that number, with the same scope and cutoff.\n5. **Separate reporting bases:** Cash flow is reported separately from recorded income and expenses; neither is used as a substitute or proxy for the other.
+
+
+
+## 6.1 Cash flow versus recorded income and expenses
+
+The cash-flow report and the income/expense reports are separate reporting views and must not be conflated:
+
+- **Cash flow** represents actual movements of funds through cash registers and bank accounts, using the applicable posted financial movements.
+- **Recorded income and expenses** represent income and expense records under their own recognition and document rules; they are not inferred merely from cash received or paid.
+- A sale or expense may be recorded without being fully paid, and a payment may settle an earlier obligation. Therefore, the two views can legitimately differ in amount and timing.
+- Internal transfers between the store's own cash and bank accounts are movements between accounts, not store-level income or expense.
+- Received checks awaiting collection remain distinct from spendable cash and bank funds, consistent with the approved check and cash/bank rules.
+
+The report UI must label the selected basis clearly and provide drill-down to the authoritative movements or source documents. It must not label cash receipts as income, cash payments as expenses, or calculate profit from net cash flow.
 
 ## 7. Acceptance criteria
 
@@ -85,7 +99,7 @@ The detail view must preserve the metric's scope and cutoff. It must not silentl
 - Selecting a card or metric opens its contributing movements and source documents.
 - Drill-down preserves scope, date basis, and cutoff and exposes incomplete data.
 - Reports is independently discoverable in primary navigation and can be assigned to the configurable fourth bottom-navigation slot.
-- Reports and dashboard summaries use authoritative domain data and never mutate financial records.
+- Reports and dashboard summaries use authoritative domain data and never mutate financial records.\n- Cash-flow totals are based on actual cash/bank movements; recorded income and expenses follow their own document/recognition rules.\n- Internal transfers do not inflate store-level income, expenses, or net cash flow; received uncollected checks are not presented as spendable cash/bank.
 - Unknown, stale, offline, zero, and empty states are represented distinctly.
 
 ## 8. Out of scope
