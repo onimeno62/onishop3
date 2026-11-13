@@ -112,7 +112,37 @@ The wireframe defines hierarchy, not final card dimensions or whether the four c
 - The assistant is a summary, not a second dashboard or a chat-first interface.
 - Activity and trends must not imply accounting or profit calculations outside their approved source.
 
-## 7. Open design decisions (limited)
+## 7. Visual application — selected palette candidate
+
+The owner selected option 4 (olive green and warm cream) as the current visual direction. This section applies the candidate tokens from [the Stage 1 Design System](design-system-stage1.md) to Home; it does not constitute final palette or wireframe approval.
+
+### Light appearance
+
+- App canvas: warm cream `#F3F0E8`; cards and sheets: warm white `#FFFEFA`.
+- Store/app header: primary text `#343B30`; secondary date/version text `#686B60`; compact olive icon or selected accent.
+- Financial cards: warm-white surfaces with thin warm-neutral border; label in secondary text; amount in primary text; small olive icon or category marker. Avoid four different bright fills.
+- Primary quick action: olive `#596B45` with white label; secondary action: warm-white surface with olive outline/text.
+- Assistant summary: muted olive container `#E5EBDD`, dark olive text, and a clear assistant icon; keep it visually subordinate to financial cards.
+- Alerts: use semantic status colors and explicit labels/icons. Do not recolor every alert with the brand accent.
+- Gold `#C49A5A` is a restrained highlight only; do not use white small text on gold.
+
+### Dark appearance
+
+- App canvas `#141A15`; cards `#1D261E`; grouped surfaces `#263127`.
+- Main text `#F4F1E8`; secondary text `#B4B6A8`; borders `#3B493A`.
+- Primary action and selected navigation use the light olive token `#B8C99F` with a sufficiently dark foreground; primary container uses `#34432D`.
+- Gold `#D4AD70` remains a limited highlight and uses dark text on filled surfaces.
+
+### Visual hierarchy and component behavior
+
+1. Use color sparingly: the page background and cards remain neutral; olive identifies primary action, selected navigation and a small number of key anchors.
+2. Use typography, spacing and alignment—not extra color blocks—to distinguish financial categories.
+3. Keep all four financial cards equal in visual priority. Their final arrangement remains open pending small-screen review.
+4. Preserve explicit zero, missing, stale, masked and error states. A status must never be communicated by color alone.
+5. Avoid gradients, glass effects, strong shadows and continuous animation to protect performance on older Android devices.
+6. Final typography, exact card dimensions, icon family and light/dark contrast across all states remain subject to owner review and device validation.
+
+## 8. Open design decisions (limited)
 
 1. Final arrangement of the four financial cards (2×2 grid or compact horizontal cards) after small-device validation.
 2. Exact placement and density of quick actions versus assistant summary.
@@ -121,7 +151,7 @@ The wireframe defines hierarchy, not final card dimensions or whether the four c
 
 These are presentation decisions only. They do not reopen the four approved financial cards, drill-down rules or financial semantics.
 
-## 8. Acceptance criteria
+## 9. Acceptance criteria
 
 1. The four approved financial cards appear before secondary analytics and remain distinct.
 2. Every displayed metric has an authoritative source and exact drill-down.
@@ -132,6 +162,6 @@ These are presentation decisions only. They do not reopen the four approved fina
 7. Bottom navigation matches the approved five-slot model and does not duplicate the selected fourth destination in More.
 8. No Stage 2 capability is introduced as a Stage 1 Home action.
 
-## 9. Next step
+## 10. Next step
 
-Review this structural hierarchy, then create the visual Home design using the shared Design System. Keep unresolved presentation choices explicit; do not ask the owner to re-approve already-settled financial or navigation rules.
+Review the olive/cream visual application on a phone-sized preview, then resolve only the remaining layout choices. Keep unresolved presentation choices explicit; do not ask the owner to re-approve already-settled financial or navigation rules.
