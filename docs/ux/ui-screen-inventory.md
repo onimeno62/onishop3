@@ -36,7 +36,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Optional demo environment selection and confirmation | onboarding-stage1.md; Product design §27 | Structural flow and confirmation states drafted; visual UI and owner review pending |
 | Demo data deletion preview and confirmation | onboarding-stage1.md; Product design §27 | Scope preview, dependency block and recovery states drafted; visual UI and owner review pending |
 | Guided store setup wizard | onboarding-stage1.md; Product design §27 | Step sequence, skip/resume and core states drafted; visual UI and owner review pending |
-| Home dashboard | dashboard-and-navigation.md | Structure and key decisions approved; detailed wireframe/UI incomplete |
+| Home dashboard | home-dashboard-stage1.md; dashboard-and-navigation.md; financial-dashboard-and-reports.md | Structural hierarchy and state map drafted; final visual layout and owner review pending |
 | Smart assistant card / alerts | dashboard-and-navigation.md | Behavior principles defined; screen states and final UI to verify |
 | Main bottom navigation | dashboard-and-navigation.md | Navigation rule approved; final visual component/UI to verify |
 | More / grouped destinations | more-menu-stage1.md; dashboard-and-navigation.md; D-132 | IA direction approved; detailed wireframe and Stage 1 destination coverage Draft |
