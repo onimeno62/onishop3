@@ -5,8 +5,8 @@ The baseline Persian and RTL rules are already captured in [the business-rules s
 That reference covers directionality, Persian text and digits, Jalali dates, money display, navigation, first-run setup, accessibility, and responsive layouts.
 
 ## UX design workflow
-- [Stage 1 Design System foundation](design-system-stage1.md): proposed shared visual tokens, typography, components, RTL/accessibility and performance rules; palette and measurements await owner review.
-- [Home dashboard — Stage 1](home-dashboard-stage1.md): structural hierarchy, metric destinations, approved financial-card composition and cross-state coverage.
+- [Stage 1 Design System foundation](design-system-stage1.md): shared visual tokens, typography, components, RTL/accessibility and performance rules; olive-green / warm-cream is the owner-selected candidate direction (option 4), with light/dark tokens still awaiting final review.
+- [Home dashboard — Stage 1](home-dashboard-stage1.md): structural hierarchy, metric destinations, approved financial-card composition, cross-state coverage and application of the olive/cream palette candidate.
 - [Onboarding and first-run UX — Stage 1](onboarding-stage1.md): screen map and flows for intro, optional demo, safe demo deletion, resumable guided setup and Home completion card.
 - [Stage 1 UX completion backlog](stage1-ux-completion-backlog.md): fast-track execution baseline listing only remaining design work, explicit exclusions, completion criteria and approved areas that must not be reopened.
 
