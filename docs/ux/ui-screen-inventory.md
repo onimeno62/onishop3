@@ -135,8 +135,8 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Reports destination / category landing | financial-dashboard-and-reports.md; dashboard-and-navigation.md | Navigation decision approved; landing screen UI to verify |
 | Debtors report | Stage 1 scope; person-account-ledger-and-reconciliation.md | Screen-specific UX artifact/coverage to verify |
 | Financial dashboard drill-down destinations | financial-dashboard-and-reports.md | Entry and drill-down rules documented; target screen coverage to verify |
-| Manual backup creation | Product design §21 | Product requirements defined; screen UI incomplete |
-| Backup restore and safety confirmation | Product design §21 | Safety requirements defined; screen UI incomplete |
+| Manual backup — configuration, encryption choice, destination, progress and result | backup-restore-stage1.md; Product design §21; D-023/D-113 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
+| Backup restore — file selection, temporary validation, conflict preview, emergency backup, atomic replacement and result | backup-restore-stage1.md; Product design §21; D-023/D-025 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
 | App lock / unlock | Product design §21 and §27 | Product requirements defined; screen UI incomplete |
 | Settings relevant to Stage 1 | Product design; dashboard/navigation | Screen inventory and visual UI incomplete |
 
@@ -289,7 +289,7 @@ Do not duplicate these as independent destinations unless they have a real navig
 ### 6.5 Next design sequence
 
 1. Complete the real-store workflow validation required by the Stage 1 gate.
-2. Finish the missing dedicated Stage 1 UX packages: debtors report, backup/restore, app lock, settings, receipt/scan exceptional states and the reports landing. Review the new simple-cash-expense-stage1.md draft and resolve its finance/domain dependencies.
+2. Finish the missing dedicated Stage 1 UX packages: debtors report, app lock, settings, receipt/scan exceptional states and the reports landing. Review the backup-restore-stage1.md draft and resolve its security/restore-engine dependencies. Review the new simple-cash-expense-stage1.md draft and resolve its finance/domain dependencies.
 3. Consolidate the existing product/inventory, sales, purchase, people/payment and cash/bank specifications into end-to-end screen flows using the entries above.
 4. Approve structural wireframes and behavior/state specifications before visual styling.
 5. Create and approve the shared Design System, then apply it to each Stage 1 screen.
