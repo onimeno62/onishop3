@@ -137,7 +137,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Financial dashboard drill-down destinations | financial-dashboard-and-reports.md | Entry and drill-down rules documented; target screen coverage to verify |
 | Manual backup — configuration, encryption choice, destination, progress and result | backup-restore-stage1.md; Product design §21; D-023/D-113 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
 | Backup restore — file selection, temporary validation, conflict preview, emergency backup, atomic replacement and result | backup-restore-stage1.md; Product design §21; D-023/D-025 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
-| App lock / unlock | Product design §21 and §27 | Product requirements defined; screen UI incomplete |
+| App lock — setup, unlock, timeout, privacy cover and recovery/error states | app-lock-stage1.md; D-057; Product design §21 | UX draft created; security policy and Android lifecycle dependencies remain; implementation blocked |
 | Settings relevant to Stage 1 | Product design; dashboard/navigation | Screen inventory and visual UI incomplete |
 
 ### H. Stage 1 minimal expense capability and peripherals
@@ -289,7 +289,7 @@ Do not duplicate these as independent destinations unless they have a real navig
 ### 6.5 Next design sequence
 
 1. Complete the real-store workflow validation required by the Stage 1 gate.
-2. Finish the missing dedicated Stage 1 UX packages: debtors report, app lock, settings, receipt/scan exceptional states and the reports landing. Review the backup-restore-stage1.md draft and resolve its security/restore-engine dependencies. Review the new simple-cash-expense-stage1.md draft and resolve its finance/domain dependencies.
+2. Finish the missing dedicated Stage 1 UX packages: debtors report, settings, receipt/scan exceptional states and the reports landing. Review the app-lock-stage1.md draft and resolve security policy/Android lifecycle dependencies. Review the backup-restore-stage1.md draft and resolve its security/restore-engine dependencies. Review the new simple-cash-expense-stage1.md draft and resolve its finance/domain dependencies.
 3. Consolidate the existing product/inventory, sales, purchase, people/payment and cash/bank specifications into end-to-end screen flows using the entries above.
 4. Approve structural wireframes and behavior/state specifications before visual styling.
 5. Create and approve the shared Design System, then apply it to each Stage 1 screen.
