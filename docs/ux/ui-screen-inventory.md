@@ -37,7 +37,12 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Home dashboard | dashboard-and-navigation.md | Structure and key decisions approved; detailed wireframe/UI incomplete |
 | Smart assistant card / alerts | dashboard-and-navigation.md | Behavior principles defined; screen states and final UI to verify |
 | Main bottom navigation | dashboard-and-navigation.md | Navigation rule approved; final visual component/UI to verify |
-| More / grouped destinations | dashboard-and-navigation.md | Structure partly defined; detailed screen and states to complete |
+| More / grouped destinations | more-menu-stage1.md; dashboard-and-navigation.md; D-132 | IA direction approved; detailed wireframe and Stage 1 destination coverage Draft |
+| More — Backup Center entry and destination | backup-restore-stage1.md; more-menu-stage1.md; D-132 | Independent destination approved; restore UX and safety dependencies remain Draft/Blocked |
+| More — Smart Assistant destination | smart-assistant-stage1.md; dashboard-and-navigation.md; D-132 | Independent destination approved; capability list and detailed interaction Draft |
+| Smart Assistant — dedicated page | smart-assistant-stage1.md; D-132 | Local modular architecture approved; exact Stage 1 capability scope and screen states Draft |
+| Settings — Smart Assistant controls | settings-stage1.md; smart-assistant-stage1.md; D-132 | Settings placement approved; control matrix and detailed UI Draft |
+| Settings — SKU custom text-block builder | product-form.md; settings-stage1.md; D-132 | Custom text blocks with bounded limits approved; exact numerical limits remain open |
 | Global search and notifications, if included in Stage 1 | Product design and decisions | Stage boundary and screen design to verify |
 
 ### B. Products and pricing
@@ -267,7 +272,7 @@ A workflow is not complete merely because its start screen exists. The design pa
 | Cash/bank control | Cashbox/bank overview → transfer or count/reconciliation → review/post → traceable ledger result | UX specification exists; detailed screen package incomplete |
 | Reports and drill-down | Reports landing → select report/period/date basis → metric/list → exact source records → return preserving context | Sales/purchase/inventory reports specified; reports landing and debtors report drafts created; aging basis and final route integration remain open |
 | Simple cash expense | Authorized entry point → amount/reason/cashbox/date → review → atomic finalization → expense and cash movement trace | D-097 scope confirmed; screen UX missing |
-| Backup/restore | Configure backup → progress/result → select/validate backup → explicit restore confirmation → safe result/recovery | Product safety rules exist; screen-level flows incomplete |
+| Backup/restore | More → Backup Center → create/history/validate → select/validate backup → explicit restore confirmation → safe result/recovery | Independent More destination approved (D-132); detailed UX and security/restore dependencies remain incomplete |
 | App protection | Setup lock → unlock → timeout/re-entry → recovery/error handling | Product requirement exists; detailed UX missing |
 | Receipt/scan peripherals | Request permission → operate → success/no match/denied/unavailable → manual fallback or retry → print result | Dedicated UX draft created; device compatibility and final visual states remain pending |
 
