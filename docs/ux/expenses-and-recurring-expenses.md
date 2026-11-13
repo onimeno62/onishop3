@@ -1,8 +1,9 @@
 # UX specification: expense management and recurring expenses
 
-**Status:** Approved UX for Stage 1. All eleven product and UX decisions in Section 10 are approved.  
+**Status:** Approved future-stage UX baseline. All eleven product and UX decisions in Section 10 are approved; approval of these UX rules does not move the full expense module into Stage 1.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
-**Scope:** Operating expenses, expense categories, payment linkage, attachments, recurring expense schedules, expense review and reporting. This document complements the approved payment, invoice, person-account, and inventory-cost workflows; it does not replace or redefine them.
+**Implementation stage:** Stage 2 for the full expense module, recurring schedules, expense review, and expense reporting. Stage 1 is limited to the simple cash-paid expense flow defined by D-097 and the development-stage plan; it does not include unpaid/partially paid expense lifecycle, recurring schedules, or the reporting scope below.  
+**Scope:** This document specifies the future full operating-expense experience, including categories, payment linkage, attachments, recurring expense schedules, review, and reporting. It complements the approved payment, invoice, person-account, and inventory-cost workflows; it does not replace or redefine them.
 
 ## 1. Purpose and boundaries
 
@@ -165,7 +166,7 @@ Actions are capability- and state-dependent: edit draft, finalize draft, record 
 
 ## 9. Reporting and dashboard integration
 
-Stage 1 expense reporting should support:
+**Stage 2 expense reporting** should support:
 
 - Expense totals by date range.
 - Breakdown by category.
@@ -190,10 +191,12 @@ Dashboard summaries should be concise: current-period expense total, unpaid/over
 7. **Categories — approved:** Use editable hierarchical categories with a starter list. Deactivate rather than hard-delete categories used historically, and preserve historical category labels on finalized expenses.
 8. **Attachments — approved:** Support optional photo/PDF evidence. Changes after finalization must be traceable, and file-storage failure must not cause partial finalization.
 9. **Expense date and reporting — approved:** Keep expense/document date separate from payment date. Default expense reports to expense/document date and provide an explicit payment-date view/filter.
-10. **Stage 1 reports — approved:** Support category breakdown, paid/unpaid status, recurring/one-time distinction, drill-down, and filtered export. Accounting and profit formulas remain governed by finance-domain rules.
+10. **Stage 2 reports — approved UX:** Support category breakdown, paid/unpaid status, recurring/one-time distinction, drill-down, and filtered export. These reporting capabilities are not part of Stage 1. Accounting and profit formulas remain governed by finance-domain rules.
 11. **Inventory-cost boundary — approved:** Inventory-attributable purchase costs remain in the purchase-cost workflow and are excluded from ordinary operating expense totals to prevent double counting.
 
 ## 11. Acceptance criteria
+
+These criteria apply when the full Stage 2 expense module is implemented. They are not Stage 1 acceptance criteria; Stage 1 remains limited to the simple cash-paid expense flow defined by D-097 and `docs/development/stages.md`.
 
 - An operating expense can be recorded without creating a payment or stock movement.
 - An expense cannot be confused with a purchase invoice, inventory receipt, or inventory cost.
