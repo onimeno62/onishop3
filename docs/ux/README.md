@@ -18,6 +18,8 @@ That reference covers directionality, Persian text and digits, Jalali dates, mon
 Additional detailed UX artifacts—such as wireframes, design tokens, component specifications, and usability findings—can be added here when they are produced and reviewed. Do not mark the imported Persian/RTL guidance as pending.
 
 ## UX artifacts
+- [تنظیمات فروشگاه و برنامه — Stage 1](settings-stage1.md): پیش‌نویس UX برای اطلاعات فروشگاه، تنظیمات منطقه‌ای و قالب نمایش، ماژول‌های اختیاری، شخصی‌سازی ناوبری/خانه، تم و ورودی‌های امنیت/پشتیبان؛ تغییر پروفایل پس از شروع عملیات تا طراحی مهاجرت امن مسدود است.
+- [صفحه فرود گزارش‌ها — Stage 1](reports-landing-stage1.md): پیش‌نویس UX برای گروه‌بندی گزارش‌های فروش، خرید، موجودی، بدهکاران و ورودی‌های مالی؛ شش کارت گزارش فروش و تاریخ‌های مستقل D-129 حفظ شده‌اند و گزارش‌های Stage 2 از فهرست فعال کنار گذاشته شده‌اند.
 
 - [گزارش بدهکاران — Stage 1](debtors-report-stage1.md): پیش‌نویس UX برای مانده مطالبات در تاریخ مبنا، چهار گروه سن بدهی، تفکیک اعتبار/چک/اضافه‌پرداخت و ردیابی تا حساب و سند؛ مبنای سن بدهی هنوز نیازمند تصمیم محصول است.
 - [قفل امنیتی برنامه — Stage 1](app-lock-stage1.md): پیش‌نویس UX برای فعال‌سازی اختیاری PIN/گذرواژه/زیست‌سنجی سیستم‌عامل، قفل خودکار، پوشاندن اطلاعات حساس و حالت‌های بازیابی؛ نیازمند تکمیل سیاست امنیتی و آزمون Android.
