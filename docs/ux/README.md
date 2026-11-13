@@ -7,6 +7,7 @@ That reference covers directionality, Persian text and digits, Jalali dates, mon
 ## UX design workflow
 
 - [UX design workflow](design-workflow.md): approved three-stage process—structural wireframe, behavior and interactions, then visual design—with explicit decision status, scope discipline, and approval traceability.
+- [Pre-implementation design audit](pre-implementation-design-audit.md): mandatory D-130 gate requiring a documented, skill-assisted audit of the complete Stage 1 design before main implementation begins.
 
 ## UX interaction standards
 
