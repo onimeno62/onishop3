@@ -2,7 +2,7 @@
 
 **Status:** Approved UX baseline for Stage 1. The complete mobile-first report wireframe, six overview metrics, filter set, view structure, drill-down behavior, independent metric date bases, and conditional profit presentation were explicitly approved by the owner on 2026-11-13.
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.
-**Scope:** Sales invoices, discounts, returns, receipts, fulfillment, customer balances, product sales, and conditional profit presentation. This is a read-only reporting specification and does not replace sales, inventory, payment, or accounting domain rules.
+**Scope:** Sales invoices, discounts, returns, receipts, fulfillment, customer balances, product sales, and conditional profit presentation. This is a read-only reporting specification and does not replace sales, inventory, payment, or accounting domain rules. The sales report and its conditional profit metric are Stage 1; the independent full Profit and Loss report approved by D-128 is Stage 2, consistent with `docs/development/stages.md`.
 
 ## 1. Purpose and reporting boundaries
 
@@ -42,15 +42,17 @@ Filters must compose predictably, show active selections, and be clearable. Draf
 
 ### 4.1 Summary metrics
 
-Proposed overview metrics:
-- **Finalized invoice sales:** value from finalized sales invoices in scope, with returns/credit adjustments identified and reflected according to authoritative document rules.
-- **Discounts:** discounts recorded on finalized sales documents, with invoice-level discounts allocated to lines according to the approved discount rules.
+Approved overview metrics:
+- **Finalized invoice sales (gross):** gross value of finalized sales invoice lines before invoice discounts and before sales returns/credit adjustments. Draft, voided, and non-finalized invoices are excluded. This card is based on invoice document date.
+- **Discounts:** invoice-level and line-level discounts recorded on finalized sales invoices, allocated to lines according to the approved discount rules and reported on invoice document date.
+
+**Returns and net sales semantics:** Sales returns and credit adjustments are separate negative sales events, not silently netted into the gross finalized-invoice card or the discount card. They are reported in the relevant detail/drill-down using the return/adjustment document date, as required by D-129. Net sales for a selected event period is a derived breakdown: gross finalized invoice sales for that period, minus invoice discounts for that period, minus finalized sales returns/credit adjustments dated in that period. Because D-129 assigns independent date bases, this is an event-period view, not a restatement of the original invoice cohort. The UI must expose the components and their date bases whenever it presents a net-sales figure.
 - **Actual receipts:** payments/receipts actually registered and attributable under authoritative allocation rules.
 - **Outstanding receivables:** authoritative customer balance at the report cutoff; do not calculate it as a simple subtraction unless the financial domain confirms that equivalence.
 - **Fulfilled quantity:** physical quantities delivered according to finalized fulfillment records; this is a separate operational metric, not a second sales amount.
 - **Profit:** show the approved profit measures only when authoritative cost data and the applicable method are available.
 
-The six overview cards are exactly: Finalized invoice sales, Discounts, Actual receipts, Outstanding receivables, Fulfilled quantity, and Profit. Finalized invoice count is supporting information in the invoice view and must not become a seventh overview card.
+The six overview cards remain exactly: gross Finalized invoice sales, Discounts, Actual receipts, Outstanding receivables, Fulfilled quantity, and conditional Profit. Returns/credit adjustments are visible in the sales detail and drill-down, not as a seventh card. Any net-sales figure is a clearly labeled derived breakdown, never an ambiguous relabeling of gross invoice sales. Finalized invoice count is supporting information in the invoice view and must not become a seventh overview card.
 
 Metric definitions, date basis, cutoff, filters, return treatment, and source limitations must be explicit. If the source records cannot explain a displayed total, show an incomplete-data state rather than a fabricated value.
 
@@ -92,8 +94,8 @@ Document date, effective date, and system registration timestamp remain distinct
 
 ### 5.3 Products
 
-- Show sold quantity and net sales amount by product/variant.
-- Show discounts and returns separately or as clearly defined net values.
+- Show invoiced quantity and gross finalized invoice sales by product/variant.
+- Show invoice discounts and returns/credit adjustments as separate values using their own event-date bases; if net sales is shown, expose the gross, discount, and return components and label it as an event-period derived value.
 - Show fulfilled quantity separately from invoiced quantity.
 - Preserve product/variant identity and configured quantity precision.
 - Product-level profit is shown only when the authoritative cost allocation supports it.
@@ -117,7 +119,7 @@ The sales report may show the approved profit measures already defined in D-008:
 
 These measures must be labeled distinctly and must not be conflated. If cost data, allocation, or the calculation method is incomplete or unreliable, do not show a definitive or misleading estimated profit. Explain why it is unavailable. Later purchase-cost corrections, sales returns, and other authoritative adjustments may affect historical profit under the existing domain rules while preserving audit history.
 
-The independent Profit and Loss report provides the broader income, cost, and expense analysis. Net cash flow must never be used as a proxy for profit.
+The independent Profit and Loss report provides the broader income, cost, and expense analysis and is scheduled for Stage 2. Stage 1 includes only the conditional profit metric within the sales report. Net cash flow must never be used as a proxy for profit.
 
 ## 7. Domain and integrity rules
 
@@ -146,7 +148,7 @@ The independent Profit and Loss report provides the broader income, cost, and ex
 - Invoice, fulfillment, return, and payment records are independently traceable.
 - Product and customer views drill down to authoritative source records.
 - Profit is shown only when reliable cost data and method exist; otherwise the reason is explained.
-- Both sales-report profit and a separate Profit and Loss report are supported.
+- Stage 1 supports conditional profit in the sales report; the separate Profit and Loss report is a Stage 2 deliverable.
 - The report is read-only and does not recalculate authoritative balances in the UI.
 - Missing, stale, offline, and incomplete data states are explicit.
 
@@ -194,7 +196,7 @@ Every metric, chart segment, and relevant row is actionable. A drill-down opens 
 
 ### 9.5 Profit and independent Profit and Loss report
 
-The owner approved both conditional profit presentation in the sales report and a separate Profit and Loss report. Profit must not be shown as a definitive value when cost data or method is incomplete. Simple profit and gross/actual profit remain separately labeled according to D-008 and existing costing decisions. The sales report's profit area links to the independent Profit and Loss destination; neither report may use net cash flow as a proxy for profit.
+The owner approved conditional profit presentation in the Stage 1 sales report and a separate independent Profit and Loss report under D-128. To align with the staged delivery plan, the sales-report profit metric is Stage 1; the independent full Profit and Loss report is Stage 2. Profit must not be shown as a definitive value when cost data or method is incomplete. Simple profit and gross/actual profit remain separately labeled according to D-008 and existing costing decisions. The sales report's profit area may show a Stage 2 destination preview/link only when that destination is available; it must not imply the independent Profit and Loss report is implemented in Stage 1. Neither report may use net cash flow as a proxy for profit.
 
 ### 9.6 Read-only behavior and state preservation
 
@@ -205,5 +207,5 @@ The report remains read-only. Corrections, returns, receipts, fulfillment, and i
 - **2026-11-13:** Owner approved the complete sales report wireframe and its interaction structure.
 - Approved overview: exactly six cards—finalized invoice sales, discounts, actual receipts, outstanding receivables, fulfilled quantity, and conditional profit.
 - Approved filters: full proposed set, including Jalali period, customer, invoice, payment, fulfillment, product, and variant filters where applicable.
-- Approved profit presentation: conditional profit within the sales report plus a separate Profit and Loss report.
+- Approved profit presentation: conditional profit within the Stage 1 sales report; separate independent Profit and Loss report in Stage 2, aligned with the staged delivery plan.
 - D-128 and D-129 remain the governing product decisions for profit reporting and independent metric date bases.
