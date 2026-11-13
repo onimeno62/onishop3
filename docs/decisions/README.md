@@ -1,6 +1,6 @@
 # Decision records
 
-The canonical decision history is [decisions.md](decisions.md), currently recorded through D-129. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
+The canonical decision history is [decisions.md](decisions.md), currently recorded through D-130. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
 
 ## Where current rules live
 
