@@ -243,6 +243,8 @@ The following entries were hidden inside broader rows or were not explicit enoug
 
 ### 6.2 Stage 1 workflow coverage matrix
 
+Use [Stage 1 end-to-end workflow map](stage1-end-to-end-workflow-map.md) as the connected-flow companion to this screen register. It links sales/POS, orders, fulfillment, purchasing, receipts, returns, payments, cheques, cash/bank control and report drill-down while preserving the owning domain specifications.
+
 A workflow is not complete merely because its start screen exists. The design package must cover the entry point, normal path, alternate path, final state, source-record traceability and failure/recovery behavior.
 
 | Workflow | Required path and terminal state | Current design coverage |
@@ -294,7 +296,7 @@ Do not duplicate these as independent destinations unless they have a real navig
 ### 6.5 Next design sequence
 
 1. Validate the real-store end-to-end workflows against representative retail scenarios and record unresolved domain questions.
-2. Consolidate product/inventory, sales, purchase, people/payment, cash/bank and reporting specifications into connected screen flows; preserve each source document's approved rules and open questions.
+2. Review and reconcile the [Stage 1 end-to-end workflow map](stage1-end-to-end-workflow-map.md) against each owning domain specification; convert its connected paths into approved screen-to-screen wireframes without overriding source decisions.
 3. Review the existing drafts for simple cash expense, backup/restore, app lock, debtors report, settings, reports landing and barcode/receipt device states; resolve their documented dependencies before marking them complete.
 4. Complete one-to-one screen coverage, structural wireframes, interaction/state specifications and acceptance/test scenarios for every Stage 1 screen.
 5. Approve structural wireframes and behavior/state specifications before visual styling.
