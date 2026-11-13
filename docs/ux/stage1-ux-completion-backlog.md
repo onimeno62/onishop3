@@ -89,7 +89,7 @@ A screen is complete only when:
 
 ## 7. Progress log
 
-- **Completed in this pass:** first-run/onboarding structural UX draft created at `onboarding-stage1.md`; inventory rows and UX index updated.
+- **Completed in this pass:** first-run/onboarding structural UX draft created at `onboarding-stage1.md`; Home dashboard structural hierarchy and state map created at `home-dashboard-stage1.md`; inventory rows and UX index updated.
 - **Consistency fix:** `docs/development/stages.md` aligned with D-132: Stage 1 contains only a limited, lightweight, offline rules-based assistant foundation; advanced/real AI remains future-stage scope. Exact Stage 1 capabilities still require UX approval.
-- **Next package:** complete the Home dashboard structural wireframe and state map using the already-approved financial-card, metric-drilldown, assistant-card, shortcut and privacy rules. Do not revisit those rules.
+- **Next package:** finish the shared Design System foundation and then close the remaining Settings/More/Assistant screen-state gaps. Do not revisit approved navigation or domain rules.
 - **Still pending:** shared Design System, More/Settings detailed screen coverage, operational screen packages, one-to-one inventory reconciliation and D-130 audit.
