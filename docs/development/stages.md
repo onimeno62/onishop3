@@ -27,7 +27,7 @@ First-run onboarding and the optional, clearly separated demo-data path are appr
 - Expenses (section 16)
 - Full reports (section 18)
 - Pricing formulas (section 20)
-- Rule-based assistant (section 24)
+- **Stage 1 limited local assistant foundation** under D-132: lightweight offline rules and valid local data only; exact enabled capabilities remain subject to smart-assistant-stage1.md and UX approval. Advanced assistant capabilities and real AI remain later-stage work (Stage 3 for real AI).
 - Sales contacts (section 23)
 - Card reader reconciliation under Reports (section 22)
 
