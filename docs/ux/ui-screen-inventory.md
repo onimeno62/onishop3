@@ -55,8 +55,8 @@ The following is the initial scope map derived from the current Stage 1 definiti
 |---|---|---|
 | Product list | product-list.md | UX decisions documented; full approved wireframe/UI to verify |
 | Product quick-add | product-form.md; product-list.md | Requirements documented; standalone flow/wireframe to verify |
-| Product create form | product-form.md; D-134; smart-input-interaction.md | Full-form information order and structural wireframe approved by owner (2026-11-14); behavior/interaction specification approved by owner (2026-11-14), including conditional fields and dynamic focus; visual UI pending |
-| Product edit form | product-form.md; D-134; smart-input-interaction.md | Full-form information order and shared structural wireframe approved by owner (2026-11-14); shared behavior/interaction specification approved by owner (2026-11-14), including conditional fields and dynamic focus; visual UI pending |
+| Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
+| Product edit form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, shared structural wireframe and behavior approved by owner (2026-11-14); shared visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product details — overview | product-details.md | Structure and behavior documented; visual UI incomplete |
 | Product details — inventory | product-details.md | Section behavior documented; visual UI incomplete |
 | Product details — prices | product-details.md; product-pricing.md | Requirements documented; final UI incomplete |
