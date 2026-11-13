@@ -18,6 +18,7 @@ That reference covers directionality, Persian text and digits, Jalali dates, mon
 Additional detailed UX artifacts—such as wireframes, design tokens, component specifications, and usability findings—can be added here when they are produced and reviewed. Do not mark the imported Persian/RTL guidance as pending.
 
 ## UX artifacts
+- [اسکن بارکد و وضعیت‌های چاپ رسید — Stage 1](barcode-and-receipt-device-states-stage1.md): پیش‌نویس UX برای اسکن دوربین و اسکنر USB/Bluetooth، مجوزها و خطاهای اسکن، چاپگر ESC/POS، رسید ۵۸/۸۰ میلی‌متر، چاپ مجدد و مرز اتصال دستی/زنده پوز؛ آزمون با سخت‌افزار واقعی باقی است.
 - [تنظیمات فروشگاه و برنامه — Stage 1](settings-stage1.md): پیش‌نویس UX برای اطلاعات فروشگاه، تنظیمات منطقه‌ای و قالب نمایش، ماژول‌های اختیاری، شخصی‌سازی ناوبری/خانه، تم و ورودی‌های امنیت/پشتیبان؛ تغییر پروفایل پس از شروع عملیات تا طراحی مهاجرت امن مسدود است.
 - [صفحه فرود گزارش‌ها — Stage 1](reports-landing-stage1.md): پیش‌نویس UX برای گروه‌بندی گزارش‌های فروش، خرید، موجودی، بدهکاران و ورودی‌های مالی؛ شش کارت گزارش فروش و تاریخ‌های مستقل D-129 حفظ شده‌اند و گزارش‌های Stage 2 از فهرست فعال کنار گذاشته شده‌اند.
 
