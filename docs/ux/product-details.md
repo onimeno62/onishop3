@@ -1,6 +1,6 @@
 # UX: Product details
 
-**Status:** Structural direction accepted; behavior and interaction specification approved; visual UI approved for the page shell and previewed states (2026-11-14); detailed section layouts and shared design tokens remain incomplete/provisional.  
+**Status:** Structural direction and behavior/interaction specification approved. The shared page frame and all seven applicable section compositions have owner visual approval (D-135–D-141, 2026-11-14). Screen-level visual completion is still in progress: exceptional states, responsive refinements, cross-section consistency and shared Design System tokens remain open. This screen is **not yet implementation-ready**.  
 **Platform:** Android-first, mobile-first, Persian RTL.
 
 This document defines the product-details screen only. It does not specify the full warehouse operations module.
@@ -248,21 +248,22 @@ The visual-design stage must validate:
 
 - The interactive state selector used during review is a prototype-only review control; it is not an application feature.
 - Exact palette values, typography, font sizes, spacing, dimensions, radii, and component tokens are not approved by this screen review. They remain governed by the shared Stage 1 Design System review and D-133.
-- The preview does not complete detailed visual layouts for every section. The Inventory section composition is separately approved under D-136; full price-level presentation, units/barcodes, variant detail, movement history, and related-document lists still require their own section-level visual completion.
+- At the time of the D-135 review, detailed section compositions were still pending. Subsequent owner approvals D-136 through D-141 have since approved the composition of Inventory, Prices, Units and barcodes, Variants, Stock movements, and Related documents/history respectively. These later approvals supersede that earlier pending-status statement only for the composition-level scope they explicitly cover; detailed exceptional states, responsive refinements, and shared tokens remain open.
 - The previewed loading/error treatment does not close all behavior states already specified in this document, including partial failure, empty data, stale cache, restricted access, and no edit permission. Their final visual treatment remains to be completed where not explicitly shown and reviewed.
 
 ### Screen-level completion status
 
 | Area | Visual status | Remaining work |
 |---|---|---|
-| Shared page frame, identity, summary, and section navigation | Approved | Apply shared approved tokens when the Design System is finalized |
-| Overview | Approved at composition level | Complete all content variants and responsive details |
-| Inventory | Approved at composition level (2026-11-14, D-136) | Complete variant-specific row details, all exceptional states, and responsive refinements |
-| Prices | Draft | Complete price-level hierarchy, reference-price distinction, and warnings |
-| Units and barcodes | Approved at composition level (2026-11-14, D-138) | Complete empty, multiple/long identifier, variant-specific, exceptional-state, and responsive details |
-| Variants | Approved at composition level (2026-11-14, D-139) | Complete exceptional states, independent-price detail, inactive/history presentation, and responsive refinements |
-| Stock movements and related documents/history | Draft | Complete separate list layouts, source-document affordances, and empty states |
-| Loading, offline, and error | Review | Complete skeleton, partial failure, stale-data, empty, and permission-specific visuals |
+| Shared page frame, identity, summary, and section navigation | Composition approved (D-135) | Apply shared tokens after Design System approval; verify sticky-header/tab stacking and small-screen RTL behavior |
+| Overview | Composition approved (D-135) | Complete content variants, long-content behavior, and responsive details |
+| Inventory | Composition approved (D-136) | Variant-specific warehouse rows; empty/loading/offline/stale/partial-failure/access states; long warehouse names and responsive refinements |
+| Prices | Composition approved (D-137) | Temporary pricing, customer/quantity rules, overlapping/conflicting rules, invalid/stale reference data, permissions, and responsive refinements |
+| Units and barcodes | Composition approved (D-138) | Empty and multiple-unit/barcode states, long identifiers, variant-specific mapping, permissions, and responsive refinements |
+| Variants | Composition approved (D-139) | Independent-price detail, deactivated variants/history, no-variant omission, large variant counts, and responsive refinements |
+| Stock movements | Composition approved (D-140) | Full movement-type coverage, date/filter/pagination behavior, paired-transfer filtering, variant detail, source access, and exceptional states |
+| Related documents/history | Composition approved (D-141) | Full linked-document coverage, history sorting/filter/pagination, unavailable source access, long histories, and exceptional states |
+| Cross-section loading, offline, stale, partial failure, empty, and permission states | Behavior specified in part; visual completion pending | Define consistent section-level and page-level treatments; preserve usable cached/loaded sections when another section fails |
 
 ### Preservation constraints
 
@@ -501,3 +502,71 @@ All sample product names, counterparties, dates, statuses, and document identifi
 ### Preservation
 
 This approval is presentation-only. It does not change document lifecycle, stock movement semantics, auditability, correction policy, historical snapshots, or access controls. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
+
+## 20. Product Details screen consistency review — 2026-11-14
+
+**Review status:** Documentation consistency pass completed against the current product/domain UX specifications and owner approvals D-135 through D-141. This review reconciles status and traceability; it does not create a new product decision or expand implementation scope.
+
+### 20.1 Consolidated approval state
+
+- **Structure:** the accepted page hierarchy and section-navigation model in sections 2–3 remain the structural baseline.
+- **Behavior:** the interactions, read-only boundaries, source-document navigation, origin-context restoration, offline behavior, and domain constraints in sections 4–10 remain the behavioral baseline.
+- **Visual composition:** the shared frame/overview and the six applicable detail sections have composition-level owner approval: D-135 (page frame and overview direction), D-136 (Inventory), D-137 (Prices), D-138 (Units and barcodes), D-139 (Variants), D-140 (Stock movements), and D-141 (Related documents/history).
+- **Design System:** exact palette values, typography, dimensions, spacing, radii, elevations, and shared component tokens remain provisional under D-133 and the Draft design-system-stage1.md. Screen-level composition approval does not approve those tokens.
+- **Readiness:** Product Details is not implementation-ready until the remaining screen-level visual/state work and acceptance coverage below are completed and reconciled with the shared Design System.
+
+### 20.2 Cross-section consistency rules
+
+1. **One product context:** changing sections does not create a new top-level destination. Back navigation restores the originating list/context, including search, filters, sorting, view mode, and scroll position where available.
+2. **Conditional Variants section:** omit the Variants tab entirely when the product has no configured real variants. Do not show a disabled placeholder tab or generated Cartesian combinations.
+3. **Read-only details surface:** product fields, prices, units/barcodes, variant configuration, stock and history are inspected here. Editing uses the existing product-edit flow; stock-changing actions use their canonical document workflows.
+4. **No duplicated stock history:** the Stock movements section owns the chronological movement list. Related documents/history may link to operational source documents, but must not repeat the movement list as a second history feed.
+5. **Authoritative values:** stock, price, cost, and other financial values are displayed from authoritative application/domain results. The UI must not calculate or infer them. Unavailable or stale data must not be represented as zero or as a current authoritative value.
+6. **Source-document navigation:** opening a movement source or related operational document opens its permitted read-only detail view and preserves the product-details origin for return navigation. Permission restrictions must not leak protected document content.
+7. **Historical integrity:** current product edits do not rewrite finalized documents, historical snapshots, movements, or audit records. Corrections follow their owning approved document workflows.
+8. **Preview-data isolation:** all names, codes, quantities, prices, dates, counterparties, statuses, and identifiers in visual previews are illustrative. They are not defaults, test fixtures, or live data.
+9. **Stage boundary:** this screen does not add the Stage 2 product financial tab, advanced pricing formulas, or product-level interactive charts to Stage 1.
+
+### 20.3 Remaining screen-level work
+
+**Navigation and layout**
+- Validate sticky header and section-bar stacking so neither covers content during vertical scrolling.
+- Validate independent horizontal tab scrolling and vertical content scrolling in Persian RTL on narrow Android widths.
+- Confirm the selected tab remains visible after selection/programmatic navigation and that section scroll positions are retained where practical.
+- Verify long Persian labels, mixed Persian/Latin product names, SKU/barcode isolation, large system font scaling, and touch-target sizes.
+
+**Section-specific visual/state completion**
+- Overview: long names/codes, multiple status/warning combinations, missing or stale summary data, and responsive wrapping.
+- Inventory: variant-level warehouse breakdown and all empty/loading/offline/stale/partial-failure/permission states.
+- Prices: temporary prices, customer/quantity rules, conflicting rules, invalid/stale reference data, and all applicable access/empty/error states.
+- Units and barcodes: no secondary units/no extra barcodes, multiple mappings, long identifiers, variant barcodes, and copy feedback/error.
+- Variants: no-variant omission, deactivated variants with historical visibility, independent prices, large variant counts, and long attribute values.
+- Stock movements: all applicable movement types; date-range and warehouse filtering; pagination/incremental loading; variant identity; missing/restricted source documents; and paired-transfer behavior under a single-warehouse filter.
+- Related documents/history: all applicable linked document types and statuses; chronological behavior; filter/sort/pagination if required; long histories; missing/restricted source documents; and clear separation between operational documents and product-attribute changes.
+
+**Shared states**
+- Complete consistent visuals for initial/section loading, no records, no filter results, offline/cached-stale data, refresh failure, partial section failure, retry, restricted access, and no edit permission.
+- Distinguish a genuinely empty result from unavailable/failed data. Preserve successfully loaded sections if another section fails.
+- Use Jalali business-document dates by default; keep system event timestamps distinct. Respect configured digit display and exact Rial/Toman boundary formatting; preserve ASCII identifiers and LTR isolation where required.
+
+### 20.4 Open UX details — no new decisions inferred
+
+- The overflow menu currently lists “View change history” as a proposed item, while D-141 places read-only product-attribute history in the Related documents/history section. Decide during detailed interaction design whether the menu item is omitted or acts only as a shortcut to that section; do not implement two competing history destinations by assumption.
+- The exact date-range/filter controls and pagination thresholds for movement and related-document histories are not yet approved.
+- The exact presentation of a paired transfer when only one warehouse is selected remains open; the counterpart movement may be surfaced for traceability, but must not be mislabeled as belonging to the selected warehouse.
+- These open items do not invalidate the approved section compositions and must be resolved before the affected interaction is handed to implementation.
+
+### 20.5 Acceptance coverage required before handoff
+
+- Product with no image, no variants, zero stock, archived status, missing sale price, and long identity fields.
+- Product with multiple real variants, independent variant price, optional/missing variant barcode, and deactivated historical variant.
+- Product with multiple warehouses, unallocated quantity, low-stock warning, and variant-level warehouse quantities.
+- Product with no movements/documents, long histories, date/warehouse filters, and linked source-document navigation.
+- Inter-warehouse transfer with both movement sides visible and correctly paired; filtering one warehouse must not misattribute the counterpart.
+- Product edit round-trip preserves product and section context; failed save retains entered data.
+- Offline/stale cache, section-specific failure, retry, restricted document access, and no-edit-permission scenarios.
+- RTL, Jalali dates, configured digit display, Toman/Rial presentation, long Latin identifiers, and large font scaling.
+
+### 20.6 Preservation
+
+This consistency review changes no approved product behavior, business rules, document lifecycle, inventory/accounting semantics, or Stage 1 boundary. It does not approve exact visual tokens or close the D-130 project-wide audit. Existing decisions D-135 through D-141 remain the approval record; this section only consolidates their current scope and remaining work.
