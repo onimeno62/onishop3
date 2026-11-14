@@ -259,7 +259,7 @@ The visual-design stage must validate:
 | Overview | Approved at composition level | Complete all content variants and responsive details |
 | Inventory | Approved at composition level (2026-11-14, D-136) | Complete variant-specific row details, all exceptional states, and responsive refinements |
 | Prices | Draft | Complete price-level hierarchy, reference-price distinction, and warnings |
-| Units and barcodes | Draft | Complete section layout and long/multiple identifier states |
+| Units and barcodes | Approved at composition level (2026-11-14, D-138) | Complete empty, multiple/long identifier, variant-specific, exceptional-state, and responsive details |
 | Variants | Draft | Complete real variant rows and shared/independent price presentation |
 | Stock movements and related documents/history | Draft | Complete separate list layouts, source-document affordances, and empty states |
 | Loading, offline, and error | Review | Complete skeleton, partial failure, stale-data, empty, and permission-specific visuals |
