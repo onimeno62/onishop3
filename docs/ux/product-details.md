@@ -461,3 +461,43 @@ All sample product names, movement types, dates, quantities, warehouse names, an
 ### Preservation
 
 This approval is presentation-only. It does not change stock movement types, stock derivation, transfer atomicity, document lifecycle, correction/audit rules, stocktake rules, or warehouse semantics. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
+
+
+## 19. Owner-approved Related documents/history section visual composition — 2026-11-14
+
+**Approval status:** The owner approved the presented Related documents/history tab composition on 2026-11-14. This is a visual-composition approval; it does not close every document category, filter, exceptional state, or shared Design System token.
+
+### Approved composition
+
+1. **Related operational documents:** show relevant linked documents in a distinct, scannable group. The reviewed examples included purchase invoices, sales invoices, sales returns, warehouse transfers, and stocktakes. Other applicable linked documents, including adjustments, remain governed by the owning domain specifications.
+2. **Separate product attribute history:** show changes to the product's own attributes in a second, visually distinct group—not mixed into operational documents or stock movements.
+3. **Change detail:** where available, product-history entries show the changed field, before/after values, event time, and actor.
+4. **Document navigation:** selecting a related document opens that document's detail view and preserves the originating product-details context for return navigation.
+5. **Read-only history:** product attribute history is inspect-only. This section does not provide direct editing of finalized documents or historical entries.
+6. **No duplicate movement list:** stock movements remain in the dedicated Stock movements section and are not repeated as a second movement-history list here.
+7. **Real empty states:** when no linked documents or product changes exist, show an honest empty state; never render illustrative preview records as actual store data.
+
+### Domain and integrity constraints
+
+- Linked document categories, lifecycle, visibility, correction, and access rules remain governed by their owning domain specifications.
+- Finalized documents and their historical snapshots are not deleted or rewritten. Corrections follow the approved linked, auditable correction workflows.
+- Restricted access to a source document must not expose unauthorized details. Preserve permitted metadata and explain when the full document cannot be opened.
+- This section is a navigation and inspection surface; it does not introduce new document workflows or change stock/accounting behavior.
+- Historical product-attribute changes remain distinct from stock movement history and from the current product values.
+
+### Preview data
+
+All sample product names, counterparties, dates, statuses, and document identifiers shown in the review preview are illustrative only. They are not defaults, requirements, or test fixtures.
+
+### Remaining visual and interaction work
+
+- Complete coverage of all applicable linked document types and their labels/statuses.
+- Define sorting/filtering and pagination or incremental loading if required for large histories.
+- Empty history, no matching results, long histories, missing/unavailable source documents, restricted access, and no permission states.
+- Loading, offline/stale, partial-failure, retry, and error treatments.
+- Long document identifiers, long counterpart names, long before/after values, large text settings, and responsive small-screen behavior.
+- Apply shared Stage 1 tokens only after the independent Design System approval.
+
+### Preservation
+
+This approval is presentation-only. It does not change document lifecycle, stock movement semantics, auditability, correction policy, historical snapshots, or access controls. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
