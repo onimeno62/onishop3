@@ -57,12 +57,12 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Product quick-add | product-form.md; product-list.md | Requirements documented; standalone flow/wireframe to verify |
 | Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product edit form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, shared structural wireframe and behavior approved by owner (2026-11-14); shared visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
-| Product details — overview | product-details.md | Structure and behavior documented; visual UI incomplete |
-| Product details — inventory | product-details.md | Section behavior documented; visual UI incomplete |
-| Product details — prices | product-details.md; product-pricing.md | Requirements documented; final UI incomplete |
-| Product details — units and barcodes | product-details.md | Section behavior documented; final UI incomplete |
-| Product details — variants | product-details.md; product-categories-variants-warehouses.md | Requirements documented; final UI incomplete |
-| Product details — movements and related documents | product-details.md | Section behavior documented; final UI incomplete |
+| Product details — overview | product-details.md; D-135 | Structure and behavior approved; shared page frame, identity, summary, section navigation, and overview composition visually approved (2026-11-14); content variants and responsive detail refinements remain to complete |
+| Product details — inventory | product-details.md; D-135 | Behavior documented; visual direction approved only at shared page-frame level; inventory rows, warehouse/variant presentation, warnings, and action entry points remain Draft |
+| Product details — prices | product-details.md; product-pricing.md; D-135 | Behavior documented; shared page-frame direction approved; price-level hierarchy, reference-price distinction, and warning visuals remain Draft |
+| Product details — units and barcodes | product-details.md; D-135 | Section behavior documented; detailed visual layout and multiple/long identifier states remain Draft |
+| Product details — variants | product-details.md; product-categories-variants-warehouses.md; D-135 | Variant presence state reviewed; detailed variant rows and shared/independent price presentation remain Draft |
+| Product details — movements and related documents | product-details.md; D-135 | Navigation and page-frame direction approved; separate movement/document list layouts and empty states remain Draft |
 | Category / tag / attribute management | product-categories-variants-warehouses.md | Product rules documented; individual screen inventory required |
 | Price selection during sale | product-pricing.md; sales-and-purchase-invoices.md | Rules documented; integrated interaction/UI to complete |
 
