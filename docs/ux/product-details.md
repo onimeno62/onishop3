@@ -420,3 +420,44 @@ The sample product, variant combinations, identifiers, stock quantities, barcode
 ### Preservation
 
 This approval is presentation-only. It does not change variant definitions, selection/creation rules, stock derivation, barcode uniqueness, pricing precedence, the three-level pricing model, deactivation/history behavior, or sales eligibility. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
+
+
+## 18. Owner-approved Stock movements section visual composition — 2026-11-14
+
+**Approval status:** The owner approved the presented Stock movements section composition on 2026-11-14. This is a visual-composition approval, not completion of every filter, movement type, exceptional state, or shared Design System token.
+
+### Approved composition
+
+1. **Read-only movement history:** present stock movements as an inspection/history list. Do not expose direct editing or deletion of a finalized movement.
+2. **Warehouse scope:** when opened from product details, the initial scope is all warehouses. Provide an explicit warehouse filter without silently changing the meaning of the product-level history.
+3. **Movement identity:** each row/card identifies the movement type, signed quantity, business date, and relevant warehouse.
+4. **Source-document traceability:** show the originating document reference when one exists and provide navigation to that source document's details.
+5. **Transfer pairing:** represent an inter-warehouse transfer as linked outbound and inbound movements, visibly associated with the same transfer document.
+6. **Chronology:** present the newest movements first in the approved composition.
+
+### Domain and integrity constraints
+
+- On-hand stock remains derived from valid stock movements; the UI must not calculate authoritative stock or permit direct quantity edits.
+- A transfer creates the outbound movement from the source warehouse and inbound movement to the destination warehouse as one atomic transaction.
+- Finalized stock/financial documents are not physically deleted or edited in place. Corrections use the approved linked reversal/correction workflow, retaining reason and history.
+- Stocktake/adjustment requires a reason and remains governed by the existing stock-document workflow.
+- Movement dates, effective dates, system timestamps, warehouse references, and source-document references retain their established domain meanings.
+- The section exposes navigation to existing documents only; it does not redesign receiving, transfer, stocktake, sale, return, or correction workflows.
+
+### Preview data
+
+All sample product names, movement types, dates, quantities, warehouse names, and document identifiers shown in the review preview are illustrative only. They are not defaults, requirements, or test fixtures.
+
+### Remaining visual and interaction work
+
+- Full movement-type coverage, including initial entry, purchase receipt, sale, sale return, supplier return, transfer, and adjustment.
+- Empty history, no matching filter results, large histories, pagination/incremental loading, and date-range filtering.
+- Variant-level movement identification where variants are enabled.
+- Missing/unavailable source documents, restricted access, no permission, loading, offline/stale, partial failure, and error treatments.
+- Clarify whether and how a paired transfer is grouped or expanded when filtering one warehouse versus all warehouses; preserve visibility of the counterpart without implying it belongs to the selected warehouse.
+- Large quantities, long document identifiers, long warehouse names, large text settings, and responsive small-screen behavior.
+- Apply shared Stage 1 tokens only after the independent Design System approval.
+
+### Preservation
+
+This approval is presentation-only. It does not change stock movement types, stock derivation, transfer atomicity, document lifecycle, correction/audit rules, stocktake rules, or warehouse semantics. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
