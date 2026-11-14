@@ -53,7 +53,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| Product list | product-list.md | Structural wireframe approved by owner under D-142 (2026-11-15); behavior/state matrix and acceptance criteria remain Draft for completion and owner review; Visual UI not started; exact row fields, summary metrics and advanced filters remain open |
+| Product list | product-list.md | Structural wireframe approved under D-142 (2026-11-15); approved product requirements from design §12 must be reconciled into UX; fixed invoice-summary bar is missing from the wireframe and awaits owner approval before structural amendment; behavior/state matrix remains Draft; Visual UI not started |
 | Product quick-add | product-form.md; product-list.md | Requirements documented; standalone flow/wireframe to verify |
 | Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product edit form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, shared structural wireframe and behavior approved by owner (2026-11-14); shared visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
