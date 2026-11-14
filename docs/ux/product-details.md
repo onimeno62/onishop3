@@ -1,6 +1,6 @@
 # UX: Product details
 
-**Status:** Structural direction accepted; behavior and interaction specification completed; visual design pending.  
+**Status:** Structural direction accepted; behavior and interaction specification approved; visual UI approved for the page shell and previewed states (2026-11-14); detailed section layouts and shared design tokens remain incomplete/provisional.  
 **Platform:** Android-first, mobile-first, Persian RTL.
 
 This document defines the product-details screen only. It does not specify the full warehouse operations module.
@@ -229,3 +229,45 @@ The visual-design stage must validate:
 - Long product names/codes, no-image placeholder, zero-stock, archived, and variant states.
 - Loading, offline, partial-error, and empty states.
 - Touch target sizes and performance on lower-end Android devices.
+
+
+## 13. Owner-approved visual UI — 2026-11-14
+
+**Approval status:** Approved for the visual direction and the screen composition represented in the interactive Product Details preview. This approval closes the visual review of the shared page frame; it does not claim that every section-level layout or every exceptional state has a finished visual specification.
+
+### Approved visual scope
+
+- The page header, back action, title, and secondary-action placement.
+- Product identity area, including optional image/placeholder, product name, code, category, and active/archive status.
+- Separate at-a-glance summary items for stock and pricing/status rather than a dense combined block.
+- Sticky, horizontally scrollable section navigation with a clearly identifiable selected section.
+- Card/surface-based content grouping, readable information hierarchy, and distinct warning/status treatment.
+- The visual direction shown for the representative states: normal product, no image, zero stock, archived product, missing selling price, product with variants, offline/stale information, and loading/error presentation.
+
+### Explicit limits of this approval
+
+- The interactive state selector used during review is a prototype-only review control; it is not an application feature.
+- Exact palette values, typography, font sizes, spacing, dimensions, radii, and component tokens are not approved by this screen review. They remain governed by the shared Stage 1 Design System review and D-133.
+- The preview does not complete detailed visual layouts for every section. Inventory rows and actions, full price-level presentation, units/barcodes, variant detail, movement history, and related-document lists still require their own section-level visual completion.
+- The previewed loading/error treatment does not close all behavior states already specified in this document, including partial failure, empty data, stale cache, restricted access, and no edit permission. Their final visual treatment remains to be completed where not explicitly shown and reviewed.
+
+### Screen-level completion status
+
+| Area | Visual status | Remaining work |
+|---|---|---|
+| Shared page frame, identity, summary, and section navigation | Approved | Apply shared approved tokens when the Design System is finalized |
+| Overview | Approved at composition level | Complete all content variants and responsive details |
+| Inventory | Draft | Complete warehouse/variant rows, low-stock presentation, and operational entry-point visuals |
+| Prices | Draft | Complete price-level hierarchy, reference-price distinction, and warnings |
+| Units and barcodes | Draft | Complete section layout and long/multiple identifier states |
+| Variants | Draft | Complete real variant rows and shared/independent price presentation |
+| Stock movements and related documents/history | Draft | Complete separate list layouts, source-document affordances, and empty states |
+| Loading, offline, and error | Review | Complete skeleton, partial failure, stale-data, empty, and permission-specific visuals |
+
+### Preservation constraints
+
+- The accepted structural and behavioral specification above remains unchanged.
+- Stock and financial values continue to come from authoritative domain/application data; the UI must not calculate them independently.
+- No direct stock editing, historical rewriting, or unapproved capability is introduced by the visual design.
+- The approved visual direction must remain consistent with D-133: one Stage 1 skin, restrained elevation, and no premature commitment to exact shared tokens.
+
