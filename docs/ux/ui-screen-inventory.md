@@ -53,7 +53,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| Product list | product-list.md | UX decisions documented; full approved wireframe/UI to verify |
+| Product list | product-list.md | Approved interaction constraints documented; structural wireframe and state/acceptance proposal drafted (2026-11-14), awaiting owner approval; Visual UI not started; exact row fields, summary metrics and advanced filters remain open |
 | Product quick-add | product-form.md; product-list.md | Requirements documented; standalone flow/wireframe to verify |
 | Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product edit form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, shared structural wireframe and behavior approved by owner (2026-11-14); shared visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
@@ -76,9 +76,9 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Warehouse details — inventory | warehouse-details.md | Structure documented; final UI incomplete |
 | Warehouse locations tree and management | warehouse-details.md | UX decisions documented; individual forms/states to verify |
 | Internal location transfer form | warehouse-details.md | Interaction specification documented; visual UI to complete |
-| Inventory receipt form | inventory-receipt-and-warehouse-transfer.md | Workflow documented; visual UI to complete |
-| Inter-warehouse transfer form | inventory-receipt-and-warehouse-transfer.md | Workflow documented; visual UI to complete |
-| Transfer dispatch / destination receipt | inventory-receipt-and-warehouse-transfer.md | States documented; screen/dialog coverage to verify |
+| Inventory receipt form | inventory-receipt-and-warehouse-transfer.md | Stage 1 receipt lifecycle/domain rules approved; compact interaction proposal documented; screen-level structural wireframe, visual composition and complete state coverage remain pending |
+| Inter-warehouse transfer form | inventory-receipt-and-warehouse-transfer.md | Two-step dispatch/receipt lifecycle and Stage 1 discrepancy rules approved; form interaction proposal documented; screen-level structural wireframe, visual composition and complete state coverage remain pending |
+| Transfer dispatch / destination receipt | inventory-receipt-and-warehouse-transfer.md | Lifecycle and partial/damaged/shortage/excess rules approved; screen/dialog wireframes and full exceptional-state coverage remain pending |
 | Stocktake creation and counting | stocktake-and-adjustment.md | Workflow documented; visual UI to complete |
 | Stocktake review and finalization | stocktake-and-adjustment.md | Safeguards documented; visual UI to complete |
 | Inventory correction / reversal | inventory-document-corrections.md | Flow documented; detailed screen and state coverage to verify |
