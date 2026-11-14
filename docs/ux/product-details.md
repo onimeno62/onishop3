@@ -248,7 +248,7 @@ The visual-design stage must validate:
 
 - The interactive state selector used during review is a prototype-only review control; it is not an application feature.
 - Exact palette values, typography, font sizes, spacing, dimensions, radii, and component tokens are not approved by this screen review. They remain governed by the shared Stage 1 Design System review and D-133.
-- The preview does not complete detailed visual layouts for every section. Inventory rows and actions, full price-level presentation, units/barcodes, variant detail, movement history, and related-document lists still require their own section-level visual completion.
+- The preview does not complete detailed visual layouts for every section. The Inventory section composition is separately approved under D-136; full price-level presentation, units/barcodes, variant detail, movement history, and related-document lists still require their own section-level visual completion.
 - The previewed loading/error treatment does not close all behavior states already specified in this document, including partial failure, empty data, stale cache, restricted access, and no edit permission. Their final visual treatment remains to be completed where not explicitly shown and reviewed.
 
 ### Screen-level completion status
@@ -257,7 +257,7 @@ The visual-design stage must validate:
 |---|---|---|
 | Shared page frame, identity, summary, and section navigation | Approved | Apply shared approved tokens when the Design System is finalized |
 | Overview | Approved at composition level | Complete all content variants and responsive details |
-| Inventory | Draft | Complete warehouse/variant rows, low-stock presentation, and operational entry-point visuals |
+| Inventory | Approved at composition level (2026-11-14, D-136) | Complete variant-specific row details, all exceptional states, and responsive refinements |
 | Prices | Draft | Complete price-level hierarchy, reference-price distinction, and warnings |
 | Units and barcodes | Draft | Complete section layout and long/multiple identifier states |
 | Variants | Draft | Complete real variant rows and shared/independent price presentation |
@@ -271,3 +271,40 @@ The visual-design stage must validate:
 - No direct stock editing, historical rewriting, or unapproved capability is introduced by the visual design.
 - The approved visual direction must remain consistent with D-133: one Stage 1 skin, restrained elevation, and no premature commitment to exact shared tokens.
 
+
+
+## 14. Owner-approved Inventory section visual composition — 2026-11-14
+
+**Approval status:** The owner approved the presented Inventory section layout on 2026-11-14. This approves its information grouping and operational entry-point composition, not every detailed row variant or shared design token.
+
+### Approved composition
+
+1. **Inventory summary:** a clear product-level total quantity and a distinct stock-status indicator. Zero remains a valid quantity, not a missing-data state.
+2. **Warehouse breakdown:** separate, readable warehouse rows. Each row shows that warehouse's quantity and, when location data exists, a concise distinction between specifically located and general/unallocated quantity.
+3. **Low-stock visibility:** show the configured threshold and warning in the context of the affected warehouse; do not imply that a product-wide aggregate alone determines every warehouse's status.
+4. **Operational actions:** a compact 2-column group of four entry points:
+   - Receive stock
+   - Transfer between warehouses
+   - Stocktake
+   - Stock movements
+5. **Read-only boundary:** quantities and summaries are informational. No inline quantity editor, plus/minus stock control, or direct mutation is permitted.
+
+### Interaction and data constraints
+
+- Selecting a warehouse row opens that warehouse's context for the same product, preserving product context.
+- Product-level stock movements open the product history across all warehouses by default.
+- Receive stock requires an explicit destination warehouse; transfer requires explicit source and destination; stocktake requires the warehouse to count. Product/variant context is passed according to the approved inventory entry-point specification.
+- All stock-changing actions continue through their canonical document workflows. A displayed quantity changes only after the corresponding document is successfully persisted/finalized according to its workflow.
+- The product-level transfer action must not preselect a source or destination warehouse.
+- The sample quantities and sample warehouse names shown in the review preview are illustrative only and are not product defaults, requirements, or test fixtures.
+
+### Remaining visual work
+
+- Detailed variant-specific warehouse rows and aggregate/variant breakdown.
+- Full empty, loading, offline/stale, partial-failure, restricted-access, and no-permission treatments.
+- Long warehouse names, large quantities, small-screen wrapping, and responsive refinements.
+- Apply the shared Stage 1 tokens only after the independent Design System approval.
+
+### Preservation
+
+The approved inventory entry-point rules in `product-inventory-entry-points.md`, warehouse rules, stock movement invariants, and Stage 1 no-negative-stock rule remain unchanged. D-136 approves presentation only and introduces no new stock workflow or business rule.
