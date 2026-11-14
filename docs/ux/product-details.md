@@ -308,3 +308,36 @@ The visual-design stage must validate:
 ### Preservation
 
 The approved inventory entry-point rules in `product-inventory-entry-points.md`, warehouse rules, stock movement invariants, and Stage 1 no-negative-stock rule remain unchanged. D-136 approves presentation only and introduces no new stock workflow or business rule.
+
+
+## 15. Owner-approved Prices section visual composition — 2026-11-14
+
+**Approval status:** The owner approved the presented Prices section composition on 2026-11-14. This approval covers the visual hierarchy and the example presentation described below; it does not approve new pricing rules or the shared Design System tokens.
+
+### Approved composition
+
+1. **Three configurable price levels:** present the three existing sale-price levels as distinct, clearly named rows/cards. Labels are configurable; example labels such as retail, wholesale, and discount are illustrative only.
+2. **Default price:** make the currently effective default price identifiable without confusing the store-wide default with a product-specific override.
+3. **Price method:** distinguish manually maintained values from values suggested/calculated by the configured pricing method.
+4. **Reference-price distinction:** show the purchase reference price separately from actual inventory cost. The two must not be presented as interchangeable.
+5. **Review warning:** when a reference-price change may leave a manually maintained sale price needing review, show a contextual warning rather than silently changing that manual price.
+6. **Optional minimum sale price:** if configured, show its warning as a separate contextual status; do not imply that this threshold is mandatory for every product.
+7. **Read-only boundary:** this product-details section is for inspection. Editing remains in the existing product-edit/pricing workflow.
+
+### Data and business-rule constraints
+
+- The three price levels, configurable names, default-price resolution, manual/calculated methods, and reference-price semantics remain governed by `product-pricing.md` and the pricing rules in `skills/store-business-rules/references/calculations.md`.
+- Formula-dependent values follow their approved pricing method; manual independent prices are not silently overwritten. Calculated prices remain suggestions until owner confirmation.
+- The UI displays authoritative pricing results and warnings; it does not independently calculate pricing rules.
+- Sample names and amounts shown in the review preview are illustrative only and are not defaults, requirements, or test fixtures.
+
+### Remaining visual work
+
+- Detailed states for temporary pricing, customer/quantity rules, conflicting or overlapping rules, unavailable reference data, invalid/stale values, and permissions.
+- Complete empty, loading, offline/stale, partial-failure, and error treatments.
+- Long configurable labels, large amounts, digit settings, small-screen wrapping, and responsive refinements.
+- Apply shared Stage 1 tokens only after the independent Design System approval.
+
+### Preservation
+
+This approval is presentation-only. It does not change the three-price model, pricing precedence, formulas, rounding, cost basis, promotion rules, financial snapshots, or any other existing business rule. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
