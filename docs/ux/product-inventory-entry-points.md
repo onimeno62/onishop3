@@ -2,7 +2,7 @@
 
 **Status:** Entry-point decision approved; interaction specification completed.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
-**Scope:** Inventory operations launched from product details and warehouse details. This document defines navigation context and handoff behavior; proposed detailed receipt and inter-warehouse transfer forms are documented separately in inventory-receipt-and-warehouse-transfer.md.
+**Scope:** Inventory operations launched from product details and warehouse details. This document defines navigation context and handoff behavior; receipt and inter-warehouse transfer domain lifecycles are approved; detailed screen composition remains to be designed in inventory-receipt-and-warehouse-transfer.md.
 
 ## 1. Approved decision
 
