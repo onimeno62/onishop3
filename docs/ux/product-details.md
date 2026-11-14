@@ -260,7 +260,7 @@ The visual-design stage must validate:
 | Inventory | Approved at composition level (2026-11-14, D-136) | Complete variant-specific row details, all exceptional states, and responsive refinements |
 | Prices | Draft | Complete price-level hierarchy, reference-price distinction, and warnings |
 | Units and barcodes | Approved at composition level (2026-11-14, D-138) | Complete empty, multiple/long identifier, variant-specific, exceptional-state, and responsive details |
-| Variants | Draft | Complete real variant rows and shared/independent price presentation |
+| Variants | Approved at composition level (2026-11-14, D-139) | Complete exceptional states, independent-price detail, inactive/history presentation, and responsive refinements |
 | Stock movements and related documents/history | Draft | Complete separate list layouts, source-document affordances, and empty states |
 | Loading, offline, and error | Review | Complete skeleton, partial failure, stale-data, empty, and permission-specific visuals |
 
@@ -379,3 +379,44 @@ The sample product, unit names, conversion factor, and barcode strings in the re
 ### Preservation
 
 This approval is presentation-only. It does not change unit definitions, conversion arithmetic, quantity precision, barcode uniqueness, barcode-to-package mapping, variant rules, or the controlled correction policy. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
+
+
+## 17. Owner-approved Variants section visual composition — 2026-11-14
+
+**Approval status:** The owner approved the presented Variants section composition on 2026-11-14. This approval covers the visual grouping and representative real-variant rows, not every variant state or shared Design System token.
+
+### Approved composition
+
+1. **Real combinations only:** show only explicitly configured, real, sellable combinations. Do not generate or imply the full Cartesian set of attribute values.
+2. **Variant identity:** each row/card identifies the combination clearly and shows its own variant identity/code where available.
+3. **Independent stock:** show stock as a property of that exact variant; any product-level aggregate remains clearly distinguished from per-variant quantities.
+4. **Optional barcode:** show a barcode only when one is configured for that variant. A missing barcode is not an error and must not be represented as a required setup item.
+5. **Price relationship:** make it clear whether the variant uses the shared product price or has an independently configured price. Do not imply that an independent price exists when the saved configuration uses shared pricing.
+6. **Read-only boundary:** this section is for inspection. Variant, stock, barcode, and price changes remain in their existing product and operational workflows.
+
+### Domain and integrity constraints
+
+- Variant combinations retain their independently defined identity and stock.
+- Only combinations explicitly selected or created as real sellable variants are displayed; no automatic Cartesian generation is introduced.
+- Shared pricing remains the default. Independent variant pricing, when configured, follows the existing three-level price structure.
+- A parent product price change must not silently change an independently configured variant price.
+- Deactivated variants remain available in historical records but cannot be selected for new sales.
+- Variant barcodes remain optional and associated with the relevant variant; existing barcode uniqueness and mapping rules are unchanged.
+- Inventory remains derived from valid movements/documents. This visual approval introduces no direct stock editing or new stock workflow.
+
+### Preview data
+
+The sample product, variant combinations, identifiers, stock quantities, barcode, and price relationship shown in the review preview are illustrative only. They are not defaults, requirements, or test fixtures.
+
+### Remaining visual work
+
+- Independent-price variants with all applicable price levels and price-review warnings.
+- Deactivated variants and their distinction from variants available for new sales, while preserving historical visibility.
+- Empty state when no real variants exist (the tab remains omitted for products without variants).
+- Large variant counts, long attribute values/identifiers, missing optional barcodes, and small-screen wrapping.
+- Loading, offline/stale, partial-failure, restricted-access, and no-edit-permission treatments.
+- Apply shared Stage 1 tokens only after the independent Design System approval.
+
+### Preservation
+
+This approval is presentation-only. It does not change variant definitions, selection/creation rules, stock derivation, barcode uniqueness, pricing precedence, the three-level pricing model, deactivation/history behavior, or sales eligibility. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
