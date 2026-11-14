@@ -1,6 +1,6 @@
 # UX proposal: inventory receipt and inter-warehouse transfer
 
-**Status:** Approved for Stage 1 — inventory receipt workflow and inter-warehouse transfer lifecycle/domain behavior. Visual styling and implementation remain out of scope.  
+**Status:** Stage 1 product/domain rules and canonical receipt/transfer lifecycles are approved. The compact form interactions below are a design proposal where explicitly described as recommended; screen-level structural wireframes and visual compositions are not yet owner-approved. Implementation and ledger representation remain out of scope.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Interaction and behavior for receiving stock into one warehouse and transferring stock between two distinct warehouses. Costing/accounting formulas, document numbering, domain implementation, and visual styling are out of scope.
 
@@ -27,11 +27,11 @@ Both workflows are canonical inventory-document flows. Product details and wareh
 
 The receipt workflow records stock entering a stock-holding context. It must be distinguished from a purchase invoice and from a stock adjustment.
 
-**Proposed boundary:**
+**Approved workflow boundary (see §5.1 for the controlling Stage 1 rules):
 - A receipt may link to an existing purchase document/reference when goods are received against a purchase.
 - The receipt records actual received quantities and their stock destination.
 - Supplier payable, purchase price, purchase-cost allocation, freight, and other financial postings remain owned by the purchase/accounting workflow. Do not duplicate them as receipt-form fields or create a second supplier balance entry.
-- A receipt without a purchase reference must carry an explicit supported receipt reason and follow an approved domain rule. It must not become a generic “increase stock” shortcut.
+- Ordinary receipt requires an eligible purchase reference. The only no-purchase-reference path is the authorized guided opening-inventory/setup workflow. Stage 1 has no generic “other stock increase” receipt reason.
 - Customer returns, sales returns, transfers, and stocktake corrections use their own canonical document types, not the receipt form.
 
 The supported standalone receipt reasons and whether partial receipts are separate documents or received quantities against a purchase remain product/domain decisions.
@@ -80,7 +80,7 @@ Rules:
 - Prevent adding services and non-stock products.
 - Require exact variant selection; do not receive into an ambiguous parent-product aggregate.
 - If linked to a purchase, show expected/ordered quantity and previously received quantity where available. Do not silently cap or rewrite the entered quantity.
-- If partial or excess receipt is supported, flag the difference and apply the relevant domain validation. Whether excess requires override/approval remains open.
+- For a linked purchase, show ordered, previously received, remaining, and this-delivery quantities. Partial receipt is allowed; any quantity above the remaining expected amount is blocked. Stage 1 has no excess-receipt override.
 - Prevent duplicate lines from obscuring totals; consolidate safely or distinguish them clearly.
 - Lines may be removed while draft.
 - Quantity must be positive and conform to configured unit precision.
@@ -113,7 +113,7 @@ Before finalization show destination, purchase reference/reason, all product/var
 - Zero, negative, or excessive precision: line-level error.
 - Duplicate line: safely consolidate or explain without losing quantities.
 - Inactive or foreign-warehouse destination location: reject.
-- Purchase quantity mismatch: show variance; apply only an approved excess/shortage rule.
+- Purchase quantity mismatch: allow a partial delivery and keep the outstanding quantity visible; block over-receipt above the remaining expected quantity without an override.
 - Stock/reference changed while open: refresh and revalidate before finalization.
 - Offline/partial data failure: preserve draft; do not finalize if required authoritative checks cannot complete.
 - Save/finalization failure: no partial stock change; retain entered data where possible.
@@ -217,7 +217,7 @@ Before dispatch show source and destination clearly, every product/variant line 
 
 The accounting for shortage, excess, damage, and cancellation after dispatch requires domain approval. UX must capture discrepancies but must not invent write-off, supplier claim, or adjustment postings.
 
-### 3.5 Proposed transfer statuses
+### 3.5 Transfer status presentation proposal (labels/layout remain unapproved)
 
 - Draft: editable/cancellable; no stock effect.
 - Dispatched / In transit: source dispatch succeeded; destination has not fully confirmed receipt; outstanding quantity is tracked separately from available stock.
@@ -239,7 +239,7 @@ These statuses follow the approved two-step Stage 1 lifecycle. The precise ledge
 - Invalid quantity/precision: line-level error.
 - Invalid source/destination location: reject and explain ownership/status.
 - Stock changed after review: refresh and require correction.
-- Destination quantity above dispatched quantity: block unless an approved excess rule exists.
+- Destination quantity above dispatched quantity: always block in Stage 1; destination receipt cannot create stock beyond the dispatched quantity.
 - Destination quantity below dispatched quantity: record explicit discrepancy; do not silently close or write off.
 - Partial receipt: preserve outstanding in-transit quantity and status.
 - Cancellation after dispatch: block ordinary cancellation; require approved traceable reversal/return workflow.
