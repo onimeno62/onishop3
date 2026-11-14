@@ -341,3 +341,41 @@ The approved inventory entry-point rules in `product-inventory-entry-points.md`,
 ### Preservation
 
 This approval is presentation-only. It does not change the three-price model, pricing precedence, formulas, rounding, cost basis, promotion rules, financial snapshots, or any other existing business rule. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
+
+
+## 16. Owner-approved Units and barcodes section visual composition — 2026-11-14
+
+**Approval status:** The owner approved the presented Units and barcodes section composition on 2026-11-14. This approval covers the information hierarchy and grouping shown in the preview, not every exceptional state or shared Design System token.
+
+### Approved composition
+
+1. **Base unit:** identify the product's single base unit clearly and distinguish it from all secondary units.
+2. **Secondary units:** display each configured purchase/sales unit as a separate row or card, with its conversion factor to the base unit immediately visible.
+3. **Barcode grouping:** group barcode identifiers by their target: the product/base unit or a specific secondary unit/package. The relationship must remain explicit and unambiguous.
+4. **Identifier actions:** provide a copy affordance for a barcode without making the barcode itself editable on this details screen.
+5. **Read-only boundary:** the section is for inspection. Unit and barcode changes remain in the existing product create/edit workflow.
+
+### Domain and integrity constraints
+
+- Each product has exactly one base unit. Inventory quantities are stored and calculated in the base unit.
+- Secondary units use their configured conversion factor to the base unit; quantity precision and conversion behavior remain governed by the approved product and business rules.
+- A product may have multiple barcodes. Each barcode maps to the product itself or a specific unit/package; variant barcodes remain associated with their variant where applicable.
+- A barcode duplicated across different products is not allowed. Scanning a package barcode must resolve its mapped unit.
+- After stock movements exist, changing the base unit or a conversion factor is not a free edit; it requires the controlled correction process that preserves history.
+- Phone numbers, barcodes, serials, and codes are stored as ASCII. RTL presentation must isolate barcode/code strings as left-to-right where necessary, and copy must preserve the exact identifier.
+
+### Preview data
+
+The sample product, unit names, conversion factor, and barcode strings in the review preview are illustrative only. They are not defaults, requirements, or test fixtures.
+
+### Remaining visual work
+
+- Empty state when no secondary units or additional barcodes exist.
+- Multiple secondary units and multiple barcodes per unit, long identifiers, large text settings, and small-screen wrapping.
+- Variant-specific barcode presentation and any restricted/no-edit permission states.
+- Loading, offline/stale, partial-failure, and error treatments.
+- Apply shared Stage 1 tokens only after the independent Design System approval.
+
+### Preservation
+
+This approval is presentation-only. It does not change unit definitions, conversion arithmetic, quantity precision, barcode uniqueness, barcode-to-package mapping, variant rules, or the controlled correction policy. Exact colors, fonts, dimensions, spacing, and shared tokens remain provisional under D-133.
