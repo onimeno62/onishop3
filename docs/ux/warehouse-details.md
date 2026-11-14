@@ -1,6 +1,6 @@
 # UX: Warehouse details
 
-**Status:** Warehouse page structure, tab navigation, information hierarchy, inventory browsing, movement/document lists, location lifecycle and management interactions, internal-location transfer rules and form interactions, and store-level inventory architecture are approved. Receipt and inter-warehouse transfer forms are specified separately as unapproved UX proposals; visual styling remains out of scope.  
+**Status:** Warehouse page structure, tab navigation, information hierarchy, inventory browsing, movement/document lists, location lifecycle and management interactions, internal-location transfer rules and form interactions, and store-level inventory architecture are approved. Receipt and inter-warehouse transfer product/domain lifecycles are approved in inventory-receipt-and-warehouse-transfer.md; their detailed screen composition and visual UI remain unapproved. Visual styling of warehouse details remains out of scope.  
 **Platform:** Android-first, mobile-first, Persian RTL.  
 **Scope:** Warehouse details screen, its tabs, location tree, inventory visibility, operation entry points, and the simplified inventory experience for a store without separate warehouses. Detailed receipt and inter-warehouse transfer proposals are maintained in inventory-receipt-and-warehouse-transfer.md. Other stock-document forms and visual styling are out of scope.
 
