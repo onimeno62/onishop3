@@ -1,7 +1,6 @@
 # Stage 1 UX Completion Backlog — Fast Track
 
 **Status:** Working execution baseline; derived from the existing approved decisions and UX inventory. This document does not create or reopen product decisions.
-**Branch:** `docs/ux-dashboard-navigation-baseline`
 **Purpose:** Finish only missing screen-level UX/UI work, prevent duplicate design discussions, and prepare the Stage 1 package for the D-130 audit and agent handoff.
 
 ## 1. Non-negotiable working rules
