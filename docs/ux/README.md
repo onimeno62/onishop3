@@ -13,7 +13,7 @@ That reference covers directionality, Persian text and digits, Jalali dates, mon
 
 - [UX design workflow](design-workflow.md): approved three-stage process—structural wireframe, behavior and interactions, then visual design—with explicit decision status, scope discipline, and approval traceability.
 - [Pre-implementation design audit](pre-implementation-design-audit.md): mandatory D-130 gate requiring a documented, skill-assisted audit of the complete Stage 1 design before main implementation begins.
-- [Stage 1 UI screen inventory](ui-screen-inventory.md): expanded Stage 1 screen and workflow register, including missing screen-level entries, end-to-end paths, cross-cutting states, and explicit scope clarifications; individual design approvals are still pending.
+- [Stage 1 UI screen inventory](ui-screen-inventory.md): expanded Stage 1 screen and workflow register, including missing screen-level entries, end-to-end paths, cross-cutting states, and explicit scope clarifications; individual design approvals are tracked in the screen inventory; the product-list wireframe and behavior are approved under D-142/D-143.
 
 ## UX interaction standards
 
@@ -55,7 +55,7 @@ Additional detailed UX artifacts—such as wireframes, design tokens, component 
 
 - [فرم ثبت و ویرایش کالا](product-form.md): ثبت سریع چهارفیلدی و ساختار تأییدشده فرم کامل طبق D-134؛ ترتیب اطلاعات، واحدهای چندگانه، بارکدهای نگاشت‌شده به کالا/واحد، خلاصه موجودی فقط‌خواندنی، حداقل موجودی به تفکیک انبار، قیمت خرید مرجع، قیمت فروش اصلی و ذخیره ثابت؛ وایرفریم و رفتار تأیید شده‌اند؛ پیشنهاد طراحی بصری آماده بازبینی مالک است و رنگ/فونت نهایی هنوز قطعی نیست.
 
-- [جزئیات کالا](product-details.md): ساختار و رفتار مصوب صفحه جزئیات کالا؛ قاب بصری در D-135، ترکیب تب موجودی در D-136، قیمت‌ها در D-137، واحدها/بارکدها در D-138، تنوع‌ها در D-139 و گردش موجودی در D-140 تأیید شده‌اند؛ جزئیات بصری اسناد مرتبط و توکن‌های مشترک هنوز در دست تکمیل است.
+- [جزئیات کالا](product-details.md): ساختار و رفتار مصوب صفحه جزئیات کالا؛ قاب بصری در D-135، ترکیب تب موجودی در D-136، قیمت‌ها در D-137، واحدها/بارکدها در D-138، تنوع‌ها در D-139، گردش موجودی در D-140 و اسناد مرتبط/سوابق در D-141 تأیید شده‌اند؛ تکمیل حالت‌های استثنایی، واکنش‌گرایی و توکن‌های مشترک همچنان باقی است.
 
 - [نقاط ورود عملیات موجودی از جزئیات کالا و صفحه انبار](product-inventory-entry-points.md): تصمیم مصوب دسترسی به عملیات از هر دو محل، انتقال با جهت روشن، حفظ زمینه بازگشت، گردش موجودی و معیارهای پذیرش UX.
 - [تحویل و خروج کالای فروش](sales-fulfillment-and-delivery.md): قواعد UX مصوب نسخه اول برای تحویل فیزیکی متصل به سفارش/فروش، تحویل جزئی، استفاده از یک مبدأ موجودی در هر سند، ثبت صریح تحویل فوری یا ارسال بعدی در POS، عدم الزام امضا/عکس مشتری، زمان غیرقابل‌ویرایش و اصلاح فقط از مسیر اسناد مرتبط؛ تفکیک تحویل از فاکتور و پرداخت و جلوگیری از کسر دوباره موجودی.
