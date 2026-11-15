@@ -13,6 +13,18 @@
 6. Update the screen inventory as each package is completed. Do not mark a screen approved without explicit owner approval.
 7. No main implementation handoff before the D-130 audit and owner approval.
 
+## 1.1 Approval lock and anti-loop rule
+
+The following status rules are mandatory for every subsequent pass:
+
+1. An owner-approved decision, wireframe, behavior package, or visual composition is **closed for its approved scope**. It is not a remaining task and must not be presented with a low completion percentage.
+2. Approval is not requested again for the same scope. The approved artifact is reused as a constraint in downstream work.
+3. A remaining item may be listed only when the owning source document identifies a concrete gap, dependency, contradiction, or acceptance check. Every item must link to that source and state exactly what output closes it.
+4. “Exceptional states”, “responsive refinement”, “consistency”, and “acceptance coverage” are not open-ended invitations to redesign. They are limited to the states and constraints already required by the approved product scope and the owning UX/domain documents. Do not invent additional states or features.
+5. A verification task is not a new product decision. If it passes, mark it complete and do not reopen it unless new evidence demonstrates a regression or contradiction.
+6. When an approved scope is reused successfully by another screen, record reuse/traceability; do not copy the same work into another backlog item.
+7. If no concrete blocker or required artifact is missing, mark the area **Ready / Closed**, not “in progress”.
+
 ## 2. Do not redesign / reopen
 
 Reuse the existing specifications and decisions for:
