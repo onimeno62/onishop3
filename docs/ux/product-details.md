@@ -1,6 +1,6 @@
 # UX: Product details
 
-**Status:** Structural direction and behavior/interaction specification approved. The shared page frame and all seven applicable section compositions have owner visual approval (D-135–D-141, 2026-11-14). Screen-level visual completion is still in progress: exceptional states, responsive refinements, cross-section consistency and shared Design System tokens remain open. This screen is **not yet implementation-ready**.  
+**Status:** Structural direction, behavior/interaction specification, shared page frame and all seven applicable section compositions are approved (D-135–D-141, 2026-11-14). The only remaining screen-level work is enumerated in §§20.3–20.5: the listed navigation/layout checks, section-specific states, shared-state presentation, three explicit interaction details, and acceptance scenarios. Shared Design System tokens are tracked once in `design-system-stage1.md`; they are not duplicated as a Product Details redesign. This screen is **not yet implementation-ready** until those bounded items and the shared tokens are reconciled.  
 **Platform:** Android-first, mobile-first, Persian RTL.
 
 This document defines the product-details screen only. It does not specify the full warehouse operations module.
