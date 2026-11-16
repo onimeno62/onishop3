@@ -210,52 +210,52 @@ This pass compares the baseline against the approved Stage 1 boundary in `docs/d
 
 ### 6.1 Additional screen-level entries to track separately
 
-The following entries were hidden inside broader rows or were not explicit enough in the first pass. Track each independently during wireframing and review.
+The following entries break broad module rows into traceable screen surfaces. This is a coverage index, not a declaration that every listed surface is incomplete. Current status must be taken from the owning artifact and the primary status table in §2; use UX-06 to record only a source-backed gap.
 
-| Screen / surface | Source artifact | Current evidence / bounded follow-up |
-|---|---|---|
-| Product category and subcategory list/form | product-categories-variants-warehouses.md; product design §10 | Product rules exist; screen-level UX/UI incomplete |
-| Product attribute/value management | product-categories-variants-warehouses.md | Rules exist; screen-level UX/UI incomplete |
-| Product barcode add/edit and duplicate handling | product-form.md; product-list.md | Partial interaction rules; dedicated states incomplete |
-| Product archive/reactivate confirmation | product-details.md; product design §10–12 | Lifecycle rule exists; confirmation and blocked-selection states incomplete |
-| Warehouse list and create/edit | warehouse-details.md | Structure/decisions exist; individual forms and empty states to verify |
-| Warehouse location create/edit/reorder/disable | warehouse-details.md | Rules exist; individual screens and confirmation states incomplete |
-| Internal location move confirmation/result | warehouse-details.md | Flow documented; result/error states to verify |
-| Inventory receipt — select purchase reference / direct opening | inventory-receipt-and-warehouse-transfer.md | Workflow documented; entry variants to wireframe |
-| Inventory receipt — line quantity, condition and destination | inventory-receipt-and-warehouse-transfer.md | Workflow documented; detailed interaction states incomplete |
-| Transfer — draft/review/dispatch | inventory-receipt-and-warehouse-transfer.md | Lifecycle documented; separate states/screens to verify |
-| Transfer — destination receipt, partial receipt and discrepancy | inventory-receipt-and-warehouse-transfer.md | Lifecycle documented; separate states/screens to verify |
-| Stocktake — start/select scope and blind count | stocktake-and-adjustment.md | Rules documented; screen-level UI incomplete |
-| Stocktake — review differences and finalize | stocktake-and-adjustment.md | Safeguards documented; screen-level UI incomplete |
-| Inventory document correction — select original / reason / review | inventory-document-corrections.md | Flow documented; step-by-step UI incomplete |
-| Sales order — list, create/edit draft, details and close/cancel balance | purchase-and-sales-orders.md | Workflow documented; separate screens/states incomplete |
-| Sales invoice — list, draft editor, proforma/preview, final detail | sales-and-purchase-invoices.md | Workflow documented; screen boundaries and UI incomplete |
-| Sales invoice — edit/cancel reason and history | sales-and-purchase-invoices.md | Domain safeguards documented; dialogs/history presentation incomplete |
-| Sales fulfillment — select source, quantities, warehouse and finalize | sales-fulfillment-and-delivery.md | Rules documented; detailed wireframe incomplete |
-| Sales return — select original lines, disposition, review and finalize | purchase-and-sales-returns.md | Rules documented; detailed wireframe incomplete |
-| Purchase order — list, create/edit, details and cancel remaining quantity | purchase-and-sales-orders.md | Workflow documented; separate screens/states incomplete |
-| Purchase invoice — list, draft editor, preview and final detail | sales-and-purchase-invoices.md | Workflow documented; screen boundaries and UI incomplete |
-| Purchase invoice — edit/cancel reason and history | sales-and-purchase-invoices.md | Domain safeguards documented; dialogs/history presentation incomplete |
-| Purchase return — select original lines, disposition, review and finalize | purchase-and-sales-returns.md | Rules documented; detailed wireframe incomplete |
-| Person account — customer/supplier role and balance summary | person-account.md; person-account-ledger-and-reconciliation.md | Financial rules documented; screen-level UX incomplete |
-| Person account — statement filters/date basis and reconciliation panel | person-account-ledger-and-reconciliation.md | UX specification approved; visual UI and all states incomplete |
-| Person account — opening balance / unallocated credit explanation | person-account-ledger-and-reconciliation.md | Rules documented; row/detail presentation to verify |
-| Installment schedule — list, detail, due/overdue and receive action | person-account.md; payment-dialogs.md | Rules documented; screen-level UI incomplete |
-| Cheque — register/list, detail, event history and action confirmation | cash-bank-checks-and-reconciliation.md | Lifecycle rules documented; individual screens/states incomplete |
-| Cashbox/bank — list, create/edit, detail and transfer | cash-bank-checks-and-reconciliation.md | UX baseline approved; individual screens/UI incomplete |
-| Cash count — enter count, review difference and post | cash-bank-checks-and-reconciliation.md | Rules documented; screen-level UI incomplete |
-| Bank reconciliation — import/enter lines, match, resolve and close | cash-bank-checks-and-reconciliation.md | UX baseline approved; screen-level UI incomplete |
-| Debtors report — overview/list, filters and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md | UX draft created; aging basis and historical financial source remain open; implementation blocked |
-| Financial dashboard — cash/bank/check cards and each drill-down | financial-dashboard-and-reports.md | Four-card and drill-down rules approved; target screens need one-to-one mapping |
-| Reports — category landing and report navigation | reports-landing-stage1.md; financial-dashboard-and-reports.md | UX draft created; Stage 1 grouping and scope boundaries documented; landing wireframe and route integration require owner review |
-| Simple cash expense — entry, cashbox selection, review and result | D-097; development/stages.md | Stage 1 minimum confirmed; do not expand to full Expenses module |
-| Backup — choose scope/options, destination, progress and result | Product design §21; backup UX/domain docs | Product requirements exist; screen/state inventory incomplete |
-| Restore — choose backup, inspect/validate, confirm and recover/failure result | Product design §21; backup UX/domain docs | Safety requirements exist; screen/state inventory incomplete |
-| App lock — setup, unlock, timeout and recovery/blocked state | Product design §21 and §27 | Product requirement exists; screen/state inventory incomplete |
-| Settings — store profile, currency/date/number display and feature toggles | settings-stage1.md; Product design; D-011/D-055/D-056/D-063/D-103 | UX draft created; settings/setup separation and display/storage rules documented; wireframe and exact toggle matrix require review |
-| Settings — navigation slot customization | settings-stage1.md; financial-dashboard-and-reports.md | UX draft created; configurable fourth destination and Home customization documented; wireframe/UI incomplete |
-| Receipt — preview, printer selection, print progress and failure/retry | barcode-and-receipt-device-states-stage1.md; Product design §22 | UX draft created; printer selection, preview, progress, retry and duplicate-print safeguards documented; real hardware validation pending |
-| Barcode — permission denied, unavailable camera, no match and multiple matches | barcode-and-receipt-device-states-stage1.md; Product design §22; product-list.md | UX draft created; camera permission, fallback, unknown/ambiguous and duplicate scan states documented |
+| Screen / surface | Source artifact |
+|---|---|
+| Product category and subcategory list/form | product-categories-variants-warehouses.md; product design §10 |
+| Product attribute/value management | product-categories-variants-warehouses.md |
+| Product barcode add/edit and duplicate handling | product-form.md; product-list.md |
+| Product archive/reactivate confirmation | product-details.md; product design §10–12 |
+| Warehouse list and create/edit | warehouse-details.md |
+| Warehouse location create/edit/reorder/disable | warehouse-details.md |
+| Internal location move confirmation/result | warehouse-details.md |
+| Inventory receipt — select purchase reference / direct opening | inventory-receipt-and-warehouse-transfer.md |
+| Inventory receipt — line quantity, condition and destination | inventory-receipt-and-warehouse-transfer.md |
+| Transfer — draft/review/dispatch | inventory-receipt-and-warehouse-transfer.md |
+| Transfer — destination receipt, partial receipt and discrepancy | inventory-receipt-and-warehouse-transfer.md |
+| Stocktake — start/select scope and blind count | stocktake-and-adjustment.md |
+| Stocktake — review differences and finalize | stocktake-and-adjustment.md |
+| Inventory document correction — select original / reason / review | inventory-document-corrections.md |
+| Sales order — list, create/edit draft, details and close/cancel balance | purchase-and-sales-orders.md |
+| Sales invoice — list, draft editor, proforma/preview, final detail | sales-and-purchase-invoices.md |
+| Sales invoice — edit/cancel reason and history | sales-and-purchase-invoices.md |
+| Sales fulfillment — select source, quantities, warehouse and finalize | sales-fulfillment-and-delivery.md |
+| Sales return — select original lines, disposition, review and finalize | purchase-and-sales-returns.md |
+| Purchase order — list, create/edit, details and cancel remaining quantity | purchase-and-sales-orders.md |
+| Purchase invoice — list, draft editor, preview and final detail | sales-and-purchase-invoices.md |
+| Purchase invoice — edit/cancel reason and history | sales-and-purchase-invoices.md |
+| Purchase return — select original lines, disposition, review and finalize | purchase-and-sales-returns.md |
+| Person account — customer/supplier role and balance summary | person-account.md; person-account-ledger-and-reconciliation.md |
+| Person account — statement filters/date basis and reconciliation panel | person-account-ledger-and-reconciliation.md |
+| Person account — opening balance / unallocated credit explanation | person-account-ledger-and-reconciliation.md |
+| Installment schedule — list, detail, due/overdue and receive action | person-account.md; payment-dialogs.md |
+| Cheque — register/list, detail, event history and action confirmation | cash-bank-checks-and-reconciliation.md |
+| Cashbox/bank — list, create/edit, detail and transfer | cash-bank-checks-and-reconciliation.md |
+| Cash count — enter count, review difference and post | cash-bank-checks-and-reconciliation.md |
+| Bank reconciliation — import/enter lines, match, resolve and close | cash-bank-checks-and-reconciliation.md |
+| Debtors report — overview/list, filters and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md |
+| Financial dashboard — cash/bank/check cards and each drill-down | financial-dashboard-and-reports.md |
+| Reports — category landing and report navigation | reports-landing-stage1.md; financial-dashboard-and-reports.md |
+| Simple cash expense — entry, cashbox selection, review and result | D-097; development/stages.md |
+| Backup — choose scope/options, destination, progress and result | Product design §21; backup UX/domain docs |
+| Restore — choose backup, inspect/validate, confirm and recover/failure result | Product design §21; backup UX/domain docs |
+| App lock — setup, unlock, timeout and recovery/blocked state | Product design §21 and §27 |
+| Settings — store profile, currency/date/number display and feature toggles | settings-stage1.md; Product design; D-011/D-055/D-056/D-063/D-103 |
+| Settings — navigation slot customization | settings-stage1.md; financial-dashboard-and-reports.md |
+| Receipt — preview, printer selection, print progress and failure/retry | barcode-and-receipt-device-states-stage1.md; Product design §22 |
+| Barcode — permission denied, unavailable camera, no match and multiple matches | barcode-and-receipt-device-states-stage1.md; Product design §22; product-list.md |
 
 ### 6.2 Stage 1 workflow coverage matrix
 
@@ -311,11 +311,10 @@ Do not duplicate these as independent destinations unless they have a real navig
 
 ### 6.5 Next design sequence
 
-1. Validate the real-store end-to-end workflows against representative retail scenarios and record unresolved domain questions.
-2. Review and reconcile the [Stage 1 end-to-end workflow map](stage1-end-to-end-workflow-map.md) against each owning domain specification; convert its connected paths into approved screen-to-screen wireframes without overriding source decisions.
-3. Review the existing drafts for simple cash expense, backup/restore, app lock, debtors report, settings, reports landing and barcode/receipt device states; resolve their documented dependencies before marking them complete.
-4. Complete one-to-one screen coverage, structural wireframes, interaction/state specifications and acceptance/test scenarios for every Stage 1 screen.
-5. Approve structural wireframes and behavior/state specifications before visual styling.
-6. Create and approve the shared Design System, then apply it to each Stage 1 screen.
-7. Reconcile every row and workflow against this inventory before running D-130.
+1. Complete UX-03 and UX-04 only within the exact open items cited in their owning documents; preserve all approved compositions and behaviors.
+2. Prepare the single shared visual review package under UX-05 and D-133. Do not create additional skins or duplicate screen-specific token work.
+3. Continue the one-to-one screen reconciliation under UX-06 using §2, this supplemental surface index, and each owning artifact. Correct only demonstrably stale statuses; mark rows Ready/Closed where no source-backed gap exists.
+4. Treat the cross-module reconciliation in [Stage 1 end-to-end workflow map](stage1-end-to-end-workflow-map.md) §10 as closed under UX-07. Continue mapping connected screen paths under UX-06; do not reopen the seven resolved questions.
+5. Run the read-only D-130 audit only after its entry criteria are met, then present its evidence-based Go / Conditional Go / No-Go result for owner review.
+6. No main implementation handoff before Blockers are resolved/dispositioned and the owner explicitly approves the final audit report.
 
