@@ -54,7 +54,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
 | Product list | product-list.md; D-142; D-143 | Structural wireframe and Behavior/state/acceptance package are approved. Only the explicit §11.4 follow-ups remain; invoice-summary bar amendment requires separate owner approval under D-142. Visual UI is a separate status and must not reopen the approved structure/behavior. |
-| Product quick-add | product-form.md; product-list.md | Requirements documented; standalone flow/wireframe to verify |
+| Product quick-add | product-form.md §§1, 9; product-list.md | Four-field quick-add is an approved distinct path (name, category, base unit, default sale price); it must not be merged into the full form. Verify only its explicit entry/exit integration and visual application. |
 | Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product edit form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, shared structural wireframe and behavior approved by owner (2026-11-14); shared visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product details — overview | product-details.md; D-135 | Page frame and overview composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
@@ -64,8 +64,8 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Product details — variants | product-details.md; product-categories-variants-warehouses.md; product-pricing.md; D-139 | Variants composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
 | Product details — movements | product-details.md; product-inventory-entry-points.md; D-140 | Stock-movements composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
 | Product details — related documents/history | product-details.md; D-135; D-141 | Related-documents/history composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
-| Category / tag / attribute management | product-categories-variants-warehouses.md | Product rules documented; individual screen inventory required |
-| Price selection during sale | product-pricing.md; sales-and-purchase-invoices.md | Rules documented; integrated interaction/UI to complete |
+| Category / tag / attribute management | product-categories-variants-warehouses.md | Core category/tag/attribute behavior is documented with approved decisions; the remaining screen-level forms and exact open validation/deletion rules in §7 must be tracked separately, without reopening approved core rules. |
+| Price selection during sale | product-pricing.md; sales-and-purchase-invoices.md | Three-level price model and price-resolution boundaries are approved; verify the in-sale selector against the invoice workflow and only the source-listed open pricing rules. Do not create new pricing behavior in the inventory row. |
 
 ### C. Warehouses and inventory operations
 
