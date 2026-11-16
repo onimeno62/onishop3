@@ -72,19 +72,19 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
 | Warehouse list / selection | warehouse-details.md; product design | Screen-level specification to verify |
-| Warehouse details — overview | warehouse-details.md | Structure documented; final UI incomplete |
-| Warehouse details — inventory | warehouse-details.md | Structure documented; final UI incomplete |
-| Warehouse locations tree and management | warehouse-details.md | UX decisions documented; individual forms/states to verify |
-| Internal location transfer form | warehouse-details.md | Interaction specification documented; visual UI to complete |
+| Warehouse details — overview | warehouse-details.md | Page structure, information hierarchy and core behavior are approved; apply the shared Stage 1 Design System when its tokens are approved. |
+| Warehouse details — inventory | warehouse-details.md | Inventory browsing, movement/document context and warehouse-level stock presentation are within the approved warehouse UX; shared visual tokens are tracked once in Design System. |
+| Warehouse locations tree and management | warehouse-details.md §§9.2, 10 | Location hierarchy and create/edit/move/deactivate/reactivate behavior are approved; only source-listed open UX decisions in §10 remain, if applicable. |
+| Internal location transfer form | warehouse-details.md §9.1 | Internal-location transfer UX and form interactions are approved; visual styling is governed by the shared Design System, not a separate new workflow. |
 | Inventory receipt form | inventory-receipt-and-warehouse-transfer.md | Stage 1 receipt lifecycle/domain rules approved; compact interaction proposal documented; screen-level structural wireframe, visual composition and complete state coverage remain pending |
 | Inter-warehouse transfer form | inventory-receipt-and-warehouse-transfer.md | Two-step dispatch/receipt lifecycle and Stage 1 discrepancy rules approved; form interaction proposal documented; screen-level structural wireframe, visual composition and complete state coverage remain pending |
 | Transfer dispatch / destination receipt | inventory-receipt-and-warehouse-transfer.md | Lifecycle and partial/damaged/shortage/excess rules approved; screen/dialog wireframes and full exceptional-state coverage remain pending |
-| Stocktake creation and counting | stocktake-and-adjustment.md | Workflow documented; visual UI to complete |
-| Stocktake review and finalization | stocktake-and-adjustment.md | Safeguards documented; visual UI to complete |
-| Inventory correction / reversal | inventory-document-corrections.md | Flow documented; detailed screen and state coverage to verify |
-| Inventory report — current stock | inventory-report.md | UX specification approved; full screen UI to verify |
-| Inventory report — movements | inventory-report.md | UX specification approved; full screen UI to verify |
-| Inventory report — alerts | inventory-report.md | UX specification approved; full screen UI to verify |
+| Stocktake creation and counting | stocktake-and-adjustment.md | Stage 1 stocktake UX is approved; detailed visual styling is explicitly outside that artifact and is applied through the shared Design System. Remaining clarifications are domain/implementation, not an open product workflow. |
+| Stocktake review and finalization | stocktake-and-adjustment.md | Review, difference handling and finalization safeguards are approved UX; implementation/domain clarifications remain with engineering and domain owners. |
+| Inventory correction / reversal | inventory-document-corrections.md | Stage 1 correction/reversal UX and product decisions are approved; implementation/domain clarifications remain. Visual styling is explicitly outside the owning artifact. |
+| Inventory report — current stock | inventory-report.md | Stage 1 report UX baseline approved; visual application follows the shared Design System. |
+| Inventory report — movements | inventory-report.md | Stage 1 report UX baseline approved; visual application follows the shared Design System. |
+| Inventory report — alerts | inventory-report.md | Stage 1 report UX baseline approved; visual application follows the shared Design System. |
 
 ### D. Sales, POS, invoices, and fulfillment
 
@@ -102,10 +102,10 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Fulfillment / delivery form | sales-fulfillment-and-delivery.md | Workflow documented; visual UI to complete |
 | Partial fulfillment and history | sales-fulfillment-and-delivery.md | States documented; screen coverage to verify |
 | Customer sales return | purchase-and-sales-returns.md | Workflow documented; visual UI to complete |
-| Sales report — overview | sales-report.md | Full mobile-first wireframe approved; final visual UI to complete |
-| Sales report — invoices | sales-report.md | View and behavior specified; final visual UI to complete |
-| Sales report — products | sales-report.md | View and behavior specified; final visual UI to complete |
-| Sales report — customers | sales-report.md | View and behavior specified; final visual UI to complete |
+| Sales report — overview | sales-report.md | Complete mobile-first wireframe, six metrics, filters, behavior and conditional-profit presentation approved by owner (2026-11-13); shared visual tokens are tracked in Design System. |
+| Sales report — invoices | sales-report.md | Invoice view and behavior are included in the owner-approved Sales Report package; apply shared visual tokens without reopening the report decisions. |
+| Sales report — products | sales-report.md | Product view and behavior are included in the owner-approved Sales Report package; apply shared visual tokens without reopening the report decisions. |
+| Sales report — customers | sales-report.md | Customer view and behavior are included in the owner-approved Sales Report package; apply shared visual tokens without reopening the report decisions. |
 
 ### E. Purchases and supplier workflows
 
@@ -126,7 +126,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 |---|---|---|
 | People list / search / filters | person-account.md | Requirements and UX decisions documented; screen-level UI to complete |
 | Person create / edit form | person-account.md | Requirements documented; final UI incomplete |
-| Person account — statement | person-account.md; person-account-ledger-and-reconciliation.md | Structure and financial rules documented; visual UI to complete |
+| Person account — statement | person-account.md; person-account-ledger-and-reconciliation.md | Stage 1 account-ledger UX baseline and eight decisions are approved; remaining visual styling is shared Design System work, not an open ledger behavior decision. |
 | Person account — invoices | person-account.md | Structure proposed; detailed states/UI to verify |
 | Person account — installments | person-account.md; payment-dialogs.md | Rules documented; detailed UI to verify |
 | Person account — cheques | person-account.md; cash-bank-checks-and-reconciliation.md | Rules documented; detailed UI to verify |
@@ -134,9 +134,9 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | General receipt dialog / flow | payment-dialogs.md | UX pattern documented; complete state coverage to verify |
 | Installment receipt dialog / flow | payment-dialogs.md | UX pattern documented; complete state coverage to verify |
 | Supplier payment dialog / flow | payment-dialogs.md | UX pattern documented; complete state coverage to verify |
-| Cashbox and bank account management | cash-bank-checks-and-reconciliation.md | UX specification approved; individual screens/UI to verify |
-| Cheque lifecycle and events | cash-bank-checks-and-reconciliation.md | UX rules documented; screen-level state coverage to verify |
-| Bank reconciliation | cash-bank-checks-and-reconciliation.md | UX specification approved; final UI to verify |
+| Cashbox and bank account management | cash-bank-checks-and-reconciliation.md | Stage 1 Finance navigation, account contexts and twelve UX decisions are approved; individual screen visual application remains to be mapped to the shared Design System. |
+| Cheque lifecycle and events | cash-bank-checks-and-reconciliation.md; D-006; D-007; D-122; D-127 | Stage 1 cheque lifecycle UX and policy boundaries are approved; do not reopen them. Validate each listed state against the owning spec during screen-level mapping. |
+| Bank reconciliation | cash-bank-checks-and-reconciliation.md | Stage 1 manual reconciliation behavior and immutable snapshot safeguards are approved; supported import format and implementation compatibility remain engineering/domain dependencies. |
 
 ### G. Reports, backup, and app security
 
@@ -159,8 +159,8 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| Simple cash expense entry (D-097 only) | expenses-and-recurring-expenses.md; development/stages.md | Scope constrained to simple finalized cash expense; dedicated screen/entry point to verify |
-| Barcode scan interaction / permission / fallback | barcode-and-receipt-device-states-stage1.md; Product design §22; D-030 | UX draft created; camera/external scanner, unknown/ambiguous barcode, permission and recovery states documented; hardware validation pending |
+| Simple cash expense entry (D-097 only) | simple-cash-expense-stage1.md; D-097; development/stages.md | Dedicated Stage 1 UX draft exists; owner review and financial/domain dependencies in §10 remain. Full expense module stays Stage 2. |
+| Barcode scan interaction / permission / fallback | barcode-and-receipt-device-states-stage1.md; Product design §22; D-030 | Interaction and exception-state draft exists; final UX review remains. Device/Android compatibility is a separate engineering QA dependency. |
 | Receipt preview / print options | barcode-and-receipt-device-states-stage1.md; Product design §22 | UX draft created; 58/80 mm preview, ESC/POS, Bluetooth/USB and print status/failure states documented; printer compatibility testing pending |
 
 ## 3. Explicit Stage 1 exclusions
