@@ -51,7 +51,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### B. Products and pricing
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | Product list | product-list.md; D-142; D-143 | Structural wireframe and Behavior/state/acceptance package are approved. Only the explicit §11.4 follow-ups remain; invoice-summary bar amendment requires separate owner approval under D-142. Visual UI is a separate status and must not reopen the approved structure/behavior. |
 | Product quick-add | product-form.md §§1, 9; product-list.md | Four-field quick-add is an approved distinct path (name, category, base unit, default sale price); it must not be merged into the full form. Verify only its explicit entry/exit integration and visual application. |
@@ -69,7 +69,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### C. Warehouses and inventory operations
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | Warehouse list / selection | warehouse-details.md | Warehouse page context and selection rules are covered by the approved warehouse UX; verify only any specific destination not represented in its screen inventory. |
 | Warehouse details — overview | warehouse-details.md | Page structure, information hierarchy and core behavior are approved; apply the shared Stage 1 Design System when its tokens are approved. |
@@ -88,7 +88,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### D. Sales, POS, invoices, and fulfillment
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | Sales entry / POS | product design; collapsible-checkout-bar.md | Initial wireframe/pattern exists; full flow and visual UI to complete |
 | POS product search / barcode scan | product-list.md; product design | Entry behavior documented in part; integrated states to verify |
@@ -109,7 +109,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### E. Purchases and supplier workflows
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | Purchase order list / create / details | purchase-and-sales-orders.md | Workflow documented; screen-level wireframes/UI to verify |
 | Purchase invoice draft / create | sales-and-purchase-invoices.md | Workflow documented; final screen UI incomplete |
@@ -122,7 +122,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### F. People, accounts, payments, and cheques
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | People list / search / filters | person-account.md | Requirements and recorded UX decisions exist; confirm exact list/filter screen boundaries and visual application against the owning artifact before marking handoff-ready. |
 | Person create / edit form | person-account.md | Product requirements exist; verify form-specific structure, behavior and visual coverage in the owning artifact. No new fields or workflow are implied by this inventory row. |
@@ -140,7 +140,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### G. Reports, backup, and app security
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | Reports destination / category landing | reports-landing-stage1.md; financial-dashboard-and-reports.md; D-131 | Overall landing structure and grouping are approved under D-131. Remaining work is the exact destination/detail mapping and route integration from owning report specs; do not request approval of the same landing structure again. |
 | Debtors report — overview, aging groups, customer list and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md | UX draft exists. Aging basis/instalment behavior requires owner decision; authoritative historical balance source is a financial/technical dependency. Until resolved, do not present definitive overdue-age buckets. |
@@ -157,7 +157,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### H. Stage 1 minimal expense capability and peripherals
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | Simple cash expense entry (D-097 only) | simple-cash-expense-stage1.md; D-097; development/stages.md | Dedicated Stage 1 UX draft exists; owner review and financial/domain dependencies in §10 remain. Full expense module stays Stage 2. |
 | Barcode scan interaction / permission / fallback | barcode-and-receipt-device-states-stage1.md; Product design §22; D-030 | Interaction and exception-state draft exists; final UX review remains. Device/Android compatibility is a separate engineering QA dependency. |
