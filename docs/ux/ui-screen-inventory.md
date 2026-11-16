@@ -161,7 +161,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 |---|---|---|
 | Simple cash expense entry (D-097 only) | simple-cash-expense-stage1.md; D-097; development/stages.md | Dedicated Stage 1 UX draft exists; owner review and financial/domain dependencies in §10 remain. Full expense module stays Stage 2. |
 | Barcode scan interaction / permission / fallback | barcode-and-receipt-device-states-stage1.md; Product design §22; D-030 | Interaction and exception-state draft exists; final UX review remains. Device/Android compatibility is a separate engineering QA dependency. |
-| Receipt preview / print options | barcode-and-receipt-device-states-stage1.md; Product design §22 | UX draft created; 58/80 mm preview, ESC/POS, Bluetooth/USB and print status/failure states documented; printer compatibility testing pending |
+| Receipt preview / print options | barcode-and-receipt-device-states-stage1.md; Product design §22 | Print interaction and failure-state draft exists; final UX review remains. Actual printer/protocol compatibility is an engineering QA dependency. |
 
 ## 3. Explicit Stage 1 exclusions
 
@@ -281,7 +281,7 @@ A workflow is not complete merely because its start screen exists. The design pa
 | Pay supplier | Supplier obligation → payment method(s)/allocation → finalize → supplier ledger and bank/cash effect | Dialog and ledger rules exist; integrated UX incomplete |
 | Cheque lifecycle | Register/receive → pending → clearance/transfer/bounce events → reversal where valid → event history | Domain rules extensive; screen/state sequence incomplete |
 | Cash/bank control | Cashbox/bank overview → transfer or count/reconciliation → review/post → traceable ledger result | UX specification exists; detailed screen package incomplete |
-| Reports and drill-down | Reports landing → select report/period/date basis → metric/list → exact source records → return preserving context | Sales/purchase/inventory reports specified; reports landing and debtors report drafts created; aging basis and final route integration remain open |
+| Reports and drill-down | Reports landing → select report/period/date basis → metric/list → exact source records → return preserving context | Sales, purchase and inventory report UX baselines exist; Sales Report wireframe is owner-approved; Reports landing structure is approved under D-131. Remaining integration is exact route mapping; debtor aging remains open under UX-02. |
 | Simple cash expense | Authorized entry point → amount/reason/cashbox/date → review → atomic finalization → expense and cash movement trace | D-097 scope confirmed; screen UX missing |
 | Backup/restore | More → Backup Center → create/history/validate → select/validate backup → explicit restore confirmation → safe result/recovery | Independent More destination approved (D-132); detailed UX and security/restore dependencies remain incomplete |
 | App protection | Setup lock → unlock → timeout/re-entry → recovery/error handling | Product requirement exists; detailed UX missing |
