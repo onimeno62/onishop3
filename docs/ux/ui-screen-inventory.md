@@ -282,9 +282,9 @@ A workflow is not complete merely because its start screen exists. The design pa
 | Cheque lifecycle | Register/receive → pending → clearance/transfer/bounce events → reversal where valid → event history | Domain rules extensive; screen/state sequence incomplete |
 | Cash/bank control | Cashbox/bank overview → transfer or count/reconciliation → review/post → traceable ledger result | UX specification exists; detailed screen package incomplete |
 | Reports and drill-down | Reports landing → select report/period/date basis → metric/list → exact source records → return preserving context | Sales, purchase and inventory report UX baselines exist; Sales Report wireframe is owner-approved; Reports landing structure is approved under D-131. Remaining integration is exact route mapping; debtor aging remains open under UX-02. |
-| Simple cash expense | Authorized entry point → amount/reason/cashbox/date → review → atomic finalization → expense and cash movement trace | D-097 scope confirmed; screen UX missing |
+| Simple cash expense | Authorized entry point → amount/reason/cashbox/date → review → atomic finalization → expense and cash movement trace | Dedicated Stage 1 UX draft exists; owner review and the source-listed financial/domain dependencies remain. Keep the flow within D-097; do not expand to the full Expenses module. |
 | Backup/restore | More → Backup Center → create/history/validate → select/validate backup → explicit restore confirmation → safe result/recovery | Independent More destination approved (D-132); detailed UX and security/restore dependencies remain incomplete |
-| App protection | Setup lock → unlock → timeout/re-entry → recovery/error handling | Product requirement exists; detailed UX missing |
+| App protection | Setup lock → unlock → timeout/re-entry → recovery/error handling | A dedicated Stage 1 UX draft exists; owner review, the open failed-attempt/recovery policy, privacy-masking scope, and Android security/lifecycle validation remain. |
 | Receipt/scan peripherals | Request permission → operate → success/no match/denied/unavailable → manual fallback or retry → print result | Dedicated UX draft created; device compatibility and final visual states remain pending |
 
 ### 6.3 Cross-cutting states required on applicable screens
