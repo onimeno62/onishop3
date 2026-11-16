@@ -106,7 +106,7 @@ A screen is complete only when:
 1. Complete UX-01 and UX-02 only when the corresponding owner decision is needed; do not block unrelated work on them.
 2. Close UX-03 and UX-04 strictly within their cited source scope.
 3. Prepare the single shared visual review package (UX-05); preserve D-133 and do not create additional skins.
-4. Reconcile the screen inventory and workflow traceability (UX-06/UX-07) from actual artifacts.
+4. Continue the one-to-one screen inventory reconciliation (UX-06). Cross-module question reconciliation (UX-07) is closed; only its connected screen paths remain in UX-06.
 5. Run the D-130 audit (UX-08) only when its entry criteria are met.
 6. Present the audit result and any genuine Blocker/Major dispositions to the owner. No main implementation handoff before explicit approval.
 7. Keep implementation tasks and CI/repository hygiene outside the UX completion denominator.
