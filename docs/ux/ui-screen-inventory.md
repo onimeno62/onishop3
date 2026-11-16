@@ -1,9 +1,9 @@
 # Stage 1 UI Screen Inventory — Baseline
 
-**Status:** Initial inventory; requires screen-by-screen verification and owner approval  
+**Status:** Working screen register; historical status labels are not proof of current incompleteness or completion. Reconcile each row against its owning artifact before handoff. Owner-approved scopes remain closed.  
 **Platform:** Android-first, mobile-first, Persian RTL  
 **Source of truth:** Product design, development stages, approved decisions, and linked UX artifacts  
-**Purpose:** Establish complete screen coverage before final visual design and the D-130 pre-implementation audit.
+**Purpose:** Track one-to-one screen coverage and evidence before the D-130 pre-implementation audit. Do not reopen approved decisions or compositions.
 
 **Execution baseline:** Use [Stage 1 UX Completion Backlog](stage1-ux-completion-backlog.md) to prioritize only missing design work. Existing approved decisions and domain UX specifications must not be reopened. This inventory remains the screen-level status register; the backlog does not replace it.
 
@@ -53,17 +53,17 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| Product list | product-list.md | Structural wireframe approved under D-142 and Behavior/state matrix/acceptance criteria approved under D-143; section 11.4 open UX details remain; fixed invoice-summary bar remains a documented structural gap awaiting separate owner approval; Visual UI not started |
+| Product list | product-list.md; D-142; D-143 | Structural wireframe and Behavior/state/acceptance package are approved. Only the explicit §11.4 follow-ups remain; invoice-summary bar amendment requires separate owner approval under D-142. Visual UI is a separate status and must not reopen the approved structure/behavior. |
 | Product quick-add | product-form.md; product-list.md | Requirements documented; standalone flow/wireframe to verify |
 | Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product edit form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, shared structural wireframe and behavior approved by owner (2026-11-14); shared visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
-| Product details — overview | product-details.md; D-135 | Structure and behavior approved; shared page frame, identity, summary, section navigation, and overview composition visually approved (2026-11-14); content variants and responsive detail refinements remain to complete |
-| Product details — inventory | product-details.md; product-inventory-entry-points.md; D-136 | Structure and behavior documented; inventory summary, warehouse grouping, low-stock context, and 2×2 operational entry-point composition visually approved (2026-11-14); variant details and exceptional-state refinements remain Draft |
-| Product details — prices | product-details.md; product-pricing.md; D-137 | Behavior documented; three configurable price levels, default-price distinction, manual/calculated method cues, purchase-reference-price separation, and contextual review-warning composition visually approved (2026-11-14); detailed rule variants, exceptional states, and responsive refinements remain Draft |
-| Product details — units and barcodes | product-details.md; product-form.md; D-138 | Section behavior documented; base-unit distinction, secondary-unit conversion rows, barcode grouping by product/unit, copy affordance, and read-only details boundary visually approved (2026-11-14); empty, multiple/long identifier, variant, exceptional-state, and responsive refinements remain Draft |
-| Product details — variants | product-details.md; product-categories-variants-warehouses.md; product-pricing.md; D-139 | Real-variant rows, independent identity and stock, optional barcode, shared/independent price cue, and read-only composition visually approved (2026-11-14); exceptional states, inactive/history presentation, and responsive refinements remain Draft |
-| Product details — movements | product-details.md; product-inventory-entry-points.md; D-140 | Read-only chronological movement rows, warehouse filter, source-document link, and paired transfer movement composition visually approved (2026-11-14); movement-type coverage, transfer filtering semantics, empty/loading/offline/error/permission states, and responsive refinements remain Draft |
-| Product details — related documents/history | product-details.md; D-135; D-141 | Related operational documents and separate read-only product-attribute history composition visually approved (2026-11-14); full document-type coverage, long-history behavior, empty/loading/offline/error/access states, and responsive refinements remain Draft |
+| Product details — overview | product-details.md; D-135 | Page frame and overview composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
+| Product details — inventory | product-details.md; product-inventory-entry-points.md; D-136 | Inventory composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
+| Product details — prices | product-details.md; product-pricing.md; D-137 | Prices composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
+| Product details — units and barcodes | product-details.md; product-form.md; D-138 | Units/barcodes composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
+| Product details — variants | product-details.md; product-categories-variants-warehouses.md; product-pricing.md; D-139 | Variants composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
+| Product details — movements | product-details.md; product-inventory-entry-points.md; D-140 | Stock-movements composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
+| Product details — related documents/history | product-details.md; D-135; D-141 | Related-documents/history composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
 | Category / tag / attribute management | product-categories-variants-warehouses.md | Product rules documented; individual screen inventory required |
 | Price selection during sale | product-pricing.md; sales-and-purchase-invoices.md | Rules documented; integrated interaction/UI to complete |
 
@@ -174,15 +174,21 @@ Do not accidentally pull these into the Stage 1 screen inventory as implementati
 - PSP file reconciliation and live POS integration — later stages.
 - Multi-store, multi-user, cloud synchronization, Windows, and web — later stages.
 
-## 4. Initial observations and known gaps
+## 4. Status interpretation and known reconciliation requirement
 
-1. The UX repository contains many substantial module specifications, but the documents vary in maturity: some define approved behavior, some contain proposals/open questions, and some contain a complete mobile wireframe.
-2. The sales report is explicitly recorded as having an approved full mobile-first wireframe. This does not mean its final visual UI is complete.
-3. Dashboard and navigation decisions are approved, but the detailed dashboard wireframe and final UI remain incomplete.
-4. POS has an initial pattern/wireframe, but the complete end-to-end flow—including mixed settlement and all exceptional states—still requires consolidation.
-5. Settings, backup/restore, app lock, reports landing, debtors report, and several list/detail/form surfaces need explicit screen-level inventory and design.
-6. The current UX index is a module-document index, not a verified one-to-one screen register. The next pass must split multi-screen artifacts into individually trackable screens and confirm each one against Stage 1.
+This inventory began as a broad coverage baseline. Its original status labels and observations are historical working notes, not fresh verification and not owner decisions. Some rows may now be stale because later UX documents and decisions have advanced.
 
+Apply these rules during reconciliation:
+
+1. D-131 through D-143 are approved within their recorded scopes. Do not list those approved scopes as unfinished or request the same approval again.
+2. For Product List, use D-142/D-143 and `product-list.md` §§10–11 as the current approval record. The §11.4 items and the invoice-summary-bar discrepancy are bounded follow-ups, not grounds to redesign the list.
+3. For Product Details, use D-135 through D-141 and `product-details.md` §§20.3–20.5. The seven compositions remain approved; only the explicitly enumerated remaining interactions/states may be tracked.
+4. A row is marked incomplete only after checking its owning artifact and identifying the exact missing output. Generic labels such as “responsive refinement”, “exceptional states”, “consistency”, or “final polish” are insufficient without a cited, applicable requirement.
+5. Keep product approval, UX specification, wireframe, behavior, visual approval, acceptance evidence, and implementation readiness as separate dimensions.
+6. If a row has no source-backed gap, mark it Ready/Closed for its applicable scope. Do not preserve an old “pending” label merely because it appears in this baseline.
+
+The active one-to-one reconciliation is tracked as UX-06 in `stage1-ux-completion-backlog.md`. It is a verification and status-correction task, not a new design phase.
+ 
 ## 5. Completion rule
 
 A Stage 1 screen may be marked **Implementation-ready** only when:
