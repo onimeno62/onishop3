@@ -38,31 +38,44 @@ Reuse the existing specifications and decisions for:
 
 These may receive screen-level completion where the inventory says incomplete, but their approved rules must not be reconsidered.
 
-## 3. Remaining Stage 1 design work
+## 3. Evidence-based remaining work register
 
-### P0 — App foundation and shared design
-- Stage 1 visual direction is now defined by D-133: reference image 5 for the Persian retail dashboard structure and image 6 for the calm, natural visual language. This approves the reference direction only—not exact palette values, typography, radii or final screen visuals.
-- Treat the four comparison variants as palette options only, not separate skins. Stage 1 has one shared skin; real multi-skin customization (typography, corner radius, elevation, card/control/icon style and density/spacing) is deferred to a later stage. Current restrained elevation is sufficient; do not add stronger or more numerous shadows.
-- Onboarding and first-run screen-by-screen package: intro, store type, optional demo environment, demo deletion confirmation, guided setup, skip/resume and failure/recovery states.
-- Home dashboard: final mobile wireframe, metric/alert drill-down destinations, empty/stale/offline states and responsive behavior.
-- Shared Design System: color tokens, typography, spacing, surfaces, cards, fields, buttons, navigation, status semantics, dialogs, sheets, empty/error/loading states, RTL and accessibility rules.
-- Main navigation and More: finish exact Stage 1 destination visibility and final component states; preserve D-131/D-132.
+This register replaces broad module-level estimates. It lists only gaps explicitly present in an owning source. It is not a license to expand scope.
 
-### P1 — Remaining screen-level operational UX
-- Products: reconcile existing product list/form/details/pricing/category/variant specifications into one-to-one screen inventory; complete only missing wireframes, state coverage and acceptance criteria.
-- Inventory: complete connected screen flows for opening stock, receipt, transfer, stocktake and correction using existing domain rules; include partial receipt, in-transit, discrepancy, damaged/inspection and safe correction states.
-- POS and sales: connect existing checkout/payment patterns to product search/scan, cart, discounts, mixed settlement, finalization, receipt and return; cover duplicate submission, interrupted payment and final-document states.
-- Purchasing: connect order, invoice, physical receipt, supplier return and payment allocation screens; preserve separation of order, invoice and physical stock receipt.
-- People and finance: complete list/form/detail screen packages for persons, cashboxes, banks, cheques and reconciliation only where absent from the inventory.
+### 3.1 Owner decisions genuinely required
 
-### P2 — Supporting and reporting UX
-- Settings: complete the exact Stage 1 control inventory and screen states; keep backup operation out of Settings.
-- Backup Center: complete create/history/validate/restore/result flows and dependency/error states; security and restore-engine dependencies must remain explicit.
-- App lock: complete setup/unlock/timeout/recovery/privacy-cover states subject to the security policy.
-- Smart Assistant: complete list/detail/history/preferences states, source provenance, insufficient-data and duplicate-alert behavior; rules-first, offline and read-only.
-- Reports: finish landing and navigation/drill-down integration; preserve approved report definitions. Resolve debtors-report aging basis before marking ready.
-- Simple cash expense: only the D-097 fully-paid-from-cashbox Stage 1 path.
-- Barcode/receipt peripherals: finish visual states and fallback/retry behavior; real hardware validation remains a separate implementation validation item.
+| ID | Exact source | Required disposition | Why it remains open | Owner |
+|---|---|---|---|---|
+| UX-01 | `docs/ux/product-list.md` §11.4; `docs/product/design.md` §12; D-142 | Decide whether to approve the one structural amendment that adds the already-required fixed invoice-summary bar to the D-142 wireframe. | The product requirement exists, but the approved wireframe does not contain it; D-142 explicitly reserves this amendment for separate owner approval. | Product owner |
+| UX-02 | `docs/ux/debtors-report-stage1.md` §2 and §10; `docs/product/design.md` §18 | Decide the debt-age basis (invoice date or due date) and how installments are aged. | Without this, age buckets and overdue labels cannot be defined reliably. Do not show definitive overdue days before the decision. | Product owner |
+
+No other owner approval is requested by this backlog unless a new, source-backed conflict is discovered.
+
+### 3.2 UX coordinator deliverables — no reopening of approved compositions
+
+| ID | Exact source | Exact closure output | Dependency / handoff effect |
+|---|---|---|---|
+| UX-03 | `docs/ux/product-list.md` §11.4 | Complete the listed details: default sort/direction/tie-break; filter behavior after category changes; multi-select entry/exit; multi-add quantity and invalid-item handling; bulk-operation atomic/partial contract; bulk-price base/levels/rounding/history; Excel preview/error/recovery; collapse threshold/scroll retention; narrow-screen text behavior; explicit variant/serial selection route. Keep D-142/D-143-approved structure and behavior unchanged. | Some bulk-operation and pricing details must be checked against their domain references; do not invent financial rules. |
+| UX-04 | `docs/ux/product-details.md` §§20.3–20.5 | Resolve the exact overflow-history destination; specify movement/history date filters and pagination; specify paired-transfer presentation under a single-warehouse filter; complete only the enumerated section-specific states and acceptance scenarios. | Blocks handoff only for the affected interactions/states; D-135–D-141 compositions remain approved and closed. |
+| UX-05 | `docs/ux/design-system-stage1.md` and D-133 | Prepare one visual review package for exact light/dark tokens, Persian typography, contrast, restrained elevation and shared component states, then submit it for owner review. | Shared visual foundation; no new skin or multi-skin selector. |
+| UX-06 | `docs/ux/ui-screen-inventory.md`, `docs/ux/README.md`, and each linked screen artifact | Perform a one-to-one reconciliation: for every in-scope screen, record the actual requirement, UX spec, wireframe, behavior/states, visual status, acceptance evidence and handoff status. Correct stale rows from the source artifact; do not infer completion from a module document or infer incompleteness from an old baseline label. | Required before the D-130 audit. This is an inventory verification task, not a request to redesign every screen. |
+| UX-07 | `docs/ux/stage1-end-to-end-workflow-map.md` §10–11 and owning domain references | Reconcile only the seven explicitly listed cross-module questions against the canonical domain decisions; record each as resolved by an existing decision, an implementation dependency, or a genuine owner question. Do not turn the flow map into a new product specification. | Required to establish traceability and prevent conflicting screen flows. |
+
+### 3.3 Mandatory gate — run after the design package is genuinely ready
+
+| ID | Exact source | Required output | Gate |
+|---|---|---|---|
+| UX-08 | D-130; `docs/ux/pre-implementation-design-audit.md` §§2–8 | Independent, read-only Stage 1 audit with evidence, installed/used skills, Blocker/Major/Minor classification, exact source references, limitations, and Go / Conditional Go / No-Go result. | The coding agent may not start main implementation until all Blockers are resolved/dispositioned and the owner explicitly approves the final audit report. |
+
+### 3.4 Not UX backlog items — track separately
+
+- **Implementation readiness/dependencies:** `docs/development/stages.md` §Implementation gates and the relevant specialist references. These include financial event mappings, closed-period corrections, cheque lifecycle tests, SQLCipher/backup-encryption validation, and hardware compatibility. They are implementation/domain gates, not reasons to mark already-approved UX screens incomplete.
+- **Implementation work:** existing Flutter/database foundations, remaining application flows, domain use cases, production backup/restore, and Android validation. These are post-handoff engineering tasks and must not be counted as unfinished UX.
+- **Repository/CI hygiene:** PR checks and branch integration are tracked separately below. CI failures do not create new product requirements.
+
+### 3.5 Approval lock — closed scopes
+
+The owner-approved scopes D-131 through D-143 are closed for the scope recorded in each decision. In particular, D-142 structural wireframe and D-143 behavior for Product List are approved; D-135 through D-141 approved Product Details compositions remain approved. Their open, explicitly enumerated details above do not reopen their approved scope. No re-approval is requested for the same decision or composition.
 
 ## 4. Explicit Stage 1 exclusions
 
@@ -90,17 +103,28 @@ A screen is complete only when:
 
 ## 6. Execution order
 
-1. Reconcile the inventory and this backlog; fix stale status labels and links.
-2. Complete onboarding + dashboard + shared Design System + More/Settings.
-3. Complete product and inventory screen gaps without reopening their domain rules.
-4. Complete POS/sales/purchase connected flows using existing approved patterns.
-5. Complete people/finance/report/supporting screens.
-6. Run one-to-one inventory reconciliation and D-130 audit.
-7. Resolve blockers, obtain owner approval, then prepare the coding-agent handoff package.
+1. Complete UX-01 and UX-02 only when the corresponding owner decision is needed; do not block unrelated work on them.
+2. Close UX-03 and UX-04 strictly within their cited source scope.
+3. Prepare the single shared visual review package (UX-05); preserve D-133 and do not create additional skins.
+4. Reconcile the screen inventory and workflow traceability (UX-06/UX-07) from actual artifacts.
+5. Run the D-130 audit (UX-08) only when its entry criteria are met.
+6. Present the audit result and any genuine Blocker/Major dispositions to the owner. No main implementation handoff before explicit approval.
+7. Keep implementation tasks and CI/repository hygiene outside the UX completion denominator.
 
-**Efficiency rule:** Work in coherent screen packages. Do not stop for confirmation on already-approved behavior. Ask the owner only when a genuine unresolved product decision materially blocks the next screen or conflicts with an existing approval.
+**Anti-loop rule:** a closed item stays closed. Reopen it only when new evidence identifies a regression, contradiction, or a previously undiscovered requirement in an authoritative source. A generic wish for more polish is not sufficient.
 
-## 7. Progress log
+## 7. Verified progress and repository state
+
+- **Owner-approved and closed:** D-131 through D-143, within each decision's explicit scope. These approvals are not outstanding work.
+- **Product List:** D-142 structural wireframe and D-143 behavior/state/acceptance package are approved. The invoice-summary bar discrepancy and the exact items in §11.4 remain the only listed follow-ups for this screen.
+- **Product Details:** D-135 through D-141 approved the page frame and seven section compositions. Only the specific details in `product-details.md` §§20.3–20.5 remain; the approved compositions are not being redesigned.
+- **Current UX blockers:** the two owner decisions in §3.1; the bounded UX deliverables in §3.2; then the D-130 audit. The screen inventory still needs a genuine one-to-one reconciliation before an overall readiness claim is defensible.
+- **Repository snapshot checked 2026-11-16:** PR #10 is open against `main`; PR #12 is open against `main`; PR #13 is open against PR #10's branch. No PR was merged. PR #13 head is `37374a2a3057f2eabe54c753595c185fa2fd2c5d`; the anti-loop rule is present in this backlog.
+- **CI evidence:** the current PR #13 head has failing `dart-tests` and `sqlite-schema-tests`; `android-compile` and `android-database-tests` were skipped. The same two workflow families also failed on the PR #10 base commit. This does not establish that the documentation PR caused the failures. Workflow logs could not be retrieved in this pass, so root cause remains unverified.
+- **No local test run or merge is claimed.** These CI/repository items are separate from UX completion and do not reopen approved product decisions.
+- **Progress percentage:** intentionally not reported. The one-to-one inventory reconciliation has not yet established a reliable denominator.
+
+
 
 - **Dashboard visual pass:** created `home-dashboard-visual-review.md` with an RTL phone wireframe, responsive rules (320/360/400 dp), metric/alert/quick-action/assistant specifications, state coverage, and explicit corrections to the first generated mockup. Expanded `design-system-stage1.md` with concrete shared component specifications and semantic token roles. Both remain drafts pending owner review; no exact palette, typography, or layout measurement was silently approved.
 
