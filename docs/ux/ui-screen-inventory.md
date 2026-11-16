@@ -31,7 +31,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 ### A. App shell, onboarding, and home
 
-| Screen / surface | Source artifact | Initial design status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | App launch / initial loading and recovery | Product design; architecture | Screen-level UX/UI inventory required |
 | Intro / onboarding pages | onboarding-stage1.md; Product design §27; D-062/D-063 | Structural screen flow drafted; visual UI and owner review pending |
@@ -71,7 +71,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| Warehouse list / selection | warehouse-details.md; product design | Screen-level specification to verify |
+| Warehouse list / selection | warehouse-details.md | Warehouse page context and selection rules are covered by the approved warehouse UX; verify only any specific destination not represented in its screen inventory. |
 | Warehouse details — overview | warehouse-details.md | Page structure, information hierarchy and core behavior are approved; apply the shared Stage 1 Design System when its tokens are approved. |
 | Warehouse details — inventory | warehouse-details.md | Inventory browsing, movement/document context and warehouse-level stock presentation are within the approved warehouse UX; shared visual tokens are tracked once in Design System. |
 | Warehouse locations tree and management | warehouse-details.md §§9.2, 10 | Location hierarchy and create/edit/move/deactivate/reactivate behavior are approved; only source-listed open UX decisions in §10 remain, if applicable. |
@@ -117,23 +117,23 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Purchase receipt from invoice | inventory-receipt-and-warehouse-transfer.md | Workflow documented; visual UI to complete |
 | Supplier return | purchase-and-sales-returns.md | Workflow documented; visual UI to complete |
 | Purchase payment / allocation | payment-dialogs.md; person-account-ledger-and-reconciliation.md | Shared payment patterns documented; integrated screens to verify |
-| Purchase report — overview | purchase-report.md | UX specification approved; final visual UI to verify |
-| Purchase report — invoice / receipt / product views | purchase-report.md | Views specified; final visual UI to verify |
+| Purchase report — overview | purchase-report.md | Stage 1 purchase-report UX baseline approved; visual application uses the shared Design System. |
+| Purchase report — invoice / receipt / product views | purchase-report.md | Views and reporting behavior are covered by the approved Stage 1 purchase-report UX baseline; apply shared visual tokens without reopening report semantics. |
 
 ### F. People, accounts, payments, and cheques
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| People list / search / filters | person-account.md | Requirements and UX decisions documented; screen-level UI to complete |
-| Person create / edit form | person-account.md | Requirements documented; final UI incomplete |
+| People list / search / filters | person-account.md | Requirements and recorded UX decisions exist; confirm exact list/filter screen boundaries and visual application against the owning artifact before marking handoff-ready. |
+| Person create / edit form | person-account.md | Product requirements exist; verify form-specific structure, behavior and visual coverage in the owning artifact. No new fields or workflow are implied by this inventory row. |
 | Person account — statement | person-account.md; person-account-ledger-and-reconciliation.md | Stage 1 account-ledger UX baseline and eight decisions are approved; remaining visual styling is shared Design System work, not an open ledger behavior decision. |
-| Person account — invoices | person-account.md | Structure proposed; detailed states/UI to verify |
-| Person account — installments | person-account.md; payment-dialogs.md | Rules documented; detailed UI to verify |
-| Person account — cheques | person-account.md; cash-bank-checks-and-reconciliation.md | Rules documented; detailed UI to verify |
-| Person account — profile/info | person-account.md | Structure proposed; final UI incomplete |
-| General receipt dialog / flow | payment-dialogs.md | UX pattern documented; complete state coverage to verify |
-| Installment receipt dialog / flow | payment-dialogs.md | UX pattern documented; complete state coverage to verify |
-| Supplier payment dialog / flow | payment-dialogs.md | UX pattern documented; complete state coverage to verify |
+| Person account — invoices | person-account.md; person-account-ledger-and-reconciliation.md | Invoice view is part of the account context; confirm only missing view-specific states/navigation against the approved account-ledger rules. |
+| Person account — installments | person-account.md; payment-dialogs.md | Installment visibility and receipt behavior are governed by the existing account/payment specifications; verify the exact view and entry-point mapping without changing allocation rules. |
+| Person account — cheques | person-account.md; cash-bank-checks-and-reconciliation.md | Check context and lifecycle rules are approved in the owning specifications; verify account-level presentation and source navigation only. |
+| Person account — profile/info | person-account.md | Profile information is specified in the person-account UX baseline; confirm exact screen coverage and shared visual application. Do not add contact sync or reminders from the separately marked proposals. |
+| General receipt dialog / flow | payment-dialogs.md; person-account-ledger-and-reconciliation.md | Shared receipt pattern and account allocation rules are documented; verify remaining dialog-specific cases against §9 open questions and do not duplicate payment logic per entry point. |
+| Installment receipt dialog / flow | payment-dialogs.md; person-account.md | Shared installment-receipt pattern is documented; verify only installment-specific validation and navigation states against the owning documents. |
+| Supplier payment dialog / flow | payment-dialogs.md; person-account-ledger-and-reconciliation.md | Shared supplier-payment pattern and allocation distinctions are documented; verify remaining cases against the source's open-question list, without changing approved payment rules. |
 | Cashbox and bank account management | cash-bank-checks-and-reconciliation.md | Stage 1 Finance navigation, account contexts and twelve UX decisions are approved; individual screen visual application remains to be mapped to the shared Design System. |
 | Cheque lifecycle and events | cash-bank-checks-and-reconciliation.md; D-006; D-007; D-122; D-127 | Stage 1 cheque lifecycle UX and policy boundaries are approved; do not reopen them. Validate each listed state against the owning spec during screen-level mapping. |
 | Bank reconciliation | cash-bank-checks-and-reconciliation.md | Stage 1 manual reconciliation behavior and immutable snapshot safeguards are approved; supported import format and implementation compatibility remain engineering/domain dependencies. |
@@ -142,18 +142,18 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Initial design status |
 |---|---|---|
-| Reports destination / category landing | reports-landing-stage1.md; financial-dashboard-and-reports.md | UX draft created; Stage 1 groups and scope boundaries documented; landing wireframe and end-to-end links require owner review |
-| Debtors report — overview, aging groups, customer list and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md | UX draft created; aging basis and historical financial source remain open; implementation blocked |
+| Reports destination / category landing | reports-landing-stage1.md; financial-dashboard-and-reports.md; D-131 | Overall landing structure and grouping are approved under D-131. Remaining work is the exact destination/detail mapping and route integration from owning report specs; do not request approval of the same landing structure again. |
+| Debtors report — overview, aging groups, customer list and person drill-down | debtors-report-stage1.md; product design §18; person-account-ledger-and-reconciliation.md | UX draft exists. Aging basis/instalment behavior requires owner decision; authoritative historical balance source is a financial/technical dependency. Until resolved, do not present definitive overdue-age buckets. |
 | Financial dashboard drill-down destinations | financial-dashboard-and-reports.md | Entry and drill-down rules documented; target screen coverage to verify |
-| Manual backup — configuration, encryption choice, destination, progress and result | backup-restore-stage1.md; Product design §21; D-023/D-113 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
-| Backup restore — file selection, temporary validation, conflict preview, emergency backup, atomic replacement and result | backup-restore-stage1.md; Product design §21; D-023/D-025 | UX draft created; security and restore-engine dependencies remain; implementation blocked |
-| App lock — setup, unlock, timeout, privacy cover and recovery/error states | app-lock-stage1.md; D-057; Product design §21 | UX draft created; security policy and Android lifecycle dependencies remain; implementation blocked |
-| Settings landing and groups | settings-stage1.md; Product design §§5, 6, 20, 21, 27; D-055/D-056/D-062/D-063 | Structural IA approved (D-131); settings state patterns documented; per-group wireframes and exact toggle inventory remain Draft |
+| Manual backup — configuration, encryption choice, destination, progress and result | backup-restore-stage1.md; Product design §21; D-023/D-113 | UX draft exists; security, file-encryption and backup-engine dependencies in §10 remain. D-132 only approved the independent destination, not the detailed backup flow. |
+| Backup restore — file selection, temporary validation, conflict preview, emergency backup, atomic replacement and result | backup-restore-stage1.md; Product design §21; D-023/D-025 | UX draft exists; restore conflict policy, atomic recovery, encryption/key handling and corruption testing remain security/engineering dependencies before implementation. |
+| App lock — setup, unlock, timeout, privacy cover and recovery/error states | app-lock-stage1.md; D-057; Product design §21 | UX draft exists; owner decisions on failed-attempt/recovery policy and scope of privacy masking remain open, alongside Android security/lifecycle validation. |
+| Settings landing and groups | settings-stage1.md; Product design §§5, 6, 20, 21, 27; D-131 | Overall structure is approved. Complete only the per-group Stage 1 control inventory and detailed wireframes required by settings-stage1.md; preserve D-131 and D-132 boundaries. |
 | Store profile and basic information settings | settings-stage1.md; Product design §27; D-063 | Scope documented; safe post-setup profile-change workflow remains blocked pending migration/preview design |
 | Regional display settings (currency, language, calendar, digits) | settings-stage1.md; D-011/D-056/D-103 | UX draft created; display/storage separation documented; detailed field states and validation UI to complete |
 | Optional module toggles and dependency states | settings-stage1.md; Product design §5; D-063 | UX draft created; exact Stage 1 module/dependency matrix remains open |
 | Navigation slot and home dashboard customization | settings-stage1.md; financial-dashboard-and-reports.md; Product design §13 | UX draft created; configurable fourth destination and home personalization documented; visual UI to complete |
-| Theme and appearance settings | settings-stage1.md; D-055 | Approved product behavior documented; screen-level wireframe and contrast states to complete |
+| Theme and appearance settings | settings-stage1.md; D-055; D-133 | Light/Dark/System behavior and one-skin Stage 1 boundary remain approved; exact shared tokens and contrast are reviewed once in Design System, not separately per screen. |
 
 ### H. Stage 1 minimal expense capability and peripherals
 
@@ -212,7 +212,7 @@ This pass compares the baseline against the approved Stage 1 boundary in `docs/d
 
 The following entries were hidden inside broader rows or were not explicit enough in the first pass. Track each independently during wireframing and review.
 
-| Screen / surface | Source artifact | Coverage status |
+| Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
 | Product category and subcategory list/form | product-categories-variants-warehouses.md; product design §10 | Product rules exist; screen-level UX/UI incomplete |
 | Product attribute/value management | product-categories-variants-warehouses.md | Rules exist; screen-level UX/UI incomplete |
