@@ -10,7 +10,11 @@ jobs:
   dart-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      BASH_ENV: ${{ runner.temp }}/onishop-ci-capture.sh
     steps:
+      - name: Initialize temporary CI log capture
+        run: printf '%s\n' 'exec > >(tee -a "$RUNNER_TEMP/onishop-ci.log") 2>&1' > "$RUNNER_TEMP/onishop-ci-capture.sh"
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
@@ -41,6 +45,13 @@ jobs:
         env:
           ONISHOP_DART_BIN: dart
         run: flutter test
+      - name: Upload temporary CI diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dart-database-ci-diagnostics
+          path: ${{ runner.temp }}/onishop-ci.log
+          if-no-files-found: warn
 
   android-database-tests:
     runs-on: ubuntu-latest
