@@ -71,11 +71,11 @@ The following is the initial scope map derived from the current Stage 1 definiti
 
 | Screen / surface | Source artifact | Current evidence / bounded follow-up |
 |---|---|---|
-| Warehouse list / selection | warehouse-details.md | Warehouse context, selection and return behavior are within the approved warehouse UX. Reconcile the exact list/create/edit entry points against the owning screen inventory; do not create a separate stock-edit workflow. |
-| Warehouse details — overview | warehouse-details.md | Page structure, information hierarchy and core behavior are approved; apply the shared Stage 1 Design System when its tokens are approved. |
-| Warehouse details — inventory | warehouse-details.md | Inventory browsing, movement/document context and warehouse-level stock presentation are within the approved warehouse UX; shared visual tokens are tracked once in Design System. |
-| Warehouse locations tree and management | warehouse-details.md §§9.2, 10 | Location hierarchy and create/edit/move/deactivate/reactivate behavior are approved. Apply shared visual tokens only; internal-location transfer semantics remain governed by §9.1. |
-| Internal location transfer form | warehouse-details.md §9.1 | Internal-location transfer UX and form interactions are approved; visual styling is governed by the shared Design System, not a separate new workflow. |
+| Warehouse context selection in stock workflows | product-inventory-entry-points.md §§2–6; inventory-receipt-and-warehouse-transfer.md | Product- and warehouse-origin context selection, preselection, validation, unavailable states and return-context preservation are specified. A standalone warehouse list/full warehouse-management navigation UX is explicitly out of scope in `product-inventory-entry-points.md` §10; do not track it as a missing Stage 1 screen. |
+| Warehouse details — overview | warehouse-details.md §§2–5, 8, 10 | The warehouse-detail destination and five-tab model are the approved baseline. Remaining bounded UX details are the exact definitions of optional summary metrics and overflow-menu actions/confirmations (`§10`); visual tokens are shared UX-05 work. Do not reopen the approved tab/navigation model. |
+| Warehouse details — inventory | warehouse-details.md §§4.2, 7–8, 10 | Core search, stock filters, product/variant rows, unit integrity and product-detail navigation are specified. Exact row density and any advanced filters beyond the approved core set remain open under `§10`; shared visual tokens are tracked once in UX-05. |
+| Warehouse locations tree and management | warehouse-details.md §§4.3, 5, 8–10 | Hierarchy, location selection/breadcrumb context, create/edit, safe move, deactivate/reactivate and deletion safeguards are specified. Tree expand/collapse, search-result path behavior and node metadata/density remain proposals to complete only within `§10`; shared visual tokens are UX-05. |
+| Internal location transfer form | warehouse-details.md §§9.1, 10 | The canonical document workflow, eligible source/destination, quantity validation, atomic finalization, immutability and reverse-transfer correction are approved. Exact field order, confirmation copy and validation-error presentation remain open in `§10`; do not reopen transfer semantics. Visual styling is shared UX-05. |
 | Inventory receipt form | inventory-receipt-and-warehouse-transfer.md | Stage 1 receipt lifecycle/domain rules are approved; compact interactions are a proposal. Screen-level structural wireframe and visual composition are not owner-approved; technical ledger/atomicity clarifications are separate. |
 | Inter-warehouse transfer form | inventory-receipt-and-warehouse-transfer.md | Two-step dispatch/receipt lifecycle and discrepancy rules are approved; compact interactions are a proposal. Dispatch/receipt form wireframes and visual composition are not owner-approved; technical in-transit/atomicity clarifications remain separate. |
 | Transfer dispatch / destination receipt | inventory-receipt-and-warehouse-transfer.md | Lifecycle and partial/damaged/shortage/excess rules are approved; destination receipt and discrepancy-resolution screen/dialog wireframes are not yet owner-approved. |
@@ -218,7 +218,7 @@ The following entries break broad module rows into traceable screen surfaces. Th
 | Product attribute/value management | product-categories-variants-warehouses.md |
 | Product barcode add/edit and duplicate handling | product-form.md; product-list.md |
 | Product archive/reactivate confirmation | product-details.md; product design §10–12 |
-| Warehouse list and create/edit | warehouse-details.md |
+| Warehouse context selection in stock workflows | product-inventory-entry-points.md §§2–6; inventory-receipt-and-warehouse-transfer.md |
 | Warehouse location create/edit/reorder/disable | warehouse-details.md |
 | Internal location move confirmation/result | warehouse-details.md |
 | Inventory receipt — select purchase reference / direct opening | inventory-receipt-and-warehouse-transfer.md |
