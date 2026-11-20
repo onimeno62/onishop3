@@ -75,7 +75,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dart-database-ci-diagnostics
-          path: \${{ runner.temp }}/dart-ci-diagnostics.log
+          path: ${{ runner.temp }}/dart-ci-diagnostics.log
           if-no-files-found: warn
 
   android-database-tests:
