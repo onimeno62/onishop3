@@ -1,0 +1,22 @@
+name: Temporary CI runner probe
+
+on:
+  pull_request:
+
+jobs:
+  runner-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Capture runner availability
+        run: |
+          echo "runner probe started"
+          uname -a
+          python --version
+          echo "runner probe complete" > "$RUNNER_TEMP/runner-probe.log"
+      - name: Upload runner probe artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-probe-diagnostics
+          path: ${{ runner.temp }}/runner-probe.log
+          if-no-files-found: warn
