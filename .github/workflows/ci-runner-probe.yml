@@ -20,3 +20,12 @@ jobs:
           name: runner-probe-diagnostics
           path: ${{ runner.temp }}/runner-probe.log
           if-no-files-found: warn
+
+  runner-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo without artifact upload
+        run: |
+          echo "runner-only probe started"
+          uname -a
+          echo "runner-only probe complete"
