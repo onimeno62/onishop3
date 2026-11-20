@@ -10,8 +10,6 @@ jobs:
   dart-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      BASH_ENV: ${{ github.workspace }}/.github/onishop-ci-capture.sh
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -43,12 +41,41 @@ jobs:
         env:
           ONISHOP_DART_BIN: dart
         run: flutter test
+      - name: Capture Dart CI diagnostics (temporary)
+        if: always()
+        run: |
+          set +e
+          LOG="$RUNNER_TEMP/dart-ci-diagnostics.log"
+          : > "$LOG"
+          capture() {
+            label="$1"; shift
+            printf '\n===== %s =====\n' "$label" >> "$LOG"
+            "$@" >> "$LOG" 2>&1
+            status=$?
+            printf 'EXIT_STATUS=%s\n' "$status" >> "$LOG"
+          }
+          capture "flutter pub get" flutter pub get
+          capture "format" bash -c 'find lib test tool integration_test -name "*.dart" ! -path "*generated*" -print0 | xargs -0 dart format --output=none --set-exit-if-changed'
+          capture "migration bundle" bash -c 'dart run tool/generate_migrations.dart && git diff --exit-code lib/core/database/generated/'
+          capture "analyze" flutter analyze
+          printf '\n===== build bundled SQLite =====\n' >> "$LOG"
+          ONISHOP_BUNDLED_SQLITE="$(tool/build_bundled_sqlite.sh 2>>"$LOG")"
+          status=$?
+          printf 'EXIT_STATUS=%s VALUE=%s\n' "$status" "$ONISHOP_BUNDLED_SQLITE" >> "$LOG"
+          export ONISHOP_BUNDLED_SQLITE
+          printf '\n===== build SQLCipher =====\n' >> "$LOG"
+          ONISHOP_SQLCIPHER_LIB="$(tool/build_sqlcipher_spike.sh 2>>"$LOG")"
+          status=$?
+          printf 'EXIT_STATUS=%s VALUE=%s\n' "$status" "$ONISHOP_SQLCIPHER_LIB" >> "$LOG"
+          export ONISHOP_SQLCIPHER_LIB
+          capture "flutter test" env ONISHOP_DART_BIN=dart flutter test
+          cat "$LOG"
       - name: Upload temporary CI diagnostic log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dart-database-ci-diagnostics
-          path: ${{ runner.temp }}/onishop-ci.log
+          path: \${{ runner.temp }}/dart-ci-diagnostics.log
           if-no-files-found: warn
 
   android-database-tests:
