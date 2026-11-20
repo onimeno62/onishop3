@@ -10,10 +10,10 @@ jobs:
   sqlite-schema-tests:
     runs-on: ubuntu-latest
     env:
-      BASH_ENV: ${{ runner.temp }}/onishop-ci-capture.sh
+      BASH_ENV: ${{ github.workspace }}/.github/onishop-ci-capture.sh
     steps:
       - name: Initialize temporary CI log capture
-        run: printf '%s\n' 'exec > >(tee -a "$RUNNER_TEMP/onishop-ci.log") 2>&1' > "$RUNNER_TEMP/onishop-ci-capture.sh"
+        run: printf '%s\n' 'exec > >(tee -a "$RUNNER_TEMP/onishop-ci.log") 2>&1' > "$GITHUB_WORKSPACE/.github/onishop-ci-capture.sh"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
