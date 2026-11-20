@@ -29,3 +29,12 @@ jobs:
           echo "runner-only probe started"
           uname -a
           echo "runner-only probe complete"
+
+  runner-24-04:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Echo on Ubuntu 24.04 without artifact upload
+        run: |
+          echo "ubuntu-24.04 probe started"
+          uname -a
+          echo "ubuntu-24.04 probe complete"
