@@ -9,8 +9,6 @@ on:
 jobs:
   sqlite-schema-tests:
     runs-on: ubuntu-latest
-    env:
-      BASH_ENV: ${{ github.workspace }}/.github/onishop-ci-capture.sh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,10 +24,27 @@ jobs:
             echo "Floating-point SQL types are forbidden in the database schema."
             exit 1
           fi
+      - name: Capture SQLite CI diagnostics (temporary)
+        if: always()
+        run: |
+          set +e
+          LOG="$RUNNER_TEMP/sqlite-ci-diagnostics.log"
+          : > "$LOG"
+          capture() {
+            label="$1"; shift
+            printf '\n===== %s =====\n' "$label" >> "$LOG"
+            "$@" >> "$LOG" 2>&1
+            status=$?
+            printf 'EXIT_STATUS=%s\n' "$status" >> "$LOG"
+          }
+          capture "SQLite schema and integrity tests" python -m unittest discover -s database/tests -v
+          capture "SQLite query-plan benchmark" python database/tools/sqlite_benchmark.py --products 100 --movements-per-product 5 --repetitions 3
+          capture "floating-point money declaration scan" bash -c "if grep -Eni '(^|[[:space:]])(REAL|FLOAT|DOUBLE)([[:space:]]|,|\\))' database/migrations/*.sql; then echo 'Floating-point SQL types are forbidden in the database schema.'; exit 1; fi"
+          cat "$LOG"
       - name: Upload temporary CI diagnostic log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sqlite-database-ci-diagnostics
-          path: ${{ runner.temp }}/onishop-ci.log
+          path: \${{ runner.temp }}/sqlite-ci-diagnostics.log
           if-no-files-found: warn
