@@ -1,4 +1,4 @@
-name: Temporary CI runner probe
+name: Temporary CI runner probe # diagnostic only
 
 on:
   pull_request:
