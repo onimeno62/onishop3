@@ -180,7 +180,7 @@ This inventory began as a broad coverage baseline. Its original status labels an
 
 Apply these rules during reconciliation:
 
-1. D-131 through D-143 are approved within their recorded scopes. Do not list those approved scopes as unfinished or request the same approval again.
+1. D-131 through D-148 are approved within their recorded scopes. Do not list those approved scopes as unfinished or request the same approval again.
 2. For Product List, use D-142/D-143 and `product-list.md` §§10–11 as the current approval record. The §11.4 items and the invoice-summary-bar discrepancy are bounded follow-ups, not grounds to redesign the list.
 3. For Product Details, use D-135 through D-141 and `product-details.md` §§20.3–20.5. The seven compositions remain approved; only the explicitly enumerated remaining interactions/states may be tracked.
 4. A row is marked incomplete only after checking its owning artifact and identifying the exact missing output. Generic labels such as “responsive refinement”, “exceptional states”, “consistency”, or “final polish” are insufficient without a cited, applicable requirement.
