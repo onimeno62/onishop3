@@ -184,9 +184,9 @@ After UX-06 is genuinely complete, the implementation agent must perform the rea
 
 ## 9. Current repository snapshot — 2026-11-24
 
-- PR #13 is the consolidated documentation branch `docs/ux-product-inventory-continuation`, based directly on `main`, open and unmerged. Latest verified head at this snapshot: `74c13e43c088e731561625f4b4cae65322fc5449`.
+- PR #13 is the consolidated documentation branch `docs/ux-product-inventory-continuation`, based directly on `main`, open and unmerged. Latest verified branch head before this snapshot update: `a3ea4a87d4e3a815778447d8de5add77fd7143b3`.
 - PR #10 and PR #12 are closed as superseded by PR #13; neither was merged. Their documented changes are included in PR #13, including the complete project operating instructions.
 - The compare endpoint reports PR #13 is mergeable; the branch is one commit behind the current main because main contains the reference-image commit. No rebase/merge was performed.
-- Latest CI runs on this head: Dart workflow `45371233268` and SQLite workflow `45371233267` both concluded failure; Android compile/database jobs were skipped. Logs/step details for the two failed jobs were unavailable (`404 BlobNotFound`). Earlier direct job payloads and the isolated PR #14 echo diagnostic showed no runner assignment and zero steps. Do not report these as Dart/SQLite test assertion failures.
+- Latest CI-tested commit: `74c13e43c088e731561625f4b4cae65322fc5449`; Dart workflow `45371233268` and SQLite workflow `45371233267` both concluded failure; Android compile/database jobs were skipped. No workflow run is registered for branch head `a3ea4a87d4e3a815778447d8de5add77fd7143b3`. Logs/step details for the two failed jobs were unavailable (`404 BlobNotFound`). Earlier direct job payloads and the isolated PR #14 echo diagnostic showed no runner assignment and zero steps. Do not report these as Dart/SQLite test assertion failures.
 - GitHub Actions account/repository permissions, usage/billing and hosted-runner availability cannot be inspected or changed through the current connector. Owner-side verification remains necessary.
 - No local tests were run, no CI pass is claimed, and no PR was merged.
