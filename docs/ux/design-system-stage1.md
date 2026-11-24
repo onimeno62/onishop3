@@ -17,7 +17,7 @@
 
 ## 2. Proposed visual direction
 
-**Stage 1 direction (owner-approved reference direction, not final token approval):** combine the practical Persian retail dashboard composition in reference image 5 with the calm sage/moss, ivory and warm-neutral language in reference image 6. Keep the interface professional, readable and information-oriented. Use a restrained natural primary color and warm neutral surfaces; any orange/gold brand accent must remain limited and must not compete with primary actions. The exact palette values below are approved under D-146. Device and component verification remains a required implementation QA activity.
+**Stage 1 direction (reference direction and shared tokens approved under D-146):** combine the practical Persian retail dashboard composition in reference image 5 with the calm sage/moss, ivory and warm-neutral language in reference image 6. Keep the interface professional, readable and information-oriented. Use a restrained natural primary color and warm neutral surfaces; any orange/gold brand accent must remain limited and must not compete with primary actions. The exact palette values below are approved under D-146. Device and component verification remains a required implementation QA activity.
 
 The four recent comparison variants (Calm Sage, Amber, Deep Teal, Lavender Coral) were color-palette variations of one shared layout—not four different skins. Do not describe them as independent skins or build a theme picker for them in Stage 1.
 
