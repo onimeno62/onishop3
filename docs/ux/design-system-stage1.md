@@ -1,6 +1,6 @@
 # Stage 1 Design System — foundation proposal
 
-**Status:** Draft proposal for owner review. Stage 1 visual direction is based on reference images 5 and 6 in `docs/` on `main`: the practical Persian retail dashboard structure of image 5 and the calm, natural, minimal visual language of image 6. Exact palette tokens, typography and component measurements remain provisional until visual review.
+**Status:** Approved shared Stage 1 Design System under D-146 (2026-11-24); per-screen visual application and device verification remain independently tracked. Stage 1 visual direction is based on reference images 5 and 6 in `docs/` on `main`: the practical Persian retail dashboard structure of image 5 and the calm, natural, minimal visual language of image 6. Exact palette tokens, typography and component measurements remain provisional until visual review.
 **Platform:** Flutter / Android-first / mobile-first / Persian RTL.
 **Purpose:** Establish one shared visual and interaction language before applying final styling to Stage 1 screens.
 
@@ -189,13 +189,18 @@ The following are implementation-oriented starting specifications, not final own
 
 Token names are stable semantic roles; exact numeric values remain provisional until preview and device review.
 
-## 9. Owner review items
+## 9. Approval and remaining verification
 
-1. Review and approve or revise the exact light/dark color tokens against reference images 5 and 6; the reference direction is approved, but exact hex values are not.
-2. Review the Persian typography family and size hierarchy on representative small Android screens.
-3. Review the spacing/radius scale and component states on phone-sized previews.
-4. Confirm the final Home and operational-screen visual hierarchy and restrained elevation.
-5. Stage 1 uses one shared skin with light/dark/system appearance modes. Real multi-skin customization is deferred; future skins may vary typography, corner radii, elevation, card/control/icon styling and density/spacing, while preserving the same information architecture and business behavior.
+D-146 approves the exact light/dark candidate tokens in §§2.1–2.2, Vazirmatn with system sans-serif fallback and the hierarchy in §3, spacing/shape/touch-target values in §4, and shared component/state rules in §§5–8. These are the single shared Stage 1 visual baseline.
+
+The following are verification tasks, not pending product decisions:
+1. Verify contrast in every actual component pairing, including disabled/focus states, charts, overlays and status chips.
+2. Verify Vazirmatn packaging/licensing and Persian shaping on representative Android devices; retain the system fallback.
+3. Verify 320/360/400 dp layouts, large font scaling, keyboard/focus, and touch targets.
+4. Apply the shared tokens to each in-scope screen without changing its approved composition or behavior; screen-level visual approval remains independent.
+5. Confirm light/dark/system mode parity and restrained elevation. No extra skin or theme selector is in Stage 1.
+
+Stage 1 remains one shared skin with Light/Dark/System modes. Real multi-skin customization is deferred; future skins may vary styling while preserving information architecture and business behavior.
 
 ## 10. Acceptance criteria
 
@@ -206,4 +211,4 @@ Token names are stable semantic roles; exact numeric values remain provisional u
 - No screen introduces unapproved colors, typography or interaction patterns.
 - The visual system remains performant on lower-end Android devices.
 
-**Next:** Build a consistent visual preview of the Stage 1 primary style using the image 5/6 direction; validate exact light/dark tokens, Persian typography, contrast, elevation and component states before approval. Then apply the approved shared system to the remaining Stage 1 screen packages. Do not design or implement a multi-skin selector in Stage 1.
+**Next:** Apply this approved shared system to the remaining Stage 1 screen packages and complete the listed device/component verification. Do not design or implement a multi-skin selector in Stage 1.
