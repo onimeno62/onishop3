@@ -141,3 +141,52 @@ A screen is complete only when:
 - **Delegated decisions (2026-11-24):** D-144–D-148 close the two prior owner-decision items, Product List §11.4, Product Details §20.4, and the shared Stage 1 Design System token review. The decisions preserve the previously approved structures, behaviors, domain rules and Stage boundaries.
 - **Current handoff status:** UX-06 remains Partial because the inventory still records screen-level compositions/wireframes or per-screen visual application/owner review not yet completed for several Stage 1 surfaces. D-130 entry criteria are therefore not met. No main implementation handoff is authorized by this backlog.
 - **CI status:** current branch CI has not been proven green. Previous runs failed before runner allocation (`runner_id: 0`, no steps); the repository/account-level Actions configuration/usage remains outside the available connector permissions. No tests are claimed as executed.
+
+
+## 8. Agent handoff — remaining UX-06 only
+
+**Task status:** Ready to assign to a UX-capable implementation agent as a documentation/design task. This is not authorization for main application implementation.
+
+### Objective
+Complete only the already-recorded UX-06 gaps in `ui-screen-inventory.md` and the owning UX artifacts so the complete Stage 1 design can enter the D-130 audit.
+
+### Required inputs
+- `AGENTS.md` and this project's `docs/project/project-operating-instructions.md`
+- `docs/product/design.md`, `docs/development/stages.md`
+- `skills/store-business-rules/SKILL.md` and only the matching references for each affected domain
+- `docs/decisions/decisions.md` through D-148
+- `docs/ux/design-workflow.md`, `docs/ux/design-system-stage1.md`, `docs/ux/ui-screen-inventory.md`
+- The exact owning UX/domain artifacts linked in each incomplete Inventory row
+
+### Scope
+- Work only on rows in the Stage 1 Screen Inventory whose owning artifact explicitly records a missing structural composition/wireframe, behavior-to-screen mapping, visual application, required state coverage, acceptance traceability, or owner-review status.
+- Complete Wireframe → Behavior → Visual UI in that order for each affected screen, preserving every approved composition and decision.
+- Apply D-146 tokens; do not create a second skin or a theme selector.
+- Keep all screen-specific status dimensions separate. Do not mark a screen Approved or Implementation-ready without the required evidence and approval record.
+- For source-listed unresolved product/financial/legal or engineering dependencies, document the exact blocker and its owner/reference. Do not invent a policy or silently close it.
+- Update the Screen Inventory and this backlog only as the corresponding owning artifact is actually completed.
+
+### Explicit exclusions
+- No application code, database schema, migrations, tests, dependency installation, or production configuration.
+- No new features, Stage 2 scope, new screen families, or new product/financial decisions.
+- No reopening D-131 through D-148 or any earlier approved decision.
+- No changes to existing domain lifecycle, accounting, stock, payment, security, or backup invariants.
+
+### Acceptance
+- Every in-scope inventory row has a correct source reference and an evidence-backed status for requirement, UX spec, wireframe, behavior/states, visual UI, acceptance criteria, and handoff.
+- Every created/updated screen artifact follows the approved three-stage workflow and references its owning domain rules.
+- All previously approved decisions and compositions remain intact.
+- Every unresolved source-listed dependency remains explicit and is not disguised as a completed UX screen.
+- A final diff/status report identifies files, exact screen rows closed, remaining blockers, and verification not performed.
+
+### Next gate
+After UX-06 is genuinely complete, the implementation agent must perform the read-only D-130 audit using `pre-implementation-design-audit.md`. The audit must include the skill inventory actually available/used in that agent's environment. Main implementation remains blocked until the audit has no unresolved project-wide Blocker, all Major findings are resolved or bounded to later modules, and the owner explicitly approves the report.
+
+## 9. Current repository snapshot — 2026-11-24
+
+- PR #13 is the consolidated documentation branch `docs/ux-product-inventory-continuation`, based directly on `main`, open and unmerged. Latest verified head at this snapshot: `74c13e43c088e731561625f4b4cae65322fc5449`.
+- PR #10 and PR #12 are closed as superseded by PR #13; neither was merged. Their documented changes are included in PR #13, including the complete project operating instructions.
+- The compare endpoint reports PR #13 is mergeable; the branch is one commit behind the current main because main contains the reference-image commit. No rebase/merge was performed.
+- Latest CI runs on this head: Dart workflow `45371233268` and SQLite workflow `45371233267` both concluded failure; Android compile/database jobs were skipped. Logs/step details for the two failed jobs were unavailable (`404 BlobNotFound`). Earlier direct job payloads and the isolated PR #14 echo diagnostic showed no runner assignment and zero steps. Do not report these as Dart/SQLite test assertion failures.
+- GitHub Actions account/repository permissions, usage/billing and hosted-runner availability cannot be inspected or changed through the current connector. Owner-side verification remains necessary.
+- No local tests were run, no CI pass is claimed, and no PR was merged.
