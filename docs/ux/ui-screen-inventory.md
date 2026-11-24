@@ -7,7 +7,7 @@
 
 **Execution baseline:** Use [Stage 1 UX Completion Backlog](stage1-ux-completion-backlog.md) to prioritize only missing design work. Existing approved decisions and domain UX specifications must not be reopened. This inventory remains the screen-level status register; the backlog does not replace it.
 
-**Visual baseline (D-133):** Stage 1 uses one shared primary skin guided by reference images 5 and 6 in `docs/` on `main` (image 5 for the Persian retail dashboard composition; image 6 for the calm, natural visual language). The four comparison variants are palette variations, not separate skins. Exact color tokens, typography and component measurements remain provisional until owner review. Current restrained elevation is sufficient. Real multi-skin customization is deferred to a later stage.
+**Visual baseline (D-133/D-146):** Stage 1 uses one shared primary skin guided by reference images 5 and 6 in `docs/` on `main` (image 5 for the Persian retail dashboard composition; image 6 for the calm, natural visual language). The four comparison variants are palette variations, not separate skins. Exact shared color tokens, typography and component measurements are approved by D-146 and maintained in `design-system-stage1.md`; per-screen application, component-state verification, Android device review and owner approval of each screen remain independently tracked. Current restrained elevation is sufficient. Real multi-skin customization is deferred to a later stage.
 
 ## 1. Status vocabulary
 
@@ -55,7 +55,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 |---|---|---|
 | Product list | product-list.md; D-142; D-143 | Structural wireframe and Behavior/state/acceptance package are approved under D-142/D-143; D-144 adds the fixed invoice-summary bar and D-147 closes the remaining §11.4 interaction details. Shared tokens are approved under D-146; screen-specific visual application and owner visual review remain separate from structural/behavior approval. |
 | Product quick-add | product-form.md §§1, 9; product-list.md | Four-field quick-add is an approved distinct path (name, category, base unit, default sale price); it must not be merged into the full form. Verify only its explicit entry/exit integration and visual application. |
-| Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
+| Product create form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, structural wireframe and behavior approved by owner (2026-11-14); visual UI proposal drafted and awaiting owner review; apply approved shared tokens from D-146 |
 | Product edit form | product-form.md; D-134; smart-input-interaction.md; design-system-stage1.md; D-133 | Full-form information order, shared structural wireframe and behavior approved by owner (2026-11-14); shared visual UI proposal drafted and awaiting owner review; exact shared color/font tokens remain provisional |
 | Product details — overview | product-details.md; D-135 | Page frame and overview composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
 | Product details — inventory | product-details.md; product-inventory-entry-points.md; D-136 | Inventory composition approved. Remaining work is limited to the enumerated details in product-details.md §§20.3–20.5; do not reopen the approved composition. |
@@ -312,7 +312,7 @@ Do not duplicate these as independent destinations unless they have a real navig
 ### 6.5 Next design sequence
 
 1. Complete UX-03 and UX-04 only within the exact open items cited in their owning documents; preserve all approved compositions and behaviors.
-2. Prepare the single shared visual review package under UX-05 and D-133. Do not create additional skins or duplicate screen-specific token work.
+2. Apply the already-approved shared visual baseline from D-146 to each screen that lacks its screen-specific visual specification; verify component states and device constraints without reopening shared tokens or creating additional skins.
 3. Continue the one-to-one screen reconciliation under UX-06 using §2, this supplemental surface index, and each owning artifact. Correct only demonstrably stale statuses; mark rows Ready/Closed where no source-backed gap exists.
 4. Treat the cross-module reconciliation in [Stage 1 end-to-end workflow map](stage1-end-to-end-workflow-map.md) §10 as closed under UX-07. Continue mapping connected screen paths under UX-06; do not reopen the seven resolved questions.
 5. Run the read-only D-130 audit only after its entry criteria are met, then present its evidence-based Go / Conditional Go / No-Go result for owner review.
