@@ -318,3 +318,154 @@ Do not duplicate these as independent destinations unless they have a real navig
 5. Run the read-only D-130 audit only after its entry criteria are met, then present its evidence-based Go / Conditional Go / No-Go result for owner review.
 6. No main implementation handoff before Blockers are resolved/dispositioned and the owner explicitly approves the final audit report.
 
+## 7. UX-06 one-to-one reconciliation register (2026-11-25 pass)
+
+**Status:** Working register produced under the delegated UX-06 reconciliation task; recorded per §1 vocabulary for every in-scope row. Evidence basis: each row's owning artifact as read on this branch, plus the new screen-level package [Stage 1 UX-06 Screen Compositions](stage1-ux06-screen-compositions.md) (short name: **UX-06 Package**) covering the source-listed missing compositions. Rows marked "Package §n" have their structural wireframe, behavior/state mapping, and D-146 visual application drafted there — all **Draft, pending owner review**; no row may claim Approved or Implementation-ready without a recorded owner approval. Where a row's gap is an owner decision or an engineering/security dependency, the row stays Open/Blocked with the exact source reference.
+
+Status codes: Req = Product requirement; Spec = UX specification; WF = Structural wireframe; Beh = Behavior and states; Vis = Visual UI; AC = Acceptance criteria; HO = Implementation handoff. Values use §1 vocabulary; `Pkg` = new Draft content in the UX-06 Package.
+
+### 7.A App shell, onboarding, and home
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| App launch / initial loading and recovery | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§2,4.1,5–7 draft; owner review + shared visual outstanding; DB recovery = engineering/security dependency |
+| Intro / onboarding pages | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
+| Demo environment selection/confirmation | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
+| Demo data deletion preview/confirmation | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
+| Guided store setup wizard | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
+| Home dashboard | Approved | Partial | Partial | Partial | Draft | Partial | Not ready | home-dashboard-stage1.md §8: card arrangement, secondary indicators, quick-action density — owner-bounded items remain open |
+| Smart assistant card / alerts | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | smart-assistant-stage1.md capability scope + §8 states owner-bounded |
+| Main bottom navigation | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | dashboard-and-navigation.md; only shared DS application + device verification remain |
+| More / grouped destinations | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | more-menu-stage1.md §8: exact destination list, local search, offline help — owner decisions open |
+| More — Backup Center entry | Approved | Complete | Draft | Draft | Missing | Partial | Blocked | backup-restore-stage1.md §10 security/engineering gates |
+| More — Smart Assistant destination | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | smart-assistant-stage1.md §8 proposed contract; scope owner-bounded |
+| Smart Assistant — dedicated page | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | §8 interaction contract is proposed, not approved |
+| Settings — Smart Assistant controls | Approved | Partial | Missing | Partial | Missing | Partial | Not ready | settings-stage1.md §13 control scope owner-bounded |
+| Settings — SKU custom text-block builder | Approved | Partial | Missing | Partial | Missing | Partial | Not ready | exact character/line/block limits open in settings-stage1.md §13 |
+| Global search / notifications | Open | Missing | Missing | Missing | Missing | Missing | Not ready | Not confirmed as Stage 1 destinations; excluded from scope until product scope confirms |
+
+### 7.B Products and pricing
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| Product list | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-142/D-143/D-144/D-147 closed; screen visual application + owner visual review outstanding |
+| Product quick-add | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | product-form.md §§1,9; entry/exit + visual application verification only |
+| Product create form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-134 approved structure/behavior; visual UI proposal awaiting owner review; D-146 tokens apply |
+| Product edit form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same as create form |
+| Product details — overview | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-135 approved; §§20.3–20.5 closed by D-148; visual application outstanding |
+| Product details — inventory | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-136 approved; same |
+| Product details — prices | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-137 approved; same |
+| Product details — units and barcodes | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-138 approved; same |
+| Product details — variants | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-139 approved; same |
+| Product details — movements | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-140 approved; same |
+| Product details — related documents/history | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-141 approved; same |
+| Category / tag / attribute management | Approved | Complete | Pkg §8 | Pkg §8 | Pkg §8 | Complete | Not ready | domain rules approved (§§1–7); screen compositions newly drafted in Package §8; owner review required; six §7 source open items preserved |
+| Price selection during sale | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | product-pricing.md §7 open rules (conflicts, temporary price, override, zero/negative validation) remain owner decisions |
+
+### 7.C Warehouses and inventory operations
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| Warehouse context selection in stock workflows | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | product-inventory-entry-points.md §§2–6; standalone warehouse management out of scope per §10 |
+| Warehouse details — overview | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | warehouse-details.md §10: summary metric definitions + overflow actions/confirmations owner-bounded |
+| Warehouse details — inventory | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §10: row density + advanced filters beyond approved core owner-bounded |
+| Warehouse locations tree and management | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §10: tree expand/search/node presentation proposals owner-bounded |
+| Internal location transfer form | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §9.1/§10: field order, confirmation copy, error presentation owner-bounded; transfer semantics closed |
+| Inventory receipt form | Approved | Complete | Pkg §11 | Pkg §11 | Pkg §11 | Complete | Not ready | lifecycle/domain rules approved (§2, §5.1); screen wireframe newly drafted in Package §11; opening-inventory reason codes + partial-receipt model remain domain decisions |
+| Inter-warehouse transfer form | Approved | Complete | Pkg §12 | Pkg §12 | Pkg §12 | Complete | Not ready | two-step lifecycle approved; dispatch/receipt wireframes newly drafted in Package §12; ledger representation §5.5.1 domain |
+| Transfer dispatch / destination receipt | Approved | Complete | Pkg §12 | Pkg §12 | Pkg §12 | Complete | Not ready | same; discrepancy resolution screen included |
+| Stocktake creation and counting | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | stocktake-and-adjustment.md approved; visual styling via shared DS |
+| Stocktake review and finalization | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | same; implementation/domain clarifications with engineering |
+| Inventory correction / reversal | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | inventory-document-corrections.md approved |
+| Inventory report — current stock | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | inventory-report.md approved baseline |
+| Inventory report — movements | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | same |
+| Inventory report — alerts | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | same |
+
+### 7.D Sales, POS, invoices, and fulfillment
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| Sales entry / POS | Approved | Complete | Pkg §10 | Pkg §10 | Pkg §10 | Complete | Not ready | connected POS flow mapped in Package §10 from approved patterns only (checkout-bar, D-142/143/144, fulfillment §9.4); owner review required |
+| POS product search / barcode scan | Approved | Complete | Approved | Partial | Draft | Partial | Not ready | D-143 approved; scanner §9 device validation engineering/QA |
+| POS cart and line editing | Approved | Complete | Pkg §10 | Pkg §10 | Pkg §10 | Complete | Not ready | reconciled with invoice draft in Package §10; payment logic not duplicated |
+| Checkout summary and fixed action bar | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | collapsible-checkout-bar.md approved; only DS application remains |
+| Payment and mixed settlement dialogs | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | payment-dialogs.md §9 named cases (partial cheque collection, supplier overpayment naming, insufficient cashbox) owner/financial decisions |
+| Sales invoice draft / create | Approved | Complete | Pkg §2 | Pkg §2 | Pkg §2 | Complete | Not ready | §9 ten decisions approved baseline; editor wireframe newly drafted in Package §2; statutory/tax/backdating/discount clarifications remain open |
+| Sales invoice details | Approved | Complete | Pkg §2 | Pkg §2 | Pkg §2 | Complete | Not ready | same; correction taxonomy open per §9.5 |
+| Sales invoice list / search / filters | Approved | Complete | Pkg §2 | Pkg §2 | Pkg §2 | Complete | Not ready | list composition newly drafted in Package §2 |
+| Sales order list / create / details | Approved | Complete | Pkg §4 | Pkg §4 | Pkg §4 | Complete | Not ready | orders §8 seven decisions approved; compositions newly drafted in Package §4 |
+| Fulfillment / delivery form | Approved | Complete | Pkg §5 | Pkg §5 | Pkg §5 | Complete | Not ready | fulfillment §9 seven decisions approved; wireframe newly drafted in Package §5 |
+| Partial fulfillment and history | Approved | Complete | Pkg §5 | Pkg §5 | Pkg §5 | Complete | Not ready | history presentation drafted in Package §5.3 |
+| Customer sales return | Approved | Complete | Pkg §6 | Pkg §6 | Pkg §6 | Complete | Not ready | returns §8 six decisions approved; compositions newly drafted in Package §6 |
+| Sales report — overview | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | owner-approved 2026-11-13; DS application only |
+| Sales report — invoices | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same |
+| Sales report — products | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same |
+| Sales report — customers | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same |
+
+### 7.E Purchases and supplier workflows
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| Purchase order list / create / details | Approved | Complete | Pkg §4 | Pkg §4 | Pkg §4 | Complete | Not ready | orders §3 approved; compositions newly drafted in Package §4 |
+| Purchase invoice draft / create | Approved | Complete | Pkg §3 | Pkg §3 | Pkg §3 | Complete | Not ready | newly drafted in Package §3; §9 clarifications open |
+| Purchase invoice details / list | Approved | Complete | Pkg §3 | Pkg §3 | Pkg §3 | Complete | Not ready | same |
+| Purchase receipt from invoice | Approved | Complete | Pkg §11 | Pkg §11 | Pkg §11 | Complete | Not ready | covered by receipt composition (Package §11) |
+| Supplier return | Approved | Complete | Pkg §7 | Pkg §7 | Pkg §7 | Complete | Not ready | compositions newly drafted in Package §7 |
+| Purchase payment / allocation | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | payment-dialogs §9 supplier cases open |
+| Purchase report — overview | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | purchase-report.md approved baseline |
+| Purchase report — invoice / receipt / product views | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | same |
+
+### 7.F People, accounts, payments, and cheques
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| People list / search / filters | Approved | Complete | Pkg §9 | Pkg §9 | Pkg §9 | Complete | Not ready | list wireframe newly drafted in Package §9.1; contact sync/reminders remain proposals |
+| Person create / edit form | Approved | Complete | Pkg §9 | Pkg §9 | Pkg §9 | Complete | Not ready | form wireframe newly drafted in Package §9.2 |
+| Person account — statement | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | §4 wireframe is proposed; structural owner review + UX-05 visual application outstanding |
+| Person account — invoices | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | within proposed §4 composition |
+| Person account — installments | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | partial cheque collection remains unresolved and must not be shown as supported |
+| Person account — cheques | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | account-tab composition owner review outstanding; lifecycle closed |
+| Person account — profile/info | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | same |
+| General receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | payment-dialogs.md documented; partial-cheque question applies |
+| Installment receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | partial cheque collection unavailable until separately approved |
+| Supplier payment dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | three §9 source-listed questions open |
+| Cashbox and bank account management | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | cash-bank-checks-and-reconciliation.md twelve UX decisions approved; visual mapping outstanding |
+| Cheque lifecycle and events | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | lifecycle approved; state validation during screen mapping |
+| Bank reconciliation | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | approved; import format = engineering/domain dependency |
+
+### 7.G Reports, backup, and app security
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| Reports destination / category landing | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | D-131 approved; §8 landing gaps (cash-flow choice, recent/saved reports) owner-bounded |
+| Debtors report — overview/list/drill-down | Approved | Partial | Draft | Partial | Missing | Partial | Blocked | UX Draft; aging closed by D-145; historical balance source financial/technical dependency; definitive buckets presentation pending both |
+| Financial dashboard drill-down destinations | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | four cards approved; canonical destinations to map per metric scope |
+| Manual backup — configuration → result | Approved | Complete | Draft | Complete | Missing | Complete | Blocked | text wireframe + AC documented; owner review + §10 security/engineering gates |
+| Backup restore — selection → result | Approved | Complete | Draft | Complete | Missing | Complete | Blocked | same restore sequence; §10 gates incl. conflict policy/key handling |
+| App lock — setup/unlock/recovery | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | failed-attempt/recovery policy and masking scope owner decisions; Android security gates |
+| Settings landing and groups | Approved | Partial | Missing | Partial | Missing | Partial | Not ready | §13 seven bounded items owner-bounded |
+| Store profile and basic information settings | Approved | Partial | Missing | Partial | Missing | Partial | Blocked | safe post-setup change flow blocked pending design/approval |
+| Regional display settings | Approved | Partial | Missing | Partial | Missing | Partial | Not ready | within Settings completion work; stored values must not be rewritten |
+| Optional module toggles | Approved | Partial | Missing | Partial | Missing | Partial | Not ready | control matrix open; only Stage 1 modules |
+| Navigation slot and home customization | Approved | Partial | Missing | Partial | Missing | Partial | Not ready | detailed controls Draft |
+| Theme and appearance settings | Approved | Partial | Missing | Partial | Missing | Partial | Not ready | tokens approved (D-146); exact per-group wireframe remains in Settings work |
+
+### 7.H Stage 1 minimal expense capability and peripherals
+
+| Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
+|---|---|---|---|---|---|---|---|---|
+| Simple cash expense entry (D-097) | Approved | Complete | Approved | Complete | Draft | Complete | Blocked | text wireframe + states documented; §10 gates + owner review + shared visual remain |
+| Barcode scan interaction / permission / fallback | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §9 real-device validation + owner review remain |
+| Receipt preview / print options | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §9 printer model/protocol tests, receipt content/layout, saved printer policy + owner review remain |
+
+### 7.I Register summary and counting
+
+- Register coverage: 96 screen rows reconciled across families 7.A–7.H against their owning artifacts (family tables above).
+- Rows whose only remaining gap is **owner review of the shared visual application** (Draft Vis; Spec/WF/Beh/AC complete): 38 rows.
+- Rows with **newly drafted compositions** in the UX-06 Package (Pkg §2–§12; owner review required): 22 rows.
+- Rows **Blocked by explicit engineering/security/financial gates** (backup/restore, app-lock policy, debtors balance source, store-profile flow, D-097 gates): 5 rows.
+- Rows with **owner-bounded bounded-item gaps** (warehouse §10, more-menu §8, settings §13, home §8, reports-landing §8, assistant scope, pricing §7, categories §7): remaining item counts are cited per row in the tables and in the Package §14 open register.
+- No row was marked Approved or Ready in this pass: per backlog rule 6 and the anti-loop rule, owner approval must be recorded before any status advances.
+
+**Register maintenance rule:** this §7 register is corrected only from owning-artifact evidence. A row advances from Draft to Approved only when the owner's approval of that row's package is recorded in the decision log or an owning document.
+
