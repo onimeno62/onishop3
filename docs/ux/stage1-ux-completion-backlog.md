@@ -42,24 +42,24 @@ These may receive screen-level completion where the inventory says incomplete, b
 
 This register replaces broad module-level estimates. It lists only gaps explicitly present in an owning source. It is not a license to expand scope.
 
-### 3.1 Owner decisions genuinely required
+### 3.1 Owner decisions — resolved under delegated authority
 
-| ID | Exact source | Required disposition | Why it remains open | Owner |
-|---|---|---|---|---|
-| UX-01 | `docs/ux/product-list.md` §11.4; `docs/product/design.md` §12; D-142 | Decide whether to approve the one structural amendment that adds the already-required fixed invoice-summary bar to the D-142 wireframe. | The product requirement exists, but the approved wireframe does not contain it; D-142 explicitly reserves this amendment for separate owner approval. | Product owner |
-| UX-02 | `docs/ux/debtors-report-stage1.md` §2 and §10; `docs/product/design.md` §18 | Decide the debt-age basis (invoice date or due date) and how installments are aged. | Without this, age buckets and overdue labels cannot be defined reliably. Do not show definitive overdue days before the decision. | Product owner |
+| ID | Source | Disposition | Record |
+|---|---|---|---|
+| UX-01 | `docs/ux/product-list.md` §10.4; `docs/product/design.md` §12; D-142 | Add the fixed active-invoice summary bar above bottom navigation; show item count and authoritative draft total; tap opens that draft; hide when no active draft. | D-144 |
+| UX-02 | `docs/ux/debtors-report-stage1.md` §§2, 7–10; `docs/product/design.md` §18 | Age by due date; age each installment separately; only unpaid remainder enters the overdue bucket; undated obligations remain unclassified. | D-145 |
 
-No other owner approval is requested by this backlog unless a new, source-backed conflict is discovered.
+The owner explicitly delegated these decisions to the assistant on 2026-11-24. The log records delegated decisions, not direct prior owner approval.
 
 ### 3.2 UX coordinator deliverables — no reopening of approved compositions
 
 | ID | Exact source | Exact closure output | Dependency / handoff effect |
 |---|---|---|---|
-| UX-03 | `docs/ux/product-list.md` §11.4 | Complete the listed details: default sort/direction/tie-break; filter behavior after category changes; multi-select entry/exit; multi-add quantity and invalid-item handling; bulk-operation atomic/partial contract; bulk-price base/levels/rounding/history; Excel preview/error/recovery; collapse threshold/scroll retention; narrow-screen text behavior; explicit variant/serial selection route. Keep D-142/D-143-approved structure and behavior unchanged. | Some bulk-operation and pricing details must be checked against their domain references; do not invent financial rules. |
-| UX-04 | `docs/ux/product-details.md` §§20.3–20.5 | Resolve the exact overflow-history destination; specify movement/history date filters and pagination; specify paired-transfer presentation under a single-warehouse filter; complete only the enumerated section-specific states and acceptance scenarios. | Blocks handoff only for the affected interactions/states; D-135–D-141 compositions remain approved and closed. |
-| UX-05 | `docs/ux/design-system-stage1.md` and D-133 | Prepare one visual review package for exact light/dark tokens, Persian typography, contrast, restrained elevation and shared component states, then submit it for owner review. | Shared visual foundation; no new skin or multi-skin selector. |
+| UX-03 | `docs/ux/product-list.md` §§10–11 | **Closed:** sort defaults, invalid category-chip behavior, multi-select, multi-add, atomic bulk operations, manual-only bulk price change, Excel preview/recovery, scroll thresholds, responsive text and explicit variant/serial selection are specified. | D-147; approved D-142/D-143 structure and behavior preserved. |
+| UX-04 | `docs/ux/product-details.md` §§20.3–20.5 | **Interaction decisions closed:** one history destination, Jalali date range, 50-row incremental loading, paired-transfer metadata under single-warehouse filter. Existing §20.3–20.5 acceptance coverage retained. | D-148; D-135–D-141 compositions remain approved and closed. |
+| UX-05 | `docs/ux/design-system-stage1.md` and D-133 | **Shared system approved:** exact candidate light/dark palette, Vazirmatn/fallback, type hierarchy, spacing, shape, touch-target and restrained elevation tokens. Per-screen application and device verification remain in UX-06. | D-146; one skin, Light/Dark/System only. |
 | UX-06 | `docs/ux/ui-screen-inventory.md`, `docs/ux/README.md`, and each linked screen artifact | Perform a one-to-one reconciliation: for every in-scope screen, record the actual requirement, UX spec, wireframe, behavior/states, visual status, acceptance evidence and handoff status. Correct stale rows from the source artifact; do not infer completion from a module document or infer incompleteness from an old baseline label. | Required before the D-130 audit. This is an inventory verification task, not a request to redesign every screen. |
-| UX-07 | `docs/ux/stage1-end-to-end-workflow-map.md` §10–11 and owning domain references | **Closed for reconciliation.** All seven prior questions are classified in the flow map: invoice/order cardinality and POS handover are resolved by approved UX; receipt-without-purchase is restricted to guided opening inventory; peripheral compatibility and ledger/atomicity are engineering/QA dependencies; the source-precedence rule is already established. Only debtor aging remains an owner decision under UX-02. | No separate cross-module decision backlog remains. The connected wireframes themselves are still tracked per screen in UX-06. |
+| UX-07 | `docs/ux/stage1-end-to-end-workflow-map.md` §10–11 and owning domain references | **Closed for reconciliation.** All seven prior questions are classified in the flow map: invoice/order cardinality and POS handover are resolved by approved UX; receipt-without-purchase is restricted to guided opening inventory; peripheral compatibility and ledger/atomicity are engineering/QA dependencies; the source-precedence rule is already established. Debtor aging is now resolved under D-145. | No separate cross-module decision backlog remains. The connected wireframes themselves are still tracked per screen in UX-06. |
 
 ### 3.3 Mandatory gate — run after the design package is genuinely ready
 
@@ -75,7 +75,7 @@ No other owner approval is requested by this backlog unless a new, source-backed
 
 ### 3.5 Approval lock — closed scopes
 
-The owner-approved scopes D-131 through D-143 are closed for the scope recorded in each decision. In particular, D-142 structural wireframe and D-143 behavior for Product List are approved; D-135 through D-141 approved Product Details compositions remain approved. Their open, explicitly enumerated details above do not reopen their approved scope. No re-approval is requested for the same decision or composition.
+The approved scopes D-131 through D-148 are closed for the scope recorded in each decision. In particular, D-142 structural wireframe and D-143 behavior for Product List are approved; D-135 through D-141 approved Product Details compositions remain approved. Their open, explicitly enumerated details above do not reopen their approved scope. No re-approval is requested for the same decision or composition.
 
 ## 4. Explicit Stage 1 exclusions
 
@@ -103,22 +103,21 @@ A screen is complete only when:
 
 ## 6. Execution order
 
-1. Complete UX-01 and UX-02 only when the corresponding owner decision is needed; do not block unrelated work on them.
-2. Close UX-03 and UX-04 strictly within their cited source scope.
-3. Prepare the single shared visual review package (UX-05); preserve D-133 and do not create additional skins.
-4. Continue the one-to-one screen inventory reconciliation (UX-06). Cross-module question reconciliation (UX-07) is closed; only its connected screen paths remain in UX-06.
-5. Run the D-130 audit (UX-08) only when its entry criteria are met.
-6. Present the audit result and any genuine Blocker/Major dispositions to the owner. No main implementation handoff before explicit approval.
-7. Keep implementation tasks and CI/repository hygiene outside the UX completion denominator.
+1. UX-01/02 are closed by D-144/D-145; UX-03/04 by D-147/D-148; shared UX-05 tokens by D-146. Do not reopen them.
+2. Complete only the remaining source-backed screen composition, behavior-to-screen mapping, per-screen visual application, owner-review traceability and acceptance status in UX-06.
+3. UX-07 cross-module question reconciliation is closed; connected screen paths remain in UX-06.
+4. Run the D-130 audit only after its entry criteria are actually met; the audit is read-only and must report evidence/limitations.
+5. Present the audit result to the owner. Main implementation remains blocked until all Blockers are resolved/dispositioned and the owner explicitly approves the report.
+6. Keep technical implementation dependencies and CI/repository hygiene separate from UX completion.
 
 **Anti-loop rule:** a closed item stays closed. Reopen it only when new evidence identifies a regression, contradiction, or a previously undiscovered requirement in an authoritative source. A generic wish for more polish is not sufficient.
 
 ## 7. Verified progress and repository state
 
-- **Owner-approved and closed:** D-131 through D-143, within each decision's explicit scope. These approvals are not outstanding work.
-- **Product List:** D-142 structural wireframe and D-143 behavior/state/acceptance package are approved. Only the exact items in `product-list.md` §11.4 remain; the invoice-summary bar amendment requires separate owner approval under D-142.
-- **Product Details:** D-135 through D-141 approved the page frame and seven section compositions. Only the enumerated details in `product-details.md` §§20.3–20.5 remain; approved compositions are not being redesigned.
-- **Cross-module workflow reconciliation:** UX-07 is closed. Six of the seven prior questions were resolved or reclassified to existing engineering/QA dependencies; debtor aging remains the one owner decision under UX-02. See `stage1-end-to-end-workflow-map.md` §10.
+- **Approved and closed:** D-131 through D-148, within each decision's explicit scope; D-144–D-148 were recorded under the owner's explicit decision delegation on 2026-11-24. These approvals are not outstanding work.
+- **Product List:** D-142/D-143 remain approved; D-144 adds the required invoice-summary bar; D-147 closes the exact interaction details in §11.4. No product-list open item remains in UX-03.
+- **Product Details:** D-135–D-141 compositions remain closed; D-148 resolves the §20.4 interaction choices. Screen-level state/visual application and acceptance verification remain tracked in UX-06.
+- **Cross-module workflow reconciliation:** UX-07 is closed. Debtor aging is resolved by D-145; remaining engineering/QA dependencies are not new UX decisions. See `stage1-end-to-end-workflow-map.md` §10.
 - **Screen inventory (2026-11-16 pass):** reconciled the end-to-end workflow matrix against owning UX artifacts and corrected 22 workflow rows plus 61 screen-row status descriptions across app shell/navigation, products, inventory, POS/invoices, orders/fulfillment/returns, payment/account contexts, reports, backup/security, settings and peripherals. Approved UX patterns and lifecycle decisions remain closed.
 - **Screen inventory (2026-11-20 pass — warehouse surfaces):** checked the warehouse-related rows against `warehouse-details.md`, `product-inventory-entry-points.md`, and `inventory-receipt-and-warehouse-transfer.md`. Removed the standalone warehouse list/create/edit screen from the Stage 1 missing-work list because full warehouse-management navigation and warehouse-list UX are explicitly out of scope in `product-inventory-entry-points.md` §10; replaced it with the already-specified embedded warehouse-context selection. Corrected the exact remaining gaps for warehouse overview metrics/overflow actions, inventory row density/advanced filters, location-tree expand/search/node presentation, and internal-location transfer field order/confirmation/error presentation. Approved warehouse context, lifecycle and stock-integrity rules remain closed.
 - **Screen inventory (2026-11-20 pass — supplemental workflow index):** reconciled §6.2 paths against the owning specs after the screen-family pass. Updated only existing workflows whose summaries overstated missing UX or omitted exact source-listed blockers: customer receipt, supplier payment, cash/bank, reports, D-097 expense, backup/restore, app protection and peripherals. Approved rules and Stage boundaries remain unchanged; no new workflow or feature was added.
@@ -137,3 +136,8 @@ A screen is complete only when:
 - **Runner isolation check:** a temporary diagnostic PR (#14, now closed without merge) ran bare `echo` jobs with no checkout, dependencies, or tests on both `ubuntu-latest` and `ubuntu-24.04`; both jobs failed before any step was exposed. The Actions API returned empty step lists, `404 BlobNotFound` for logs, and no artifacts. This shows the failure is not isolated to Dart/SQLite tests or the PR #13 documentation diff. GitHub Status on 2026-11-20 showed Actions Operational and no incidents reported that day (<https://www.githubstatus.com/>). The evidence is consistent with a repository/account-level hosted-runner execution/permission/quota issue, but the exact cause is not visible through the available API. No source-code or test changes were made to mask the failure; local tests were not run.
 - **No local test run or merge is claimed.** CI/repository issues are separate from UX completion and do not reopen approved product decisions.
 - **Progress percentage:** intentionally not reported. UX-06 has not yet established a verified denominator across every in-scope screen.
+
+
+- **Delegated decisions (2026-11-24):** D-144–D-148 close the two prior owner-decision items, Product List §11.4, Product Details §20.4, and the shared Stage 1 Design System token review. The decisions preserve the previously approved structures, behaviors, domain rules and Stage boundaries.
+- **Current handoff status:** UX-06 remains Partial because the inventory still records screen-level compositions/wireframes or per-screen visual application/owner review not yet completed for several Stage 1 surfaces. D-130 entry criteria are therefore not met. No main implementation handoff is authorized by this backlog.
+- **CI status:** current branch CI has not been proven green. Previous runs failed before runner allocation (`runner_id: 0`, no steps); the repository/account-level Actions configuration/usage remains outside the available connector permissions. No tests are claimed as executed.
