@@ -549,12 +549,13 @@ This approval is presentation-only. It does not change document lifecycle, stock
 - Distinguish a genuinely empty result from unavailable/failed data. Preserve successfully loaded sections if another section fails.
 - Use Jalali business-document dates by default; keep system event timestamps distinct. Respect configured digit display and exact Rial/Toman boundary formatting; preserve ASCII identifiers and LTR isolation where required.
 
-### 20.4 Open UX details — no new decisions inferred
+### 20.4 Interaction dispositions — resolved under D-148
 
-- The overflow menu currently lists “View change history” as a proposed item, while D-141 places read-only product-attribute history in the Related documents/history section. Decide during detailed interaction design whether the menu item is omitted or acts only as a shortcut to that section; do not implement two competing history destinations by assumption.
-- The exact date-range/filter controls and pagination thresholds for movement and related-document histories are not yet approved.
-- The exact presentation of a paired transfer when only one warehouse is selected remains open; the counterpart movement may be surfaced for traceability, but must not be mislabeled as belonging to the selected warehouse.
-- These open items do not invalidate the approved section compositions and must be resolved before the affected interaction is handed to implementation.
+- The proposed overflow item “View change history” is omitted. D-141's Related documents/history section is the sole product-attribute history destination; no duplicate route is created.
+- Movement and related-document history use a Jalali start/end date range, inclusive of both selected dates, defaulting to all dates. Results remain newest first. The range can be cleared without changing other filters.
+- Histories load incrementally in batches of 50 rows. The batch size is an implementation tuning parameter; filter values and logical list position are retained when returning from a source document.
+- Under a single-warehouse filter, the matching movement remains the primary row. Its paired transfer side is shown only as counterpart metadata with the other warehouse and shared transfer-document link; the counterpart quantity is never attributed to the selected warehouse. In all-warehouse view, both sides are visibly paired by the shared document.
+- Product attribute changes remain in the read-only history group; operational documents remain in their separate group; stock movements remain exclusively in the Stock movements section. D-135–D-141 compositions and all domain integrity rules remain unchanged.
 
 ### 20.5 Acceptance coverage required before handoff
 
