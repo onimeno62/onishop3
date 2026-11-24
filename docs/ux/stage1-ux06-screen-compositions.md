@@ -1,0 +1,394 @@
+# Stage 1 UX-06 Screen Compositions — Completion Package
+
+**Status:** Draft package produced under the UX-06 delegated reconciliation task. Every composition below is new screen-level design work derived strictly from the approved owning specifications cited in each section. Nothing in this package reopens, reinterprets, or changes any approved decision (D-001 through D-148), approved composition, or approved behavior. All new sections are **Draft — pending owner review**; no row may advance beyond Draft without a recorded owner approval.
+**Platform:** Android-first, mobile-first, Persian RTL, offline-first.
+**Wireframe level:** Text/component-based structural wireframes per `docs/ux/design-workflow.md`.
+**Visual level:** Application of the approved shared D-146 tokens in `docs/ux/design-system-stage1.md`; no second skin, no theme selector.
+**Companion register:** Per-screen, per-dimension statuses are recorded in `docs/ux/ui-screen-inventory.md` §7.
+
+## 1. How to read this package
+
+1. Each section covers one screen family whose owning artifact explicitly records a missing screen-level composition, behavior-to-screen mapping, or visual application (as listed in the screen inventory §2 and the completion backlog §3.2 UX-06).
+2. "Approved sources" are the binding rules. This package only adds structural composition, state mapping, and visual application on top of them.
+3. Open items cited by the owning sources are restated, never resolved here. Unresolved financial, legal, accounting, security, and engineering dependencies stay explicit.
+4. Shared state patterns (`loading, empty, offline/stale, error, success, disabled/permission, duplicate-submission, unsaved-changes`) follow the design-system §6 patterns and the inventory §6.3 cross-cutting list; they are referenced as "DS-6 states" instead of being restated per screen.
+5. Shared visual application rules are stated once in §15 and referenced as "VS-rules" per section.
+
+---
+
+## 2. Sales invoice — list, draft editor, details
+
+**Approved sources:** `sales-and-purchase-invoices.md` §§1–9 (§9 ten decisions are the approved workflow baseline); product design §9; D-142/D-143 list patterns; D-144 summary-bar pattern; D-147 loading pattern.
+**New content:** list composition, editor composition, detail composition, state mapping, visual application. **Status: Draft, pending owner review.**
+
+### 2.1 Structural wireframe — sales invoice list
+
+- App bar: title «فاکتورهای فروش»; trailing: search toggle, filter toggle; FAB «فاکتور جدید» (creates a direct draft per §9.2).
+- Summary strip (single line): filtered count + sum of finalized invoice amounts in the current filter, derived from domain data only (§6: no UI-improvised sums).
+- Filter/sort panel (bottom sheet): Jalali date range (presets per design §18: today/yesterday/week/month/year/custom); status chips (draft, finalized, partially settled, settled, cancelled/corrected); customer filter; sort by date/amount/customer.
+- List rows as cards, grouped by Jalali day with sticky day headers:
+  - Line 1: invoice number (LTR-isolated) + document-status chip (icon + label, DS-6).
+  - Line 2: customer name; linked-order badge when order-linked (§9.1: one source order per invoice).
+  - Line 3 (trailing): total amount, tabular numerals, configured Toman/Rial unit.
+  - Line 4: payment-status chip distinct from document status (§6), e.g. «پرداخت نشده / جزئی / تسویه‌شده».
+- Incremental loading at 50 rows (D-147 pattern), load-more row.
+- Empty states: first-use (illustration + «فاکتور فروش جدید» CTA), after-filter (message + «پاک‌کردن فیلترها»), loading skeleton, error with retry, offline/stale banner (DS-6).
+- Row tap → detail (§2.4). Row quick actions: «ثبت دریافت» opens the approved receipt dialog with this invoice preselected; «ثبت مرجوعی» opens the sales-return entry; finalized rows expose «اصلاح» which routes to the linked-correction entry (never edit/delete, §9.5).
+
+### 2.2 Structural wireframe — draft editor (direct create and order-derived)
+
+Single scrollable column (stage-free), grouped cards:
+
+1. **Header card:** document-type badge (sales); reference number (system, shown when assigned); customer selector — required before finalization (§3); Jalali document date (default today; editable per §9.7 within open policy bounds — exact backdating bounds stay open); linked-order selector (optional; single source order per §9.1) showing ordered/invoiced/remaining per eligible line; internal note.
+2. **Lines card:** product search by name, internal code, or barcode (persian-ui normalization); per-line expandable row: product/variant selector (exact variant required), unit selector, quantity (configured precision, D-104), unit price (three-level model; customer default applied; manual edit allowed per design §9), line discount (amount or percent), line total (read-only, domain-derived); stock-managed vs non-stock badge (§3); duplicate selection focuses the existing line (merge rule, §3); archived products blocked for new lines (§7); for order-derived lines, ordered / previously invoiced / remaining columns shown where reliable (§3).
+3. **Totals card:** subtotal after line discounts; invoice-level discount control (enabled only when approved financial rules allow it, §9.8); tax/fees row rendered only when a tax setting is separately approved and configured — none is approved in Stage 1 (§9.6), so the field is absent by default; rounding row (per D-014 order); final payable amount with explicit currency unit (persian-ui money rules).
+4. **Draft state bar:** autosave indicator («ذخیره خودکار …») per design §9 and ledger lifecycle §8.
+
+Bottom fixed action bar above bottom navigation: secondary «ذخیره پیش‌نویس» + primary «نهایی‌سازی» (disabled until validation passes). Nothing auto-finalizes (Enter/exit never finalizes — checkout-bar §6 rule applied to invoice context).
+
+### 2.3 Structural wireframe — invoice details (finalized)
+
+- Header card: reference, status chips (document status and payment status separate), customer/supplier, Jalali document date, linked order link, note.
+- Lines: read-only snapshots — exact name, code, variant, unit, quantity, unit price, discount, line total (§9.10); «قیمت به‌روزرسانی شد» never rewrites history.
+- Totals card (same order as editor).
+- Linked records card: payments (with allocation summary), fulfillments (sales) or receipts (purchase), linked returns/corrections — each row navigates to the source document.
+- Actions: «ثبت دریافت/پرداخت» (payment workflow entry), «ثبت مرجوعی» (return entry), «اصلاح» → linked-correction entry with explanatory text that finalized invoices are immutable (§9.5). No edit/delete controls.
+
+### 2.4 Behavior and states
+
+- Draft: autosaved; no stock, account, or report effect (§4); multiple concurrent drafts allowed with one default draft per design §9.
+- Finalization validation (§4, §7): empty draft blocked; missing party blocked (anonymous only where a channel explicitly allows it); archived-product additions blocked; order-linked quantity caps enforced (§9.4 — over-invoicing blocked); discount bounds per financial-domain rules (open, §9.8); quantity precision validated (D-104).
+- Finalization: atomic; idempotent on repeated submission; failure preserves the draft with field-level errors naming the correction needed (§4).
+- Price-changed-after-draft: show stored draft price + explicit «به‌روزرسانی قیمت» action; never silently change amounts (§7).
+- Order changed/cancelled: revalidate source quantities/status before finalize (§7).
+- Offline: drafts persist locally; finalization requires authoritative local validation; no fake success (§7).
+- Cancelled/corrected presentation: status badge «ابطال‌شده/اصلاح‌شده» + reason + history link; reports exclude cancelled documents (design §18).
+
+### 2.5 Visual application
+
+VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (dark); destructive confirmations use Danger #B33F3F / #E58B83 with icon + label; status chips semantic palette with icon+label, never color alone; amounts in tabular numerals, LTR-isolated; Jalali dates with Persian month names; 16 dp gutters, 12–16 dp card radius, 48 dp targets; Vazirmatn hierarchy.
+
+**Open items carried (not resolved here):** statutory fields/numbering/tax-VAT for the Iranian market (§9.6); finalized-correction document taxonomy (§9.5); date bounds/backdating policy (§9.7); discount limits/calculation order/tax interaction/rounding authority (§9.8); allocation edge cases (§9.9).
+
+---
+
+## 3. Purchase invoice — list, draft editor, details
+
+**Approved sources:** `sales-and-purchase-invoices.md` §§1–9 (shared structure); product design §17; orders §3 (receipt/invoice separation).
+**New content:** purchase-side composition applying the shared §2 structure with the approved differences. **Status: Draft, pending owner review.**
+
+Differences from §2:
+
+- Entry points: purchase area, linked purchase order (eligible outstanding lines prefilled), supplier account (§2).
+- List: title «فاکتورهای خرید»; rows show supplier; receipt-coverage badge (received/remaining) when linked receipts exist; same status separation (document vs payment).
+- Editor header: supplier (required before finalization), Jalali document date, linked purchase order (optional), supplier invoice reference field for paper-invoice matching (design §17), destination warehouse display (read-only context; stock enters only via receipt documents, §5).
+- Lines: may show supplier cost details (§3); landed-cost/transport allocation is not embedded as invoice fields — it stays in the approved purchase-cost workflow (§3); when a cost change differs from the previous cost, the approved three-price suggestion flow (design §17) is offered from the editor as a post-finalize suggestion entry — the editor itself does not recompute prices silently (SKILL non-negotiable 8).
+- Details: linked receipts list with ordered/received/invoiced/outstanding shown as distinct measures (orders §3.3); «ثبت رسید» entry opens the inventory receipt flow with this purchase preselected (§2.2 of the receipt spec); supplier payment entry opens the approved supplier-payment dialog.
+- Purchase return entry per the approved supplier-return workflow (§8 of returns spec).
+
+**Open items carried:** same §9 clarifications as §2; receipt-side financial postings remain owned by the purchase/accounting workflow (receipt spec §2.1).
+
+---
+
+## 4. Sales order — list, create/edit, details
+
+**Approved sources:** `purchase-and-sales-orders.md` §§2, 4–8 (§8 seven decisions approved); fulfillment spec §2–§9; D-142 list patterns.
+**New content:** list/create/details compositions and route mapping. **Status: Draft, pending owner review.**
+
+### 4.1 List
+
+- Title «سفارش‌های فروش»; status filter chips (draft, confirmed, partially fulfilled, fulfilled, partially cancelled/closed, cancelled — §4.3 proposed statuses presented as the status set; the labels follow §4.3 wording).
+- Rows: order reference, customer, Jalali creation date, fulfillment progress (fulfilled/total line quantity), outstanding-quantity badge; no financial totals implied (order is not a financial document, §6).
+- Entry points per §4.1: sales module, customer details, product details/list add-to-draft-order.
+- Tap → details; FAB «سفارش جدید».
+
+### 4.2 Create/edit (draft)
+
+- Header card: customer (optional only where anonymous orders are explicitly supported, §4.2 — Stage 1 keeps it required by default and the anonymous option stays out unless separately approved); order reference and creation timestamp (system); requested fulfillment/delivery date (optional); delivery method/address/contact (where supported); notes/internal memo.
+- Lines card: product + exact variant; ordered quantity/unit; price selection with snapshot semantics (§2.4); allowed discount; current available quantity shown as informational, time-sensitive value with a stale-data warning — confirmation does not reserve stock (§8.1); ordered/reserved/fulfilled/cancelled/outstanding distinguished (only informational availability is shown; no reservation field exists in Stage 1).
+- Actions: «تأیید سفارش» (confirm; explicit; draft→confirmed), «ذخیره پیش‌نویس».
+
+### 4.3 Details and lifecycle
+
+- Quantities matrix per line: ordered / fulfilled / invoiced / cancelled / outstanding — never conflated (§7).
+- Linked documents card: fulfillment documents, linked invoices, amendments — each navigates to source.
+- Actions: «ارسال/تحویل» → fulfillment form (§5 of this package); «ثبت فاکتور» → invoice editor with eligible outstanding lines prefilled (§9.3 of invoice spec: before/during/after fulfillment allowed); «اصلاحیه» → controlled amendment with required reason and preserved history (§8.4; cannot reduce ordered quantity below received/fulfilled); «لغو» → whole-order cancel only before any fulfillment (§8.5), otherwise only outstanding balance with explicit confirmation.
+- Archived products: visible on the order; blocked for new additions (§5).
+
+**Open items carried:** reservation remains unapproved (§8.1); anonymous customer orders not confirmed for Stage 1 (§4.2); deposits/advances ride the payment workflow (§8.7) — exact deposit UI scope stays with the payment domain.
+
+---
+
+## 5. Sales fulfillment — form and history
+
+**Approved sources:** `sales-fulfillment-and-delivery.md` §§1–9 (§9 seven decisions approved); orders §4.
+**New content:** fulfillment form composition, history presentation, route mapping. **Status: Draft, pending owner review.**
+
+### 5.1 Form (create from order/invoice)
+
+- Header card: fulfillment reference + system timestamp (read-only); linked sales order (required for order-based fulfillment, §9.1); linked sales invoice (optional per timing policy); customer snapshot (read-only; anonymous only if source sale was anonymous); handover method (in-store pickup / delivery); delivery address/contact (when delivery); stock-source context selector — exactly one source per document (§9.3); recipient name and note (optional, §9.5); no signature/photo/POD fields in Stage 1 (§9.5); no backdating (§9.6).
+- Lines card (from source order/sale, stock-managed lines only): per-line expandable row showing ordered/sold quantity, previously fulfilled, cancelled, outstanding, current available (informational), and this-fulfillment quantity input (positive, unit precision D-104); exact variant+unit required; source location explicit when detailed locations are enabled (§3.2); non-stock lines excluded from movements.
+- Review step: source document, customer, all lines with quantities and source, expected stock decrease.
+- Bottom bar: «ذخیره پیش‌نویس» / «نهایی‌سازی و تحویل» (explicit only).
+
+### 5.2 Behavior and states
+
+- Validation per §4: positive quantities and precision; cumulative cap against outstanding; availability revalidated at finalization (stale display is informational); insufficient stock → reduce/remove/leave outstanding, never negative (§7); inactive source location blocked; source order cancelled → no new fulfillment; archived products not newly addable.
+- Finalization: atomic across all lines; idempotent; failure posts nothing and preserves input (§4).
+- POS boundary (§6/§9.4): checkout records whether goods are handed over immediately (coordinated invoice+stock issue) or delivered later (pending fulfillment created); a sale can never decrease stock twice.
+
+### 5.3 History / partial-fulfillment presentation
+
+- Order details lists linked fulfillment documents (reference, Jalali timestamp, quantities handed over, source); each opens a read-only fulfillment detail with line quantities and its stock source.
+- Partially fulfilled order shows cumulative fulfilled vs outstanding per line; remaining quantity actions route to cancel-outstanding (approved order flow) — never a negative fulfillment (§5).
+- Corrections route to the approved linked return/correction workflow (§9.7); the original document and movement are never edited.
+
+**Open items carried:** none newly invented; carrier/GPS/POD remain out of scope (§10).
+
+---
+
+## 6. Customer sales return — create, review, result
+
+**Approved sources:** `purchase-and-sales-returns.md` §§2, 4–8 (§8 six decisions approved).
+**New content:** create/review/result compositions. **Status: Draft, pending owner review.**
+
+### 6.1 Entry points
+
+- Finalized sales invoice/details: «ثبت مرجوعی مشتری» (§4.1).
+- Customer account transaction history: opens the original sale first, then the return (§4.1). No standalone return (§8.1).
+
+### 6.2 Create form
+
+- Header card: original invoice + customer (read-only; anonymous preserved as anonymous), system return date/time (read-only, §8.6), return reason (required) + optional note, receiving stock context (and optional inspection location).
+- Lines card: only eligible sold stock-managed lines; per line: sold quantity, previously returned, remaining returnable, and this-return quantity; exact variant+unit preserved (§2.4); **physical received quantity entered separately** from disposition quantities (§4.2).
+- Disposition selector per line (approved three dispositions, §8.3): «قابل فروش» (saleable → available stock), «آسیب‌دیده/غیرقابل فروش» (damaged → distinct pending-disposition state), «در انتظار بازرسی» (pending inspection → not available for sale/reservation). Helper text states that nothing is silently classified saleable (§4.2).
+- Per-line validation: saleable + damaged + pending = physical received quantity (§4.3).
+
+### 6.3 Review and result
+
+- Review step: original invoice, customer, lines with quantities and dispositions, stock destination, expected saleable/non-saleable effects (§4.3).
+- Finalization: atomic; revalidates returnable caps and original document state; only saleable quantity enters available stock (§4.3); idempotent; failure posts none and preserves input.
+- Result/detail screen: return reference, dispositions per line, source links (original invoice, customer), immutable finalized view; corrections route to the linked-correction model (§2.10).
+- Financial boundary CTA: after finalization, a clearly separated «ثبت تسویه مالی» entry opens the approved payment/refund workflow — the return itself never refunds, reverses a payment, or alters the customer balance (§8.4, §5).
+
+**Open items carried:** where Stage 1 cannot support a distinct pending/damaged balance, finalization for those dispositions is blocked rather than silently adding to available stock (§4.2 — presented as a bounded dependency for domain implementation).
+
+---
+
+## 7. Supplier return — create, review, result
+
+**Approved sources:** `purchase-and-sales-returns.md` §§2–3, 5–8.
+**New content:** create/review/result compositions mirroring §6 with approved differences. **Status: Draft, pending owner review.**
+
+- Entry: finalized purchase details «مرجوعی به تأمین‌کننده»; purchase line history (§3.1).
+- Header: original purchase reference + supplier (read-only), system date/time, reason (required) + note, source stock context from which goods leave (§3.2).
+- Lines: only eligible physically received lines; original received / previously returned / remaining returnable / this-return quantities (§3.2); exact variant; per-line source location when detailed locations are enabled.
+- Validation: returnable caps; current availability at the selected context/location — sold/transferred/reserved goods block the affected quantity until recovered through a valid workflow (§3.3); no negative stock.
+- Review: supplier, original purchase, lines, stock source, expected stock decrease.
+- Finalization: atomically decreases stock and updates purchase returned/remaining (§3.3); immutable; corrections linked.
+- Financial boundary CTA: separate «ثبت تسویه/اعتبار تأمین‌کننده» entry; no automatic supplier payment or cash-refund assumption (§3.3, §5, §8.4).
+
+---
+
+## 8. Category / tag / attribute / variant management surfaces
+
+**Approved sources:** `product-categories-variants-warehouses.md` §§1–7 (rules approved; compositions not previously approved); product design §10 (two-level UI, chips, on-the-spot values); D-104/D-014 not relevant here.
+**New content:** management-screen compositions and state mapping. **Status: Draft, pending owner review.**
+
+### 8.1 Category management
+
+- Entry: product list filter «مدیریت دسته‌ها»; product form category selector «مدیریت دسته‌ها»; settings «مدیریت دسته‌ها» (design §20.4).
+- Composition: two-level list (group / subgroup) per design §10; expand/collapse; long lists scroll with sticky group headers.
+- Row actions: rename, move (keeps subtree intact, §1), deactivate, add subgroup. Create: name field; parent selection limited to two levels in the UI (§1: tree is unrestricted in data; UI shows two levels in Stage 1).
+- Safety states: moving a category never changes its identity (§1); moving a product between categories changes only the main category — tags/prices/barcodes/units/stock/history untouched (§1); applying a new category triggers the attribute-compatibility check with an explicit confirmation listing affected attributes (§1, §3); deletion blocked when products or subcategories depend on it, with a dependency list (§1). Default «دسته‌بندی‌نشده» exists and is never deletable (§1).
+
+### 8.2 Tag management
+
+- Flat list; create/edit/deactivate (§2). Inactive tags: not selectable for new products; existing associations and history preserved (§2). A tag attached to products shows «غیرفعال‌سازی» as the default action; hard delete requires resolving product associations first (§2) — presented as a guarded destructive action with the dependency count.
+
+### 8.3 Category attributes
+
+- Per-category attribute list showing inherited (from parent, §3) and own attributes, marked «ارث‌رسیده».
+- Add/edit: type (text/number/select/date, §3), required/optional toggle, active toggle. Select-type attributes manage options as chips with on-the-spot value creation (design §10).
+- Inheritance: subcategories may add attributes and may hide an inherited one (§3). Deactivation preserves existing data; type change or deletion that would corrupt recorded data is blocked with a dependency explanation (§3).
+- Product form consumption: attribute fields render as chips (single/multi per definition) under the selected category (design §10).
+
+### 8.4 Sellable variants (product-level)
+
+- Product form/details: «تنوع» enable toggle (optional per product, §4).
+- Setup: define variant attributes (e.g., color/size) for the product; combinations are created manually — no automatic full generation (§4).
+- Variant list rows: identity, own barcode (optional, §4), stock (independently tracked, §4), price mode chip («قیمت مشترک» default / «قیمت مستقل»), status.
+- Variant pricing: independent prices follow the same three-level structure; parent price changes never rewrite an independent variant price (§4).
+- Deactivation stops selection in new sales; document history preserved (§4). Deletion/type-change of an attribute that has combinations/barcodes/stock/history first shows an impact screen and requires dependency resolution; deactivation is the safe default (§4).
+- Sales-side selection: the exact variant selector in invoice/POS lines (§2/§11 of this package) — detailed scan-flow UX for variants remains the source's open item (§7).
+
+### 8.5 States and acceptance mapping
+
+- DS-6 states apply to every list/form here (empty category tree, empty tags, loading, error).
+- Acceptance mapping: each bullet above traces to the source §; the six §7 open items (incompatible-attribute migration policy, attribute-value validation limits, deletion-with-history policy, variant selection/scanning in sales, location-based inventory reporting/reservation/picking, internal-location transfer history rules) remain open product/domain decisions and are not designed around.
+
+---
+
+## 9. People list and person create/edit form
+
+**Approved sources:** `person-account.md` §2.1–2.2 (approved product requirements), product design §14–15; `person-account-ledger-and-reconciliation.md` §§2–4 (ledger rules closed).
+**New content:** mobile list wireframe, form wireframe, field-level validation/state mapping. **Status: Draft, pending owner review.**
+
+### 9.1 People list
+
+- App bar: title «اشخاص»; search (name, phone — Arabic letters normalized to Persian per persian-ui); FAB «شخص جدید».
+- Filter tabs (scrollable): همه، مشتری‌ها، تأمین‌کننده‌ها، بدهکاران، بستانکاران (§2.1).
+- Summary line: total receivable from customers / total payable to suppliers (§2.1), domain-derived only.
+- Rows: name; role chips; balance with direction (debit red / credit green — approved product rule, design §14; colors from D-146 Danger/Success with icon+label, never color alone); last transaction Jalali date; archived badge when archived.
+- Sort control: name / balance / last transaction (§2.1).
+- Row shortcuts: تماس، ثبت پرداخت (opens the approved receipt/payment dialog with this person preselected), ارسال یادآوری بدهی (design §14 approved shortcut; reminder mechanics follow approved scope — configurable reminders remain an open proposal §5.3 of the source).
+- Empty/loading/error/offline states (DS-6). Archived persons remain findable via status filter; history accessible (source §9).
+
+### 9.2 Person create/edit form
+
+- Single scroll form grouped: identity (name required; role selector customer/supplier/both — chips), contact (multiple phones, add-row; address; note), commercial (default sale price — one of three; credit limit — money input with thousands separator per persian-ui), opening balance (amount + direction debtor/creditor; shown with a one-time notice: recorded like an initial entry, not editable afterwards — §2.2), company (company/store name, national id — optional, §2.2), status (active/archived; archive only via details when history exists).
+- «از دفترچه تلفن» button (Android): requests contacts permission at tap (persian-ui/security D-030 scope); denial leaves manual entry fully usable; selected contact(s) fill name+phones; multi-select batch import supported; duplicate phone shows a warning (§2.2). Not present on Windows/web; file import replaces it there (§2.2).
+- Field validation: name required; phones stored ASCII (persian-ui); credit limit and opening balance integer-Rial with exact Toman/Rial boundary conversion (persian-ui); all other fields optional.
+- Save: success → person account page; validation errors inline with focus jump (DS-6); duplicate phone warning is non-blocking (source: warning, not prohibition).
+- Archived person: form opens read-only with «فعال‌سازی» action where permitted; financial history never editable from profile (§4.7).
+
+**Open items carried:** contact linking/sync and configurable reminders remain proposals (source §5) — not designed as Stage 1 commitments.
+
+---
+
+## 10. POS connected quick-sale flow — screen mapping
+
+**Approved sources:** product design §9 (sales screen), §12 (product list add-to-invoice), §13 (home entry); D-142/D-143 (product list structure/behavior), D-144 (active-invoice summary bar); `collapsible-checkout-bar.md` §1–§9 (approved pattern); `payment-dialogs.md` shared patterns (§2–§8) with §9 open cases; `sales-fulfillment-and-delivery.md` §6/§9.4 (POS immediate-handover); `barcode-and-receipt-device-states-stage1.md` §§1–3 (scan states).
+**New content:** the connected screen-to-screen sequence and its integrated state map. **Status: Draft, pending owner review.** No new payment rule, metric, or feature is introduced.
+
+### 10.1 Connected sequence
+
+1. **Entry:** bottom navigation «فروش» (or Home «فروش جدید» / product-list add) → product list in sale mode. The approved Product List composition applies unchanged; add-to-invoice uses the cart icon labeled «به فاکتور» (persian-ui); scan path per barcode states spec.
+2. **Active cart:** D-144 fixed invoice-summary bar above bottom navigation shows item count + authoritative draft total; tap opens the active draft; hidden when no active draft; multiple drafts with one default (design §9; scanned items go to the default draft).
+3. **Checkout screen (collapsible-checkout-bar pattern):** three regions — cart/lines area (max space), collapsible payment summary (collapsed by default), fixed bottom action bar with final amount + «ثبت نهایی فروش» above bottom navigation.
+4. **Payment:** «افزودن روش پرداخت» lists enabled methods only (cash, card terminal, card-to-card, cheque, credit, installments — availability follows approved module rules; SKILL non-negotiable 9); selecting a method opens only that method's form; each recorded payment is an editable/deletable row; multiple same-type components allowed (checkout-bar §3).
+5. **Discount:** independent discount control in the summary (not a payment method, §4); live totals from the authoritative calculation source; no hidden rounding.
+6. **Handover choice (approved §9.4):** explicit control «تحویل فوری» / «تحویل بعدی» records whether goods leave now — immediate handover coordinates invoice finalization + stock issue in one atomic action; later delivery creates a pending fulfillment; double deduction is impossible.
+7. **Finalization:** explicit button only; validation sequence: customer required for credit/installment (design §9), credit-limit warning (design §9), payment-vs-total balance check, D-110 overpayment choice (account credit vs separate overpayment — checkout-bar §5) shown only when an excess exists, then atomic commit.
+8. **Result:** success screen with reference; entries: «چاپ رسید» (peripherals flow), «نمایش فاکتور» (invoice details), allocation summary for multi-obligation receipts.
+
+### 10.2 Integrated states
+
+- Keyboard: fixed bar never overlaps fields/keyboard (§6); layout adapts to visible space.
+- Scan: hardware scanner/Enter never submits or finalizes (§7).
+- Customer change with credit/installments attached: warning + explicit resolution (§7).
+- Offline/error: input preserved, retry, no duplicate finalization (§7).
+- Draft integrity: opening/closing the payment panel never resets the cart or scroll position (§2).
+
+**Open items carried:** payment-dialogs §9 named cases — partial cheque collection, supplier advance/independent-overpayment naming and accounting mapping, insufficient-cashbox-balance for cash payment — remain open and are surfaced where applicable, never presented as approved.
+
+---
+
+## 11. Inventory receipt — screen composition
+
+**Approved sources:** `inventory-receipt-and-warehouse-transfer.md` §2, §5.1 (six approved rules), §5.2 (recommended compact flow); entry points doc §2–§6.
+**New content:** the screen-level structural wireframe for the approved staged flow. **Status: Draft, pending owner review.**
+
+### 11.1 Wireframe (staged, compact mobile flow per §5.2)
+
+- **Step 1 — context card:** destination warehouse or «موجودی فروشگاه» (prefilled from entry point; change is explicit and revalidates lines, §5.2); purchase selector (optional): shows supplier, purchase reference, Jalali purchase date, remaining receivable quantities as read-only context (§5.2.1). Without a purchase reference, the reason selector appears with supported domain reasons only — ordinary entry requires a purchase reference; the only no-reference path is the authorized guided opening-inventory flow (§5.1.5); backdating disabled (§5.1.6).
+- **Step 2 — lines card:** product search scoped to outstanding purchase lines when linked (§5.2.2); per-line compact expandable card: collapsed shows product/variant, this-delivery quantity, validation status; expanded shows ordered / previously received / remaining / destination location / note (§5.2). Quantity input is empty/neutral with a clear unit — never prefilled with the remaining quantity (§5.2.3). Over-receipt above remaining is blocked (§5.1.3). Exact variant required; services/non-stock excluded (§2.4). Duplicate addition focuses the existing line. Lines removable in draft only.
+- **Step 3 — placement (when locations enabled):** per-line active-location selector owned by the destination warehouse; without it, stock records to the warehouse-level unallocated bucket (§2.4).
+- **Step 4 — review:** destination, purchase reference/reason, all lines with quantities/units, cumulative received after this receipt, remaining after this receipt, variance vs purchase expectations; explicit note that finalization posts stock (§2.5).
+- **Bottom bar:** «ذخیره پیش‌نویس» (no stock effect) / «نهایی‌سازی رسید».
+
+### 11.2 Behavior and states
+
+- §2.6 list applies verbatim: missing/inactive destination, missing/unsupported reason, ineligible purchase reference (state shown, never assumed), service/non-stock blocked, missing variant, zero/negative/precision errors, duplicate lines, invalid location, purchase-quantity mismatch (partial allowed, over-receipt blocked), mid-session reference/stock change (refresh + revalidate), offline/partial-data failure (preserve draft; no finalize on incomplete checks), save/finalize failure (no partial stock, input retained), unsaved-changes confirmation.
+- Success: reference + status screen, return to origin, refresh stock/movements/purchase received quantities/document lists (§5.2).
+- Draft resume: refresh reference status, destination eligibility, purchase quantities (§2.5).
+
+### 11.3 Visual application
+
+VS-rules (§15); staged context uses section headers with semantic icons; line validation uses Danger/Warning tokens with icon+label; quantities tabular numerals; Jalali dates.
+
+**Open items carried:** supported reason codes/audit metadata for opening-inventory setup (§5.5.2); partial-receipt-as-separate-documents vs quantities-against-purchase remains a product/domain decision (§2.1).
+
+---
+
+## 12. Inter-warehouse transfer — dispatch, destination receipt, discrepancy screens
+
+**Approved sources:** `inventory-receipt-and-warehouse-transfer.md` §3, §5.3 (ten recommended ledger/discrepancy behaviors), §5.4 (form interaction detail); statuses §3.5 (labels/layout explicitly unapproved — presented as proposals).
+**New content:** the three screen compositions for the approved two-step lifecycle. **Status: Draft, pending owner review.**
+
+### 12.1 Create/dispatch form
+
+- Context card: source and destination warehouses selected first (must differ, §3.6); launched from a warehouse preselects that endpoint, never infers the other (§3.3); from product details both are required.
+- Lines card: product search scoped to source availability (§5.4); per line: product/exact variant, available quantity at source, quantity to transfer + unit, one source location (or unallocated source bucket when supported) — a second source location for the same product requires a separate line (§5.4); optional destination location (omitted → destination unallocated, §3.3); line note.
+- Revalidation on any change to source/product/variant/location/quantity; entered quantity never silently reduced (§3.3).
+- Review card: totals by product/unit (never heterogeneous grand total, §5.4), source→destination, availability, warnings.
+- Dispatch confirmation dialog: explicit; states that source available stock will decrease and dispatched quantity becomes unavailable while in transit (§5.4); atomic across all lines; failure posts none (§3.4).
+
+### 12.2 Destination receipt screen
+
+- Incoming-transfer card list (destination entry): source, transfer reference, dispatch time, expected lines, outstanding quantities (§5.4).
+- Receipt entry per line: good quantity and damaged quantity entered separately; good + damaged + recorded shortage must not exceed dispatched quantity (§5.4); destination quantity above dispatched always blocked (§3.6); below dispatched records an explicit discrepancy — never silently closed (§3.6).
+- Confirm receipt: atomic; moves confirmed good quantity from in-transit to destination stock (§5.3.2); partial receipt leaves the outstanding in transit and the transfer open (§5.3.3).
+- Performed from the destination context only; the source operator cannot substitute it (§5.4).
+
+### 12.3 Discrepancy resolution screen
+
+- Separate action from ordinary receipt confirmation (§5.4); lists shortage/damaged quantities with current holder/state; shows the exact effect before confirmation (§5.4); requires the authorized resolution document/action before the in-transit balance can clear (§5.3.4); damaged goods stay pending-disposition until an authorized disposition (return to source / repair conversion / correction write-off) is recorded (§5.3.5); excess confirmation impossible (§5.3.6); cancellation after dispatch uses a linked reverse-transfer flow only (§5.3.7).
+
+### 12.4 Status presentation (proposal — labels/layout unapproved per §3.5)
+
+پیش‌نویس (editable/cancellable, no effect) → ارسال‌شده/در حال انتقال (in transit) → دریافت جزئی → دریافت‌شده → ابطال‌شده (pre-dispatch only) → اختلاف/استثنا (review state). Status banner never shows in-transit quantity as available stock (§3.7).
+
+**Open items carried:** exact ledger representation for in-transit/damaged/discrepancy quantities, atomicity/idempotency identifiers, permission identifiers (§5.5.1/3/4) — engineering/domain clarifications.
+
+---
+
+## 13. Visual application rules shared by all package screens (VS-rules)
+
+1. Tokens: use only the approved D-146 light/dark token sets (`design-system-stage1.md` §§2.1–2.2) through the semantic token map (§8.1 token table); no per-screen hardcoded colors.
+2. Typography: Vazirmatn with system fallback; screen title 20–22 sp semibold; section title 16–18 sp; body 14–16 sp; supporting 12–13 sp; large metric 22–28 sp; tabular numerals for amounts/quantities; Latin SKU/barcode/phone directionally isolated.
+3. Spacing/shape/touch: 4 dp base unit; scale 4/8/12/16/20/24/32; 16 dp gutters (12 dp constrained only); card radius 12–16 dp; control radius 10–12 dp; minimum target 48×48 dp.
+4. Elevation: restrained only (level0–level2); borders/spacing before shadows; no stacked shadows/neumorphism.
+5. Status: semantic Success/Warning/Danger/Info always paired with icon + label; color never the only cue; loading must not look like zero; missing data is not an error.
+6. RTL/localization: Persian RTL default; mirror directional affordances only; Jalali dates with Persian month names; Persian/Latin digit setting respected; Toman/Rial display convention consistent (stored Rial); mixed-script amounts isolated.
+7. Light/Dark/System parity; component states per DS-6; no continuous decorative animation; lazy-loaded long lists.
+
+All screens above remain **Draft pending owner review** of their visual application; shared token approval (D-146) does not constitute per-screen visual approval.
+
+---
+
+## 14. Items intentionally not closed by this package (explicit open register)
+
+These remain open exactly as their owning sources list them; none may be resolved by the assistant without an owner decision:
+
+| Open area | Source | Owner/dependency |
+|---|---|---|
+| Statutory invoice fields, numbering, tax/VAT, correction-document taxonomy | `sales-and-purchase-invoices.md` §9 | Domain/legal + owner |
+| Invoice date bounds/backdating, discount limits, calculation order, rounding authority | `sales-and-purchase-invoices.md` §9 | Financial-domain + owner |
+| Pricing §7 open rules (rule conflicts, temporary-price interaction, manual override, zero/negative validation) | `product-pricing.md` §7 | Owner |
+| Categories §7 six open items (attribute migration, value validation, deletion-with-history, variant scan UX in sales, location-based reporting/reservation/picking, internal-location transfer/history rules) | `product-categories-variants-warehouses.md` §7 | Owner/domain |
+| Payment-dialogs §9 named cases (partial cheque collection; supplier advance/independent-overpayment naming+accounting; insufficient cashbox for cash payment) | `payment-dialogs.md` §9 | Owner/financial |
+| Receipt opening-inventory reason codes/audit metadata; partial-receipt document model | `inventory-receipt-and-warehouse-transfer.md` §5.5, §2.1 | Domain |
+| Transfer ledger representation and discrepancy accounting | `inventory-receipt-and-warehouse-transfer.md` §5.5.1 | Domain |
+| Warehouse overview metric definitions, overflow actions/confirmations, inventory row density/advanced filters, location-tree expand/search/node metadata, internal transfer field order/confirmation/error presentation | `warehouse-details.md` §10 | Owner review of bounded UX details |
+| More menu: exact Stage 1 destination list, local search decision, offline help scope | `more-menu-stage1.md` §8 | Owner |
+| Settings: Stage 1 module/dependency matrix, font/density scope and device checks, Settings-search v1 decision, detailed group wireframes, SKU custom-text limits, Assistant control scope, safe store-profile change flow | `settings-stage1.md` §13 | Owner |
+| Home dashboard: card arrangement, secondary indicators, quick-action density | `home-dashboard-stage1.md` §8 | Owner |
+| Reports landing: cash-flow report vs dashboard drill-down; recent/saved reports support | `reports-landing-stage1.md` §8 | Owner |
+| Debtors report: historical balance source (financial/technical); definitive overdue buckets presentation after D-145 | `debtors-report-stage1.md`; D-145 | Financial/technical + owner |
+| Backup/restore §10 security-engineering gates (format/versioning, Argon2id/AES-GCM, integrity, safe recovery) | `backup-restore-stage1.md` §10 | Engineering/security |
+| App lock: failed-attempt/lockout and recovery policy, privacy-masking scope, extra-password for sensitive ops | `app-lock-stage1.md`; D-057 | Owner |
+| Smart assistant Stage 1 capability scope and §8 states | `smart-assistant-stage1.md` §8 | Owner |
+| D-097 expense §10 gates (available-cash definition, D-114 mapping, atomic posting, approved categories, attachment/backup handling, D-115 correction) | `simple-cash-expense-stage1.md` §10 | Financial/engineering |
+| Peripherals §9 device validation (real scanner/printer/protocol tests, receipt content/layout, saved/default printer, unknown print result) | `barcode-and-receipt-device-states-stage1.md` §9 | Engineering/QA + owner |
+| Contact linking/sync and configurable reminders | `person-account.md` §5 | Owner |
+| Products §11.4 / §20.3–20.5 — closed under D-147/D-148; no open item remains | `product-list.md`, `product-details.md` | Closed (recorded only) |
+
+---
+
+## 15. Owner-review checklist for this package
+
+1. Confirm each composition preserves its approved source rules (spot-check §2–§12 against owning docs).
+2. Approve or correct each screen's composition/status so inventory §7 rows may advance beyond Draft.
+3. Re-affirm that §14 open items stay open (or record new decisions with next IDs).
+4. After owner review, rerun the bounded UX items list and the D-130 audit entry criteria.
