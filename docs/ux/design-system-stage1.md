@@ -1,6 +1,6 @@
 # Stage 1 Design System — foundation proposal
 
-**Status:** Approved shared Stage 1 Design System under D-146 (2026-11-24); per-screen visual application and device verification remain independently tracked. Stage 1 visual direction is based on reference images 5 and 6 in `docs/` on `main`: the practical Persian retail dashboard structure of image 5 and the calm, natural, minimal visual language of image 6. Exact palette tokens, typography and component measurements remain provisional until visual review.
+**Status:** Approved shared Stage 1 Design System under D-146 (2026-11-24); per-screen visual application and device verification remain independently tracked. Stage 1 visual direction is based on reference images 5 and 6 in `docs/` on `main`: the practical Persian retail dashboard structure of image 5 and the calm, natural, minimal visual language of image 6. Exact shared palette tokens, typography and component measurements are approved under D-146; per-screen visual application and device verification remain separate.
 **Platform:** Flutter / Android-first / mobile-first / Persian RTL.
 **Purpose:** Establish one shared visual and interaction language before applying final styling to Stage 1 screens.
 
@@ -17,11 +17,11 @@
 
 ## 2. Proposed visual direction
 
-**Stage 1 direction (owner-approved reference direction, not final token approval):** combine the practical Persian retail dashboard composition in reference image 5 with the calm sage/moss, ivory and warm-neutral language in reference image 6. Keep the interface professional, readable and information-oriented. Use a restrained natural primary color and warm neutral surfaces; any orange/gold brand accent must remain limited and must not compete with primary actions. The exact palette values below are candidates only and require phone-size, contrast and component-state review.
+**Stage 1 direction (owner-approved reference direction, not final token approval):** combine the practical Persian retail dashboard composition in reference image 5 with the calm sage/moss, ivory and warm-neutral language in reference image 6. Keep the interface professional, readable and information-oriented. Use a restrained natural primary color and warm neutral surfaces; any orange/gold brand accent must remain limited and must not compete with primary actions. The exact palette values below are approved under D-146. Device and component verification remains a required implementation QA activity.
 
 The four recent comparison variants (Calm Sage, Amber, Deep Teal, Lavender Coral) were color-palette variations of one shared layout—not four different skins. Do not describe them as independent skins or build a theme picker for them in Stage 1.
 
-### 2.1 Light theme candidate — olive and warm cream
+### 2.1 Approved light theme — olive and warm cream (D-146)
 
 | Token | Candidate value | Usage |
 |---|---|---|
@@ -40,7 +40,7 @@ The four recent comparison variants (Calm Sage, Amber, Deep Teal, Lavender Coral
 | Danger | #B33F3F | Error/destructive state |
 | Info | #356B91 | Informational state |
 
-### 2.2 Dark theme candidate — deep olive charcoal
+### 2.2 Approved dark theme — deep olive charcoal (D-146)
 
 | Token | Candidate value | Usage |
 |---|---|---|
@@ -81,9 +81,9 @@ The four recent comparison variants (Calm Sage, Amber, Deep Teal, Lavender Coral
 - Use tabular numerals for amounts and quantities where supported.
 - Keep Latin SKU/barcode/phone values directionally isolated so punctuation and digits do not reorder.
 
-These are proposed starting sizes; validate with the smallest supported phone width and Android font scaling.
+These sizes are the approved shared starting hierarchy under D-146; validate wrapping and legibility at supported phone widths and Android font scaling without changing the hierarchy unnecessarily.
 
-## 4. Spacing, shape and elevation proposal
+## 4. Approved spacing, shape and elevation tokens (D-146)
 
 - Base spacing unit: 4 dp.
 - Suggested spacing scale: 4, 8, 12, 16, 20, 24, 32 dp.
@@ -187,7 +187,7 @@ The following are implementation-oriented starting specifications, not final own
 | Motion | short feedback transitions; no continuous decorative animation |
 | Layout | pageInset, minimumTouchTarget, bottomNavigationHeight, compactGridBreakpoint |
 
-Token names are stable semantic roles; exact numeric values remain provisional until preview and device review.
+Token names are stable semantic roles; numeric values in §§2–4 are approved under D-146. Device review verifies implementation rather than reopening the decision.
 
 ## 9. Approval and remaining verification
 
