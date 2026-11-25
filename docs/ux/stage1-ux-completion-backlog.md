@@ -192,11 +192,12 @@ Do not start coding the main application until all of the following are true: (1
 ### Required reporting back to owner
 At the end of each phase, report: repository/branch/SHA; exact files changed; screen rows completed and still open; decision IDs preserved; unresolved product/financial/security/technical dependencies; audit findings and evidence; commands/tests actually run and their raw outcomes; CI status. Never report a skipped/unexecuted test as passed. Do not merge, close PRs, alter repository settings, or modify branch protection without explicit authorization.
 
-## 9. Current repository snapshot — 2026-11-24
+## 9. Current repository snapshot — 2026-11-25
 
-- PR #13 is the consolidated documentation branch `docs/ux-product-inventory-continuation`, open and unmerged against `main`. The branch is ahead of `main` and one commit behind it (the reference-image commit). Fetch the live PR head SHA and compare counts immediately before agent work; do not rely on a copied historical SHA.
-- PR #10 and PR #12 are closed as superseded by PR #13; neither was merged. Their documented changes are included in PR #13, including the complete project operating instructions.
-- The compare endpoint reports PR #13 is mergeable; the branch is one commit behind the current `main` because `main` contains the reference-image commit. No rebase/merge was performed.
-- Latest CI runs observed for the prior branch head `f3a6de9fc8ac56cab0b253cef945bd558b50340d`: Dart workflow `45371837796` and SQLite workflow `45371837904` both concluded failure; jobs `138367774338` and `138367774860` returned empty steps and logs were unavailable (`404 BlobNotFound`). The Android compile/database jobs were skipped. These runs did not execute test steps and are not Dart/SQLite assertion failures. No PR-triggered workflow runs were returned for the then-current branch head at the time of this check; therefore current-head CI is unverified. Re-check Actions before agent work.
-- GitHub Actions account/repository permissions, usage/billing and hosted-runner availability cannot be inspected or changed through the current connector. Owner-side verification remains necessary.
-- No local tests were run, no CI pass is claimed, and no PR was merged.
+- Repository: `onimeno62/onishop3`; default branch: `main`; current PR: #13, open, non-draft, unmerged.
+- Current PR head after the UX-06 purchase-order addendum: `d2d869470aa96c569b82e08d5bcf9f37f75548ae`; base `main` remains `fac024d13e057f71c71cd7eaa6a45ef96ae44d0d`.
+- Live compare from `main` to PR head: 387 commits ahead and 1 commit behind (the already documented reference-image commit); mergeability currently reports true. No rebase, merge, or main update was performed.
+- The three latest commits in this continuation (from `58d64e5`): `8c9d46d` adds purchase-order compositions; `6291c17` updates the inventory; `d2d8694` updates this backlog.
+- Latest PR-triggered CI runs on head `d2d869470aa96c569b82e08d5bcf9f37f75548ae`: Dart workflow `45573485784` and SQLite workflow `45573485788` both concluded `failure`. Their jobs `139065580485` (`dart-tests`) and `139065580259` (`sqlite-schema-tests`) returned empty step lists; Android compile and Android database-test jobs were skipped. The connector did not expose runner IDs or job logs for these latest runs, so the precise failure cause cannot be independently confirmed from this check. No test step is evidenced as having run; no assertion failure is claimed.
+- The earlier runs documented in §7 showed the same hosted-runner assignment failure pattern (`runner_id: 0`, zero steps). Owner-side GitHub Actions settings, usage/billing and hosted-runner availability still require verification; the current connector cannot inspect or change those account/repository settings.
+- No local tests were run. No green CI or successful test execution is claimed. PR #13 remains open and unmerged; Phase C remains unauthorized.
