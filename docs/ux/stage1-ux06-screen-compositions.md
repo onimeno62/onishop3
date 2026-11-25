@@ -1,6 +1,6 @@
 # Stage 1 UX-06 Screen Compositions — Completion Package
 
-**Status:** Screen-level package produced under the UX-06 delegated reconciliation task. Every composition below is derived strictly from the approved owning specifications cited in each section. Nothing in this package reopens, reinterprets, or changes any approved decision (D-001 through D-148), approved composition, or approved behavior. On 2026-11-25 the owner-delegated UX-06 review outcomes were applied to the original 22 screen surfaces (see §16 review matrix): composition-level corrections and dispositions are recorded, and every delegated outcome is enforced through already-approved decisions and owning-spec rules. Three additional purchase-order surfaces are drafted in §17 from the approved owning specification; they are not part of the delegated 22-row review and remain Draft pending owner review. No new product, financial, legal, accounting, or security policy is created here. Per-screen **visual application remains Draft pending owner visual review**; no row may claim Approved or Implementation-ready without a separately recorded owner approval.
+**Status:** Screen-level package produced under the UX-06 delegated reconciliation task. Every composition below is derived strictly from the approved owning specifications cited in each section. Nothing in this package reopens, reinterprets, or changes any approved decision (D-001 through D-148), approved composition, or approved behavior. On 2026-11-25 the owner-delegated UX-06 review outcomes were applied to the original 22 screen surfaces (see §16 review matrix). The owner then explicitly approved the structural wireframes and behavior/state mappings for all 25 surfaces covered by §§2–12 and §17. Three purchase-order surfaces were added in §17 from the approved owning specification. No new product, financial, legal, accounting, or security policy is created here. Per-screen **visual application remains Draft pending page-by-page owner visual review**; no row may claim Approved or Implementation-ready without a separately recorded owner approval.
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.
 **Wireframe level:** Text/component-based structural wireframes per `docs/ux/design-workflow.md`.
 **Visual level:** Application of the approved shared D-146 tokens in `docs/ux/design-system-stage1.md`; no second skin, no theme selector.
@@ -19,7 +19,7 @@
 ## 2. Sales invoice — list, draft editor, details
 
 **Approved sources:** `sales-and-purchase-invoices.md` §§1–9 (§9 ten decisions are the approved workflow baseline); product design §9; D-142/D-143 list patterns; D-144 summary-bar pattern; D-147 loading pattern.
-**New content:** list composition, editor composition, detail composition, state mapping, visual application. **Status:** composition/behavior disposition recorded under the delegated review (§16, row 1–3); visual application Draft pending owner visual review.
+**New content:** list composition, editor composition, detail composition, state mapping, visual application. **Status:** structure and behavior owner-approved on 2026-11-25; visual application Draft pending page-by-page owner review.
 
 ### 2.1 Structural wireframe — sales invoice list
 
@@ -67,6 +67,41 @@ Bottom fixed action bar above bottom navigation: secondary «ذخیره پیش�
 ### 2.5 Visual application
 
 VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (dark); destructive confirmations use Danger #B33F3F / #E58B83 with icon + label; status chips semantic palette with icon+label, never color alone; amounts in tabular numerals, LTR-isolated; Jalali dates with Persian month names; 16 dp gutters, 12–16 dp card radius, 48 dp targets; Vazirmatn hierarchy.
+
+### 2.6 Visual UI — sales invoice list (Draft v1; first representative RTL screen)
+
+**Review scope:** This is the first screen-specific application of the approved D-146 visual system and the representative RTL direction-gate prototype. It applies to the sales-invoice list only; it does not approve the invoice editor/details, other screens, or the shared tokens again.
+
+#### Light theme
+
+- **Screen shell:** app background `#F3F0E8`; compact app bar on `#FFFEFA`; title «فاکتورهای فروش» aligned to the RTL start (right), 20–22 sp Vazirmatn semibold, `#343B30`. Search and filter icon actions sit on the opposite side, each with a 48×48 dp target and visible focus/pressed state. No decorative logo block or oversized header.
+- **Search expansion:** when activated, reveal a full-width search field directly below the app bar; surface `#FFFEFA`, border `#DDD9CC`, control radius 10–12 dp, 14–16 sp text. Keep the search affordance and entered query directionally correct for Persian and Latin invoice references.
+- **Summary strip:** one compact, full-width surface using `#EAE5D8`, 12 dp radius, no prominent shadow. Place filtered invoice count and finalized-invoice total in one horizontal row with clear labels; the amount uses tabular numerals and the configured currency unit. Do not visually imply that drafts or payments are included in the finalized total.
+- **Date group headers:** sticky, low-emphasis bands using the page background or secondary surface; Jalali date in Persian month naming, 12–13 sp semibold `#686B60`. Do not render each date as a separate raised card.
+- **Invoice row card:** surface `#FFFEFA`, 1 dp border `#DDD9CC`, 12–16 dp radius, level-0 or restrained level-1 elevation only, 12 dp internal spacing. Preserve a three-tier hierarchy:
+  1. Top row: invoice reference on the RTL start, directionally isolated as LTR; document-status chip on the opposite side.
+  2. Middle row: customer name in 14–16 sp semibold; optional linked-order marker is secondary and compact.
+  3. Bottom row: total amount in 16–18 sp semibold/tabular numerals with explicit Toman/Rial unit; payment-status chip is separate from document status.
+- **Status chips:** use semantic success/warning/danger/info/neutral tokens as applicable, with a small icon and explicit Persian label. Never use olive/gold as a substitute for document/payment meaning. Document status and payment status must remain visibly distinct.
+- **Primary action:** «فاکتور جدید» uses the approved primary olive `#596B45`, 48 dp minimum target and 10–12 dp control radius. Keep its position clear of the persistent bottom navigation and the final list item.
+- **Bottom navigation:** persistent surface `#FFFEFA`, thin top divider `#DDD9CC`; five approved destinations with icon and visible label. «فروش» is selected using primary olive and a restrained `#E5EBDD` selected container; do not add or reorder destinations.
+- **Filter sheet:** surface `#FFFEFA`, rounded upper corners within the approved sheet token; use separate section headings for «وضعیت سند» and «وضعیت پرداخت». Selected chips use `#E5EBDD` with primary text; unselected chips use neutral surface/border. Date/customer/sort controls use the same field and selection components as the shared system.
+- **Empty first-use:** a single neutral invoice/document icon in a small `#E5EBDD` container, short Persian explanation, and one «فاکتور جدید» primary action. Avoid decorative illustration, gradients or invented sample data.
+- **Loading/error/offline:** skeleton rows use neutral surface/border tones and must not resemble zero-value invoices; retry uses a text/secondary action; offline/stale uses an info banner with explicit text and only appears when freshness is actually relevant.
+
+#### Dark theme and responsive behavior
+
+- Map the same hierarchy to D-146 dark tokens: background `#141A15`, cards/sheets `#1D261E`, secondary surfaces `#263127`, primary text `#F4F1E8`, secondary text `#B4B6A8`, borders `#3B493A`, primary action `#B8C99F`, selected container `#34432D`. Semantic status colors remain the approved dark values; no status is recolored to match the brand.
+- System mode follows the operating-system appearance without changing layout or business meaning.
+- At 320 dp, use the approved 12 dp constrained gutter; at 360/400 dp use 16 dp. Let customer names and linked-order labels wrap; do not truncate invoice reference, amount, currency, or status labels. If the amount is long, wrap the currency unit beneath/alongside it rather than shrinking below the approved type hierarchy.
+- At larger font scales, cards grow vertically and date/action rows reflow; no fixed-height text containers. Keep all interactive targets at least 48×48 dp and maintain RTL focus order.
+- No blur, glass effect, stacked shadows, continuous animation, decorative gradient, extra palette, or per-screen hardcoded color is introduced.
+
+#### Visual items requiring owner confirmation
+
+- Approve/revise this screen's visual hierarchy and application of the already-approved D-146 tokens.
+- The exact presentation trigger for the three row quick actions («ثبت دریافت»، «ثبت مرجوعی»، «اصلاح») is not fully specified in the structural package. This draft does **not** invent a swipe gesture or a new action menu; action placement remains an explicit visual/interaction detail to settle before finalizing this screen.
+- The representative RTL gate is considered passed only after the owner approves this screen's RTL navigation, typography, palette/light-dark treatment, digit presentation, and directional icon placement. Vazirmatn packaging/licensing and Android shaping remain implementation verification items.
 
 **Open items carried (not resolved here):** statutory fields/numbering/tax-VAT for the Iranian market (§9.6); finalized-correction document taxonomy (§9.5); date bounds/backdating policy (§9.7); discount limits/calculation order/tax interaction/rounding authority (§9.8); allocation edge cases (§9.9).
 
@@ -390,10 +425,11 @@ These remain open exactly as their owning sources list them; none may be resolve
 
 ## 15. Owner-review checklist for this package
 
-1. Recorded (2026-11-25): the owner-delegated review outcomes for all 22 surfaces are applied and traced in §16; no approved decision was reopened, and no new decision identifier was required because every outcome applies already-approved rules.
-2. Remaining owner review: the per-screen **visual application** (Draft). Recording a composition disposition in §16 does not approve that screen's visual UI.
-3. Re-affirm that §14 open items stay open (or record new decisions with next IDs); purchase-order list/create/details are now drafted in §17, but their proposed lifecycle labels and owner review remain open.
-4. After owner visual review and the bounded open items, rerun the bounded UX items list and the D-130 audit entry criteria.
+1. Recorded (2026-11-25): the owner-delegated review outcomes for the original 22 surfaces are applied and traced in §16; no approved decision was reopened and no new decision identifier was required.
+2. Recorded (2026-11-25): the owner explicitly approved structural wireframes and behavior/state mappings for all 25 surfaces in §§2–12 and §17.
+3. Remaining owner review: page-by-page **visual application** (Draft). The §16 disposition matrix and structural/behavior approval do not approve visual UI.
+4. Re-affirm that §14 open items stay open (or record new decisions with next IDs); purchase-order lifecycle labels remain Proposed in the owning specification.
+5. After visual review and the bounded open items, rerun the bounded UX items list and the D-130 audit entry criteria.
 
 ---
 
@@ -435,7 +471,7 @@ The product owner delegated resolution of the 22 UX-06 reviews to the assistant'
 ## 17. Purchase order — list, create/edit, details (Draft)
 
 **Approved sources:** `purchase-and-sales-orders.md` §§1–3, 5–7 (the seven approved decisions in §8 govern shared order lifecycle where applicable); `product-inventory-entry-points.md` and the approved inventory receipt workflow for receipt entry points.
-**New content:** purchase-order list, create/edit, and details compositions. **Status:** structural wireframe, behavior mapping, and D-146 visual application notes are Draft; no owner approval is implied. The proposed lifecycle labels in `purchase-and-sales-orders.md` §3.3 remain proposals.
+**New content:** purchase-order list, create/edit, and details compositions. **Status:** structural wireframe and behavior/state mapping owner-approved on 2026-11-25; visual application Draft pending page-by-page owner review. The proposed lifecycle labels in `purchase-and-sales-orders.md` §3.3 remain proposals.
 
 ### 17.1 List
 
@@ -492,5 +528,5 @@ Apply VS-rules (§13) without adding a new skin or changing D-146 tokens. Use a 
 - The lifecycle status names and transitions in owning spec §3.3 are explicitly **Proposed**, not approved. This draft does not approve them or invent replacement labels; owner decision remains required before those labels become a committed UI contract.
 - Financial discount/tax field availability remains conditional on the relevant approved financial rules; no new tax semantics are introduced.
 - No per-line expected-delivery-date control is included in the default Stage 1 composition; add only if the owner later approves a concrete need.
-- Structural and behavior review by the owner, plus per-screen visual review, remain outstanding. No row is Approved or Implementation-ready.
+- The owner approved the structural wireframe and behavior/state mapping for all 25 UX-06 surfaces (§§2–12 and §17) on 2026-11-25. Per-screen visual review remains outstanding; no screen is Implementation-ready.
 - Acceptance: list/create/details keep purchase orders distinct from purchase invoices, physical receipts, stock movements, supplier balances and payments; draft/confirmation effects match §§1–6; quantities and links remain distinct and traceable; amendments/cancellations preserve history; partial receipt is supported through the canonical receipt flow; all open items above remain visible and no unsupported lifecycle/tax/financial behavior is implied.
