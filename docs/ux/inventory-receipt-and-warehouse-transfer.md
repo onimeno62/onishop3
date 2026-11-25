@@ -1,6 +1,6 @@
 # UX proposal: inventory receipt and inter-warehouse transfer
 
-**Status:** Stage 1 product/domain rules and canonical receipt/transfer lifecycles are approved. The compact form interactions below are a design proposal where explicitly described as recommended; screen-level structural wireframes and visual compositions are not yet owner-approved. Implementation and ledger representation remain out of scope.  
+**Status:** Stage 1 product/domain rules and canonical receipt/transfer lifecycles are approved. Structural wireframes and behavior/state mappings for the receipt and transfer form surfaces were owner-approved on 2026-11-25; visual specifications for the receipt and transfer forms were owner-approved in UX-06 Package §§18.9–18.10. The purchase-receipt-from-invoice and transfer dispatch/destination/discrepancy visual applications remain Draft pending owner review. Implementation and ledger representation remain out of scope.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Interaction and behavior for receiving stock into one warehouse and transferring stock between two distinct warehouses. Costing/accounting formulas, document numbering, domain implementation, and visual styling are out of scope.
 
