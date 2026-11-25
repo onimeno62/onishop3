@@ -20,4 +20,4 @@ The decision log preserves the complete chronological record. The linked special
 - Add new decisions with the next unused ID.
 - Mark superseded decisions explicitly; do not delete historical decisions.
 - Link decisions to affected product, architecture, business-rule, and UX documents.
-- **Index note (2026-11-25):** the progress header inside `decisions.md` still names D-143 as the latest recorded decision, while the log itself records through D-148 (verified 2026-11-25). The next edit of `decisions.md` should correct that one line to the actual latest ID. No decision was reopened or changed by this note.
+- **Index correction (2026-11-25):** the progress header in `decisions.md` was corrected to D-148; decision history and decision statuses were not changed.
