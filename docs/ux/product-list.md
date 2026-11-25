@@ -307,3 +307,49 @@
 - تنوع: انتخاب صریح یک تنوع فعال لازم است؛ بارکد یکتای تنوع می‌تواند آن را resolve کند و تطبیق مبهم انتخاب کاربر می‌خواهد. سریال معتبر و موجود باید پیش از افزودن صریحاً انتخاب شود. منفی‌فروشی یا انتخاب خودکار مجاز نیست.
 
 این قرارداد قواعد قیمت‌گذاری و دامنه Stage 1 را گسترش نمی‌دهد؛ قیمت‌گذاری فرمولی پیشرفته خارج از Stage 1 باقی می‌ماند.
+
+## 12. Visual UI — Product List (Draft v1, 2026-11-25)
+
+**Status:** Visual specification draft for owner review. The D-142 structural wireframe, D-143 behavior, D-144 active-invoice summary bar and D-147 interaction contract remain binding and are not reopened. Apply the approved D-146 Light/Dark tokens and typography; this section introduces no new product behavior or domain rule.
+
+### 12.1 Screen frame and hierarchy
+
+- Use the approved app background and compact app bar. «کالاها» is the page title; «ورود از اکسل» is a secondary text/icon action and «کالای جدید» is the primary action. Keep both actions reachable without forcing a two-line toolbar at 320 dp; if necessary, retain the primary action in the app bar and expose the secondary action through its existing overflow placement only if already supported by the owning behavior.
+- Keep the search field directly below the app bar and full-width. The scan affordance is a distinct 48 dp touch target at the RTL end of the field; manual typing remains the dominant path. Search hint describes supported keys (name, internal code, barcode) without sample product data.
+- Place the compact list-summary surface below search. It contains the filtered item count and authoritative inventory value at purchase cost. Use a neutral secondary surface, a small section label and tabular numerals; the amount and its currency/unit must remain legible. Do not calculate or estimate this value in the UI.
+- Place inventory-status chips and the warehouse selector before the advanced filter/sort control. The default compact list view remains selected. Keep the view selector visually subordinate to search and the primary action.
+- The list begins immediately after the controls. Use a subtle day-free continuous list; do not introduce date grouping or a new dashboard-style header.
+
+### 12.2 Product row and view treatments
+
+- **Compact (default):** a low-elevation surface row with a small square thumbnail, product name (up to two lines), LTR-isolated internal code, stock quantity with unit, and the first sale-price value. The row body is one navigation target to Product Details; the basket action is a separate, clearly bounded 48 dp target. Never merge the two hit areas.
+- **Card:** use a slightly more spacious surface with the same identity hierarchy, stock by selected warehouse, all three approved price levels and location metadata where available. Do not add metrics not present in the source data.
+- **Grid:** image-led tile with product name and the approved primary sale price. Keep the name readable and do not overlay status text on a busy image.
+- **Table:** use aligned column labels and compact rows only where the available width supports them (e.g. wider devices). On narrow phones, preserve the approved table mode through horizontal/column management already specified by the behavior; do not hide required values or silently switch the user's selected mode.
+- Archive, low-stock and out-of-stock states use the approved semantic status color with an explicit text/icon label. Do not use color as the only signal. An archived row remains visually distinct and its add-to-invoice action is unavailable.
+
+### 12.3 Filter, sort and selection surfaces
+
+- Inventory-status chips use the selected-container token for the active chip and neutral border/surface for inactive chips. The warehouse selector is a standard field/control, not a second chip row.
+- Advanced filters open in the shared bottom-sheet pattern. Group headings remain explicit: archive/activity, category and dependent attributes, warehouse, and any other filters already listed in the approved source. Keep «اعمال» and «پاک‌کردن» actions in the established sheet footer pattern; do not invent new filter criteria.
+- Sort options follow the approved list. The default «نام کالا» ascending state is visibly selected; tie-break rules are not exposed as extra controls.
+- Multi-select mode replaces ordinary row affordances with selection controls and a compact selected-count/action bar. Bulk actions appear only when valid for the selected records; disabled actions include a concise reason. Atomic prevalidation failures use the approved error/list pattern and identify blocked rows without implying partial success.
+- Excel import uses the existing import flow and preview; the list screen only provides the entry point. Do not create a new import wizard or imply that selecting a file immediately changes products.
+
+### 12.4 Fixed active-invoice summary and bottom navigation
+
+- When an active draft exists, render the D-144 invoice-summary bar immediately above the five-slot bottom navigation. Use a restrained primary-container surface, item count and authoritative draft total, with a clear affordance to reopen that same draft. The bar is not a checkout/finalization action and must not resemble the payment action bar.
+- When no active draft exists, remove the bar completely and reclaim its height; do not show an empty placeholder.
+- Keep bottom navigation fixed and visually separate with a thin top border. Respect the approved configurable fourth slot and do not hard-code a destination that conflicts with the approved navigation model.
+
+### 12.5 States, responsive behavior and accessibility
+
+- Apply the shared state patterns for initial loading, refresh, empty inventory, no filter results, offline/cached-stale data, failure/retry, permission restriction and duplicate submission. Preserve search/filter context when returning from Product Details or after a recoverable error.
+- At 320 dp use the constrained 12 dp gutter; at 360/400 dp use 16 dp. Let long product names wrap to two lines; isolate SKU/barcode LTR; keep amount, quantity and unit together. Secondary details may move to Product Details only where the approved four view definitions permit it.
+- At larger system font sizes, rows grow vertically and controls may wrap; never shrink below D-146 type sizes to force a dense row. Maintain 48 dp touch targets and visible focus/pressed states.
+- Light and Dark use the exact D-146 tokens. System follows the OS appearance. Borders and spacing establish hierarchy; do not add gradients, blur, layered shadows or decorative animation.
+- Persian RTL governs layout and reading order; numeric identifiers remain LTR-isolated. Do not use example products, fabricated prices or mock inventory values in the production specification.
+
+### 12.6 Owner review boundary
+
+Review the compact-row density, search/action hierarchy, filter-sheet grouping, four view treatments and active-invoice summary bar in Light/Dark/System. This draft does not reopen D-142/D-143/D-144/D-147, alter the approved financial/stock semantics, or resolve any unrelated open item. Android font shaping, actual device rendering and accessibility verification remain separate QA tasks.
