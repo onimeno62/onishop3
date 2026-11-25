@@ -176,6 +176,282 @@ First launch
 - This document does not define cloud account creation, multi-user setup, sync, or Windows/Web onboarding.
 - Structural UX is Draft until reviewed; approved product rules above are not reopened by this draft.
 
-## 8. Next design step
+## 8. Current design status and next step
 
-Complete the mobile visual treatment using the shared Design System, then reconcile each screen with ui-screen-inventory.md. Do not create duplicate onboarding requirements elsewhere.
+The approved product requirements and the original flow/behavior draft in §§1–7 have now been expanded into screen-level structural wireframes and interaction mappings in §9. These additions remain **Draft**: they do not constitute owner approval of the onboarding wireframes or behavior. The next step is owner review of §9. After the structural and behavior package is approved, apply the shared D-146 visual system; do not jump directly to visual design or treat the draft as implementation-ready.
+
+Do not create duplicate onboarding requirements elsewhere. The Screen Inventory remains the status register.
+
+
+## 9. Screen-level wireframes and behavior mapping — Draft
+
+**Scope:** The 16 screen/step entries in §2 are grouped under the five corresponding Stage 1 Screen Inventory rows. The following is a screen-level structural and behavior draft derived from Product design §27, D-062/D-063 and the approved constraints in §1. It introduces no new product policy. All wireframes and behavior mappings in this section require owner review; no visual specification is implied.
+
+### 9.1 First launch / initialization and recovery
+
+**Structural wireframe**
+
+~~~text
+┌────────────────────────────────────┐
+│              نشان برنامه           │
+│                                    │
+│          در حال آماده‌سازی          │
+│       بررسی اطلاعات محلی برنامه    │
+│                                    │
+│          [نشانگر پیشرفت]            │
+└────────────────────────────────────┘
+
+حالت خطا:
+┌────────────────────────────────────┐
+│       آماده‌سازی انجام نشد          │
+│  اطلاعات قبلی حفظ شده‌اند.          │
+│  [تلاش دوباره]                      │
+│  راهنمایی امن برای ادامه             │
+└────────────────────────────────────┘
+~~~
+
+**Behavior**
+- Keep initialization short and non-blocking where the local operation permits; do not display fabricated progress percentages.
+- Distinguish a new installation from a returning launch and an interrupted setup using persisted setup state.
+- A returning user with completed setup proceeds to Home; an interrupted first-run flow resumes at the first incomplete step.
+- On initialization failure, preserve existing data and offer a non-destructive retry path. No reset, clear-data, reinstall, or destructive recovery action is presented as the default.
+- Do not reveal internal exception text, database paths, keys, or sensitive diagnostics in user-facing copy.
+- The entire flow works offline.
+
+### 9.2 Introduction carousel
+
+**Structural wireframe**
+
+~~~text
+┌────────────────────────────────────┐
+│ معرفی برنامه                رد کردن│
+│                                    │
+│          [تصویر ساده]               │
+│              عنوان                  │
+│       یک جمله درباره قابلیت         │
+│                                    │
+│             ● ○ ○ ○                │
+│                                    │
+│ [قبلی]                    [بعدی]    │
+└────────────────────────────────────┘
+~~~
+
+**Behavior**
+- Show the approved 3–4 short pages and only describe capabilities available in the installed Stage 1 build: quick sales, inventory control, customer accounts, and offline operation/backup.
+- The approved page order is preserved. The illustration, title and one-sentence description are content slots; no additional feature claims are introduced.
+- Support the approved swipe navigation and visible previous/next/page-progress controls. Directional movement follows Persian RTL.
+- «رد کردن» is visible on every page and moves to the optional demo choice; it does not mark setup as complete.
+- On the final page, the primary continuation action moves to the demo choice.
+- Reopening the introduction later follows the existing About/Help entry defined by the product requirements; no duplicate onboarding destination is added.
+
+### 9.3 Optional demo environment selection and confirmation
+
+This inventory row groups the demo choice, store-type selection, explicit creation confirmation, and the Demo Home entry state.
+
+**A. Demo choice**
+
+~~~text
+┌────────────────────────────────────┐
+│       آشنایی عملی با فروشگاه       │
+│ می‌توانید محیط نمونه را امتحان کنید│
+│ یا مستقیم فروشگاه واقعی را تنظیم   │
+│ کنید. داده‌های نمونه واقعی نیستند. │
+│                                    │
+│ [انتخاب محیط آزمایشی]               │
+│ [شروع تنظیم فروشگاه واقعی]          │
+│ [رد کردن]                           │
+└────────────────────────────────────┘
+~~~
+
+**B. Store-type selection**
+
+~~~text
+┌────────────────────────────────────┐
+│ نوع فروشگاه برای نمونه              │
+│ [جست‌وجو/انتخاب از پروفایل‌های موجود]│
+│                                    │
+│ توضیح کوتاه پروفایل انتخاب‌شده       │
+│ [ادامه]                             │
+│ [بازگشت]                  [رد کردن] │
+└────────────────────────────────────┘
+~~~
+
+**C. Demo creation confirmation**
+
+~~~text
+┌────────────────────────────────────┐
+│ ایجاد محیط آزمایشی                  │
+│ نوع فروشگاه: [انتخاب‌شده]            │
+│ داده‌های نمونه در بخش‌های زیر ساخته │
+│ می‌شوند: [فهرست واقعی بسته نمونه]   │
+│ این داده‌ها آزمایشی‌اند و در گزارش  │
+│ واقعی فروش/سود/بدهی/موجودی نمی‌آیند. │
+│                                    │
+│ [ایجاد محیط آزمایشی] [بازگشت]        │
+└────────────────────────────────────┘
+~~~
+
+**D. Demo Home state**
+
+- Show a persistent, unmistakable «محیط آزمایشی» indicator in the app shell and on demo documents.
+- Provide the single approved exit action «حذف داده‌های نمایشی و شروع کار واقعی».
+- Keep demo records isolated from real records and exclude them from real sales, profit, debt and stock reporting.
+- Do not offer implicit conversion, import, or mixing of demo records into real business data.
+
+**Behavior**
+- The demo path is optional. Choosing «شروع تنظیم فروشگاه واقعی» or skipping the demo moves to Guided Setup without creating demo records.
+- Store-type options come only from the supported profile catalog. Do not invent, hard-code, or imply a profile that is not available.
+- Selecting a profile only selects the sample/configuration profile; it must not change core financial, stock, or document-lifecycle rules.
+- Before creation, show the selected profile and the actual record categories/scope that the installed demo package will create. Require an explicit user action to create it.
+- Creation must be all-or-none from the user's perspective. While processing, prevent duplicate submission; on failure, do not show Demo Home or a success state and allow a safe retry.
+- Once active, the demo indicator remains visible across the app shell and demo documents. Demo data must not contaminate real reports.
+- Leaving or skipping the demo is not deletion. Deletion is available only through the explicit, named action in §9.4.
+
+### 9.4 Demo data deletion preview and confirmation
+
+**A. Scope preview**
+
+~~~text
+┌────────────────────────────────────┐
+│ حذف داده‌های نمایشی                │
+│ مواردی که حذف می‌شوند:              │
+│ • [نوع رکورد] — [تعداد واقعی]       │
+│ • [نوع رکورد] — [تعداد واقعی]       │
+│                                    │
+│ مواردی که باقی می‌مانند:            │
+│ • تنظیمات برنامه                    │
+│ • اطلاعات واقعی و مستقل کاربر       │
+│                                    │
+│ [ادامه به تأیید]          [انصراف]  │
+└────────────────────────────────────┘
+~~~
+
+**B. Explicit confirmation**
+
+~~~text
+┌────────────────────────────────────┐
+│ تأیید حذف داده‌های نمایشی           │
+│ فقط داده‌های متعلق به بسته نمونه   │
+│ حذف خواهند شد. این کار قابل بازگشت │
+│ از همین صفحه نیست.                 │
+│                                    │
+│ [حذف داده‌های نمایشی] [انصراف]      │
+└────────────────────────────────────┘
+~~~
+
+**C. Unsafe dependency / failure / success**
+
+- If demo records are linked to real records, contain real user-created history, or cannot be safely isolated, block simple deletion. Replace the destructive action with a clear explanation and the safe recovery path supported by the domain design; do not broaden the deletion scope.
+- If deletion fails or is interrupted, preserve/recover the original data atomically and show a retryable failure. Never report success before the operation is confirmed.
+- After successful deletion, clear the demo-mode indicator and move directly to Guided Setup. Preserve independent real data and settings.
+- «انصراف» returns without changing data. The preview and confirmation are separate steps; preview alone never deletes anything.
+
+### 9.5 Guided setup wizard
+
+**Shared wizard frame**
+
+~~~text
+┌────────────────────────────────────┐
+│ راه‌اندازی فروشگاه          رد کردن│
+│ مرحله [n] از [کل مراحل]             │
+│ [نشانگر پیشرفت]                     │
+│                                    │
+│ عنوان مرحله                         │
+│ توضیح کوتاه                         │
+│                                    │
+│ [محتوای همان مرحله]                 │
+│                                    │
+│ [قبلی]                    [ادامه]   │
+└────────────────────────────────────┘
+~~~
+
+**Welcome / progress**
+- Explain that the steps can be completed now or resumed later.
+- Show the ordered setup steps without presenting skipped steps as completed.
+- Allow the wizard to be skipped; retain unfinished steps for the Home setup card.
+
+**Step A — Store profile**
+- Fields: store name, owner name, preferred form of address, and store type.
+- The store-type selector loads the corresponding supported configuration profile (categories, product attributes, permitted units and default optional capabilities).
+- The selected profile is editable later where safe; no live-data migration is performed silently.
+- Do not invent field-required rules or profile contents not specified by the owning product/data contract.
+
+**Step B — Regional display**
+- Present the approved currency display choice: Toman by default, or Rial.
+- Explain that the stored monetary unit remains integer Rial and changing display preference does not rewrite records.
+- Jalali remains the default calendar. Digit presentation follows the supported regional preference; a display change must not rewrite stored dates or amounts.
+- Keep regional display choices separate from financial calculation and persistence.
+
+**Step C — Default inventory location**
+- Present the system-created «موجودی فروشگاه» location as the default.
+- Ask for confirmation or a display-name adjustment only where the existing product rules permit it.
+- Do not force creation of a separate warehouse or location hierarchy. Optional advanced locations remain a later configuration path.
+
+**Step D — Product data starting point**
+- Present only the approved choices: import from a supported spreadsheet, add products later, or start with an empty catalog.
+- The import path leads to the import domain's mapping/preview and validation flow before commit; do not invent import columns or validation rules here.
+- Explicitly distinguish product master import from opening-stock entry. Importing products alone does not create stock.
+
+**Step E — Optional app lock**
+- Explain the optional protection and offer the supported setup entry point plus «بعداً».
+- Offer only methods supported by the device and the approved app-lock/security policy. Do not imply biometrics are available when unsupported.
+- Do not define failed-attempt counts, lockout duration, recovery credentials, or automatic-lock intervals here; these remain open in app-lock-stage1.md and its security gate.
+- Skipping leaves app lock off and resumable through the approved settings path.
+
+**Setup summary / finish**
+- Summarize saved store profile, regional display, default inventory location, product-data choice and unfinished/skipped steps.
+- «پایان و ورود به فروشگاه» enters Home.
+- Do not show a skipped optional step as complete.
+
+**Behavior**
+- Each step can be skipped independently. Skipping a step does not create misleading defaults or mark the whole setup complete.
+- Persist completed answers and resume at the first incomplete step after leaving the wizard or restarting the app.
+- Preserve already completed values; do not ask again for information already saved unless the user explicitly edits it.
+- Back/continue navigation preserves entered values. Validation errors keep the user's input and identify the affected field without discarding the rest of the form.
+- Setup is fully local/offline. Do not require network access for profile selection or setup completion.
+- A successful finish enters Home. Skipped/incomplete steps remain available from the Home setup card.
+
+### 9.6 Home — incomplete setup card
+
+**Structural wireframe**
+
+~~~text
+┌────────────────────────────────────┐
+│ تکمیل راه‌اندازی                   │
+│ چند مرحله هنوز باقی مانده است       │
+│ • [نام مرحله ناقص]       [ادامه]    │
+│ • [نام مرحله ناقص]       [ادامه]    │
+└────────────────────────────────────┘
+~~~
+
+**Behavior**
+- Show only steps that remain incomplete or were skipped and can still be resumed.
+- Each row opens its exact step, not the start of the wizard.
+- Remove a row after that step is completed; remove the card when no resumable setup step remains.
+- Do not block normal store operation solely because optional steps were skipped.
+
+### 9.7 Cross-screen interaction and state rules
+
+| Situation | Required behavior |
+|---|---|
+| Back from a step | Return to the previous step without losing valid entered values |
+| Skip one step | Continue without fabricating a value; keep the step resumable |
+| App interruption | Resume from persisted progress and first incomplete step |
+| Offline operation | All onboarding/setup and local demo actions remain available offline |
+| Demo creation failure | No partial demo state; retain prior mode and allow safe retry |
+| Unsafe demo deletion | Block deletion and explain why; never expand the target set |
+| Demo deletion failure | Preserve/recover original data; no success message |
+| Import validation failure | Keep the user in the import review flow; do not commit invalid rows |
+| Unsupported biometric | Hide or disable the unavailable method with a clear reason; keep supported alternatives |
+| Duplicate create/delete action | Prevent duplicate submission and rely on atomic/idempotent domain operations |
+| Completed setup step | Do not prompt again unless the user explicitly chooses to edit it |
+
+### 9.8 Explicit dependencies and open boundaries
+
+1. **Demo-data isolation and deletion:** ownership tags, dependency detection, atomic deletion/recovery and report exclusion are domain/data-layer responsibilities. UI filtering alone is insufficient.
+2. **Store-type profiles:** exact available profiles and their configuration contents come from the approved profile catalog; this wireframe does not create new profiles.
+3. **Product import:** file formats, mapping, row validation, duplicate handling and transactional commit remain governed by the import/data domain. Product import must not create opening stock.
+4. **App lock:** failed-attempt policy, recovery, masking scope and Android secure-storage behavior remain open in app-lock-stage1.md and the security reference.
+5. **Later profile changes:** safe post-setup profile-change/migration behavior remains a separately tracked design/engineering dependency; this first-run flow does not resolve it.
+
+**Review boundary:** The five onboarding inventory rows now have screen-level structural and behavior drafts, but WF and Beh remain Draft until the owner reviews them. Visual UI remains Missing. No implementation-readiness status is implied.
