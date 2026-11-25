@@ -78,7 +78,7 @@ The following is the initial scope map derived from the current Stage 1 definiti
 | Internal location transfer form | warehouse-details.md §§9.1, 10 | The canonical document workflow, eligible source/destination, quantity validation, atomic finalization, immutability and reverse-transfer correction are approved. Exact field order, confirmation copy and validation-error presentation remain open in `§10`; do not reopen transfer semantics. Visual styling is shared UX-05. |
 | Inventory receipt form | inventory-receipt-and-warehouse-transfer.md | Stage 1 receipt lifecycle/domain rules and §11 structural/behavior mapping were included in the owner's 2026-11-25 approval of 25 UX-06 surfaces; visual application is drafted in Package §18.9 and remains Draft. Technical ledger/atomicity clarifications are separate. |
 | Inter-warehouse transfer form | inventory-receipt-and-warehouse-transfer.md | Two-step dispatch/receipt lifecycle and §12 structural/behavior mapping were included in the owner's 2026-11-25 approval of 25 UX-06 surfaces; visual applications are drafted in Package §18.10 and remain Draft. Status labels/layout remain Proposed; technical in-transit/atomicity clarifications remain separate. |
-| Transfer dispatch / destination receipt | inventory-receipt-and-warehouse-transfer.md | Lifecycle and partial/damaged/shortage/excess rules are approved; destination receipt and discrepancy-resolution screen/dialog wireframes are not yet owner-approved. |
+| Transfer dispatch / destination receipt | inventory-receipt-and-warehouse-transfer.md | Structural wireframes and behavior/state mappings were owner-approved on 2026-11-25 as part of UX-06 §12; visual specification was owner-approved in Package §18.10 on 2026-11-25. Technical in-transit ledger representation and status-label/layout proposals remain open. |
 | Stocktake creation and counting | stocktake-and-adjustment.md | Stage 1 stocktake UX is approved; detailed visual styling is explicitly outside that artifact and is applied through the shared Design System. Remaining clarifications are domain/implementation, not an open product workflow. |
 | Stocktake review and finalization | stocktake-and-adjustment.md | Review, difference handling and finalization safeguards are approved UX; implementation/domain clarifications remain with engineering and domain owners. |
 | Inventory correction / reversal | inventory-document-corrections.md | Stage 1 correction/reversal UX and product decisions are approved; implementation/domain clarifications remain. Visual styling is explicitly outside the owning artifact. |
@@ -359,7 +359,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Product details — variants | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-139 approved; same |
 | Product details — movements | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-140 approved; same |
 | Product details — related documents/history | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-141 approved; same |
-| Category / tag / attribute management | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | domain rules and screen behavior approved; visual applications drafted in Package §18.6 and remain Draft; six §7 source open items preserved |
+| Category / tag / attribute management | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | domain rules and screen behavior approved; visual applications drafted in Package §18.6 and remain Draft; six §7 source open items preserved |
 | Price selection during sale | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | product-pricing.md §7 open rules (conflicts, temporary price, override, zero/negative validation) remain owner decisions |
 
 ### 7.C Warehouses and inventory operations
@@ -371,8 +371,8 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Warehouse details — inventory | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §10: row density + advanced filters beyond approved core owner-bounded |
 | Warehouse locations tree and management | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §10: tree expand/search/node presentation proposals owner-bounded |
 | Internal location transfer form | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §9.1/§10: field order, confirmation copy, error presentation owner-bounded; transfer semantics closed |
-| Inventory receipt form | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | lifecycle/domain rules and §11 wireframe/behavior approved 2026-11-25; visual application drafted in Package §18.9 and remains Draft; opening-inventory reason codes + partial-receipt model remain open |
-| Inter-warehouse transfer form | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | two-step lifecycle and §12 wireframes/behavior approved 2026-11-25; visual application drafted in Package §18.10 and remains Draft; ledger representation §5.5.1 remains open |
+| Inventory receipt form | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | lifecycle/domain rules and §11 wireframe/behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.9.; opening-inventory reason codes + partial-receipt model remain open |
+| Inter-warehouse transfer form | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | two-step lifecycle and §12 wireframes/behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.10.; ledger representation §5.5.1 remains open |
 | Transfer dispatch / destination receipt | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | same; discrepancy resolution screen included |
 | Stocktake creation and counting | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | stocktake-and-adjustment.md approved; visual styling via shared DS |
 | Stocktake review and finalization | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | same; implementation/domain clarifications with engineering |
@@ -385,18 +385,18 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| Sales entry / POS | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | connected POS flow and integrated behavior approved 2026-11-25; visual application drafted in Package §18.8 and remains Draft; payment-dialogs §9 cases remain open |
+| Sales entry / POS | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | connected POS flow and integrated behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.8.; payment-dialogs §9 cases remain open |
 | POS product search / barcode scan | Approved | Complete | Approved | Partial | Draft | Partial | Not ready | D-143 approved; scanner §9 device validation engineering/QA |
 | POS cart and line editing | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | reconciled with invoice draft in Package §10; payment logic not duplicated |
 | Checkout summary and fixed action bar | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | collapsible-checkout-bar.md approved; only DS application remains |
 | Payment and mixed settlement dialogs | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | payment-dialogs.md §9 named cases (partial cheque collection, supplier overpayment naming, insufficient cashbox) owner/financial decisions |
-| Sales invoice draft / create | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | §9 ten decisions approved baseline; editor visual application drafted in Package §2.7 and awaiting owner review; statutory/tax/backdating/discount clarifications remain open |
-| Sales invoice details | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | same; correction taxonomy open per §9.5; invoice details visual application is included in Package §2.8 and remains Draft |
+| Sales invoice draft / create | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | §9 ten decisions approved baseline; editor visual specification owner-approved on 2026-11-25 in Package §2.7; statutory/tax/backdating/discount clarifications remain open |
+| Sales invoice details | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | same; correction taxonomy open per §9.5; invoice details visual application is included in Package §2.8 and remains Draft |
 | Sales invoice list / search / filters | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | Owner approved visual direction on 2026-11-25 (Package §2.6); row quick-action presentation trigger remains open, so visual completion is still Draft |
-| Sales order list / create / details | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | list/create/details structure and behavior approved 2026-11-25; visual application drafted in Package §18.2 and remains Draft; lifecycle labels remain Proposed |
-| Fulfillment / delivery form | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | form/history structure and behavior approved 2026-11-25; visual application drafted in Package §18.3 and remains Draft |
-| Partial fulfillment and history | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | history presentation and behavior approved 2026-11-25; visual application drafted in Package §18.3 and remains Draft |
-| Customer sales return | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | create/review/result structure and behavior approved 2026-11-25; visual application drafted in Package §18.4 and remains Draft |
+| Sales order list / create / details | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | list/create/details structure and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.2.; lifecycle labels remain Proposed |
+| Fulfillment / delivery form | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | form/history structure and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.3. |
+| Partial fulfillment and history | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | history presentation and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.3. |
+| Customer sales return | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | create/review/result structure and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.4. |
 | Sales report — overview | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | owner-approved 2026-11-13; DS application only |
 | Sales report — invoices | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same |
 | Sales report — products | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same |
@@ -406,11 +406,11 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| Purchase order list / create / details | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | Package §17 structure/behavior owner-approved 2026-11-25; lifecycle labels remain Proposed in orders §3.3; visual UI Draft |
-| Purchase invoice draft / create | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | purchase invoice visual application drafted in Package §18.1 and remains Draft; §9 clarifications open |
-| Purchase invoice details / list | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | same |
+| Purchase order list / create / details | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | Package §17 structure/behavior owner-approved 2026-11-25; lifecycle labels remain Proposed in orders §3.3; visual specification owner-approved (2026-11-25) |
+| Purchase invoice draft / create | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | purchase invoice visual specification owner-approved on 2026-11-25 in Package §18.1.; §9 clarifications open |
+| Purchase invoice details / list | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | same |
 | Purchase receipt from invoice | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | covered by receipt composition (Package §11) |
-| Supplier return | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | create/review/result structure and behavior approved 2026-11-25; visual application drafted in Package §18.5 and remains Draft |
+| Supplier return | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | create/review/result structure and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.5. |
 | Purchase payment / allocation | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | payment-dialogs §9 supplier cases open |
 | Purchase report — overview | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | purchase-report.md approved baseline |
 | Purchase report — invoice / receipt / product views | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | same |
@@ -419,8 +419,8 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| People list / search / filters | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | list structure/behavior approved 2026-11-25; visual application drafted in Package §18.7 and remains Draft; contact sync/reminders remain proposals |
-| Person create / edit form | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | form structure/behavior approved 2026-11-25; visual application drafted in Package §18.7 and remains Draft; contact linking/sync and reminders remain proposals |
+| People list / search / filters | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | list structure/behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.7.; contact sync/reminders remain proposals |
+| Person create / edit form | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | form structure/behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.7.; contact linking/sync and reminders remain proposals |
 | Person account — statement | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | §4 wireframe is proposed; structural owner review + UX-05 visual application outstanding |
 | Person account — invoices | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | within proposed §4 composition |
 | Person account — installments | Approved | Complete | Proposed | Complete | Draft | Partial | Not ready | partial cheque collection remains unresolved and must not be shown as supported |
