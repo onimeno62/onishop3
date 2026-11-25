@@ -70,7 +70,7 @@ VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (d
 
 ### 2.6 Visual UI — sales invoice list (Draft v1; first representative RTL screen)
 
-**Review scope:** This is the first screen-specific application of the approved D-146 visual system and the representative RTL direction-gate prototype. It applies to the sales-invoice list only; it does not approve the invoice editor/details, other screens, or the shared tokens again.
+**Review scope and owner disposition (2026-11-25):** The owner responded «خوبه ادامه بده» to the proposed visual direction. This is recorded as approval of the sales-invoice list visual direction and its representative RTL treatment under the already-approved D-146 system. It does not approve the invoice editor/details, other screens, or shared tokens again. The exact presentation trigger for row quick actions remains open, so the list's visual package is not yet marked fully complete in the Screen Inventory.
 
 #### Light theme
 
@@ -97,16 +97,55 @@ VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (d
 - At larger font scales, cards grow vertically and date/action rows reflow; no fixed-height text containers. Keep all interactive targets at least 48×48 dp and maintain RTL focus order.
 - No blur, glass effect, stacked shadows, continuous animation, decorative gradient, extra palette, or per-screen hardcoded color is introduced.
 
-#### Visual items requiring owner confirmation
+#### Approved direction and remaining open item
 
-- Approve/revise this screen's visual hierarchy and application of the already-approved D-146 tokens.
-- The exact presentation trigger for the three row quick actions («ثبت دریافت»، «ثبت مرجوعی»، «اصلاح») is not fully specified in the structural package. This draft does **not** invent a swipe gesture or a new action menu; action placement remains an explicit visual/interaction detail to settle before finalizing this screen.
-- The representative RTL gate is considered passed only after the owner approves this screen's RTL navigation, typography, palette/light-dark treatment, digit presentation, and directional icon placement. Vazirmatn packaging/licensing and Android shaping remain implementation verification items.
+- Owner-approved on 2026-11-25: the visual hierarchy and application of D-146 tokens, including RTL navigation, typography, palette/light-dark treatment, digit presentation and directional icon placement. This completes the representative visual-direction review; it does not replace later Android font/rendering and accessibility verification.
+- The exact presentation trigger for the three row quick actions («ثبت دریافت»، «ثبت مرجوعی»، «اصلاح») is not fully specified in the structural package. No swipe gesture or new action menu is assumed; placement/trigger remains open and must be resolved before this screen is marked visually complete.
+- Vazirmatn packaging/licensing and Android shaping remain implementation verification items.
 
 **Open items carried (not resolved here):** statutory fields/numbering/tax-VAT for the Iranian market (§9.6); finalized-correction document taxonomy (§9.5); date bounds/backdating policy (§9.7); discount limits/calculation order/tax interaction/rounding authority (§9.8); allocation edge cases (§9.9).
 
 ---
 
+## 2.7 Visual UI — sales invoice draft editor (Draft v1)
+
+**Review scope:** Screen-specific visual application of the approved §2.2 wireframe and §2.4 behavior. This section does not change invoice rules, add payment controls, resolve statutory/tax fields, or approve the invoice list/details screens. Apply the shared D-146 tokens and §13 VS-rules; no new palette or component family is introduced.
+
+### Light theme
+
+- **Screen shell and app bar:** app background #F3F0E8; compact surface app bar #FFFEFA; title «فاکتور فروش جدید» at RTL start, 20–22 sp semibold, #343B30. A back affordance is placed at the RTL end and mirrors correctly; do not add an unapproved close/discard shortcut. The screen remains one continuous scrollable form, not a multi-step wizard.
+- **Header card:** one surface card (#FFFEFA, 1 dp #DDD9CC border, 12–16 dp radius, 12–16 dp internal spacing). Keep the sales document-type badge quiet and secondary. Show the draft reference as an LTR-isolated identifier with a neutral «پیش‌نویس» label; never style it like the final invoice number. Arrange customer selector first and visually prominent because it is required before finalization; show the Jalali date as a separate field. The optional linked-order selector and internal note follow in the same card, with a compact linked-order summary only after a source order is selected. Do not invent a due-date field, statutory number, tax identifier, or extra header metadata.
+- **Customer and date controls:** use the shared 48–56 dp field treatment, label above value, clear focus/error border, and field-level helper/error text. Customer selection uses the approved searchable selector pattern. Jalali date uses Persian month naming and the configured digit preference. The allowed backdating range is not visually encoded as a policy because its bounds remain open.
+- **Linked-order state:** when no order is selected, show a neutral optional-field affordance. When selected, show its reference and a compact, clearly labeled per-line ordered / previously invoiced / remaining summary where reliable. Do not show reserved quantity or imply that selecting an order reserves stock. If the source becomes unavailable/changed, use the approved stale/error feedback and preserve the draft values.
+- **Lines card:** section heading «اقلام فاکتور» (16–18 sp semibold). Place product search at the top with a search icon and helper text for نام، کد داخلی یا بارکد. Search surface uses #FFFEFA, border #DDD9CC, 10–12 dp radius. Each selected product is a bordered, expandable line panel; collapsed state prioritizes product/variant name, stock/non-stock semantic badge, quantity × unit price summary, and line total. Expanded state exposes exact variant, unit, quantity, unit price and line discount controls in a vertical order suitable for narrow phones. Do not compress these into a dense spreadsheet row.
+- **Line editing:** numeric fields use tabular numerals and the configured Persian/Latin digit mode; identifiers/barcodes remain LTR-isolated. Quantity and unit are visually paired. Unit price is editable and displays the selected price source only where the approved product pricing model supplies it; manual override must remain explicit. Line discount is labeled as amount or percent according to the user's selected input mode. Line total is read-only and visually differentiated as a calculated result, not an editable field. Duplicate product selection returns focus to the existing line rather than adding a second indistinguishable row. Archived products are not offered as selectable results.
+- **Order-derived line state:** for an order-linked invoice, show ordered, previously invoiced and remaining quantities as compact supporting values on the relevant line; do not imply any reservation. A line that would exceed the allowed remaining quantity must show an inline validation state and block finalization; preserve the entered quantity for correction.
+- **Totals card:** use a neutral secondary surface #EAE5D8 for the subtotal/discount/tax/rounding breakdown, with labels right-aligned and values in a consistent left-to-right numeric run. Keep the final payable amount in a distinct but restrained primary-container emphasis; use primary text and tabular numerals, with the configured currency unit explicit. Follow the approved calculation order: line discounts → subtotal → invoice-level discount → optional configured general tax row → rounding → final amount. The tax/fees row is absent when that optional setting is off; never show a placeholder statutory VAT row. Invoice-level discount control remains available only where the approved financial rules permit it; this visual draft does not decide unresolved discount limits or allocation rules.
+- **Draft state bar:** show autosave state in a compact, low-emphasis row within the scrollable content (e.g. «ذخیره خودکار شد» / «در حال ذخیره…»). Use a small status icon and text; do not use a large success banner or let autosave feedback compete with the totals.
+- **Fixed action bar:** persistent surface #FFFEFA above the five-slot bottom navigation, separated by a 1 dp top border. Secondary «ذخیره پیش‌نویس» uses an outlined/tonal treatment; primary «نهایی‌سازی» uses #596B45 with white text and 48 dp minimum height. Keep both controls visible without obscuring the last form field. Finalization is disabled until validation passes; never auto-finalize on back, exit, keyboard submit or save. On a validation failure, scroll to the first invalid field and retain all entered data.
+- **Keyboard and focus:** when the numeric keyboard opens, the active field and its error/helper text remain visible; the fixed action bar moves/adjusts above the keyboard or is temporarily reduced according to the shared scaffold behavior, never overlapping the focused field. Focus traversal follows RTL reading order. Do not add a custom calculator or an unapproved keypad.
+
+### Dark theme and responsive behavior
+
+- Use the exact D-146 dark tokens: background #141A15; card/app-bar/action-bar surface #1D261E; grouped/secondary surface #263127; primary text #F4F1E8; secondary text #B4B6A8; border #3B493A; primary action #B8C99F; selected/total emphasis container #34432D. Semantic success/warning/danger/info colors retain their approved dark values and always pair with an icon and label.
+- System mode follows OS appearance without changing field order, behavior, or business meaning.
+- At 320 dp use 12 dp page gutters; at 360/400 dp use 16 dp. All cards remain single-column. Do not introduce a two-column financial form or horizontal scrolling for line fields.
+- At large font scale, fields and line panels grow vertically; labels wrap; amounts and currency units may wrap as a unit but must not clip or be reduced below the shared type hierarchy. The fixed action bar may stack its two actions vertically only when required to preserve 48 dp targets and readable labels.
+- Support empty line list with a clear «افزودن کالا» search affordance; loading search results with skeleton rows; no-result state with a concise message; search failure with retry; offline/stale source data with an explicit info state. Never present unavailable stock or order data as zero.
+- Keep touch targets at least 48×48 dp, preserve visible focus/pressed/disabled states, and keep the scroll position and entered data when an inline validation or recoverable save/finalization error occurs.
+- No blur/glass, gradient, stacked shadows, decorative animation, extra accent colors, fixed-height text fields, or screen-specific hardcoded colors.
+
+### Open items preserved (not resolved by this visual draft)
+
+- Invoice statutory fields, numbering/legal requirements, tax/VAT capability and correction-document taxonomy remain governed by sales-and-purchase-invoices.md §9; this draft does not add them.
+- Exact invoice-date backdating bounds remain open; only the already-approved Jalali date control is styled.
+- Invoice-level discount limits, calculation/rounding authority and tax interaction remain open in the owning domain specification. The visual hierarchy does not establish new enablement rules or calculations.
+- Payment edge cases remain with payment-dialogs.md §9; no payment method, payment amount, due-date or installment editor is added to this draft invoice editor.
+- The list's row quick-action trigger in §2.6 remains a separate open item and is not inherited by this editor.
+
+**Owner review required:** review the editor's visual hierarchy, line-card density, totals emphasis, and fixed action-bar treatment in Light/Dark/System. Until approved, the editor remains Visual UI Draft and Not ready.
+
+---
 ## 3. Purchase invoice — list, draft editor, details
 
 **Approved sources:** `sales-and-purchase-invoices.md` §§1–9 (shared structure); product design §17; orders §3 (receipt/invoice separation).
