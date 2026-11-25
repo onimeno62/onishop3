@@ -466,7 +466,7 @@ These remain open exactly as their owning sources list them; none may be resolve
 
 1. Recorded (2026-11-25): the owner-delegated review outcomes for the original 22 surfaces are applied and traced in §16; no approved decision was reopened and no new decision identifier was required.
 2. Recorded (2026-11-25): the owner explicitly approved structural wireframes and behavior/state mappings for all 25 surfaces in §§2–12 and §17.
-3. Remaining owner review: page-by-page **visual application** (Draft). The §16 disposition matrix and structural/behavior approval do not approve visual UI.
+3. Remaining owner review: visual applications are now drafted for all 25 UX-06 surfaces (§§2.6–2.7, 3–12 and 18.1–18.11). Page-by-page **visual approval** remains outstanding except the bounded sales-invoice list direction in §2.6; §16 dispositions and structural/behavior approval do not approve other visual UI.
 4. Re-affirm that §14 open items stay open (or record new decisions with next IDs); purchase-order lifecycle labels remain Proposed in the owning specification.
 5. After visual review and the bounded open items, rerun the bounded UX items list and the D-130 audit entry criteria.
 
