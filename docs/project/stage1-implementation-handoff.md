@@ -1,0 +1,92 @@
+# Stage 1 Implementation Handoff — oniShop
+
+**Status:** Handoff package prepared for the coding agent. **It is not yet authorized for execution.** Per the D-130 audit (v2, `docs/development/reports/2026-11-25-stage1-d130-pre-implementation-design-audit-v2.md`) and backlog §7/§8, main implementation may start only after: (C-A) the owner explicitly approves the audit report and the remaining visual review round; (C-B) each module's bounded owner-decision register is resolved at that module's gate; (C-C) at least one real green CI test run exists; (C-D) PR #13 is merged into `main` with the owner's explicit merge authorization and a fresh implementation branch is cut from updated `main`.
+**Sources of truth:** `AGENTS.md`; `docs/project/project-operating-instructions.md`; `docs/product/design.md`; `docs/development/stages.md`; `docs/decisions/decisions.md` (through D-148); `skills/store-business-rules/SKILL.md` + references; the owning UX artifact of each screen; the UX-06 package (`docs/ux/stage1-ux06-screen-compositions.md`) as owner-approved. This package summarizes; the cited documents govern.
+
+## 1. Approved Stage 1 scope
+
+From `docs/development/stages.md` (design §6) — build only this:
+
+- Products and multiple warehouses (design §§10–12), categories/tags/attributes/variants per the approved rules.
+- Sales and invoices, including installment sales (design §9); purchase invoices (§17).
+- Persons and accounts, cheques and installments (design §§14–15).
+- Purchases from suppliers (design §17) with order → receipt → invoice → payment flows.
+- Basic reports: sales, stock, debtors (design §18) plus the approved purchase report baseline.
+- Receipt printing and barcode scanning (design §22).
+- Manual backup and app lock (design §21).
+- Simple cash expense **only** under D-097.
+- Orders, fulfillment/delivery, returns, stocktake, corrections, transfers, cash/bank control as specified by their owning UX documents.
+
+## 2. Decision and UX reference map (do not reopen any of these)
+
+- **Decisions:** D-001–D-148 in `docs/decisions/decisions.md` are approved within their recorded scopes (D-144–D-148 recorded under the owner's 2026-11-24 delegation). Key implementation-facing clusters: D-006/D-007/D-122/D-127 (cheque lifecycle/policy snapshot), D-011/D-056/D-103/D-106 (Toman display, calendar, integer-Rial storage, Jalali), D-014/D-107 (rounding at final recording; installment remainder to the last installment), D-015/D-105 (cost allocation; no double counting), D-029/D-125 (numbering; finalized numbers never reused), D-055/D-057/D-109/D-112/D-113/D-023–D-025 (theme, app lock, SQLCipher, backup), D-097 (expense boundary), D-110/D-115 (overpayment/supplier-advance classification), D-128 (conditional profit in sales report), D-129–D-133 (reports/landing/More IA), D-133/D-146 (Design System), D-134–D-148 (product list/form/details, invoice-summary bar, aging, tokens, UX-06 closures).
+- **Per-module UX:** use each screen's owning artifact named in `docs/ux/ui-screen-inventory.md` §2/§7, plus the owner-approved UX-06 package sections: §2 (sales invoice), §3 (purchase invoice), §4 (sales order), §5 (fulfillment), §6/§7 (returns), §8 (category/tag/attribute/variant), §9 (people/person), §10 (POS flow), §11 (receipt), §12 (transfer), §17 (purchase order); visuals in §§2.6–2.8 and 18.1–18.12; product visuals in `product-list.md` §12 and the D-134–D-148 product documents.
+- **Shared states:** Design System §6 state patterns (loading/empty/offline/error/success/disabled/duplicate-submission/unsaved-changes), §13 VS-rules and §18.12 QA checklist of the package, `persian-ui.md` RTL/digits/Jalali rules.
+
+## 3. Module-by-module sequence and module-specific open dependencies
+
+Implement in this order; a module starts only when its UX is approved (it is, except where noted) **and** its listed dependencies are resolved. "Open" items below are owner/financial/technical registers — resolve with the owner; never invent a policy.
+
+| # | Module | Approved UX basis | Open dependencies at module gate |
+|---|---|---|---|
+| 1 | Core foundations (money, Jalali, IDs, DB bootstrap/migrations/idempotency/transactions) | existing `lib/core/*` groundwork; `docs/architecture/`; database docs | **C-C**: CI must run tests before anything else is built (currently no executed run). |
+| 2 | Onboarding, store profile, settings shell | `onboarding-stage1.md` (visual/owner review outstanding); `settings-stage1.md` §13 seven bounded items | Store-profile safe-change flow is **Blocked** pending design/approval; Settings detailed wireframes per §13. |
+| 3 | Products, categories, pricing | D-142/D-143/D-144/D-147; product-form D-134; product-details D-135–D-141 + D-148; Package §8 + §18.6; `product-pricing.md`; `product-list.md` §12 (visual Draft pending owner review) | Pricing §7 open rules (conflicts, temporary price, override, zero/negative validation); categories §7 six items (attribute migration, value limits, deletion policy, variant scan behavior, location reporting, location transfer history). |
+| 4 | People and person accounts | Package §9 + §18.7; `person-account.md` §2; ledger/reconciliation rules in `person-account-ledger-and-reconciliation.md` | Person-account §4 page composition is a **Proposed** wireframe — needs owner review before building that page. Contact import/sync/reminders are proposals, **not** Stage 1. |
+| 5 | Sales and purchase invoices | `sales-and-purchase-invoices.md` §9 (ten decisions); Package §§2–3 + visuals §§2.6–2.8, 18.1 | Invoices §9 clarifications: statutory/tax fields (VAT **not** approved — only the optional generic tax setting of design §9/§20.2), correction-document taxonomy, backdating, discount/tax/rounding edge cases, payment edge cases. |
+| 6 | POS / quick sale | `collapsible-checkout-bar.md`; Package §10 + §18.8; D-116; D-110 | payment-dialogs §9: partial cheque collection; independent supplier-overpayment naming/accounting; insufficient cashbox balance. Unresolved ⇒ keep the capability unavailable; never fake it. |
+| 7 | Orders, fulfillment, returns | Package §§4–7, §17; visuals §§18.2–18.5, 18.11; owning specs (orders, fulfillment, returns) | Order lifecycle labels remain **Proposed** (orders §3.3/§4.3) — render as neutral provisional labels; deposits/advances ride the payment workflow (§8.7). Customer-return disposition balance support is a domain question. |
+| 8 | Inventory receipts, transfers, stocktake, corrections | `inventory-receipt-and-warehouse-transfer.md` (§§5, 11, 12 approved + visuals §18.9/18.10); `stocktake-and-adjustment.md`; `inventory-document-corrections.md`; `warehouse-details.md` baseline | Receipt §5.5.2 opening-inventory reason codes/audit metadata; receipt §2.1 partial-receipt document model; transfer §5.5.1 ledger representation; §5.5.3–4 permission/idempotency identifiers. Warehouse §10 bounded UX details. Transfer-dispatch row visual review (audit n-4). |
+| 9 | Payments, cash/bank, cheques | `payment-dialogs.md` §§2–8; `person-account-ledger-and-reconciliation.md`; `cash-bank-checks-and-reconciliation.md` (twelve decisions); D-006/007/122/127 | Same §9 open cases as module 6 (they gate the affected dialogs, not the whole module); bank-statement import format = technical dependency. |
+| 10 | Reports | `sales-report.md` (owner-approved 2026-11-13); purchase/inventory baselines; D-131 landing; `financial-dashboard-and-reports.md` | Reports-landing §8 (cash-flow report choice; recent/saved reports); **debtors report is Blocked** until the historical-balance source is resolved (aging itself is settled by D-145). |
+| 11 | D-097 simple cash expense | `simple-cash-expense-stage1.md` | §10 gates: authoritative available-cash definition, balanced D-114 mapping, atomic/idempotent expense+payment+cash posting, approved Stage 1 categories, local attachment/backup handling, D-115 closed-period correction. **Blocked until resolved.** |
+| 12 | Backup/restore, app lock, security | `backup-restore-stage1.md`; `app-lock-stage1.md`; `skills/store-business-rules/references/security.md`; D-023–D-025/D-057/D-109/D-112/D-113 | Backup §10 security/engineering gates (format/versioning, Argon2id/AES-256-GCM, integrity validation, atomic recovery); app-lock failed-attempt/recovery policy and masking scope (owner decisions). **Blocked until resolved.** |
+| 13 | Peripherals (barcode, receipt printing) | `barcode-and-receipt-device-states-stage1.md` | §9 real-device validation: permissions, USB/Bluetooth, ESC/POS models, receipt content/layout, saved/default printer, unknown-print-result definition; scanner behavior across named flows. |
+
+## 4. Financial and inventory invariants (non-negotiable, per `SKILL.md` and `ledger.md`)
+
+1. Money is integer Rial internally (D-103); Toman display default (D-011); 1 Toman = 10 Rial exactly; no binary floating point anywhere in money paths; rounding only at final recording (D-014).
+2. Stock is derived: `onHand = sum(movements)` per product per warehouse; movements are initial entry / purchase in / sale out / sale return in / supplier return out / transfer out+in (paired, one transaction) / adjustment (with reason). Never edit totals directly; never negative stock.
+3. Only finalized documents affect stock/accounts/reports; drafts (including proformas) change nothing; cancelled documents are excluded from reports.
+4. Nothing with history is deleted: cancel/archive with reason; edits/cancellations of finalized documents reverse prior effects atomically and keep reasons/history.
+5. Balances are ledger-derived; UI never computes authoritative balances or totals independently.
+6. Invoices: fixed calculation order (design §9 / `calculations.md`); final discount → taxBase → optional generic tax only if enabled → total; payment remainder activates credit fields with registered customer + due date; overpayment resolved at entry time per D-110/D-115.
+7. Purchases: invoice finalization never adds stock — only a finalized inventory receipt does; ordered/received/invoiced/outstanding remain distinct measures; cost allocation never double counts (D-015/D-105).
+8. Orders reserve nothing in Stage 1 (orders §8.1); fulfillment caps at remaining eligible quantities; returns cap at remaining returnable quantities and preserve original-line identity; saleable-only disposition may add stock; damaged/pending never auto-enters stock.
+9. Transfers: dispatch → in-transit (not saleable) → destination receipt with good/damaged/shortage separated; excess confirmation blocked; discrepancy resolution is a distinct auditable step.
+10. Cheques follow the approved lifecycle and policy snapshot (D-006/007/122/127); partial cheque collection stays unavailable until separately approved.
+11. Idempotency: finalize/save/submit endpoints must be duplicate-submission resistant (existing `idempotency_service` pattern); every financial write is transactional (all-or-none).
+12. No user formula is ever evaluated as code; internal codes come from the settings formula via a safe parser.
+
+## 5. Architecture and database requirements
+
+- Flutter, offline-first, Android first (Windows/web later); Persian RTL default with direction-aware mirroring; bundled Persian font (Vazirmatn per D-146); vetted Jalali package; Persian/English/Arabic-Indic digit input normalization; LTR isolation for codes/phones/barcodes.
+- Business calculations live in pure Dart, tested independently of Flutter.
+- SQLite with the existing migration/bootstrap framework (versioned seeds; current chart template v2); optional SQLCipher (D-109/D-112) with OS-keystore 256-bit random key; key independent of backup password; `connection_pragmas` and `transactional_usecase` patterns are the reference for every multi-write operation.
+- Backup: manual Stage 1 file; optional per-file AES-256-GCM + Argon2id with versioned header (D-113/D-023–D-025 path doc); never reuse nonces; no secrets in logs; no personal data in logs/crash reports.
+- UI: one skin (D-146), Light/Dark/System modes only; restrained elevation; no blur/glass; 48 dp targets; 320 dp layouts must not clip amounts/quantities; Jalali dates with Persian months; configured digit display.
+
+## 6. Acceptance criteria (per screen and per module)
+
+- Requirement/stage confirmed; structural wireframe, behavior and visual per the owner-approved references; DS-6 shared states implemented where applicable (loading, empty-first-use, empty-after-filter, offline/stale, validation error, save failure, retry, duplicate submission, permission/module-disabled, unsaved-changes, finalized read-only).
+- Navigation in/out and source-record drill-down preserved (entry context, filters, scroll); success states show the reference number and link to the resulting record.
+- RTL/Jalali/digits/accessibility (contrast, touch target, screen-reader labels, dynamic text) verified per §18.12.
+- Every invariant in §4 has at least one automated test (§7).
+- Module gate: the module's M-2 register resolved; owner's module-level approval recorded; then implementation may proceed.
+
+## 7. Required automated and integration tests
+
+1. **Pure-Dart calculation tests:** invoice totals (line discount, final discount, optional generic tax, rounding per D-014), installment allocation with D-107 remainder rule, weighted-average cost, aging per D-145 (due-date basis, per-installment, unpaid-only overdue), price-selection precedence, cost allocation (D-015/D-105) incl. no-double-count cases.
+2. **Database tests (existing suites must pass first — C-C):** migration/bootstrap (v1→v2 seeds), invalid-target rejection, transaction/backup round-trip, SQLCipher spike, e2e scenarios (extend for: finalize-atomicity all-or-none, reversal of edits/cancellations, idempotent duplicate submission, transfer pair movements, receipt over-receipt block, return caps, cheque policy snapshot).
+3. **Integration/device tests:** Android database testing guide path (emulator + device), backup/restore on-device incl. encrypted file, SQLCipher key loss/recovery behavior, barcode/printer §9 device matrix (module 13).
+4. **RTL/UI tests:** widget tests for digit normalization, Jalali display, 320 dp layout of amount-bearing screens, dark-mode semantic parity (no color-only status).
+
+## 8. Explicit Stage 2 exclusions (do not implement)
+
+Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/recurring expenses and expense analytics; independent Profit & Loss report; advanced pricing formulas; PSP reconciliation and live POS integration; local LLM assistant dependency; product financial tab and product-level interactive charts; global search and standalone notifications inbox (unless a new approved scope adds them); real multi-skin customization; scheduled backups/cloud destinations; contact import/sync/reminders; stock reservation.
+
+## 9. Usage rules for the implementing agent
+
+- Work module by module behind its gate; report branch/SHA, files, tests actually run, and CI evidence at every phase; never claim unexecuted tests, approvals or merges.
+- If a source conflicts or a case is not covered, stop and surface it to the owner instead of guessing; record answers in the decision log with the next unused ID.
+- Preserve audit trails in the UI (reason prompts, history links); never weaken financial correctness, auditability, backup safety or security for performance.
