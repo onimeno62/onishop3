@@ -185,7 +185,7 @@ Safety requirements:
 - Full accounting ledger, chart of accounts, and statutory statements.
 - Multi-user approvals and role-based authorization workflows beyond Stage 1.
 - OCR/AI extraction of bank statements or checks.
-- Visual styling, implementation, database schema, and exact bank import file-format support until a format is selected.
+- Additional visual detail beyond the bounded §13 addendum and D-146 shared tokens; implementation, database schema, and exact bank import file-format support until a format is selected.
 
 
 ## ۱۳. اعمال بصری صندوق، بانک، چک و مغایرت‌گیری — Draft برای بازبینی مالک
