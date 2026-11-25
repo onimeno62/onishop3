@@ -36,7 +36,7 @@ Owning artifacts: docs/ux/product-form.md §12; docs/ux/product-details.md §21.
 
 Owning artifacts: dashboard-and-navigation.md §7; product-inventory-entry-points.md §11; inventory-receipt-and-warehouse-transfer.md §7.2; stocktake-and-adjustment.md §9; inventory-document-corrections.md §11; inventory-report.md §10.
 
-### Sales and purchasing reports/workflows (8 rows)
+### Sales and purchasing reports/workflows (9 rows)
 - POS cart and line editing.
 - Checkout summary/fixed action bar.
 - Sales report: overview, invoices, products, customers.
@@ -45,7 +45,7 @@ Owning artifacts: dashboard-and-navigation.md §7; product-inventory-entry-point
 
 Owning artifacts: collapsible-checkout-bar.md §11; sales-report.md §11; inventory-receipt-and-warehouse-transfer.md §7.1; purchase-report.md §10.
 
-### Finance (5 rows)
+### Finance (4 rows)
 - Cashbox and bank account management.
 - Cheque lifecycle/events.
 - Financial dashboard drill-down.
@@ -108,3 +108,12 @@ Owning artifacts: cash-bank-checks-and-reconciliation.md §13; financial-dashboa
 ## 7. Next step
 
 Owner visual review of the 32 Draft specifications, preferably by coherent screen groups. Keep Product List and Sales Invoice List open until their row quick-action presentation triggers are explicitly decided. Then continue with the 23 Missing-Visual rows only after their upstream wireframe/behavior/specification gaps are completed. The D-130 audit approval, green CI run, and explicit PR #13 merge authorization remain separate gates.
+
+
+## 8. Repository and CI snapshot
+
+- PR #13 remains open, unmerged, and reported mergeable=true at the time of this check.
+- Documentation branch HEAD: 67dca0e6a0323e44ca5bda35ee3586d8701bcba5.
+- Compare against the PR base: 453 commits ahead and 1 behind; the compare status is diverged. This report does not authorize rebase or merge.
+- Latest PR-triggered workflows observed on this HEAD: SQLite run 45645131764 and Dart run 45645131631; both concluded failure.
+- SQLite job 139313953900 and Dart job 139313953457 returned empty step lists. Android compile job 139313976846 and Android database job 139313976854 were skipped. Therefore no test command execution or assertion failure is evidenced by these runs; no green CI is claimed.
