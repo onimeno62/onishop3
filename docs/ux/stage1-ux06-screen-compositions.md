@@ -146,6 +146,21 @@ VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (d
 **Owner review required:** review the editor's visual hierarchy, line-card density, totals emphasis, and fixed action-bar treatment in Light/Dark/System. Until approved, the editor remains Visual UI Draft and Not ready.
 
 ---
+
+## 2.8 Visual UI — finalized sales invoice details (Draft v1)
+
+**Review scope:** Visual application of the approved §2.3 read-only details composition and §2.4 behavior. Finalized invoice data is immutable; this page must not resemble an editable form.
+
+- **Header:** use the same app-bar and card language as §2.6, title «جزئیات فاکتور فروش». The first card groups invoice reference (LTR-isolated), Jalali date, customer and two independent status chips: document status and payment status. A linked-order reference is secondary. Cancelled/corrected state shows the approved reason and history link; do not use an active-success treatment for a cancelled document.
+- **Read-only lines:** each line is a compact card with product/variant name, code, unit, quantity, unit price, discount and line total as immutable historical snapshots. Use tabular numerals for all quantities/amounts and isolate SKU/barcode. Do not display inline edit icons, editable fields, swipe-to-edit, or a price-refresh action on finalized values.
+- **Totals:** use the same restrained summary hierarchy as §2.7, preserving the approved calculation order and recorded values. Keep any configured tax/rounding rows only where they exist on the source invoice; never add a placeholder statutory row or recalculate from current settings.
+- **Linked records:** separate sections for payment allocations, sales fulfillment records, returns and linked corrections. Each row identifies its document type, reference, date and relevant amount/quantity, then opens the canonical source. Do not merge payment, delivery and return records into one generic activity list.
+- **Actions:** «ثبت دریافت» opens the approved payment workflow; «ثبت مرجوعی» opens the linked return workflow; «اصلاح» opens the controlled linked-correction entry with a concise immutability explanation. Keep these as distinct secondary/tertiary actions, not an edit toolbar. The exact list-row quick-action trigger remains an independent open item in §2.6.
+- **Themes/responsive:** D-146 Light/Dark/System tokens; on narrow screens the linked-record sections stack vertically and retain document references/status labels. All action targets remain at least 48×48 dp. Loading/error/offline states never make immutable values appear editable; missing linked records are shown as an empty section, not an error.
+
+**Owner review required:** this page remains Visual UI Draft. No edit/delete affordance or new correction-document taxonomy is introduced.
+
+---
 ## 3. Purchase invoice — list, draft editor, details
 
 **Approved sources:** `sales-and-purchase-invoices.md` §§1–9 (shared structure); product design §17; orders §3 (receipt/invoice separation).
