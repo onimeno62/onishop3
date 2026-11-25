@@ -109,7 +109,7 @@ Within Product details > Inventory:
 - Detailed stocktake, issue, return, and adjustment forms. Receipt and inter-warehouse transfer form compositions/behavior are owner-approved in `inventory-receipt-and-warehouse-transfer.md` and UX-06 Package §§18.9–18.10; their detailed domain/ledger clarifications remain in that owning document.
 - Full warehouse-management navigation and warehouse list UX.
 - Costing/accounting calculations and document numbering rules.
-- Visual styling, color, typography, and pixel-level component specifications.
+- Visual detail beyond the bounded §11 addendum; shared tokens are governed by D-146.
 - Implementation code.
 
 
