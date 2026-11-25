@@ -349,16 +349,16 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
 | Product list | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-142/D-143/D-144/D-147 closed; visual specification added in product-list.md §12 (Draft v1, 2026-11-25); owner visual review outstanding |
-| Product quick-add | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | product-form.md §§1,9; entry/exit + visual application verification only |
-| Product create form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-134 approved structure/behavior; visual UI proposal awaiting owner review; D-146 tokens apply |
-| Product edit form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same as create form |
-| Product details — overview | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-135 approved; §§20.3–20.5 closed by D-148; visual application outstanding |
-| Product details — inventory | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-136 approved; same |
-| Product details — prices | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-137 approved; same |
-| Product details — units and barcodes | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-138 approved; same |
-| Product details — variants | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-139 approved; same |
-| Product details — movements | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-140 approved; same |
-| Product details — related documents/history | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-141 approved; same |
+| Product quick-add | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | product-form.md §§1,9,12.2; D-146 visual application drafted; preserve the separate four-field path; owner review pending |
+| Product create form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-134 structure/behavior preserved; D-146 visual application in product-form.md §12; owner review pending |
+| Product edit form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | shared D-134 form and D-146 visual application in product-form.md §12; owner review pending |
+| Product details — overview | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-135 composition preserved; D-146 visual application in product-details.md §21.2; owner review pending |
+| Product details — inventory | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-136 composition preserved; D-146 visual application in product-details.md §21.3; owner review pending |
+| Product details — prices | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-137 composition preserved; D-146 visual application in product-details.md §21.4; owner review pending |
+| Product details — units and barcodes | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-138 composition preserved; D-146 visual application in product-details.md §21.5; owner review pending |
+| Product details — variants | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-139 composition preserved; D-146 visual application in product-details.md §21.6; owner review pending |
+| Product details — movements | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-140 composition preserved; D-146 visual application in product-details.md §21.7; owner review pending |
+| Product details — related documents/history | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-141 composition preserved; D-146 visual application in product-details.md §21.8; owner review pending |
 | Category / tag / attribute management | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | domain rules and screen behavior approved; visual specification in Package §18.6 owner-approved 2026-11-25; six §7 source open items preserved |
 | Price selection during sale | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | product-pricing.md §7 open rules (conflicts, temporary price, override, zero/negative validation) remain owner decisions |
 
