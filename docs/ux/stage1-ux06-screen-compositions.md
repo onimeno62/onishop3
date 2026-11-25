@@ -1,6 +1,6 @@
 # Stage 1 UX-06 Screen Compositions — Completion Package
 
-**Status:** Screen-level package produced under the UX-06 delegated reconciliation task. Every composition below is derived strictly from the approved owning specifications cited in each section. Nothing in this package reopens, reinterprets, or changes any approved decision (D-001 through D-148), approved composition, or approved behavior. On 2026-11-25 the owner-delegated UX-06 review outcomes were applied to all 22 screen surfaces below (see §16 review matrix): composition-level corrections and dispositions are now recorded, and every delegated outcome is enforced through already-approved decisions and owning-spec rules — no new product, financial, legal, accounting, or security policy is created here. Per-screen **visual application remains Draft pending owner visual review**; no row may claim Approved or Implementation-ready without a separately recorded owner approval.
+**Status:** Screen-level package produced under the UX-06 delegated reconciliation task. Every composition below is derived strictly from the approved owning specifications cited in each section. Nothing in this package reopens, reinterprets, or changes any approved decision (D-001 through D-148), approved composition, or approved behavior. On 2026-11-25 the owner-delegated UX-06 review outcomes were applied to the original 22 screen surfaces (see §16 review matrix): composition-level corrections and dispositions are recorded, and every delegated outcome is enforced through already-approved decisions and owning-spec rules. Three additional purchase-order surfaces are drafted in §17 from the approved owning specification; they are not part of the delegated 22-row review and remain Draft pending owner review. No new product, financial, legal, accounting, or security policy is created here. Per-screen **visual application remains Draft pending owner visual review**; no row may claim Approved or Implementation-ready without a separately recorded owner approval.
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.
 **Wireframe level:** Text/component-based structural wireframes per `docs/ux/design-workflow.md`.
 **Visual level:** Application of the approved shared D-146 tokens in `docs/ux/design-system-stage1.md`; no second skin, no theme selector.
@@ -97,7 +97,7 @@ Differences from §2:
 
 ### 4.1 List
 
-- Title «سفارش‌های فروش»; status filter chips (draft, confirmed, partially fulfilled, fulfilled, partially cancelled/closed, cancelled — §4.3 proposed statuses presented as the status set; the labels follow §4.3 wording).
+- Title «سفارش‌های فروش»; status filter chips may display the lifecycle labels listed in §4.3 only as **provisional labels from a proposed status set**. They are not an approved status taxonomy; do not treat the labels or transitions as owner-approved until separately approved.
 - Rows: order reference, customer, Jalali creation date, fulfillment progress (fulfilled/total line quantity), outstanding-quantity badge; no financial totals implied (order is not a financial document, §6).
 - Entry points per §4.1: sales module, customer details, product details/list add-to-draft-order.
 - Tap → details; FAB «سفارش جدید».
@@ -371,7 +371,7 @@ These remain open exactly as their owning sources list them; none may be resolve
 | Payment-dialogs §9 named cases (partial cheque collection; supplier advance/independent-overpayment naming+accounting; insufficient cashbox for cash payment) | `payment-dialogs.md` §9 | Owner/financial |
 | Receipt opening-inventory reason codes/audit metadata; partial-receipt document model | `inventory-receipt-and-warehouse-transfer.md` §5.5, §2.1 | Domain |
 | Transfer ledger representation and discrepancy accounting | `inventory-receipt-and-warehouse-transfer.md` §5.5.1 | Domain |
-| Purchase-order screen compositions (list/create/details) — not drafted in this package; §4 covers the sales order only (corrected 2026-11-25) | `purchase-and-sales-orders.md` §§3, 5–7 | UX-06 remaining work (owner review) |
+| Purchase-order screen compositions (list/create/details) | `purchase-and-sales-orders.md` §§3, 5–7 | Drafted in §17 from the approved owning specification; lifecycle labels remain proposals; structural/behavior and visual review remain with owner |
 | Warehouse overview metric definitions, overflow actions/confirmations, inventory row density/advanced filters, location-tree expand/search/node metadata, internal transfer field order/confirmation/error presentation | `warehouse-details.md` §10 | Owner review of bounded UX details |
 | More menu: exact Stage 1 destination list, local search decision, offline help scope | `more-menu-stage1.md` §8 | Owner |
 | Settings: Stage 1 module/dependency matrix, font/density scope and device checks, Settings-search v1 decision, detailed group wireframes, SKU custom-text limits, Assistant control scope, safe store-profile change flow | `settings-stage1.md` §13 | Owner |
@@ -392,7 +392,7 @@ These remain open exactly as their owning sources list them; none may be resolve
 
 1. Recorded (2026-11-25): the owner-delegated review outcomes for all 22 surfaces are applied and traced in §16; no approved decision was reopened, and no new decision identifier was required because every outcome applies already-approved rules.
 2. Remaining owner review: the per-screen **visual application** (Draft). Recording a composition disposition in §16 does not approve that screen's visual UI.
-3. Re-affirm that §14 open items stay open (or record new decisions with next IDs); §14 gained one row — purchase-order screen compositions are not drafted in this package.
+3. Re-affirm that §14 open items stay open (or record new decisions with next IDs); purchase-order list/create/details are now drafted in §17, but their proposed lifecycle labels and owner review remain open.
 4. After owner visual review and the bounded open items, rerun the bounded UX items list and the D-130 audit entry criteria.
 
 ---
@@ -426,6 +426,71 @@ The product owner delegated resolution of the 22 UX-06 reviews to the assistant'
 | 21 | Transfer — destination receipt (§12.2) | Transfer dispatch / destination receipt | Reviewed — no change needed | Good/damaged/shortage separated; excess blocked; partial receipt keeps the transfer open | permission/idempotency identifiers (§5.5.3–4) |
 | 22 | Transfer — discrepancy resolution (§12.3–12.4) | Transfer dispatch / destination receipt | Reviewed — no change needed | Discrepancy as a distinct auditable step; damaged stays pending-disposition; status labels remain proposals | in-transit/discrepancy accounting (§5.5.1) |
 
-**Counting note:** the package drafts 22 screen surfaces; they map to 19 inventory §7 rows because several rows cover more than one surface (three sales-invoice surfaces ↔ three rows; the single shared purchase-invoice composition ↔ two rows; three sales-order surfaces ↔ one row; four category-family surfaces ↔ one row; the POS flow ↔ two rows; the receipt ↔ two rows; three transfer surfaces ↔ two rows). Purchase-order compositions are **not** drafted in this package; the prior "Pkg §4" label on that inventory row was corrected on 2026-11-25 (see §14).
+**Counting note:** the package now drafts 25 screen surfaces mapped to 20 inventory §7 rows. The original 22 surfaces map to 19 rows because several rows cover more than one surface (three sales-invoice surfaces ↔ three rows; the single shared purchase-invoice composition ↔ two rows; three sales-order surfaces ↔ one row; four category-family surfaces ↔ one row; the POS flow ↔ two rows; the receipt ↔ two rows; three transfer surfaces ↔ two rows). The three purchase-order surfaces in §17 map to the single purchase-order inventory row. The §16 delegated review matrix still covers only the original 22 surfaces; §17 is a separately drafted addition and has not been owner-reviewed. The prior "Pkg §4" inventory label was corrected on 2026-11-25 and is now replaced with the accurate `Pkg §17` reference.
 
 **Decision-log note:** no new decision identifiers were created in this pass. Every §4 delegated outcome is enforceable through already-approved sources: invoices §6 (status separation), design §9/§20.2 with invoices §9.6 (optional tax boundary), D-029/D-125 (draft vs final numbering; no number reuse after cancellation), orders §8.1 (no reservation), returns §8.3/§8.4 (dispositions; no automatic settlement), fulfillment §9.4 (handover), receipt §5.1 (reference rules), transfer §5.3 (lifecycle), D-110 (overpayment), payment-dialogs §9 (open cases). Verified 2026-11-25: `docs/decisions/decisions.md` records through D-148; its progress header still names D-143 as the latest recorded decision — the pending one-line correction is recorded in `docs/decisions/README.md`.
+
+---
+
+## 17. Purchase order — list, create/edit, details (Draft)
+
+**Approved sources:** `purchase-and-sales-orders.md` §§1–3, 5–7 (the seven approved decisions in §8 govern shared order lifecycle where applicable); `product-inventory-entry-points.md` and the approved inventory receipt workflow for receipt entry points.
+**New content:** purchase-order list, create/edit, and details compositions. **Status:** structural wireframe, behavior mapping, and D-146 visual application notes are Draft; no owner approval is implied. The proposed lifecycle labels in `purchase-and-sales-orders.md` §3.3 remain proposals.
+
+### 17.1 List
+
+- Entry: Purchase module. Supplier details and reorder/low-stock suggestions may open a prefilled draft; a suggestion never submits or confirms an order automatically (§3.1).
+- App bar: «سفارش‌های خرید»; primary action «سفارش جدید».
+- Each row shows: order reference (LTR-isolated), supplier, Jalali creation date, expected delivery date only when entered, provisional lifecycle label, and compact quantity progress (ordered / received / outstanding). Invoiced quantity appears only when tracked by a linked supplier invoice and is shown as a separate measure; it is never merged with received quantity.
+- No payable balance, settled amount, or financial-document total is implied by the order row. An order is not an invoice or payment document (§1, §6).
+- Tapping a row opens order details. No new search, advanced-filter, sorting, or bulk-action contract is introduced by this draft; reuse an already-approved shared list control only where its behavior is defined by the owning screen specification.
+- Empty state: explain that no purchase order exists and offer «سفارش خرید جدید». Loading, offline/stale, error/retry and no-result states follow the shared DS-6 patterns.
+
+### 17.2 Create/edit draft
+
+- Entry points: purchase module; supplier details with supplier preselected; reorder/low-stock suggestion with suggested lines in an editable draft only (§3.1).
+- Header card:
+  - Supplier selector — required before confirmation.
+  - Draft reference and creation timestamp — system-generated; final order reference follows the existing order identity/numbering policy and is not conflated with a supplier's paper reference.
+  - Expected delivery date — optional estimate, explicitly not a receipt date.
+  - Supplier reference — optional, for matching the supplier's own reference.
+  - Notes and internal memo.
+- Lines card:
+  - Search stock-managed products by name, internal code, or barcode; select the exact sellable variant where applicable.
+  - Per line: product/variant, ordered quantity, unit, agreed purchase price snapshot, and previously received / cancelled / outstanding quantities.
+  - Discount/tax values are shown or editable only where an already-approved financial rule supports that field. This draft creates no tax/legal field, rate, or calculation rule.
+  - Optional per-line expected delivery date is omitted from the Stage 1 default composition to avoid unnecessary complexity; the owning spec makes it conditional, not mandatory.
+- Summary: ordered line count and quantity progress only. Do not present the order as creating supplier payable, stock, or a finalized invoice total.
+- Actions: «ذخیره پیش‌نویس» and explicit «تأیید سفارش». Confirmation is a deliberate action; saving or leaving the screen never confirms.
+- Confirmation validates required supplier, line identity/variant, positive quantity and configured precision, and supported price/discount inputs. It preserves the line-level price snapshot. Failure keeps the draft and entered data; repeated confirmation is idempotent.
+- Draft save has no stock or financial effect. Confirmation records the supplier commitment but still creates no stock movement, payable, supplier invoice, or payment (§1, §2, §6).
+- Offline UI distinguishes a locally saved draft from a confirmed order; confirmation must validate against authoritative local data and must not display false success (§2.10).
+
+### 17.3 Details and lifecycle
+
+- Header: order reference, supplier, creation timestamp, optional expected delivery date, supplier reference, note, and a clearly marked provisional lifecycle label.
+- Quantity matrix per line: ordered / received / invoiced (when tracked) / cancelled / outstanding. These are separate measures; no one-to-one assumption between order, receipts, supplier invoices, or payments (§3.3, §6).
+- Linked documents:
+  - Purchase receipts: each opens the canonical inventory receipt detail; one order may have multiple partial receipts.
+  - Supplier invoices: each opens its financial-document detail; one order may have multiple linked invoices and invoice quantities must not be equated with physical receipt quantities.
+  - Payments/advances: show only actual linked payment records, each opening its payment detail. The order itself never displays an inferred payable or treats confirmation as settlement (§6).
+- Actions:
+  - Draft: edit, save, confirm, or cancel draft.
+  - Confirmed: controlled amendment with required reason and preserved before/after history; never silently rewrite confirmed lines.
+  - Cancellation before any receipt: whole-order cancellation. After partial receipt: only outstanding quantity may be cancelled; received quantities and their stock movements remain intact (§5).
+  - «ثبت رسید» opens the approved inventory-receipt workflow with this purchase order preselected; receipt finalization alone posts stock.
+  - «مشاهده فاکتورهای تأمین‌کننده» opens linked financial documents; creating/finalizing an invoice remains a separate action.
+  - No automatic supplier transmission, supplier portal, payment creation, or stock adjustment is included.
+- Success/feedback states show the order reference and the resulting status from the canonical order model; errors preserve the current form/context and do not partially post receipt, invoice, stock, or payment effects.
+
+### 17.4 Visual application and responsive constraints
+
+Apply VS-rules (§13) without adding a new skin or changing D-146 tokens. Use a compact progress row for ordered/received/outstanding quantities; distinguish the provisional status label from approved document/payment status chips; keep supplier and order reference in the first visual hierarchy; use tabular numerals for quantities and prices; keep the receipt CTA visually separate from invoice/payment links. On 320/360/400 dp widths, allow supplier and product names to wrap, isolate order references LTR, and move secondary metadata below the primary quantity progress rather than truncating required quantities. All controls retain 48×48 dp minimum targets and Light/Dark/System parity.
+
+### 17.5 Open items and acceptance
+
+- The lifecycle status names and transitions in owning spec §3.3 are explicitly **Proposed**, not approved. This draft does not approve them or invent replacement labels; owner decision remains required before those labels become a committed UI contract.
+- Financial discount/tax field availability remains conditional on the relevant approved financial rules; no new tax semantics are introduced.
+- No per-line expected-delivery-date control is included in the default Stage 1 composition; add only if the owner later approves a concrete need.
+- Structural and behavior review by the owner, plus per-screen visual review, remain outstanding. No row is Approved or Implementation-ready.
+- Acceptance: list/create/details keep purchase orders distinct from purchase invoices, physical receipts, stock movements, supplier balances and payments; draft/confirmation effects match §§1–6; quantities and links remain distinct and traceable; amendments/cancellations preserve history; partial receipt is supported through the canonical receipt flow; all open items above remain visible and no unsupported lifecycle/tax/financial behavior is implied.
