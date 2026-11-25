@@ -1,6 +1,6 @@
 # Stage 1 UX-06 Screen Compositions — Completion Package
 
-**Status:** Screen-level package produced under the UX-06 delegated reconciliation task. Every composition below is derived strictly from the approved owning specifications cited in each section. Nothing in this package reopens, reinterprets, or changes any approved decision (D-001 through D-148), approved composition, or approved behavior. On 2026-11-25 the owner-delegated UX-06 review outcomes were applied to the original 22 screen surfaces (see §16 review matrix). The owner then explicitly approved the structural wireframes and behavior/state mappings for all 25 surfaces covered by §§2–12 and §17. Three purchase-order surfaces were added in §17 from the approved owning specification. No new product, financial, legal, accounting, or security policy is created here. Per-screen **visual application is reviewed page by page**. On 2026-11-25 the owner approved the visual direction of the sales-invoice list (§2.6), while its row-action trigger remains open; the sales-invoice draft editor visual application is drafted in §2.7 and awaits owner review. No other screen is visually approved and no row may claim Implementation-ready without its own evidence and approval.
+**Status:** Screen-level package produced under the UX-06 delegated reconciliation task. Every composition below is derived strictly from the approved owning specifications cited in each section. Nothing in this package reopens, reinterprets, or changes any approved decision (D-001 through D-148), approved composition, or approved behavior. On 2026-11-25 the owner-delegated UX-06 review outcomes were applied to the original 22 screen surfaces (see §16 review matrix). The owner then explicitly approved the structural wireframes and behavior/state mappings for all 25 surfaces covered by §§2–12 and §17. Three purchase-order surfaces were added in §17 from the approved owning specification. No new product, financial, legal, accounting, or security policy is created here. Per-screen **visual application is reviewed page by page**. On 2026-11-25 the owner approved the visual direction of the sales-invoice list (§2.6), while its row-action trigger remains open; the owner also approved the visual specifications in §§2.7–2.8 and §§18.1–18.11. The approval is limited to those visual specifications; Android rendering/accessibility QA and all explicitly open domain decisions remain outstanding. No row may claim Implementation-ready without its own evidence and approval.
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.
 **Wireframe level:** Text/component-based structural wireframes per `docs/ux/design-workflow.md`.
 **Visual level:** Application of the approved shared D-146 tokens in `docs/ux/design-system-stage1.md`; no second skin, no theme selector.
@@ -19,7 +19,7 @@
 ## 2. Sales invoice — list, draft editor, details
 
 **Approved sources:** `sales-and-purchase-invoices.md` §§1–9 (§9 ten decisions are the approved workflow baseline); product design §9; D-142/D-143 list patterns; D-144 summary-bar pattern; D-147 loading pattern.
-**New content:** list composition, editor composition, detail composition, state mapping, visual application. **Status:** structure and behavior owner-approved on 2026-11-25; visual application Draft pending page-by-page owner review.
+**New content:** list composition, editor composition, detail composition, state mapping, visual application. **Status:** structure, behavior and visual specification owner-approved on 2026-11-25 for §§2.7–2.8; the §2.6 quick-action trigger remains open.
 
 ### 2.1 Structural wireframe — sales invoice list
 
@@ -107,7 +107,7 @@ VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (d
 
 ---
 
-## 2.7 Visual UI — sales invoice draft editor (Draft v1)
+## 2.7 Visual UI — sales invoice draft editor (Owner-approved 2026-11-25)
 
 **Review scope:** Screen-specific visual application of the approved §2.2 wireframe and §2.4 behavior. This section does not change invoice rules, add payment controls, resolve statutory/tax fields, or approve the invoice list/details screens. Apply the shared D-146 tokens and §13 VS-rules; no new palette or component family is introduced.
 
@@ -143,11 +143,11 @@ VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (d
 - Payment edge cases remain with payment-dialogs.md §9; no payment method, payment amount, due-date or installment editor is added to this draft invoice editor.
 - The list's row quick-action trigger in §2.6 remains a separate open item and is not inherited by this editor.
 
-**Owner review required:** review the editor's visual hierarchy, line-card density, totals emphasis, and fixed action-bar treatment in Light/Dark/System. Until approved, the editor remains Visual UI Draft and Not ready.
+**Owner approval (2026-11-25):** the editor's visual hierarchy, line-card density, totals emphasis, and fixed action-bar treatment are approved for Light/Dark/System. Android rendering, font shaping, keyboard behavior and accessibility remain verification tasks; open financial/legal policy remains unchanged.
 
 ---
 
-## 2.8 Visual UI — finalized sales invoice details (Draft v1)
+## 2.8 Visual UI — finalized sales invoice details (Owner-approved 2026-11-25)
 
 **Review scope:** Visual application of the approved §2.3 read-only details composition and §2.4 behavior. Finalized invoice data is immutable; this page must not resemble an editable form.
 
@@ -158,13 +158,13 @@ VS-rules (§15). Specifics: finalize button Primary #596B45 (light) / #B8C99F (d
 - **Actions:** «ثبت دریافت» opens the approved payment workflow; «ثبت مرجوعی» opens the linked return workflow; «اصلاح» opens the controlled linked-correction entry with a concise immutability explanation. Keep these as distinct secondary/tertiary actions, not an edit toolbar. The exact list-row quick-action trigger remains an independent open item in §2.6.
 - **Themes/responsive:** D-146 Light/Dark/System tokens; on narrow screens the linked-record sections stack vertically and retain document references/status labels. All action targets remain at least 48×48 dp. Loading/error/offline states never make immutable values appear editable; missing linked records are shown as an empty section, not an error.
 
-**Owner review required:** this page remains Visual UI Draft. No edit/delete affordance or new correction-document taxonomy is introduced.
+**Owner approval (2026-11-25):** this read-only details visual specification is approved. No edit/delete affordance or new correction-document taxonomy is introduced; Android rendering and accessibility verification remain outstanding.
 
 ---
 ## 3. Purchase invoice — list, draft editor, details
 
 **Approved sources:** `sales-and-purchase-invoices.md` §§1–9 (shared structure); product design §17; orders §3 (receipt/invoice separation).
-**New content:** purchase-side composition applying the shared §2 structure with the approved differences. **Status:** composition/behavior disposition recorded under the delegated review (§16, row 4); visual application Draft pending owner visual review.
+**New content:** purchase-side composition applying the shared §2 structure with the approved differences. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.1 on 2026-11-25.
 
 Differences from §2:
 
@@ -182,7 +182,7 @@ Differences from §2:
 ## 4. Sales order — list, create/edit, details
 
 **Approved sources:** `purchase-and-sales-orders.md` §§2, 4–8 (§8 seven decisions approved); fulfillment spec §2–§9; D-142 list patterns.
-**New content:** list/create/details compositions and route mapping. **Status:** composition/behavior disposition recorded under the delegated review (§16, rows 5–7); visual application Draft pending owner visual review.
+**New content:** list/create/details compositions and route mapping. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.2 on 2026-11-25.
 
 ### 4.1 List
 
@@ -211,7 +211,7 @@ Differences from §2:
 ## 5. Sales fulfillment — form and history
 
 **Approved sources:** `sales-fulfillment-and-delivery.md` §§1–9 (§9 seven decisions approved); orders §4.
-**New content:** fulfillment form composition, history presentation, route mapping. **Status:** composition/behavior disposition recorded under the delegated review (§16, rows 8–9); visual application Draft pending owner visual review.
+**New content:** fulfillment form composition, history presentation, route mapping. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.3 on 2026-11-25.
 
 ### 5.1 Form (create from order/invoice)
 
@@ -239,7 +239,7 @@ Differences from §2:
 ## 6. Customer sales return — create, review, result
 
 **Approved sources:** `purchase-and-sales-returns.md` §§2, 4–8 (§8 six decisions approved).
-**New content:** create/review/result compositions. **Status:** composition/behavior disposition recorded under the delegated review (§16, row 10); visual application Draft pending owner visual review.
+**New content:** create/review/result compositions. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.4 on 2026-11-25.
 
 ### 6.1 Entry points
 
@@ -268,7 +268,7 @@ Differences from §2:
 ## 7. Supplier return — create, review, result
 
 **Approved sources:** `purchase-and-sales-returns.md` §§2–3, 5–8.
-**New content:** create/review/result compositions mirroring §6 with approved differences. **Status:** composition/behavior disposition recorded under the delegated review (§16, row 11); visual application Draft pending owner visual review.
+**New content:** create/review/result compositions mirroring §6 with approved differences. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.5 on 2026-11-25.
 
 - Entry: finalized purchase details «مرجوعی به تأمین‌کننده»; purchase line history (§3.1).
 - Header: original purchase reference + supplier (read-only), system date/time, reason (required) + note, source stock context from which goods leave (§3.2).
@@ -283,7 +283,7 @@ Differences from §2:
 ## 8. Category / tag / attribute / variant management surfaces
 
 **Approved sources:** `product-categories-variants-warehouses.md` §§1–7 (rules approved; compositions not previously approved); product design §10 (two-level UI, chips, on-the-spot values); D-104/D-014 not relevant here.
-**New content:** management-screen compositions and state mapping. **Status:** composition/behavior disposition recorded under the delegated review (§16, rows 12–15); visual application Draft pending owner visual review.
+**New content:** management-screen compositions and state mapping. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.6 on 2026-11-25.
 
 ### 8.1 Category management
 
@@ -322,7 +322,7 @@ Differences from §2:
 ## 9. People list and person create/edit form
 
 **Approved sources:** `person-account.md` §2.1–2.2 (approved product requirements), product design §14–15; `person-account-ledger-and-reconciliation.md` §§2–4 (ledger rules closed).
-**New content:** mobile list wireframe, form wireframe, field-level validation/state mapping. **Status:** composition/behavior disposition recorded under the delegated review (§16, rows 16–17); visual application Draft pending owner visual review.
+**New content:** mobile list wireframe, form wireframe, field-level validation/state mapping. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.7 on 2026-11-25.
 
 ### 9.1 People list
 
@@ -349,7 +349,7 @@ Differences from §2:
 ## 10. POS connected quick-sale flow — screen mapping
 
 **Approved sources:** product design §9 (sales screen), §12 (product list add-to-invoice), §13 (home entry); D-142/D-143 (product list structure/behavior), D-144 (active-invoice summary bar); `collapsible-checkout-bar.md` §1–§9 (approved pattern); `payment-dialogs.md` shared patterns (§2–§8) with §9 open cases; `sales-fulfillment-and-delivery.md` §6/§9.4 (POS immediate-handover); `barcode-and-receipt-device-states-stage1.md` §§1–3 (scan states).
-**New content:** the connected screen-to-screen sequence and its integrated state map. **Status:** composition/behavior disposition recorded under the delegated review (§16, row 18); visual application Draft pending owner visual review. No new payment rule, metric, or feature is introduced.
+**New content:** the connected screen-to-screen sequence and its integrated state map. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.8 on 2026-11-25. No new payment rule, metric, or feature is introduced.
 
 ### 10.1 Connected sequence
 
@@ -377,7 +377,7 @@ Differences from §2:
 ## 11. Inventory receipt — screen composition
 
 **Approved sources:** `inventory-receipt-and-warehouse-transfer.md` §2, §5.1 (six approved rules), §5.2 (recommended compact flow); entry points doc §2–§6.
-**New content:** the screen-level structural wireframe for the approved staged flow. **Status:** composition/behavior disposition recorded under the delegated review (§16, row 19); visual application Draft pending owner visual review.
+**New content:** the screen-level structural wireframe for the approved staged flow. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.9 on 2026-11-25.
 
 ### 11.1 Wireframe (staged, compact mobile flow per §5.2)
 
@@ -404,7 +404,7 @@ VS-rules (§15); staged context uses section headers with semantic icons; line v
 ## 12. Inter-warehouse transfer — dispatch, destination receipt, discrepancy screens
 
 **Approved sources:** `inventory-receipt-and-warehouse-transfer.md` §3, §5.3 (ten recommended ledger/discrepancy behaviors), §5.4 (form interaction detail); statuses §3.5 (labels/layout explicitly unapproved — presented as proposals).
-**New content:** the three screen compositions for the approved two-step lifecycle. **Status:** composition/behavior disposition recorded under the delegated review (§16, rows 20–22); visual application Draft pending owner visual review.
+**New content:** the three screen compositions for the approved two-step lifecycle. **Status:** structure/behavior approved 2026-11-25; visual specification approved in §18.10 on 2026-11-25.
 
 ### 12.1 Create/dispatch form
 
@@ -443,7 +443,7 @@ VS-rules (§15); staged context uses section headers with semantic icons; line v
 6. RTL/localization: Persian RTL default; mirror directional affordances only; Jalali dates with Persian month names; Persian/Latin digit setting respected; Toman/Rial display convention consistent (stored Rial); mixed-script amounts isolated.
 7. Light/Dark/System parity; component states per DS-6; no continuous decorative animation; lazy-loaded long lists.
 
-All screens above remain **Draft pending owner review of their visual application**; shared token approval (D-146) does not constitute per-screen visual approval, and the §16 delegated dispositions do not approve visual UI either.
+The visual specifications in §§18.1–18.11 are **owner-approved (2026-11-25)**. Shared token approval (D-146) alone did not constitute per-screen approval; this status change is based on the owner's explicit approval in this conversation. Cross-screen rendering/accessibility verification in §18.12 remains outstanding.
 
 ---
 
@@ -525,7 +525,7 @@ The product owner delegated resolution of the 22 UX-06 reviews to the assistant'
 ## 17. Purchase order — list, create/edit, details (Draft)
 
 **Approved sources:** `purchase-and-sales-orders.md` §§1–3, 5–7 (the seven approved decisions in §8 govern shared order lifecycle where applicable); `product-inventory-entry-points.md` and the approved inventory receipt workflow for receipt entry points.
-**New content:** purchase-order list, create/edit, and details compositions. **Status:** structural wireframe and behavior/state mapping owner-approved on 2026-11-25; visual application Draft pending page-by-page owner review. The proposed lifecycle labels in `purchase-and-sales-orders.md` §3.3 remain proposals.
+**New content:** purchase-order list, create/edit, and details compositions. **Status:** structural wireframe, behavior/state mapping and visual specification (§18.11) owner-approved on 2026-11-25. The proposed lifecycle labels in `purchase-and-sales-orders.md` §3.3 remain Proposed.
 
 ### 17.1 List
 
@@ -585,7 +585,7 @@ Apply VS-rules (§13) without adding a new skin or changing D-146 tokens. Use a 
 - The owner approved the structural wireframe and behavior/state mapping for all 25 UX-06 surfaces (§§2–12 and §17) on 2026-11-25. Per-screen visual review remains outstanding; no screen is Implementation-ready.
 - Acceptance: list/create/details keep purchase orders distinct from purchase invoices, physical receipts, stock movements, supplier balances and payments; draft/confirmation effects match §§1–6; quantities and links remain distinct and traceable; amendments/cancellations preserve history; partial receipt is supported through the canonical receipt flow; all open items above remain visible and no unsupported lifecycle/tax/financial behavior is implied.
 
-## 18. Remaining Visual UI applications — Draft v1 (2026-11-25)
+## 18. Visual UI applications and cross-screen QA (2026-11-25)
 
 **Scope and status:** This section applies the approved D-146 system to the remaining UX-06 surfaces whose structural wireframes and behavior/state mappings the owner approved on 2026-11-25. It is a screen-specific visual specification, not a new wireframe or behavior decision. All screens in this section remain **Visual UI Draft / owner review pending**. Do not mark any as visually Approved or Implementation-ready based on this section alone. Shared token values are inherited from `design-system-stage1.md`; §13 VS-rules apply throughout. The sales-invoice list direction in §2.6 is the only screen direction approved so far; §2.7 and this section remain drafts.
 
@@ -676,6 +676,6 @@ Apply VS-rules (§13) without adding a new skin or changing D-146 tokens. Use a 
 - Verify empty, no-result, loading, offline/stale, permission-denied, validation-blocked, save-failure and finalization-failure states wherever the owning behavior specifies them.
 - Verify no visual implication of stock, payable, refund, reservation, payment, tax/legal status or document finalization beyond the owning approved rules.
 - Verify all finalized documents are visually immutable and corrections/history remain linked; no edit/delete affordance may contradict source rules.
-- All visual specifications in §18 remain Draft until the owner reviews them. No implementation handoff is created by this section.
+- Visual specifications in §§18.1–18.11 were owner-approved on 2026-11-25. Execute the §18.12 rendering/accessibility checks against actual Android targets before claiming visual QA complete. No implementation handoff is created by this section.
 
 ---
