@@ -348,7 +348,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| Product list | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-142/D-143/D-144/D-147 closed; screen visual application + owner visual review outstanding |
+| Product list | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-142/D-143/D-144/D-147 closed; visual specification added in product-list.md §12 (Draft v1, 2026-11-25); owner visual review outstanding |
 | Product quick-add | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | product-form.md §§1,9; entry/exit + visual application verification only |
 | Product create form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-134 approved structure/behavior; visual UI proposal awaiting owner review; D-146 tokens apply |
 | Product edit form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | same as create form |
