@@ -113,7 +113,7 @@ Owner visual review of the 32 Draft specifications, preferably by coherent scree
 ## 8. Repository and CI snapshot
 
 - PR #13 remains open, unmerged, and reported mergeable=true at the time of this check.
-- Documentation branch HEAD: 67dca0e6a0323e44ca5bda35ee3586d8701bcba5.
-- Compare against the PR base: 453 commits ahead and 1 behind; the compare status is diverged. This report does not authorize rebase or merge.
-- Latest PR-triggered workflows observed on this HEAD: SQLite run 45645131764 and Dart run 45645131631; both concluded failure.
-- SQLite job 139313953900 and Dart job 139313953457 returned empty step lists. Android compile job 139313976846 and Android database job 139313976854 were skipped. Therefore no test command execution or assertion failure is evidenced by these runs; no green CI is claimed.
+- Documentation branch HEAD: 5b6c19662453ba33159431d59eb60005facff673.
+- Compare against the PR base: 454 commits ahead and 1 behind; the compare status is diverged. This report does not authorize rebase or merge.
+- Latest PR-triggered workflows observed on this HEAD: SQLite run 45645316478 and Dart run 45645316421; both concluded failure.
+- SQLite job 139314621743 and Dart job 139314621052 returned empty step lists. Android compile job 139314643096 and Android database job 139314643337 were skipped. Therefore no test command execution or assertion failure is evidenced by these runs; no green CI is claimed.
