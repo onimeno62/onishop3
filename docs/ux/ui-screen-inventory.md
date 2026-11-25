@@ -328,11 +328,11 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| App launch / initial loading and recovery | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§2,4.1,5–7 draft; owner review + shared visual outstanding; DB recovery = engineering/security dependency |
-| Intro / onboarding pages | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
-| Demo environment selection/confirmation | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
-| Demo data deletion preview/confirmation | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
-| Guided store setup wizard | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md; visual UI and owner review remain |
+| App launch / initial loading and recovery | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§4.1, 5 and 9.1; screen-level wireframe/behavior Draft pending owner review; visual Missing; DB recovery remains engineering/security dependency |
+| Intro / onboarding pages | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§4.2 and 9.2; wireframe/behavior Draft pending owner review; visual Missing |
+| Demo environment selection/confirmation | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§4.3–4.4 and 9.3; wireframe/behavior Draft pending owner review; visual Missing |
+| Demo data deletion preview/confirmation | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§4.5 and 9.4; wireframe/behavior Draft pending owner review; visual Missing |
+| Guided store setup wizard | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§4.6–4.7 and 9.5–9.6; wireframe/behavior Draft pending owner review; visual Missing |
 | Home dashboard | Approved | Partial | Partial | Partial | Draft | Partial | Not ready | home-dashboard-stage1.md §8: card arrangement, secondary indicators, quick-action density — owner-bounded items remain open |
 | Smart assistant card / alerts | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | smart-assistant-stage1.md capability scope + §8 states owner-bounded |
 | Main bottom navigation | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | dashboard-and-navigation.md §7; D-146 visual application drafted; five-slot structure preserved; owner review pending |
