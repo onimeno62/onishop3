@@ -353,7 +353,7 @@ The Stage 1 product behavior is approved. The following details must be resolved
 
 - Purchase pricing, supplier balance, weighted-average costing, freight/cost allocation, tax/accounting postings.
 - Stocktake, adjustment, returns, waste, and internal-location transfer forms.
-- Visual styling, colors, typography, icons, spacing, and pixel-level layout.
+- Visual styling beyond the bounded §7 addendum; shared tokens are governed by D-146 and the approved screen compositions remain in UX-06 Package §§18.9–18.10.
 - Flutter implementation and domain/database schema.
 
 
