@@ -119,7 +119,7 @@ Filters must compose predictably, show active selections, and be clearable. Draf
 - Changing purchase, receipt, payment, return, or inventory valuation domain rules.
 - Recalculating supplier balances in the UI.
 - Direct stock editing or stock-on-hand calculation inside the purchase report.
-- Final visual styling, chart palette, and implementation details.
+- Additional visual detail beyond the bounded §10 addendum and D-146 shared tokens; implementation details.
 
 
 ## ۱۰. اعمال بصری گزارش خرید — Draft برای بازبینی مالک
