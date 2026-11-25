@@ -135,7 +135,7 @@ Inventory valuation is a separate report from physical quantity and stock moveme
 - Defining inventory ledger implementation, costing algorithms, or accounting recognition.
 - Direct stock editing from reports.
 - New stock movement types or exceptions not approved in the owning domain specifications.
-- Final visual styling, chart palette, and implementation details.
+- Additional visual detail beyond the bounded §10 addendum and D-146 shared tokens; implementation details.
 
 
 ## ۱۰. اعمال بصری گزارش‌های موجودی — Draft برای بازبینی مالک
