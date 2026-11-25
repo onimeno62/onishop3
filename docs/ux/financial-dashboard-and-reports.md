@@ -109,7 +109,7 @@ The report UI must label the selected basis clearly and provide drill-down to th
 
 - Financial formulas, accounting recognition, or settlement rules not already approved in their owning domain specifications.
 - New financial transaction types or direct balance editing.
-- Final visual styling, chart palette, animations, and implementation details.
+- Additional visual detail beyond the bounded §9 addendum and D-146 shared tokens; animations and implementation details.
 - Full statutory/accounting reports or tax compliance requirements not yet approved.
 
 
