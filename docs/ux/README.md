@@ -14,6 +14,7 @@ That reference covers directionality, Persian text and digits, Jalali dates, mon
 - [UX design workflow](design-workflow.md): approved three-stage process—structural wireframe, behavior and interactions, then visual design—with explicit decision status, scope discipline, and approval traceability.
 - [Pre-implementation design audit](pre-implementation-design-audit.md): mandatory D-130 gate requiring a documented, skill-assisted audit of the complete Stage 1 design before main implementation begins.
 - [Stage 1 UI screen inventory](ui-screen-inventory.md): expanded Stage 1 screen and workflow register, including missing screen-level entries, end-to-end paths, cross-cutting states, and explicit scope clarifications; individual design approvals are tracked in the screen inventory; the product-list wireframe and behavior are approved under D-142/D-143.
+- [Stage 1 UX-06 screen compositions](stage1-ux06-screen-compositions.md): Draft screen-level wireframes, behavior/state mappings and D-146 visual application for the reconciled Stage 1 flows; includes the 22-surface delegated review matrix (§16) and the additional purchase-order list/create/details draft (§17). All per-screen approvals remain separate.
 
 ## UX interaction standards
 
