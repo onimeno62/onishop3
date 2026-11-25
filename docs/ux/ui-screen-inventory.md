@@ -392,7 +392,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Payment and mixed settlement dialogs | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | payment-dialogs.md §9 named cases (partial cheque collection, supplier overpayment naming, insufficient cashbox) owner/financial decisions |
 | Sales invoice draft / create | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | §9 ten decisions approved baseline; editor wireframe newly drafted in Package §2; statutory/tax/backdating/discount clarifications remain open |
 | Sales invoice details | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | same; correction taxonomy open per §9.5 |
-| Sales invoice list / search / filters | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | list composition newly drafted in Package §2 |
+| Sales invoice list / search / filters | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | Owner approved visual direction on 2026-11-25 (Package §2.6); row quick-action presentation trigger remains open, so visual completion is still Draft |
 | Sales order list / create / details | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | orders §8 seven decisions approved; compositions newly drafted in Package §4 |
 | Fulfillment / delivery form | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | fulfillment §9 seven decisions approved; wireframe newly drafted in Package §5 |
 | Partial fulfillment and history | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | history presentation drafted in Package §5.3 |
