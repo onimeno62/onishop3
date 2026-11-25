@@ -106,7 +106,7 @@ Within Product details > Inventory:
 
 ## 10. Out of scope
 
-- Detailed stocktake, issue, return, and adjustment forms. Receipt and inter-warehouse transfer form proposals are in inventory-receipt-and-warehouse-transfer.md and remain unapproved.
+- Detailed stocktake, issue, return, and adjustment forms. Receipt and inter-warehouse transfer form compositions/behavior are owner-approved in `inventory-receipt-and-warehouse-transfer.md` and UX-06 Package §§18.9–18.10; their detailed domain/ledger clarifications remain in that owning document.
 - Full warehouse-management navigation and warehouse list UX.
 - Costing/accounting calculations and document numbering rules.
 - Visual styling, color, typography, and pixel-level component specifications.
