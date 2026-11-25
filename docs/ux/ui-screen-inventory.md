@@ -320,7 +320,7 @@ Do not duplicate these as independent destinations unless they have a real navig
 
 ## 7. UX-06 one-to-one reconciliation register (2026-11-25 pass)
 
-**Status:** Working register produced under the delegated UX-06 reconciliation task; recorded per §1 vocabulary for every in-scope row. Evidence basis: each row's owning artifact as read on this branch, plus the new screen-level package [Stage 1 UX-06 Screen Compositions](stage1-ux06-screen-compositions.md) (short name: **UX-06 Package**) covering the source-listed missing compositions. Rows marked "Package §n" have their structural wireframe, behavior/state mapping, and D-146 visual application drafted there — all **Draft, pending owner review**; no row may claim Approved or Implementation-ready without a recorded owner approval. Where a row's gap is an owner decision or an engineering/security dependency, the row stays Open/Blocked with the exact source reference.
+**Status:** Working register produced under the delegated UX-06 reconciliation task; recorded per §1 vocabulary for every in-scope row. Evidence basis: each row's owning artifact as read on this branch, plus the new screen-level package [Stage 1 UX-06 Screen Compositions](stage1-ux06-screen-compositions.md) (short name: **UX-06 Package**) covering the source-listed missing compositions. Rows marked "Package §n" have their structural wireframe, behavior/state mapping, and D-146 visual application drafted there — all **Draft, pending owner review**; no row may claim Approved or Implementation-ready without a recorded owner approval. Where a row's gap is an owner decision or an engineering/security dependency, the row stays Open/Blocked with the exact source reference. On 2026-11-25 the owner-delegated UX-06 review outcomes were applied to every Package-drafted surface: per-surface dispositions, the changes applied, and preserved open items are recorded in [Stage 1 UX-06 Screen Compositions §16](stage1-ux06-screen-compositions.md). This does not approve any visual UI or implementation readiness; rows remain at Draft/Missing per the tables below until the owner records a separate approval.
 
 Status codes: Req = Product requirement; Spec = UX specification; WF = Structural wireframe; Beh = Behavior and states; Vis = Visual UI; AC = Acceptance criteria; HO = Implementation handoff. Values use §1 vocabulary; `Pkg` = new Draft content in the UX-06 Package.
 
@@ -406,7 +406,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| Purchase order list / create / details | Approved | Complete | Pkg §4 | Pkg §4 | Pkg §4 | Complete | Not ready | orders §3 approved; compositions newly drafted in Package §4 |
+| Purchase order list / create / details | Approved | Complete | Missing | Partial | Missing | Complete | Not ready | orders §3/§5–§7 approved; screen compositions are NOT drafted in the Package (§4 covers the sales order only — corrected 2026-11-25 from the prior `Pkg §4` label); purchase-order compositions remain source-backed UX-06 work |
 | Purchase invoice draft / create | Approved | Complete | Pkg §3 | Pkg §3 | Pkg §3 | Complete | Not ready | newly drafted in Package §3; §9 clarifications open |
 | Purchase invoice details / list | Approved | Complete | Pkg §3 | Pkg §3 | Pkg §3 | Complete | Not ready | same |
 | Purchase receipt from invoice | Approved | Complete | Pkg §11 | Pkg §11 | Pkg §11 | Complete | Not ready | covered by receipt composition (Package §11) |
@@ -462,10 +462,10 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 - Register coverage: 96 screen rows reconciled across families 7.A–7.H against their owning artifacts (family tables above).
 - Rows whose only remaining gap is **owner review of the shared visual application** (Draft Vis; Spec/WF/Beh/AC complete): 38 rows.
-- Rows with **newly drafted compositions** in the UX-06 Package (Pkg §2–§12; owner review required): 22 rows.
+- Rows with **newly drafted compositions** in the UX-06 Package (Pkg §2–§12): **19 rows**, corresponding to the package's **22 screen surfaces** (several rows cover several package surfaces; see the counting note in Package §16). All 22 surfaces carry the 2026-11-25 delegated review dispositions ([Package §16](stage1-ux06-screen-compositions.md)); per-screen visual application remains Draft.
+- The purchase-order row's prior `Pkg §4` label was corrected on 2026-11-25: the package drafts the sales order only, so purchase-order compositions remain an open source-backed gap (row in 7.E above).
 - Rows **Blocked by explicit engineering/security/financial gates** (backup/restore, app-lock policy, debtors balance source, store-profile flow, D-097 gates): 5 rows.
 - Rows with **owner-bounded bounded-item gaps** (warehouse §10, more-menu §8, settings §13, home §8, reports-landing §8, assistant scope, pricing §7, categories §7): remaining item counts are cited per row in the tables and in the Package §14 open register.
 - No row was marked Approved or Ready in this pass: per backlog rule 6 and the anti-loop rule, owner approval must be recorded before any status advances.
 
 **Register maintenance rule:** this §7 register is corrected only from owning-artifact evidence. A row advances from Draft to Approved only when the owner's approval of that row's package is recorded in the decision log or an owning document.
-
