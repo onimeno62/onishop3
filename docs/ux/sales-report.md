@@ -209,3 +209,16 @@ The report remains read-only. Corrections, returns, receipts, fulfillment, and i
 - Approved filters: full proposed set, including Jalali period, customer, invoice, payment, fulfillment, product, and variant filters where applicable.
 - Approved profit presentation: conditional profit within the Stage 1 sales report; separate independent Profit and Loss report in Stage 2, aligned with the staged delivery plan.
 - D-128 and D-129 remain the governing product decisions for profit reporting and independent metric date bases.
+
+
+## ۱۱. اعمال بصری گزارش فروش — Draft برای بازبینی مالک
+
+- قاب گزارش با عنوان، بازه شمسی و تاریخ مبنای داده شروع شود. شش کارت مصوب دقیقاً در شبکه دو ستونه و با اولویت برابر نمایش داده شوند؛ کارت سود فقط وقتی داده بهای تمام‌شده معتبر است مقدار قطعی نشان دهد.
+- هر کارت شامل عنوان کوتاه، مقدار و واحد، برچسب تاریخ مبنا/محدوده و affordance ورود به جزئیات است. مقادیر طولانی با ارقام tabular و چندخطی‌شدن کنترل‌شده نمایش داده شوند؛ واحد حذف نشود.
+- نمودار روند فروش از سطح Surface و خطوط/نقاط ساده استفاده کند؛ رنگ Primary برای سری اصلی و رنگ‌های معنایی فقط برای وضعیت‌های واقعی. از گرادیان و افکت تزئینی استفاده نشود. محور، بازه و تاریخ مبنا روشن باشند.
+- بخش تحلیل سود از سایر شاخص‌ها جدا باشد؛ برچسب‌های «سود ساده» و «سود واقعی/ناخالص» طبق منبع حفظ شوند و داده ناقص به‌صورت هشدار/عدم دسترسی نمایش داده شود، نه صفر.
+- فیلترها در پنل جمع‌شونده/Bottom Sheet قرار گیرند؛ فیلترهای فعال به شکل چیپ با امکان حذف نمایش داده شوند. چهار نمای Overview/Invoices/Products/Customers با کنترل تب یا Segmented Control قابل تشخیص باشند.
+- ردیف فاکتور، کالا و مشتری هرکدام ترتیب اطلاعات اختصاصی §9.3 را حفظ کنند؛ تعداد فاکتور شاخص مستقل هفتم ساخته نشود.
+- نمودار/کارت/ردیف قابل ورود باید همان بازه و فیلتر معتبر را به مقصد منتقل کند. نمایش بدون نتیجه، صفر واقعی، داده قدیمی، آفلاین، ناقص و خطا از هم متمایز باشند.
+- در عرض 320dp کارت‌ها در دو ستون فقط اگر مقدار و برچسب خوانا بماند؛ در غیر این صورت چیدمان تک‌ستونه بدون حذف شاخص‌ها استفاده شود. Light/Dark/System، RTL، ارقام و تاریخ طبق D-146 و قواعد فارسی رعایت شوند.
+- این پیش‌نویس تعداد/تعریف شاخص، مبنای تاریخ، سود یا Stage 2 را تغییر نمی‌دهد؛ وضعیت Draft تا بازبینی مالک باقی می‌ماند.
