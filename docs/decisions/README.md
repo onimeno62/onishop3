@@ -1,6 +1,6 @@
 # Decision records
 
-The canonical decision history is [decisions.md](decisions.md), currently recorded through D-127. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
+The canonical decision history is [decisions.md](decisions.md), currently recorded through D-148. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
 
 ## Where current rules live
 
@@ -20,3 +20,4 @@ The decision log preserves the complete chronological record. The linked special
 - Add new decisions with the next unused ID.
 - Mark superseded decisions explicitly; do not delete historical decisions.
 - Link decisions to affected product, architecture, business-rule, and UX documents.
+- **Index correction (2026-11-25):** the progress header in `decisions.md` was corrected to D-148; decision history and decision statuses were not changed.

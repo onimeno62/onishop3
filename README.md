@@ -8,14 +8,14 @@ oniShop is an offline-first store and warehouse management application. The appr
 - [Documentation index](docs/README.md)
 - [Architecture notes](docs/architecture/README.md)
 - [Business rules and agent skill](skills/store-business-rules/SKILL.md)
-- [Decision log and history through D-127](docs/decisions/decisions.md)
+- [Decision log and history through D-148](docs/decisions/decisions.md)
 - [Development stages](docs/development/stages.md)
 - [UX and localization rules](skills/store-business-rules/references/persian-ui.md)
 - [Original source archive and import notes](incoming/README.md)
 
 ## Project status
 
-The approved product design, staged delivery plan, store-business-rules skill, and decision history through D-127 are maintained in this branch. Business-rule reference documents contain the current operational rules. Open technical details remain subject to design and review before implementation.
+The approved product design, staged delivery plan, store-business-rules skill, and decision history through D-148 are maintained in this branch. Business-rule reference documents contain the current operational rules. Open technical details remain subject to design and review before implementation.
 
 ## Working principles
 
