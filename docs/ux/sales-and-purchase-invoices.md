@@ -43,7 +43,7 @@ Invoices record the commercial transaction and its financial implications. They 
 - Document date using the app's Jalali display convention; exact backdating policy remains open.
 - Optional linked order(s), delivery/receipt references, and internal note.
 - Payment terms/due date only if the Stage 1 financial model supports them.
-- Status clearly distinguishes draft, finalized, partially settled, settled, overdue (if supported), and cancelled/corrected states.
+- Status is presented as two separate dimensions (per §6): document status (draft, finalized, cancelled/voided, corrected) and payment status (unpaid, partially paid, settled). Overdue appears only where its calculation and authoritative source are supported; list/filter surfaces must not mix the two dimensions into one group.
 
 ### Lines
 - Product/service search by name, internal code, or barcode.
