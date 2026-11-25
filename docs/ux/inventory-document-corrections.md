@@ -167,7 +167,7 @@ These details must be resolved during domain design without reopening the approv
 
 ## 10. Out of scope
 
-- Visual styling, component dimensions, colors, typography, and icons.
+- Visual detail beyond the bounded §11 addendum; shared tokens are governed by D-146.
 - Database schema, ledger event structure, and accounting journal implementation.
 - Supplier credit notes, customer returns, payment reversals, and sales invoice correction workflows; these require their own domain rules.
 - Multi-user approval and segregation-of-duties workflows.
