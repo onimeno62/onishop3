@@ -92,3 +92,11 @@ No Flutter/Android preview environment was available in this sandbox. No screens
 3. Review the two D-146 contrast findings (light textSecondary on surfaceSecondary; text on accent fill) and decide component-level handling; then schedule §18.12 device QA.
 4. Onboarding §9 owner review (exclusion B gate) before any onboarding visual work.
 5. Authorize Batch 2 only after this package is reviewed; PR merge remains a separate explicit authorization.
+
+## 14. Owner disposition and close-out — 2026-11-26 (D-149)
+
+The owner approved all 32 Class B visual specifications listed in the eligibility manifest. The owner also approved Product List §12, retaining the existing separate 48dp cart action defined by D-143 and adding no gesture. The Screen Inventory now records these 33 rows as Vis=Approved. The two token-pair findings were dispositioned without changing D-146 values: use textPrimary on the light secondary surface for normal text, and avoid normal-size text on dark Accent-filled surfaces.
+
+Sales Invoice List remains the sole unresolved quick-action trigger: the existing approved wireframe already specifies receipt, return and correction row actions, but not their presentation trigger. No new action is added; existing approved actions are not removed. Keep this row Vis=Draft. Onboarding §9 owner review and all other open domain/financial/security/engineering dependencies remain unchanged. Actual Android rendering, TalkBack, font scaling, component contrast and older-device QA were not performed. D-130 audit and implementation handoff are not authorized by this approval.
+
+**Updated register totals:** 94 rows; 49 Vis=Approved, 22 Vis=Draft, 23 Vis=Missing; one row (Sales Invoice List) remains among the 34 rows previously awaiting only visual/trigger owner review, while the remaining upstream-incomplete rows retain their prior statuses. No code or tests changed. PR #15 remains open and unmerged.
