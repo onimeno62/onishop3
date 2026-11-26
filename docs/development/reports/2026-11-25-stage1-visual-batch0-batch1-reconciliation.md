@@ -100,3 +100,7 @@ The owner approved all 32 Class B visual specifications listed in the eligibilit
 Sales Invoice List remains the sole unresolved quick-action trigger: the existing approved wireframe already specifies receipt, return and correction row actions, but not their presentation trigger. No new action is added; existing approved actions are not removed. Keep this row Vis=Draft. Onboarding §9 owner review and all other open domain/financial/security/engineering dependencies remain unchanged. Actual Android rendering, TalkBack, font scaling, component contrast and older-device QA were not performed. D-130 audit and implementation handoff are not authorized by this approval.
 
 **Updated register totals:** 94 rows; 49 Vis=Approved, 22 Vis=Draft, 23 Vis=Missing; one row (Sales Invoice List) remains among the 34 rows previously awaiting only visual/trigger owner review, while the remaining upstream-incomplete rows retain their prior statuses. No code or tests changed. PR #15 remains open and unmerged.
+
+## 15. Final-head CI refresh — 2026-11-26
+
+Final branch head at this refresh: `0b5206af6b73cac4f1129becc06f85c16ee713cc`. GitHub check-runs on this exact SHA: `dart-tests` and `sqlite-schema-tests` concluded **failure**; `android-compile` and `android-database-tests` concluded **skipped**. The two failed jobs returned empty step lists; fetching their logs returned 404 `BlobNotFound`. No test command or assertion failure is evidenced. This is not a green CI result. The changes in this PR are documentation-only; no local test suite was run.
