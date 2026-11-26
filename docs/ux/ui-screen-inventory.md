@@ -335,7 +335,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Guided store setup wizard | Approved | Complete | Draft | Draft | Missing | Complete | Not ready | onboarding-stage1.md §§4.6–4.7 and 9.5–9.6; wireframe/behavior Draft pending owner review; visual Missing |
 | Home dashboard | Approved | Partial | Partial | Partial | Draft | Partial | Not ready | home-dashboard-stage1.md §8: card arrangement, secondary indicators, quick-action density — owner-bounded items remain open |
 | Smart assistant card / alerts | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | smart-assistant-stage1.md capability scope + §8 states owner-bounded |
-| Main bottom navigation | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | dashboard-and-navigation.md §7; D-146 visual application drafted; five-slot structure preserved; owner review pending |
+| Main bottom navigation | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | dashboard-and-navigation.md §7; D-146 visual application drafted; five-slot structure preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 | More / grouped destinations | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | more-menu-stage1.md §8: exact destination list, local search, offline help — owner decisions open |
 | More — Backup Center entry | Approved | Complete | Draft | Draft | Missing | Partial | Blocked | backup-restore-stage1.md §10 security/engineering gates |
 | More — Smart Assistant destination | Approved | Partial | Draft | Draft | Missing | Partial | Not ready | smart-assistant-stage1.md §8 proposed contract; scope owner-bounded |
@@ -348,17 +348,17 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| Product list | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-142/D-143/D-144/D-147 closed; visual specification added in product-list.md §12 (Draft v1, 2026-11-25); owner visual review outstanding |
-| Product quick-add | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | product-form.md §§1,9,12.2; D-146 visual application drafted; preserve the separate four-field path; owner review pending |
-| Product create form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | D-134 structure/behavior preserved; D-146 visual application in product-form.md §12; owner review pending |
-| Product edit form | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | shared D-134 form and D-146 visual application in product-form.md §12; owner review pending |
-| Product details — overview | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-135 composition preserved; D-146 visual application in product-details.md §21.2; owner review pending |
-| Product details — inventory | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-136 composition preserved; D-146 visual application in product-details.md §21.3; owner review pending |
-| Product details — prices | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-137 composition preserved; D-146 visual application in product-details.md §21.4; owner review pending |
-| Product details — units and barcodes | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-138 composition preserved; D-146 visual application in product-details.md §21.5; owner review pending |
-| Product details — variants | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-139 composition preserved; D-146 visual application in product-details.md §21.6; owner review pending |
-| Product details — movements | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-140 composition preserved; D-146 visual application in product-details.md §21.7; owner review pending |
-| Product details — related documents/history | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | D-141 composition preserved; D-146 visual application in product-details.md §21.8; owner review pending |
+| Product list | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | D-142/D-143/D-144/D-147 preserved; visual §12 owner-approved 2026-11-26 (D-149); existing 48dp cart action is explicit; no new gesture. |
+| Product quick-add | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | product-form.md §§1,9,12.2; D-146 visual application drafted; preserve the separate four-field path; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product create form | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | D-134 structure/behavior preserved; D-146 visual application in product-form.md §12; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product edit form | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | shared D-134 form and D-146 visual application in product-form.md §12; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product details — overview | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-135 composition preserved; D-146 visual application in product-details.md §21.2; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product details — inventory | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-136 composition preserved; D-146 visual application in product-details.md §21.3; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product details — prices | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-137 composition preserved; D-146 visual application in product-details.md §21.4; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product details — units and barcodes | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-138 composition preserved; D-146 visual application in product-details.md §21.5; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product details — variants | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-139 composition preserved; D-146 visual application in product-details.md §21.6; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product details — movements | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-140 composition preserved; D-146 visual application in product-details.md §21.7; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Product details — related documents/history | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-141 composition preserved; D-146 visual application in product-details.md §21.8; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 | Category / tag / attribute management | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | domain rules and screen behavior approved; visual specification in Package §18.6 owner-approved 2026-11-25; six §7 source open items preserved |
 | Price selection during sale | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | product-pricing.md open-rules list («موارد باز برای تصمیم‌گیری», 7 rules: conflicts, temporary price, override, zero/negative validation) remain owner decisions |
 
@@ -366,20 +366,20 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| Warehouse context selection in stock workflows | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | product-inventory-entry-points.md §§2–6, 11; D-146 visual application drafted; owner review pending |
+| Warehouse context selection in stock workflows | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | product-inventory-entry-points.md §§2–6, 11; D-146 visual application drafted; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 | Warehouse details — overview | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | warehouse-details.md §10: summary metric definitions + overflow actions/confirmations owner-bounded |
 | Warehouse details — inventory | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §10: row density + advanced filters beyond approved core owner-bounded |
 | Warehouse locations tree and management | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §10: tree expand/search/node presentation proposals owner-bounded |
 | Internal location transfer form | Approved | Partial | Approved | Partial | Draft | Partial | Not ready | §9.1/§10: field order, confirmation copy, error presentation owner-bounded; transfer semantics closed |
 | Inventory receipt form | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | lifecycle/domain rules and §11 wireframe/behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.9.; opening-inventory reason codes + partial-receipt model remain open |
 | Inter-warehouse transfer form | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | two-step lifecycle and §12 wireframes/behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.10.; ledger representation §5.5.1 remains open |
-| Transfer dispatch / destination receipt | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | inventory-receipt-and-warehouse-transfer.md §7.2; dispatch/destination/discrepancy visual draft; lifecycle labels and ledger clarifications remain open |
-| Stocktake creation and counting | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | stocktake-and-adjustment.md §9; D-146 visual application drafted; owner review pending; domain/implementation clarifications remain |
-| Stocktake review and finalization | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | stocktake-and-adjustment.md §9; review/result visual application drafted; owner review pending |
-| Inventory correction / reversal | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | inventory-document-corrections.md §11; visual draft preserves linked reversal/reason/audit boundaries; owner review pending |
-| Inventory report — current stock | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | inventory-report.md §10.2; D-146 visual application drafted; owner review pending |
-| Inventory report — movements | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | inventory-report.md §10.3; D-146 visual application drafted; owner review pending |
-| Inventory report — alerts | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | inventory-report.md §10.4; D-146 visual application drafted; owner review pending |
+| Transfer dispatch / destination receipt | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | inventory-receipt-and-warehouse-transfer.md §7.2; dispatch/destination/discrepancy visual draft; lifecycle labels and ledger clarifications remain open; owner visual approval 2026-11-26 (D-149). |
+| Stocktake creation and counting | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | stocktake-and-adjustment.md §9; D-146 visual application drafted; owner visual approval 2026-11-26 (D-149); domain/implementation clarifications remain; owner visual approval 2026-11-26 (D-149). |
+| Stocktake review and finalization | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | stocktake-and-adjustment.md §9; review/result visual application drafted; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Inventory correction / reversal | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | inventory-document-corrections.md §11; visual draft preserves linked reversal/reason/audit boundaries; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Inventory report — current stock | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | inventory-report.md §10.2; D-146 visual application drafted; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Inventory report — movements | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | inventory-report.md §10.3; D-146 visual application drafted; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Inventory report — alerts | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | inventory-report.md §10.4; D-146 visual application drafted; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 
 ### 7.D Sales, POS, invoices, and fulfillment
 
@@ -387,8 +387,8 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 |---|---|---|---|---|---|---|---|---|
 | Sales entry / POS | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | connected POS flow and integrated behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.8.; payment-dialogs §9 cases remain open |
 | POS product search / barcode scan | Approved | Complete | Approved | Partial | Draft | Partial | Not ready | D-143 approved; scanner §9 device validation engineering/QA |
-| POS cart and line editing | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | collapsible-checkout-bar.md §11; D-146 visual application drafted; payment-dialogs §9 cases remain open |
-| Checkout summary and fixed action bar | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | collapsible-checkout-bar.md §11; visual draft applies D-146 to approved collapsible summary/action pattern; owner review pending |
+| POS cart and line editing | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | collapsible-checkout-bar.md §11; D-146 visual application drafted; payment-dialogs §9 cases remain open; owner visual approval 2026-11-26 (D-149). |
+| Checkout summary and fixed action bar | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | collapsible-checkout-bar.md §11; visual draft applies D-146 to approved collapsible summary/action pattern; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 | Payment and mixed settlement dialogs | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | payment-dialogs.md §9 named cases (partial cheque collection, supplier overpayment naming, insufficient cashbox) owner/financial decisions |
 | Sales invoice draft / create | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | §9 ten decisions approved baseline; editor visual specification owner-approved on 2026-11-25 in Package §2.7; statutory/tax/backdating/discount clarifications remain open |
 | Sales invoice details | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | same; visual specification in Package §2.8 owner-approved 2026-11-25; correction taxonomy open per §9.5 |
@@ -397,10 +397,10 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Fulfillment / delivery form | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | form/history structure and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.3. |
 | Partial fulfillment and history | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | history presentation and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.3. |
 | Customer sales return | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | create/review/result structure and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.4. |
-| Sales report — overview | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | sales-report.md §11; D-146 visual application drafted; six approved metrics and conditional profit preserved; owner review pending |
-| Sales report — invoices | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | sales-report.md §11; invoice view visual draft; approved filters/date basis preserved; owner review pending |
-| Sales report — products | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | sales-report.md §11; product view visual draft; purchased/fulfilled identity and quantity distinctions preserved; owner review pending |
-| Sales report — customers | Approved | Complete | Approved | Approved | Draft | Complete | Not ready | sales-report.md §11; customer view visual draft; finalized sales/receipts/receivables distinctions preserved; owner review pending |
+| Sales report — overview | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | sales-report.md §11; D-146 visual application drafted; six approved metrics and conditional profit preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Sales report — invoices | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | sales-report.md §11; invoice view visual draft; approved filters/date basis preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Sales report — products | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | sales-report.md §11; product view visual draft; purchased/fulfilled identity and quantity distinctions preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Sales report — customers | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | sales-report.md §11; customer view visual draft; finalized sales/receipts/receivables distinctions preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 
 ### 7.E Purchases and supplier workflows
 
@@ -409,11 +409,11 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Purchase order list / create / details | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | Package §17 structure/behavior owner-approved 2026-11-25; lifecycle labels remain Proposed in orders §3.3; visual specification owner-approved (2026-11-25) |
 | Purchase invoice draft / create | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | purchase invoice visual specification owner-approved on 2026-11-25 in Package §18.1.; §9 clarifications open |
 | Purchase invoice details / list | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | same |
-| Purchase receipt from invoice | Approved | Complete | Approved| Approved| Draft| Complete | Not ready | inventory-receipt-and-warehouse-transfer.md §7.1; purchase-reference receipt visual draft; financial/cost fields remain excluded; owner review pending |
+| Purchase receipt from invoice | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | inventory-receipt-and-warehouse-transfer.md §7.1; purchase-reference receipt visual draft; financial/cost fields remain excluded; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 | Supplier return | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | create/review/result structure and behavior approved 2026-11-25; visual specification owner-approved on 2026-11-25 in Package §18.5. |
 | Purchase payment / allocation | Approved | Complete | Complete | Complete | Draft | Partial | Not ready | payment-dialogs §9 supplier cases open |
-| Purchase report — overview | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | purchase-report.md §10; D-146 visual application drafted; separate invoice/receipt/payment date bases preserved; owner review pending |
-| Purchase report — invoice / receipt / product views | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | purchase-report.md §10; three report-view visual applications drafted; invoice/receipt/stock distinctions preserved; owner review pending |
+| Purchase report — overview | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | purchase-report.md §10; D-146 visual application drafted; separate invoice/receipt/payment date bases preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Purchase report — invoice / receipt / product views | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | purchase-report.md §10; three report-view visual applications drafted; invoice/receipt/stock distinctions preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 
 ### 7.F People, accounts, payments, and cheques
 
@@ -429,8 +429,8 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | General receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | payment-dialogs.md documented; partial-cheque question applies |
 | Installment receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | partial cheque collection unavailable until separately approved |
 | Supplier payment dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | three §9 source-listed questions open |
-| Cashbox and bank account management | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | cash-bank-checks-and-reconciliation.md §13.1; visual application drafted; authoritative balance and masked identifiers preserved; owner review pending |
-| Cheque lifecycle and events | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | cash-bank-checks-and-reconciliation.md §13.2; lifecycle/settlement visual separation drafted; no partial clearance added; owner review pending |
+| Cashbox and bank account management | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | cash-bank-checks-and-reconciliation.md §13.1; visual application drafted; authoritative balance and masked identifiers preserved; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
+| Cheque lifecycle and events | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | cash-bank-checks-and-reconciliation.md §13.2; lifecycle/settlement visual separation drafted; no partial clearance added; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 | Bank reconciliation | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | approved; import format = engineering/domain dependency |
 
 ### 7.G Reports, backup, and app security
@@ -439,7 +439,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 |---|---|---|---|---|---|---|---|---|
 | Reports destination / category landing | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | D-131 approved; §8 landing gaps (cash-flow choice, recent/saved reports) owner-bounded |
 | Debtors report — overview/list/drill-down | Approved | Partial | Draft | Partial | Missing | Partial | Blocked | UX Draft; aging closed by D-145; historical balance source financial/technical dependency; definitive buckets presentation pending both |
-| Financial dashboard drill-down destinations | Approved | Complete | Approved | Complete | Draft | Complete | Not ready | financial-dashboard-and-reports.md §9; scope-preserving drill-down visual draft; owner review pending |
+| Financial dashboard drill-down destinations | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | financial-dashboard-and-reports.md §9; scope-preserving drill-down visual draft; owner visual approval 2026-11-26 (D-149); owner visual approval 2026-11-26 (D-149). |
 | Manual backup — configuration → result | Approved | Complete | Draft | Complete | Missing | Complete | Blocked | text wireframe + AC documented; owner review + §10 security/engineering gates |
 | Backup restore — selection → result | Approved | Complete | Draft | Complete | Missing | Complete | Blocked | same restore sequence; §10 gates incl. conflict policy/key handling |
 | App lock — setup/unlock/recovery | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | failed-attempt/recovery policy and masking scope owner decisions; Android security gates |
@@ -454,7 +454,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| Simple cash expense entry (D-097) | Approved | Complete | Approved | Complete | Draft | Complete | Blocked | simple-cash-expense-stage1.md §11; visual draft only; D-097 §10 financial/engineering gates remain; implementation Blocked |
+| Simple cash expense entry (D-097) | Approved | Complete | Approved | Complete | Approved | Complete | Blocked | simple-cash-expense-stage1.md §11; visual draft only; D-097 §10 financial/engineering gates remain; implementation Blocked; owner visual approval 2026-11-26 (D-149). |
 | Barcode scan interaction / permission / fallback | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §9 real-device validation + owner review remain |
 | Receipt preview / print options | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §9 printer model/protocol tests, receipt content/layout, saved printer policy + owner review remain |
 
@@ -463,13 +463,13 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 Counts below were verified by script parsing of the family tables (9-column data rows) on 2026-11-25, superseding the earlier 96/38/5 tallies recorded before the owner's visual-approval pass.
 
 - Register coverage: **94 screen rows** reconciled across families 7.A–7.H against their owning artifacts (family tables above).
-- Visual UI (Vis) totals: **16 Approved** — the rows whose visual specifications the owner approved in Package §§2.7–2.8 and §§18.1–18.11 on 2026-11-25 — plus **55 Draft** and **23 Missing**.
+- Visual UI (Vis) totals: **49 Approved** — the rows whose visual specifications the owner approved in Package §§2.7–2.8 and §§18.1–18.11 on 2026-11-25 — plus **22 Draft** and **23 Missing**.
 - Draft-Vis rows whose **only** remaining gap is owner visual review (Draft Vis with Spec/WF/Beh/AC complete): **34 rows**. The earlier "38 rows" figure predates the 16 visual approvals and is superseded by this verified count.
-- Visual application progress in the 2026-11-25 continuation pass: **32 of those 34 rows** now have a screen-specific D-146 visual draft linked from their owning artifacts. Product List and Sales Invoice List remain bounded by their unresolved row quick-action presentation trigger; their visual status remains Draft. All 32 new drafts also remain Draft pending owner review; no visual approval is inferred.
+- Visual application disposition as of 2026-11-26: the owner approved all **32 Class B D-146 drafts** (D-149); the existing Product List visual §12 was also approved, with its already-specified separate 48dp cart action under D-143 and no new gesture. Thus 33 of the 34 rows whose only remaining gap was visual review are now Vis=Approved. Sales Invoice List remains Draft because its approved structural package already lists three row quick actions but their presentation trigger is unresolved; no new gesture/menu or removal of those approved actions is inferred.
 - Rows with **package-drafted compositions**: **20 rows** map to the package's **25 screen surfaces** (several rows cover several package surfaces; see the counting note in Package §16). All 22 originally delegated surfaces carry their review dispositions ([Package §16](stage1-ux06-screen-compositions.md)); the three purchase-order surfaces are drafted in §17.
 - The purchase-order row's prior `Pkg §4` label was corrected on 2026-11-25; list/create/details are drafted in Package §17 with owner-approved structure/behavior and visual specification (§18.11). Their lifecycle labels remain Proposed per the owning specification.
 - Rows **Blocked by explicit engineering/security/financial gates** (More→Backup Center entry, manual backup, backup restore, debtors balance source, store-profile safe-change flow, D-097 expense gates): **6 rows**.
 - Rows with **owner-bounded item gaps** (warehouse §10, more-menu §8, settings §13, home §8, reports-landing §8, assistant scope, pricing §7, categories §7): remaining item counts are cited per row in the tables and in the Package §14 open register.
-- Approval state (2026-11-25): WF and Beh are owner-Approved for the 25 package surfaces; Vis is owner-Approved for 16 rows; no row is Implementation-ready and every HO value stays "Not ready" or "Blocked" pending the owner's audit approval and the remaining visual/device review.
+- Approval state (refreshed 2026-11-26, D-149): WF and Beh are owner-Approved for the 25 package surfaces; Vis is owner-Approved for 16 rows; no row is Implementation-ready and every HO value stays "Not ready" or "Blocked" pending the owner's audit approval and the remaining visual/device review.
 
 **Register maintenance rule:** this §7 register is corrected only from owning-artifact evidence. A row advances from Draft to Approved only when the owner's approval of that row's package is recorded in the decision log or an owning document.
