@@ -5,7 +5,7 @@ The baseline Persian and RTL rules are already captured in [the business-rules s
 That reference covers directionality, Persian text and digits, Jalali dates, money display, navigation, first-run setup, accessibility, and responsive layouts.
 
 ## UX design workflow
-- [Stage 1 Design System foundation](design-system-stage1.md): shared visual tokens, typography, components, RTL/accessibility and performance rules; the single Stage 1 skin and exact light/dark tokens are approved under D-146; per-screen application and device verification remain; real multi-skin customization is deferred.
+- [Stage 1 Design System foundation](design-system-stage1.md): shared visual tokens, typography, components, RTL/accessibility and performance rules; the single Stage 1 skin and exact light/dark tokens are approved under D-146; 32 additional screen visual drafts plus Product List §12 were owner-approved under D-149; device verification remains; real multi-skin customization is deferred.
 - [Home dashboard — Stage 1](home-dashboard-stage1.md): structural hierarchy, metric destinations and approved financial-card composition.
 - [Home dashboard visual review](home-dashboard-visual-review.md): phone-sized RTL wireframe, responsive constraints, component behavior, and corrections from the first visual mockup.
 - [Onboarding and first-run UX — Stage 1](onboarding-stage1.md): screen map and flows for intro, optional demo, safe demo deletion, resumable guided setup and Home completion card.
@@ -13,8 +13,8 @@ That reference covers directionality, Persian text and digits, Jalali dates, mon
 
 - [UX design workflow](design-workflow.md): approved three-stage process—structural wireframe, behavior and interactions, then visual design—with explicit decision status, scope discipline, and approval traceability.
 - [Pre-implementation design audit](pre-implementation-design-audit.md): mandatory D-130 gate requiring a documented, skill-assisted audit of the complete Stage 1 design before main implementation begins.
-- [Stage 1 UI screen inventory](ui-screen-inventory.md): expanded Stage 1 screen and workflow register, including missing screen-level entries, end-to-end paths, cross-cutting states, and explicit scope clarifications; individual design approvals are tracked in the screen inventory; the product-list wireframe and behavior are approved under D-142/D-143.
-- [Stage 1 UX-06 screen compositions](stage1-ux06-screen-compositions.md): Draft screen-level wireframes, behavior/state mappings and D-146 visual application for the reconciled Stage 1 flows; includes the 22-surface delegated review matrix (§16) and the additional purchase-order list/create/details draft (§17). All per-screen approvals remain separate.
+- [Stage 1 UI screen inventory](ui-screen-inventory.md): expanded Stage 1 screen and workflow register, including missing screen-level entries, end-to-end paths, cross-cutting states, and explicit scope clarifications; individual design approvals are tracked in the screen inventory; 49 of 94 visual rows are approved as of D-149; the product-list wireframe and behavior are approved under D-142/D-143 and its visual specification under D-149.
+- [Stage 1 UX-06 screen compositions](stage1-ux06-screen-compositions.md): screen-level wireframes, behavior/state mappings and D-146 visual applications for reconciled Stage 1 flows; includes the 22-surface delegated review matrix (§16) and purchase-order surfaces (§17). Visual approvals for the 32 Class B drafts and Product List are recorded under D-149; Sales Invoice List's existing row-action trigger and other upstream/domain/engineering gates remain open.
 
 ## UX interaction standards
 
