@@ -145,3 +145,11 @@
 **Rendering evidence:** no Flutter/Android preview environment was available in this pass; no screenshots were produced and none are claimed. All specifications are text/component specifications; device QA remains a separate owner/QA activity.
 
 **Status:** Draft working manifest for owner review. It records eligibility only; it does not approve any visual specification and does not change any Screen Inventory status.
+
+## 8. Owner disposition — 2026-11-26 (D-149)
+
+- The owner approved all 32 Class B visual drafts listed in §3. Their visual status is now Approved in `ui-screen-inventory.md §7`; this is approval of the written screen-specific visual specifications, not device QA or implementation readiness.
+- Product List's separate §12 visual draft is also approved. Its existing cart action is explicit in D-143 (separate 48dp target from row navigation); no new gesture is added. This resolves the Product List trigger without changing behavior.
+- Sales Invoice List remains the sole unresolved Class C trigger. The approved wireframe in UX-06 Package §2.1 already lists «ثبت دریافت»، «ثبت مرجوعی» and «اصلاح» row actions, but their presentation trigger is not specified. The owner approved adding no new action; this does not authorize removing the existing approved actions or inventing a menu/gesture. Keep Vis=Draft until the existing action presentation is explicitly resolved.
+- Contrast disposition: normal text on light `surfaceSecondary` uses `textPrimary` rather than the 4.33:1 `textSecondary` pair; normal-size text is not placed on dark gold `accent`-filled surfaces (4.47:1). Token values remain unchanged.
+- Onboarding §9 structural/behavior owner review, the other owner-bounded/domain/engineering/security dependencies, actual Android rendering/accessibility QA and the D-130 audit gate remain open. No implementation handoff or merge is authorized.
