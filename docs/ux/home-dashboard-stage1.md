@@ -144,10 +144,12 @@ The owner selected option 4 (olive green and warm cream) as the current visual d
 
 ## 8. Open design decisions (limited)
 
-1. Final arrangement of the four financial cards (2×2 grid or compact horizontal cards) after small-device validation.
-2. Exact placement and density of quick actions versus assistant summary.
-3. Whether operational indicators (sales today, invoice count, receipts today, open receivables) appear as secondary summaries, and which are worth the vertical space.
-4. Whether recent activity or a trend is shown in the first release Home viewport, subject to reliable Stage 1 data.
+Dispositions for items 1–4 are recorded in the [UX-06 open-items register](stage1-ux06-open-items-register.md) (A-2, A-3, B-1); the composed draft is §11 below. Nothing here is approved until the owner reviews it.
+
+1. Final arrangement of the four financial cards (2×2 grid or compact horizontal cards) after small-device validation. → **Drafted in §11.1 (B-1):** 2×2 equal-priority grid per Design System §8.1 with a 320 dp single-column fallback; final approval stays with the owner after device review.
+2. Exact placement and density of quick actions versus assistant summary. → **Drafted in §11.2 (B-1)** per the approved quick-action component pattern.
+3. Whether operational indicators (sales today, invoice count, receipts today, open receivables) appear as secondary summaries, and which are worth the vertical space. → **Closed by approved source (A-2):** design §13 already approves today cards (sales today with count + amount, gross profit today, receipts by method with tap-to-change-range). They are composed as a compact secondary row in §11.3. «Open receivables» is not in the approved §13 set and is **not** added; adding it would be a new-content decision for the owner.
+4. Whether recent activity or a trend is shown in the first release Home viewport, subject to reliable Stage 1 data. → **Closed by approved source (A-3):** design §13 approves the interactive sales/profit chart on Home; §11.4 composes it below the fold with the §6 guardrails.
 
 These are presentation decisions only. They do not reopen the four approved financial cards, drill-down rules or financial semantics.
 
@@ -161,7 +163,40 @@ These are presentation decisions only. They do not reopen the four approved fina
 6. The Home layout is usable on small Android screens in Persian RTL.
 7. Bottom navigation matches the approved five-slot model and does not duplicate the selected fourth destination in More.
 8. No Stage 2 capability is introduced as a Stage 1 Home action.
+9. (§11) Secondary today cards and the trend chart render only from authoritative data, stay visually subordinate to the four financial cards, and collapse or hide cleanly when data is invalid.
 
 ## 10. Next step
 
 Review the olive/cream visual application on a phone-sized preview, then resolve only the remaining layout choices. Keep unresolved presentation choices explicit; do not ask the owner to re-approve already-settled financial or navigation rules.
+
+## 11. Composition addendum — §8 items resolved as Draft (2026-11-27)
+
+**Status:** Draft produced under Issue #16 Phase 1 (register B-1). It composes only approved sources: the D-146 Design System (§8.1 metric-card and quick-action patterns), design §13 (today cards, chart), and this document's §§1–7 constraints. **No element of this section is approved until the owner reviews it**; all §5 state coverage applies to every new element.
+
+### 11.1 Financial overview arrangement (§8-1)
+
+- The four approved financial cards (cash, bank, received uncleared cheques, issued uncleared cheques) render as a **2×2 grid of equal-priority metric cards** per Design System §8.1: label, semantic icon, amount with currency unit, thin border, 12–16 dp radius, no competing fills.
+- At 320 dp width the grid falls back to a single column; at 360/400 dp the 2×2 grid holds with the standard 16 dp gutter (12 dp allowed only on constrained layouts).
+- Card arrangement order is fixed (cash, bank, received, issued) pending owner review; every card keeps its approved tap destination and drill-down scope from §4.
+- All §5 states (loading skeleton, valid zero, no-account guidance, stale/offline, masked, error) apply per card; a missing value is never rendered as zero.
+
+### 11.2 Quick actions and assistant density (§8-2)
+
+- Quick actions render directly below the needs-attention block as a **2×2 grid of 48 dp minimum targets** (New sale, Add product, Receive, Scan — the approved §3 set), icon + persistent text label per the Design System quick-action pattern; 2 columns hold at 320 dp because labels stay one line and never truncate their verb.
+- The assistant summary card follows below quick actions as a muted primary-container surface with collapse/expand; it stays visually subordinate to the financial cards and never becomes a second dashboard.
+- Density rule: no third row of quick actions is added in Stage 1; additional shortcuts come only from the approved settings catalog (design §13) and require owner approval.
+
+### 11.3 Secondary today-cards row (A-2, design §13)
+
+- A compact single-row strip renders three approved secondary summaries: **فروش امروز** (invoice count + gross amount), **سود ناخالص امروز** (only when authoritative cost data supports it, per D-128 conditional-profit discipline), and **دریافتی‌های امروز** (cash / card-reader / card-to-card split).
+- Tapping a secondary card switches its range to week/month per design §13; the four financial overview cards are never replaced or visually demoted below this strip — the strip renders below the assistant card and above the trend section.
+- «Open receivables» (named in §8-3 but absent from design §13) is not rendered; if the owner wants it, that is a new-content decision recorded against C-15.
+- Data rules: the strip obeys §5 state coverage (no placeholder zeros, stale marked, masked when privacy masking is on) and §6 (restrained surfaces, no bright card fills).
+
+### 11.4 Trend chart section (A-3, design §13)
+
+- A collapsible **trend/recent activity section** renders below the secondary strip: the approved interactive sales/profit chart over the selected range, powered by the same calculation engine as the product financial tab (design §13); tapping a column opens that day's finalized invoices per the approved drill-down rule.
+- The section never occupies the first viewport by force (§6): it renders below the fold, collapses by default when vertical space is constrained, and hides entirely when Stage 1 data is not reliable for the period.
+- Profit display stays conditional (D-128): without valid cost data the chart shows sales volume only and says so.
+
+**Boundary:** this addendum creates no new metric, card, action, or navigation destination beyond design §13 and §§1–7. The secondary strip and trend section remain Draft pending owner review and are subject to §18.12-style device verification (320/360/400 dp, font scaling, TalkBack) before any visual QA claim.
