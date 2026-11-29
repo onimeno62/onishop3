@@ -31,3 +31,6 @@ The decision log preserves the complete chronological record. The linked special
 
 
 - **Assistant UX update (2026-11-29):** D-153 approves the bounded Stage 1 Assistant scope, wireframes, behavior and visual specifications for four inventory rows. Current totals: 70 Approved / 11 Draft / 13 Missing; technical scheduling/persistence and D-7 QA remain open.
+
+
+- **Settings visual update (2026-11-29):** D-154 approves Regional display, module toggles, navigation/Home customization and Theme/appearance. Current totals: 74 Approved / 12 Draft / 8 Missing; Settings landing/group index remains Draft.
