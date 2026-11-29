@@ -494,3 +494,6 @@ Counts below were verified by script parsing of the family tables (9-column data
 
 
 **D-154 Settings update (2026-11-29):** Regional display, optional module toggles, navigation/Home customization and Theme/appearance now have WF and D-146 visual specifications Approved under D-150/D-154. Settings landing/groups received a bounded landing-only visual Draft in §14.18; detailed group WF remains partial. Current totals: **74 Approved / 12 Draft / 8 Missing**; zero Implementation-ready.
+
+
+**Visual-Missing triage (2026-11-29):** all eight remaining Visual=Missing rows and their exact upstream gates are documented in stage1-visual-missing-triage.md. No Missing row was promoted without a complete approved WF/Beh/security/data contract.
