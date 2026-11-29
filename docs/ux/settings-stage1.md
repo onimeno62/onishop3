@@ -310,4 +310,4 @@ Local Settings search is included because approved product design §20 explicitl
 - Do not display schedule/time-of-day controls, quiet hours, arbitrary threshold editors, per-domain access controls, model selectors, prompts or chat settings.
 - Loading and save errors preserve the last valid setting. A disabled assistant is visually distinct from an empty assistant feed. All controls remain ≥48dp at 320/360/400dp and use D-146/D-149 contrast rules.
 
-**Status:** Visual application Draft pending delegated review; D-7 rendering, font-scale and TalkBack QA remain.
+**Status:** Visual specification Approved under delegated D-153; D-7 rendering, font-scale and TalkBack QA remain.
