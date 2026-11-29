@@ -78,3 +78,6 @@ Additional detailed UX artifacts—such as wireframes, design tokens, component 
 
 
 - **Decision update (2026-11-29):** D-151 approves 11 Batch 2 visual specifications under the owner's delegated UX authority. See decisions.md and stage1-visual-application-batch2.md; 11 Draft rows and D-7 QA remain open.
+
+
+- **D-152 visual update (2026-11-29):** onboarding's five screen surfaces and the More landing screen have approved D-146 visual specifications. Device/accessibility QA and all domain/security gates remain separate.
