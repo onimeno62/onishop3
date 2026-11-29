@@ -263,8 +263,10 @@
 
 ### 14.10 گروه «اعلان‌ها و هشدارها» (design §20.6 — زیرمجموعه Stage 1)
 
-- حد هشدار موجودی پیش‌فرض برای کالای جدید؛ روشن/خاموش و زمان یادآوری سررسید چک و قسط، موجودی کم، یادآوری پشتیبان و پیشنهاد دستیار (مطابق C-10/C-14 پس از تعیین دامنه دستیار)؛ ساعت سکوت.
-- هیچ یادآوری وابسته به قابلیت خاموش، به‌عنوان کنترل فعال نمایش داده نمی‌شود.
+- فعال/غیرفعال‌کردن دستیار محلی Stage 1.
+- روشن/خاموش‌کردن دسته‌های پیام مصوب D-150: موجودی کم، کم‌گردش/بی‌گردش، سررسید چک (فقط وقتی ماژول چک روشن است) و عملیات ناقص معتبر.
+- ترجیح اعلان Android و نمایش وضعیت مجوز سیستم‌عامل؛ درخواست مجوز فقط پس از فعال‌سازی صریح کاربر.
+- زمان‌بندی، ساعت سکوت، پیش‌بینی، پرسش آزاد، مدل زبانی و مجوزهای دسترسی دامنه‌ای در Stage 1 ارائه نمی‌شوند.
 
 ### 14.11 گروه «تجهیزات جانبی» و «امنیت و حریم خصوصی» و «درباره» (§9، design §22/§20.9)
 
@@ -294,3 +296,6 @@ Settings search is included per approved product design §20 (C-13). The B-3 gro
 ## Owner disposition — D-150 source reconciliation (2026-11-29)
 
 Local Settings search is included because approved product design §20 explicitly requires a grouped Settings page with search. Its scope is limited to Settings groups and controls; it is not global search. B-3 approval remains partial: SKU limits are Proposed and the profile-change migration flow remains Draft/Blocked.
+
+
+**D-150 current boundary:** The Stage 1 Assistant controls above are the complete approved control set. The earlier generic list of reminder timing/quiet hours in §14.10 is superseded; no other Assistant controls are implied.
