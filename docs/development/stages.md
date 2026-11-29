@@ -16,6 +16,7 @@ The approved principles and execution sequence are documented in [UI/UX roadmap]
 - Basic reports: sales, stock, debtors (section 18)
 - Receipt printing and barcode scanning (section 22)
 - Manual backup and app lock (section 21)
+- **Stage 1 limited local assistant foundation** under D-132 and product design §24: lightweight offline rules and valid local data only; exact capabilities are bounded by D-150 and smart-assistant-stage1.md. No free-form chat, forecasting, LLM or write actions.
 - **Minimum expense-payment capability required by D-097:** record a simple, finalized cash expense paid from the available cashbox and atomically reflect the expense and cash outflow. This is not the comprehensive Expenses module.
 
 **Stage boundary:** Stage 1 includes only the minimum expense/cashbox operation required by D-097; the full Expenses module (categories management, unpaid/partial/multi-stage expenses, recurring schedules, advanced filters and analytics) remains Stage 2 under D-048 and design section 16. Do not build the full module in Stage 1.
