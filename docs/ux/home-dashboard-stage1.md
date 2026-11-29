@@ -200,3 +200,8 @@ Review the olive/cream visual application on a phone-sized preview, then resolve
 - Profit display stays conditional (D-128): without valid cost data the chart shows sales volume only and says so.
 
 **Boundary:** this addendum creates no new metric, card, action, or navigation destination beyond design §13 and §§1–7. The secondary strip and trend section remain Draft pending owner review and are subject to §18.12-style device verification (320/360/400 dp, font scaling, TalkBack) before any visual QA claim.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+B-1 / §11.1–§11.4 is approved for structural composition and behavior: four equal-priority financial cards, the 320 dp fallback, the approved quick-action set, subordinate today summaries, and the conditional below-the-fold trend chart. No new metric (including open receivables) is added. Visual UI remains Draft pending its separate visual review and device QA.
