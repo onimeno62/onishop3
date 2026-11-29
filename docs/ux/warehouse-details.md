@@ -481,7 +481,7 @@ Dispositions for all four items are recorded in the [UX-06 open-items register](
 
 - Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters. → **Drafted in §10.1 (B-2)**; no advanced filter beyond the approved core set is proposed.
 - Precise metric definitions where the data model offers multiple valid interpretations. → **Engineering/data-contract dependency (register D-11)**; the candidate definitions stay as §3.2 records them.
-- Overflow-menu actions and their confirmation rules. → **Owner decision (register C-6)**; coordinator suggestion recorded there (no warehouse-level overflow in Stage 1).
+- Overflow-menu actions and their confirmation rules. → **Closed by D-150 (C-6): no warehouse-level overflow in Stage 1.**
 - Exact interaction details for the approved internal-location transfer form (field order, confirmation copy, and presentation of validation errors). → **Drafted in §10.2 (B-2)** on top of the approved §9.1 specification.
 
 ## 10.1 List presentation for Inventory, Movements, Documents and the Locations tree — approved (D-150)
