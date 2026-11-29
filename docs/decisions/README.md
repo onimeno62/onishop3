@@ -25,3 +25,6 @@ The decision log preserves the complete chronological record. The linked special
 - **Index update (2026-11-29):** D-150 records the owner-delegated UX-06 dispositions and their explicit exclusions; specialist artifacts and the open-items register carry the operational scope.
 
 - **Visual review update (2026-11-29):** D-151 records delegated approval of 11 Batch 2 visual specifications; 11 other rows remain Draft due explicit upstream/technical dependencies. D-7 QA remains separate.
+
+
+- **Visual review update (2026-11-29):** D-152 approves the D-146 visual specifications for five onboarding surfaces and the More landing screen under delegated UX authority. Current Screen Inventory visual totals are 66 Approved / 11 Draft / 17 Missing; D-7 QA remains open.
