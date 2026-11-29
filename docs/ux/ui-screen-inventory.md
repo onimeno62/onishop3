@@ -328,15 +328,15 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
-| App launch / initial loading and recovery | Approved | Complete | Approved | Approved | Missing | Complete | Not ready | onboarding-stage1.md §§4.1, 5 and 9.1; WF/Beh approved under D-150; Visual Missing; DB recovery remains engineering/security dependency |
-| Intro / onboarding pages | Approved | Complete | Approved | Approved | Missing | Complete | Not ready | onboarding-stage1.md §§4.2 and 9.2; WF/Beh approved under D-150; visual Missing |
-| Demo environment selection/confirmation | Approved | Complete | Approved | Approved | Missing | Complete | Not ready | onboarding-stage1.md §§4.3–4.4 and 9.3; WF/Beh approved under D-150; visual Missing |
-| Demo data deletion preview/confirmation | Approved | Complete | Approved | Approved | Missing | Complete | Not ready | onboarding-stage1.md §§4.5 and 9.4; WF/Beh approved under D-150; visual Missing |
-| Guided store setup wizard | Approved | Complete | Approved | Approved | Missing | Complete | Not ready | onboarding-stage1.md §§4.6–4.7 and 9.5–9.6; WF/Beh approved under D-150; visual Missing |
+| App launch / initial loading and recovery | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | onboarding-stage1.md §§4.1, 5 and 9.1; WF/Beh approved D-150; visual approved D-152; DB recovery remains engineering/security dependency |
+| Intro / onboarding pages | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | onboarding-stage1.md §§4.2 and 9.2; WF/Beh approved D-150; visual approved D-152; D-7 QA remains |
+| Demo environment selection/confirmation | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | onboarding-stage1.md §§4.3–4.4 and 9.3; WF/Beh approved D-150; visual approved D-152; D-7 QA remains |
+| Demo data deletion preview/confirmation | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | onboarding-stage1.md §§4.5 and 9.4; WF/Beh approved D-150; visual approved D-152; domain deletion safety remains separate |
+| Guided store setup wizard | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | onboarding-stage1.md §§4.6–4.7 and 9.5–9.6; WF/Beh approved D-150; visual approved D-152; profile/import/app-lock gates remain |
 | Home dashboard | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | home-dashboard-stage1.md §11.1–§11.4 approved for structure/behavior under D-150; D-146 visual specification approved under D-151 in §12; D-7 QA remains; no new metrics/actions |
 | Smart assistant card / alerts | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | smart-assistant-stage1.md capability scope + §8 proposed contract owner-bounded (C-10); Beh normalized from out-of-vocabulary "Draft" to Partial |
 | Main bottom navigation | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | dashboard-and-navigation.md §7; D-146 visual application drafted; five-slot structure preserved; owner visual approval 2026-11-26 (D-149). |
-| More / grouped destinations | Approved | Complete | Approved | Approved | Missing | Complete | Not ready | more-menu-stage1.md §9 reconciled with product design §19 and approved under D-150; More-local-search deferred; help limited to About/intro replay; visual remains Missing |
+| More / grouped destinations | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | more-menu-stage1.md §§9–10; destination set/behavior approved D-150; visual approved D-152; no More search or Stage 2 destinations |
 | More — Backup Center entry | Approved | Complete | Draft | Complete | Missing | Partial | Blocked | backup flows have text wireframe + AC (§2.G); Beh normalized "Draft"→Complete-as-drafted; §10 security/engineering gates (D-2) |
 | More — Smart Assistant destination | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | smart-assistant-stage1.md §8 proposed contract; scope owner-bounded (C-10); Beh normalized "Draft"→Partial |
 | Smart Assistant — dedicated page | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | §8 interaction contract is proposed, not approved (C-10); Beh normalized "Draft"→Partial |
@@ -463,7 +463,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 Counts below were verified by script parsing of the family tables (9-column data rows) on 2026-11-25, superseding the earlier 96/38/5 tallies recorded before the owner's visual-approval pass.
 
 - Register coverage: **94 screen rows** reconciled across families 7.A–7.H against their owning artifacts (family tables above).
-- Visual UI (Vis) totals: **60 Approved** — the 49 rows previously approved under D-149 and earlier visual decisions plus 11 additional screen specifications approved under delegated D-151 — plus **11 Draft** and **23 Missing**.
+- Visual UI (Vis) totals: **66 Approved** — 49 prior approvals plus 11 D-151 and 6 D-152 visual specifications — plus **11 Draft** and **17 Missing**.
 - Draft-Vis rows whose **only** remaining gap is visual review (Draft Vis with Spec/WF/Beh/AC complete): **0 rows**. Sales Invoice List's visual specification was approved under delegated D-151; remaining Draft rows have explicit upstream or technical dependencies.
 - Visual application disposition as of 2026-11-26: the owner approved all **32 Class B D-146 drafts** (D-149); the existing Product List visual §12 was also approved, with its already-specified separate 48dp cart action under D-143 and no new gesture. Thus 33 of the 34 rows whose only remaining gap was visual review are now Vis=Approved. Sales Invoice List remains Draft because the D-150 overflow-menu trigger still needs a visual specification/review; no new gesture or action is added.
 - Rows with **package-drafted compositions**: **20 rows** map to the package's **25 screen surfaces** (several rows cover several package surfaces; see the counting note in Package §16). All 22 originally delegated surfaces carry their review dispositions ([Package §16](stage1-ux06-screen-compositions.md)); the three purchase-order surfaces are drafted in §17.
@@ -485,3 +485,6 @@ Counts below were verified by script parsing of the family tables (9-column data
 
 
 **D-151 visual status update (2026-11-29):** Home dashboard; Warehouse inventory; Warehouse locations tree; Internal location transfer; Sales Invoice List; all five Person Account surfaces; and Reports landing are Vis=Approved under delegated visual review. Bank reconciliation, barcode scan interaction, receipt preview/print and the three payment-dialog shells remain Draft; five additional Draft rows remain held by upstream gaps. D-7 QA is still mandatory and separate from visual-specification approval.
+
+
+**D-152 visual status update (2026-11-29):** the five onboarding inventory surfaces and More/grouped destinations now have Visual UI Approved under delegated D-152. D-7 device/accessibility QA remains mandatory; demo-data isolation/deletion, import internals, app-lock, profile migration and backup security gates are unchanged. Current totals: **66 Approved / 11 Draft / 17 Missing**; zero Implementation-ready.
