@@ -171,7 +171,7 @@ Review the olive/cream visual application on a phone-sized preview, then resolve
 
 ## 11. Composition addendum — §8 items resolved as Draft (2026-11-27)
 
-**Status:** Draft produced under Issue #16 Phase 1 (register B-1). It composes only approved sources: the D-146 Design System (§8.1 metric-card and quick-action patterns), design §13 (today cards, chart), and this document's §§1–7 constraints. **No element of this section is approved until the owner reviews it**; all §5 state coverage applies to every new element.
+**Status:** Structural composition and behavior approved under D-150 within the sources below. Visual UI remains Draft; all §5 state coverage applies to every element.
 
 ### 11.1 Financial overview arrangement (§8-1)
 
