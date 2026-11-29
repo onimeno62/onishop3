@@ -84,3 +84,6 @@ Additional detailed UX artifacts—such as wireframes, design tokens, component 
 
 
 - **D-153 Assistant update (2026-11-29):** the card/alerts, More destination, dedicated Assistant page and Assistant Settings controls have approved Stage 1 UX/visual specifications. The scope remains local, rule-based and read-only.
+
+
+- **D-154 Settings update (2026-11-29):** four approved Settings control surfaces received D-146 visual specifications. Settings landing/groups remains a bounded visual Draft; security/profile/SKU gates are unchanged.
