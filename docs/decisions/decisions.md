@@ -1549,3 +1549,27 @@
 - No financial, accounting, tax, pricing, security, document-lifecycle or Stage 2 rule is decided. No implementation, merge, CI-green claim or D-130 Go is granted.
 
 **Resulting inventory:** Vis becomes **60 Approved / 11 Draft / 23 Missing** across 94 rows. Zero rows are Implementation-ready. The 11 remaining Draft rows and their exact dependencies are recorded in docs/ux/stage1-visual-application-batch2.md.
+
+
+### D-152 — Delegated visual review of onboarding and More
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of remaining low-risk UX/presentation decisions to the coordinator.  
+**Scope:** Visual specifications in onboarding-stage1.md §10 and more-menu-stage1.md §10, based on the WF/Beh approvals in D-150 and the shared D-146 system.
+
+**Approved Screen Inventory rows (6):**
+1. App launch / initial loading and recovery.
+2. Intro / onboarding pages.
+3. Demo environment selection and confirmation.
+4. Demo data deletion preview and confirmation.
+5. Guided store setup wizard.
+6. More / grouped destinations.
+
+**Conditions and boundaries:**
+- D-146 palette, typography, spacing, shape, elevation, RTL, 48dp touch targets, responsive widths and D-149 contrast dispositions are preserved.
+- Demo isolation/deletion implementation, spreadsheet-import internals, app-lock policy, post-setup profile migration, backup security and every financial/domain rule remain governed by their existing gates.
+- Sales contacts remain Stage 2 and are not included in More. More has no local search. Reports are omitted from More when selected as the configurable fourth navigation destination.
+- A destination without a usable Stage 1 route must not be presented as active. Backup operations remain blocked by D-2; this decision does not make them executable.
+- D-7 Android rendering, TalkBack, font-scaling and older-device QA remains mandatory and uncompleted.
+- This is visual-specification approval only. No implementation, merge, CI-green claim or D-130 Go is granted.
+
+**Resulting inventory:** Vis becomes **66 Approved / 11 Draft / 17 Missing** across 94 rows; zero rows are Implementation-ready. The remaining Missing and Draft rows retain their explicit upstream and dependency gates.
