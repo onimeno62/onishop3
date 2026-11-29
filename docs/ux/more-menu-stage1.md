@@ -150,7 +150,7 @@ B-4 / §9 is approved within its derived Stage 1 destination set and grouping. L
 The approved More destination set follows product design §19: supplier purchasing, people, cheques when enabled, warehouse access when the separate-warehouse route exists, Backup Center, peripherals, Settings, and the minimal Help/About entry. A simple cash-expense entry is shown only when the D-097 route is actually available; comprehensive expense reporting is not added. Reports remain an independent destination and disappear from More when selected in the configurable fourth slot. The local More search is deferred. No destination without a real Stage 1 route may be shown.
 
 
-## 10. D-146 visual application — Draft for delegated review (2026-11-29)
+## 10. D-146 visual application — Approved under D-152 (2026-11-29)
 
 **Scope:** More landing screen and its approved Stage 1 destination rows from §9. No destination, search, group or Stage boundary is added.
 
@@ -173,4 +173,4 @@ The approved More destination set follows product design §19: supplier purchasi
 - Selection/focus/pressed states use D-146 Primary/PrimaryContainer and visible non-color indicators. Icons supplement labels and never replace them.
 - Light/Dark/System use the approved palette and D-149 contrast dispositions. No extra palette, theme selector, animation or elevation is introduced.
 
-**Status:** Visual specification Draft pending delegated review. D-7 TalkBack, font-scaling and device-width verification remain.
+**Status:** Visual specification Approved under delegated D-152. D-7 TalkBack, font-scaling and device-width verification remain.
