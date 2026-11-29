@@ -142,3 +142,8 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - The 12 Draft rows are the six bounded Batch 2 applications still constrained by C-3a/b/c, D-6 or D-9; five upstream-held Batch 2 rows; and the Settings landing/index visual draft whose detailed group WF remains partial under B-3.
 - The 8 Missing rows remain: Backup Center entry/destination (D-2), SKU custom-text limits (Proposed), Global search/notifications (not confirmed Stage 1), Debtors report (D-3 historical-balance source), Manual backup and Restore (D-2), App lock (C-11/security), and Store profile post-setup change (migration safety gate).
 - C-15 remains open for the 12 Draft rows. D-7 device/accessibility QA, D-1 real green CI, D-130 owner approval and explicit PR integration remain mandatory gates. No implementation or merge is authorized.
+
+
+## 17. Visual-Missing triage — 2026-11-29
+
+The eight remaining Missing rows are individually triaged in docs/ux/stage1-visual-missing-triage.md. They remain gated by D-2, C-5, explicit Stage 1 scope, D-3, C-11 or B-3 profile-migration safety. No screen was promoted without its upstream contract. Current Visual totals remain 74 Approved / 12 Draft / 8 Missing; zero Implementation-ready.
