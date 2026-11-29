@@ -551,3 +551,8 @@ Dispositions for all four items are recorded in the [UX-06 open-items register](
 - Detailed receive, transfer, stocktake, adjustment, and internal-location movement forms.
 - Costing/accounting calculations.
 - Implementation code.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+B-2 / §§10.1–10.2 is approved for the specified list/tree presentation, approved-core filters, row density, and internal-location transfer-form field order/copy/error presentation. No warehouse-level overflow menu is included in Stage 1 (C-6). The summary-metric data contract remains open under D-11; receipt/transfer lifecycle and ledger dependencies remain governed by their existing gates. Visual UI remains Draft.
