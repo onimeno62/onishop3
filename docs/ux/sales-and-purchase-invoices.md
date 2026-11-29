@@ -149,3 +149,8 @@ Invoices record the commercial transaction and its financial implications. They 
 - Multi-currency accounting and foreign exchange.
 - Advanced recurring invoices, consolidated statements, and automated collection.
 - Visual styling, implementation, and database schema.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+For the Sales Invoice List, present the three existing approved row actions — receipt, return, correction — in a trailing per-row overflow menu. Preserve the actions and their existing destinations; do not add swipe, long-press, gesture, or new action. The menu must use accessible touch targets and be checked at 320/360/400 dp. This resolves the presentation-trigger choice only; the visual specification and visual status remain Draft until the owning visual artifact is updated and reviewed. No invoice, tax, payment, correction, or accounting rule is changed.
