@@ -272,3 +272,8 @@ Visual-design-only pass on isolated branch `docs/stage1-visual-application` (cut
 ## 14. Batch 2 visual review close-out — 2026-11-29
 
 The 22 remaining Draft-Vis rows have been reviewed one-to-one in [Stage 1 Visual Application — Batch 2 Review](stage1-visual-application-batch2.md). Seventeen rows received a bounded D-146 visual application in their owning specialist artifact; five remain held for incomplete upstream behavior or data/financial decisions. All 22 remain Vis=Draft pending owner review. The inventory totals remain 49 Approved / 22 Draft / 23 Missing; no Implementation-ready row is created. D-7 QA, D-1 CI, remaining owner decisions and D-130 owner approval are still separate gates.
+
+
+## 15. D-151 visual-review disposition — 2026-11-29
+
+Delegated visual review approved 11 of the 17 Batch 2 applications: Home, Warehouse inventory/tree/internal transfer, Sales Invoice List, all five Person Account surfaces, and Reports landing. Six other visual applications remain Draft because their full visual treatment depends on unresolved payment, bank-import or hardware details; five rows remain held before visual application. Current Vis totals are 60 Approved / 11 Draft / 23 Missing. D-7 QA and the D-130/CI gates remain open.
