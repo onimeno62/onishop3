@@ -1573,3 +1573,24 @@
 - This is visual-specification approval only. No implementation, merge, CI-green claim or D-130 Go is granted.
 
 **Resulting inventory:** Vis becomes **66 Approved / 11 Draft / 17 Missing** across 94 rows; zero rows are Implementation-ready. The remaining Missing and Draft rows retain their explicit upstream and dependency gates.
+
+
+### D-153 — Delegated Stage 1 Assistant UX and visual approval
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of low-risk UX/presentation decisions, strictly within D-150.
+
+**Approved scope:** The four Assistant-related Screen Inventory rows below now have complete Stage 1 UX scope, structural wireframe/behavior and visual specification:
+1. Smart assistant card / alerts — smart-assistant-stage1.md §§13–14; the Home summary presentation remains governed by the already-approved home-dashboard-stage1.md §12.
+2. More — Smart Assistant destination — the independent read-only destination entry and route, using more-menu-stage1.md §10.
+3. Smart Assistant — dedicated page — smart-assistant-stage1.md §§13–14.
+4. Settings — Smart Assistant controls — settings-stage1.md §§14.10 and 14.13.
+
+**Hard boundaries:**
+- Only D-150 message classes are available: low-stock, low/no-movement, due-cheque (only when enabled), and valid incomplete-operation reminders.
+- Messages are local, rule-based and read-only; each requires source, observation time/range, reason, validity and exact destination.
+- No forecast, free-form/quick chat, LLM, natural-language command, write action, independent financial/stock calculation, quiet-hours schedule, arbitrary threshold editor, model selector or per-domain permission matrix.
+- Android notification preference and current OS permission status are the only notification controls; permission is requested only after explicit user action.
+- The previous generic proposals in smart-assistant-stage1.md §§3 and 8–12 and settings-stage1.md §14.10 are superseded only to the extent they conflict with D-150/D-153.
+- Battery/CPU scheduling, message persistence/contract implementation and D-7 device/accessibility QA remain technical gates. This approval does not authorize implementation.
+
+**Resulting inventory:** Vis becomes **70 Approved / 11 Draft / 13 Missing** across 94 rows; zero rows are Implementation-ready.
