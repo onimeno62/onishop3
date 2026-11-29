@@ -210,3 +210,10 @@
 - هدف لمسی هر جایگاه حداقل 48×48dp است. در عرض 320dp برچسب‌ها نباید بریده شوند؛ در صورت نیاز از نام کوتاه مصوب و نه حذف خاموش برچسب استفاده شود.
 - Light/Dark/System از توکن‌های D-146 پیروی می‌کنند. وضعیت انتخاب با کنتراست مناسب و نشانه متنی/آیکونی حفظ می‌شود.
 - این پیش‌نویس فقط ظاهر نوار را پوشش می‌دهد؛ صفحه More، تنظیم مقصد چهارم و جست‌وجوی آن همچنان تابع اسناد و موارد باز خود هستند. وضعیت بصری Draft تا تأیید مالک باقی می‌ماند.
+
+
+## 5. D-150 Stage 1 scope reconciliation — 2026-11-29
+
+The broader product vision in §§3.2–3.5 is not the Stage 1 implementation contract. Stage 1 is limited to the four read-only local message classes in smart-assistant-stage1.md §13.1: low stock, low/no movement, due cheque when enabled, and valid incomplete-operation reminders. No sales/profit forecast, free-form/quick questions, LLM, natural-language commands, or financial/stock write action is in Stage 1. Message source, time/range, reason, validity and exact destination are mandatory. The dashboard card and More destination use the bounded presentation in smart-assistant-stage1.md §§13–14.
+
+D-150 also supersedes the older §4.3 suggestion for local More-page search: More has no local search in Stage 1. The More list and search scope are defined by more-menu-stage1.md §§4 and 9–10.
