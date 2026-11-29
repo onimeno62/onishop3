@@ -299,3 +299,15 @@ Local Settings search is included because approved product design §20 explicitl
 
 
 **D-150 current boundary:** The Stage 1 Assistant controls above are the complete approved control set. The earlier generic list of reminder timing/quiet hours in §14.10 is superseded; no other Assistant controls are implied.
+
+
+## 14.13 D-146 visual application — Assistant controls (Draft for delegated review)
+
+- Group the three approved control families under one Settings section: assistant enable/disable, supported message categories, Android notification preference/permission status.
+- The master switch is a full-width settings row with title, concise explanation and switch; category controls appear below only when the assistant is enabled.
+- Category rows use persistent text labels and supporting descriptions. Cheque reminders are hidden when the cheque module is disabled; do not show disabled cheque controls (SKILL rule 9).
+- Android notifications are a separate group with the app preference switch and the current OS permission state. A denied permission shows an explanation and a user-initiated route to Android settings; do not repeatedly prompt.
+- Do not display schedule/time-of-day controls, quiet hours, arbitrary threshold editors, per-domain access controls, model selectors, prompts or chat settings.
+- Loading and save errors preserve the last valid setting. A disabled assistant is visually distinct from an empty assistant feed. All controls remain ≥48dp at 320/360/400dp and use D-146/D-149 contrast rules.
+
+**Status:** Visual application Draft pending delegated review; D-7 rendering, font-scale and TalkBack QA remain.
