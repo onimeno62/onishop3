@@ -1,6 +1,6 @@
 # Stage 1 Implementation Handoff — oniShop
 
-**Status:** Handoff package refreshed under D-150 for the coding agent. **It is not authorized for execution.** Per D-130 v3 and the [UX-06 open-items register](../ux/stage1-ux06-open-items-register.md), main implementation may start only after: (C-A) the owner explicitly approves the D-130 audit and the remaining review/disposition of the 11 Draft-Vis rows; (C-B) the remaining module decisions are resolved at their gates (C-3a/b, C-4, C-5, C-11, C-12); (C-C) at least one real green CI test run exists (D-1); (C-D) PR #13, #15, #17 and the D-150 disposition PR are integrated into `main` only with the owner's explicit merge authorization, then a fresh implementation branch is cut from updated `main`.
+**Status:** Handoff package refreshed under D-150 for the coding agent. **It is not authorized for execution.** Per D-130 v3 and the [UX-06 open-items register](../ux/stage1-ux06-open-items-register.md), main implementation may start only after: (C-A) the owner explicitly approves the D-130 audit and the remaining review/disposition of the 12 current Draft-Vis rows; (C-B) the remaining module decisions are resolved at their gates (C-3a/b, C-4, C-5, C-11, C-12); (C-C) at least one real green CI test run exists (D-1); (C-D) PR #13, #15, #17 and the D-150 disposition PR are integrated into `main` only with the owner's explicit merge authorization, then a fresh implementation branch is cut from updated `main`.
 **Sources of truth:** `AGENTS.md`; `docs/project/project-operating-instructions.md`; `docs/product/design.md`; `docs/development/stages.md`; `docs/decisions/decisions.md` (through D-150); `skills/store-business-rules/SKILL.md` + references; the owning UX artifact of each screen; the UX-06 package (`docs/ux/stage1-ux06-screen-compositions.md`) as owner-approved; the UX-06 open-items register (disposition authority for everything still open). This package summarizes; the cited documents govern.
 
 ## 1. Approved Stage 1 scope
@@ -134,3 +134,11 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - Four Settings rows are now Vis Approved: Regional display, optional module toggles, navigation/Home customization and Theme/appearance.
 - Settings landing/groups has only a landing/index visual Draft; detailed group WF remains partial. SKU numeric limits remain Proposed; profile migration remains Draft/Blocked.
 - Current Visual totals: **74 Approved / 12 Draft / 8 Missing**; zero Implementation-ready. D-7 QA, D-1 CI, D-130 owner approval and explicit integration remain gates.
+
+
+## 16. D-154 current handoff status — 2026-11-29
+
+- Current Visual totals: **74 Approved / 12 Draft / 8 Missing** across 94 rows; zero Implementation-ready.
+- The 12 Draft rows are the six bounded Batch 2 applications still constrained by C-3a/b/c, D-6 or D-9; five upstream-held Batch 2 rows; and the Settings landing/index visual draft whose detailed group WF remains partial under B-3.
+- The 8 Missing rows remain: Backup Center entry/destination (D-2), SKU custom-text limits (Proposed), Global search/notifications (not confirmed Stage 1), Debtors report (D-3 historical-balance source), Manual backup and Restore (D-2), App lock (C-11/security), and Store profile post-setup change (migration safety gate).
+- C-15 remains open for the 12 Draft rows. D-7 device/accessibility QA, D-1 real green CI, D-130 owner approval and explicit PR integration remain mandatory gates. No implementation or merge is authorized.
