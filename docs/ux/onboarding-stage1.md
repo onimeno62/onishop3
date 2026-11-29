@@ -455,3 +455,8 @@ This inventory row groups the demo choice, store-type selection, explicit creati
 5. **Later profile changes:** safe post-setup profile-change/migration behavior remains a separately tracked design/engineering dependency; this first-run flow does not resolve it.
 
 **Review boundary:** The five onboarding inventory rows now have screen-level structural and behavior drafts, but WF and Beh remain Draft until the owner reviews them. Visual UI remains Missing. No implementation-readiness status is implied.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+The owner-delegated review approves §9 for structural wireframes and behavior across the five onboarding inventory surfaces. This approval does not cover Visual UI (still Missing), app-lock security policy, demo-data implementation/isolation, spreadsheet-import internals, or post-setup profile migration. Product and domain rules in §§1–8 remain unchanged.
