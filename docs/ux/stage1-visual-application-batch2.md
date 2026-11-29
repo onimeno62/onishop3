@@ -9,10 +9,9 @@
 
 All 22 Draft-Vis rows were individually reviewed against their current wireframe, behavior/state status, open-item register and D-146 baseline.
 
-- **17 rows:** D-146 visual application has been added to the owning specialist artifact. These remain Draft pending owner visual review; several are intentionally partial where financial or device dependencies remain.
-- **5 rows:** visual work is held because the upstream behavior/specification or data contract is incomplete. No speculative UI was added.
-- **0 rows:** newly marked Vis=Approved.
-- Inventory totals remain **49 Approved / 22 Draft / 23 Missing**; 94 total rows; **0 Implementation-ready**.
+- **17 rows:** D-146 visual application has been added to the owning specialist artifact. Under delegated D-151, **11 visual specifications are Approved**; six remain Draft because payment, bank-import or hardware dependencies constrain their complete visual treatment.
+- **5 rows:** visual work is held because upstream behavior/specification or data contracts are incomplete. No speculative UI was added.
+- Inventory totals are now **60 Approved / 11 Draft / 23 Missing**; 94 total rows; **0 Implementation-ready**.
 
 This batch is a visual-design draft and review record, not owner approval, implementation authorization, or device QA evidence.
 
@@ -72,8 +71,8 @@ The 17 visual drafts do not resolve their separate AC or implementation dependen
 - [x] D-146/D-149 tokens and visual constraints preserved.
 - [x] No new product, financial, accounting, security or Stage 2 rule introduced.
 - [x] Visual status totals preserved; no row advanced to Approved.
-- [ ] Owner review of the 17 visual drafts and five explicit holds.
+- [x] Delegated visual review approved 11 specifications under D-151; the remaining 11 Draft rows have explicit upstream/technical dependencies.
 - [ ] D-7 device/accessibility verification (320/360/400dp, TalkBack, font scaling, Light/Dark/System, older Android).
 - [ ] D-130 v4 read-only audit after visual review and CI evidence is available.
 
-**Conclusion:** Batch 2 review is complete as a documented coordinator draft. Stage 1 visual approval is not complete; all 22 rows remain Draft pending owner review.
+**Conclusion:** Batch 2 review is complete. Eleven visual specifications are Approved under delegated D-151; eleven remain Draft for the explicit dependencies above. D-7 QA and the D-130/CI gates remain open.
