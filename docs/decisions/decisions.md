@@ -1521,3 +1521,31 @@
 **D-150 clarification (same decision, 2026-11-29):** On final source reconciliation, two points are clarified without changing the decision's scope:
 - **C-7 / More destinations:** the approved list must also respect product design §19. Add supplier purchasing, cheques when the cheque module is enabled, and warehouse access where the corresponding Stage 1 route is available; include only the simple cash-expense entry when D-097 has a usable route (not a comprehensive expense module). Sales contacts are omitted from Stage 1 More because stages.md and product design §23 place that module in Stage 2, notwithstanding its appearance in the product-wide destination list in §19. Reports remain an independent destination and are omitted from More when selected in the configurable fourth slot. The More-local-search choice remains **no** for Stage 1.
 - **C-13 / Settings search:** include local Settings search because product design §20 explicitly specifies a grouped Settings page with search. This is closure by an existing approved source, not a new feature decision. This clarification supersedes item 9 in the initial D-150 text.
+
+
+### D-151 — Delegated visual review of Stage 1 UX-06 Batch 2
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of remaining low-risk UX/presentation decisions to the coordinator.  
+**Authority and scope:** This decision records the coordinator's visual review of the D-146 applications created in Batch 2. It approves only the visual specifications listed below, against their D-150-approved structural/behavior sources. It does not claim direct owner inspection of rendered app screens or device QA.
+
+**Approved visual specifications (11 Screen Inventory rows):**
+1. Home dashboard — home-dashboard-stage1.md §12.
+2. Warehouse details — inventory — warehouse-details.md §12.1.
+3. Warehouse locations tree and management — warehouse-details.md §12.2.
+4. Internal location transfer form — warehouse-details.md §12.3.
+5. Sales Invoice List — sales-and-purchase-invoices.md §11, including the D-150 trailing per-row menu with exactly the three existing actions.
+6. Person account — statement — person-account.md §10.
+7. Person account — invoices — person-account.md §10.
+8. Person account — installments — person-account.md §10, with partial cheque collection excluded (C-3c).
+9. Person account — cheques — person-account.md §10, preserving the separation of cheque lifecycle and debt settlement.
+10. Person account — profile/info — person-account.md §10, excluding unapproved contact-sync/reminder proposals.
+11. Reports destination/category landing — reports-landing-stage1.md §10, including only the approved «پایان روز» summary.
+
+**Conditions and boundaries:**
+- D-146 tokens, D-149 contrast dispositions, RTL, Jalali display, configured currency, minimum 48dp targets, and 320/360/400dp responsive rules are preserved. No token values change.
+- These approvals are visual-specification approvals only. D-7 Android rendering, TalkBack, font scaling, older-device and component-contrast QA remains mandatory and uncompleted.
+- Visual specifications for Bank reconciliation, Barcode scan interaction, and Receipt preview/print remain Draft because D-9/D-6 inputs are unresolved. The three payment-dialog visual shells remain Draft because C-3a/b/c financial branches are unresolved.
+- Five other rows remain Draft because upstream wireframe/behavior/data gates are incomplete: Price selection, Warehouse overview metrics, POS product-search/barcode handoff, Payment/mixed-settlement dialogs, and Purchase payment/allocation.
+- No financial, accounting, tax, pricing, security, document-lifecycle or Stage 2 rule is decided. No implementation, merge, CI-green claim or D-130 Go is granted.
+
+**Resulting inventory:** Vis becomes **60 Approved / 11 Draft / 23 Missing** across 94 rows. Zero rows are Implementation-ready. The 11 remaining Draft rows and their exact dependencies are recorded in docs/ux/stage1-visual-application-batch2.md.
