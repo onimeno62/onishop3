@@ -1515,3 +1515,9 @@
 13. **Remaining visual review:** The 22 Visual-Draft rows are not approved by this decision. They remain Draft until individually checked against their approved wireframe, behavior, D-146 tokens, responsive states, and accessibility requirements. D-149 approvals remain unchanged.
 
 **Explicitly not decided:** C-3a (cashbox overdraw), C-3b (supplier overpayment accounting mapping), C-4 (pricing rules), C-5 (attribute migration/validation and location-report scope), C-11 (app-lock/security policy), and C-12 (invoice/tax/correction/backdating/rounding rules) remain open for the owner at their respective module gates. All D dependencies remain open until their exit evidence exists. No implementation, merge, or CI approval is granted by D-150.
+
+
+
+**D-150 clarification (same decision, 2026-11-29):** On final source reconciliation, two points are clarified without changing the decision's scope:
+- **C-7 / More destinations:** the approved list must also respect product design §19. Add supplier purchasing, cheques when the cheque module is enabled, sales contacts and warehouse access where the corresponding Stage 1 route is available; include only the simple cash-expense entry when D-097 has a usable route (not a comprehensive expense module). Reports remain an independent destination and are omitted from More when selected in the configurable fourth slot. The More-local-search choice remains **no** for Stage 1.
+- **C-13 / Settings search:** include local Settings search because product design §20 explicitly specifies a grouped Settings page with search. This is closure by an existing approved source, not a new feature decision. This clarification supersedes item 9 in the initial D-150 text.
