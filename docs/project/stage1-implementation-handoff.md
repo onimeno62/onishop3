@@ -119,3 +119,11 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - Current visual totals are **66 Approved / 11 Draft / 17 Missing** across 94 rows; zero Implementation-ready.
 - The 11 Draft rows remain bounded by C-3a/b/c, C-4, D-6, D-9, D-11 and upstream behavior gaps. The 17 Missing rows retain their explicit WF/Beh/security dependencies; global search/notifications remain outside confirmed Stage 1 scope.
 - D-7 Android device/accessibility QA, D-1 real green CI, remaining owner decisions, D-130 owner approval and explicit PR integration remain mandatory gates. No implementation or merge is authorized.
+
+
+## 14. D-153 Assistant UX refresh — 2026-11-29
+
+- The four Assistant inventory rows (dashboard card/alerts, More destination, dedicated page, Settings controls) have approved Stage 1 scope, WF/Beh and D-146 visual specifications under D-153.
+- Scope is limited to the four D-150 read-only local message classes. No LLM, forecast, free-form chat, natural-language command or write action.
+- Technical message contract/persistence, battery/CPU scheduling and D-7 QA remain. This is not implementation authorization.
+- Current Visual totals: **70 Approved / 11 Draft / 13 Missing**; zero Implementation-ready.
