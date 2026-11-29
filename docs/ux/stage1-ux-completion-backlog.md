@@ -292,3 +292,8 @@ The four Assistant inventory rows now have approved Stage 1 scope, WF/Beh and D-
 ## 18. D-154 Settings visual close-out — 2026-11-29
 
 Regional display, optional module toggles, navigation/Home customization and Theme/appearance are approved under D-154, using only existing product-approved controls and D-146 tokens. Settings landing/groups has a landing-only visual Draft; detailed group wireframes remain partial under B-3. SKU limits, profile migration, app lock and backup security remain open. Current Vis totals: 74 Approved / 12 Draft / 8 Missing.
+
+
+## 19. Eight Visual-Missing rows triaged — 2026-11-29
+
+All eight remaining Visual=Missing rows were checked one-by-one and recorded in [stage1-visual-missing-triage.md](stage1-visual-missing-triage.md). They remain Missing because of D-2 backup security, C-5 SKU limits, Stage 1 scope exclusion, D-3 historical debtor balance, C-11 app-lock security or B-3 profile-migration safety. No visual status was advanced without a complete upstream contract. Current totals remain 74/12/8; zero Implementation-ready.
