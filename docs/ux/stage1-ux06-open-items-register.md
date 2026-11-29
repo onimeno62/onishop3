@@ -35,7 +35,7 @@ Each open item receives exactly one disposition:
 | C — Owner decision required at baseline | 7 remaining | Eleven low-risk UX decisions were dispositioned under D-150; financial, pricing, security, invoice-policy and remaining visual-review items stay open |
 | D — Engineering/security/QA dependency | 11 | Gate, owner, evidence, exit criteria |
 
-No item was closed to raise a progress percentage. Screen Inventory Visual totals are **unchanged**: 49 Approved / 22 Draft / 23 Missing across 94 rows; 0 rows Implementation-ready.
+No item was closed to raise a progress percentage. Screen Inventory current Visual totals after D-151 are **60 Approved / 11 Draft / 23 Missing** across 94 rows; 0 rows Implementation-ready.
 
 ## 3. Disposition A — closed by an already-approved source
 
@@ -84,7 +84,7 @@ Each item below is now specified as a **Draft** section in its owning artifact (
 | C-12 | sales-and-purchase-invoices.md §9 remaining clarifications (statutory/tax fields — VAT not approved; correction-document taxonomy; backdating; discount/tax/rounding edge cases; payment edge cases) | Resolve as the invoices module batch | Gates the invoice rows' AC dimension and module 5; the two-layer tax semantics are already documented (Package §16 row 2) | Resolve at the invoices module gate, after C-4 | موارد باز §9 فاکتور فروش/خرید در دروازه ماژول فاکتور تعیین تکلیف شود؟ |
 | C-13 | settings-stage1.md §13-3: settings search in v1 | **Closed by approved product design §20:** include local Settings search | Existing approved product requirement; scope is Settings only, not global search | Apply the already-approved search requirement; no new feature decision | بسته با منبع مصوب product design §20 و D-150 |
 | C-14 | settings-stage1.md §13-6: exact Stage 1 assistant settings level | Tied to C-10 outcome | Settings—assistant row upstream completeness depends on it | After C-10; controls then follow settings-stage1.md §8 bounds | سطح تنظیمات دستیار در Stage 1 مطابق کدام گزینه C-10 تعیین شود؟ |
-| C-15 | Owner review round for the five B-drafts of this pass + the m-4 record-keeping choice + visual approval of the 22 Draft-Vis rows whose gates are dispositioned | Approve per package or request corrections | Unblocks the visual-review round; m-4 decides whether composition-of-record stays in the UX-06 Package/register or is integrated inline into owning artifacts | Review B-1..B-5 as one batch; then the 22 Draft-Vis rows by screen family; record m-4 choice with the approval | پنج پیش‌نویس B این گذار و انتخاب نحوه نگهداری ترکیب‌ها (m-4) تأیید می‌شود؟ |
+| C-15 | Owner review round for the five B-drafts of this pass + the m-4 record-keeping choice + visual approval of the 11 remaining Draft-Vis rows after D-151 | Approve per package or request corrections | Unblocks the visual-review round; m-4 decides whether composition-of-record stays in the UX-06 Package/register or is integrated inline into owning artifacts | B-1..B-5 and m-4 are dispositioned; review the 11 remaining Draft-Vis rows by screen family | پنج پیش‌نویس B این گذار و انتخاب نحوه نگهداری ترکیب‌ها (m-4) تأیید می‌شود؟ |
 | C-16 | person-account.md §4 page composition owner review (5 person-account rows, WF=Proposed) | (a) approve §4 as-is; (b) corrections | Gates the five person-account rows' WF and their visual mapping; ledger rules themselves are closed and untouched | Review §4 with the same batch as C-15 | ترکیب صفحه حساب شخص (§4) تأیید می‌شود؟ |
 
 
@@ -108,7 +108,7 @@ The owner delegated low-risk UX decisions to the coordinator, with the instructi
 
 **C-15 partial outcome:** B-1, B-2, B-4 and B-5 are approved within their documented scope. B-3 is approved only for the composition of already-approved controls; proposed SKU limits and profile-change migration remain Draft/Blocked. The m-4 record-keeping choice is resolved in favor of owning specialist artifacts as canonical, with the UX-06 Package as index/history. The 22 Visual-Draft rows were reviewed in Batch 2. D-151 approved 11 visual specifications; 11 remain Draft due explicit upstream/technical dependencies. C-15 remains open only for review/disposition of those 11 remaining Draft rows.
 
-**Still open:** C-3a, C-3b, C-4, C-5, C-11 and C-12. C-15 remains open for the 22 Visual-Draft review. All D dependencies remain open until their exit evidence is recorded.
+**Still open:** C-3a, C-3b, C-4, C-5, C-11 and C-12. C-15 remains open for review/disposition of the 11 remaining Visual-Draft rows. All D dependencies remain open until their exit evidence is recorded.
 
 ## 6. Disposition D — engineering/security/QA dependencies
 
