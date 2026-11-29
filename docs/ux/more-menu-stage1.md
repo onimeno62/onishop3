@@ -122,7 +122,7 @@
 
 1. **گزارش‌ها:** صفحه فرود گزارش‌ها (مقصد مستقل مصوب D-131؛ در صورت انتخاب جایگاه چهارم طبق §1 از More حذف می‌شود).
 2. **دستیار هوشمند:** صفحه مستقل دستیار (D-132)؛ دامنه قابلیت‌ها مطابق D-150 محدود به تحلیل محلی قاعده‌محور است.
-3. **مدیریت فروشگاه:** اشخاص، خرید از تأمین‌کننده، مخاطبین فروش، و دسترسی انبارها در صورت فعال بودن قابلیت انبار مجزا و وجود مسیر واقعی. مقصدی که در جایگاه چهارم قرار گرفته از More حذف می‌شود.
+3. **مدیریت فروشگاه:** اشخاص، خرید از تأمین‌کننده و دسترسی انبارها در صورت فعال بودن قابلیت انبار مجزا و وجود مسیر واقعی. مقصدی که در جایگاه چهارم قرار گرفته از More حذف می‌شود.
 4. **ابزارها:** مرکز پشتیبان‌گیری و بازیابی (مقصد مستقل D-132؛ پیاده‌سازی تابع D-2)، تجهیزات جانبی، و ثبت هزینه نقدی ساده فقط در صورت فراهم بودن مسیر معتبر D-097.
 5. **تنظیمات:** تنظیمات فروشگاه و برنامه.
 6. **راهنما و پشتیبانی:** فقط «درباره برنامه» و پخش دوباره معرفی (مصوب design §27)؛ راهنمای گام‌به‌گام آفلاین به مرحله بعد موکول است.
@@ -131,6 +131,7 @@
 
 - مقصد چک‌ها فقط وقتی نمایش داده می‌شود که ماژول چک روشن باشد؛ در غیر این صورت طبق SKILL قاعده ۹ از تمام مسیرهای ایجاد/عملیات جدید پنهان می‌شود. اقساط فقط در مسیرهای مصوب اشخاص/حساب‌ها ارائه می‌شوند.
 - خرید از تأمین‌کننده مقصد مستقل Stage 1 است، مطابق product design §19؛ این مقصد فاکتور خرید و مسیر ثبت خرید مصوب را باز می‌کند.
+- مخاطبین فروش در product design §19 به‌عنوان مقصد کلی محصول آمده‌اند، اما خود ماژول طبق stages.md و product design §23 در Stage 2 است؛ بنابراین در منوی Stage 1 نمایش داده نمی‌شود.
 - هزینه جامع Stage 2 است؛ فقط گردش ساده هزینه نقدی D-097 در صورت وجود route واقعی و فعال قابل نمایش است. مقصد بدون عملکرد واقعی نمایش داده نمی‌شود.
 - گزارش‌ها مستقل باقی می‌مانند؛ اگر Reports در جایگاه چهارم انتخاب شود، از More حذف می‌شود.
 - ترتیب گروه‌ها مطابق §§2 و 5 و D-150 قطعی است.
@@ -147,4 +148,4 @@ B-4 / §9 is approved within its derived Stage 1 destination set and grouping. L
 
 ## Owner disposition — D-150 source reconciliation (2026-11-29)
 
-The approved More destination set follows product design §19: supplier purchasing, people, sales contacts, cheques when enabled, warehouse access when the separate-warehouse route exists, Backup Center, peripherals, Settings, and the minimal Help/About entry. A simple cash-expense entry is shown only when the D-097 route is actually available; comprehensive expense reporting is not added. Reports remain an independent destination and disappear from More when selected in the configurable fourth slot. The local More search is deferred. No destination without a real Stage 1 route may be shown.
+The approved More destination set follows product design §19: supplier purchasing, people, cheques when enabled, warehouse access when the separate-warehouse route exists, Backup Center, peripherals, Settings, and the minimal Help/About entry. A simple cash-expense entry is shown only when the D-097 route is actually available; comprehensive expense reporting is not added. Reports remain an independent destination and disappear from More when selected in the configurable fourth slot. The local More search is deferred. No destination without a real Stage 1 route may be shown.
