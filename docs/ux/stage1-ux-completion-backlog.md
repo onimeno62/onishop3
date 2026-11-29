@@ -282,3 +282,8 @@ Delegated visual review approved 11 of the 17 Batch 2 applications: Home, Wareho
 ## 16. D-152 onboarding and More visual close-out — 2026-11-29
 
 The five onboarding inventory surfaces and the More/grouped-destinations landing now have D-146 visual specifications approved under delegated D-152. This closes their Visual UI dimension only. Demo-data isolation/deletion, import internals, app-lock, profile migration, backup security and D-7 QA remain separate. Current Vis totals: 66 Approved / 11 Draft / 17 Missing; zero Implementation-ready rows.
+
+
+## 17. D-153 Assistant UX close-out — 2026-11-29
+
+The four Assistant inventory rows now have approved Stage 1 scope, WF/Beh and D-146 visual specifications under D-153. The implementation contract remains local, rule-based and read-only. Battery/CPU scheduling, message persistence/technical contract, and D-7 QA remain open. Current Vis totals: 70 Approved / 11 Draft / 13 Missing; zero Implementation-ready.
