@@ -179,7 +179,7 @@
 The Stage 1 financial group includes the approved end-of-day cash-closing summary from product design §18. The summary is one-day scoped and shows sales by payment method, customer receipts, expenses, collected cheques, and cash balance with source-linked drill-down. It is not a general cash-flow report and is not a profit calculation. C-9 is closed; D-4 and D-7 remain open.
 
 
-## 10. D-146 visual application — Draft for owner review (Batch 2, 2026-11-29)
+## 10. D-146 visual application — Approved under D-151 (2026-11-29)
 
 - Use a single-column mobile report landing with the five approved groups from §2. Group titles use SectionTitle; report destinations use compact Surface rows with a clear title, one-line explanation where needed, and RTL trailing arrow.
 - The report group order and each report's source destination remain unchanged. Do not add a global search field or a new report category.
@@ -188,4 +188,4 @@ The Stage 1 financial group includes the approved end-of-day cash-closing summar
 - Recent/saved reports are displayed only if D-4 confirms the persistence capability. Until then, do not draw a nonfunctional recent/saved section.
 - Empty/loading/error states use shared list patterns. A report group with no available data remains visible only where its route is approved; the empty state explains the missing data without fabricating zero totals.
 
-**Status:** Visual application Draft. D-4 saved-report infrastructure and D-7 real-device/accessibility verification remain.
+**Status:** Visual specification Approved under delegated D-151. D-4 saved-report infrastructure and D-7 real-device/accessibility verification remain.
