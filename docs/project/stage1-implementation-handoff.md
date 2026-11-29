@@ -127,3 +127,10 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - Scope is limited to the four D-150 read-only local message classes. No LLM, forecast, free-form chat, natural-language command or write action.
 - Technical message contract/persistence, battery/CPU scheduling and D-7 QA remain. This is not implementation authorization.
 - Current Visual totals: **70 Approved / 11 Draft / 13 Missing**; zero Implementation-ready.
+
+
+## 15. D-154 Settings visual refresh — 2026-11-29
+
+- Four Settings rows are now Vis Approved: Regional display, optional module toggles, navigation/Home customization and Theme/appearance.
+- Settings landing/groups has only a landing/index visual Draft; detailed group WF remains partial. SKU numeric limits remain Proposed; profile migration remains Draft/Blocked.
+- Current Visual totals: **74 Approved / 12 Draft / 8 Missing**; zero Implementation-ready. D-7 QA, D-1 CI, D-130 owner approval and explicit integration remain gates.
