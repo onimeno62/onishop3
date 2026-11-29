@@ -191,7 +191,7 @@
 
 - تعیین فهرست دقیق ماژول‌های قابل خاموش/روشن در Stage 1 و وابستگی‌های هرکدام. → **بسته با منبع مصوب (A-1):** فهرست ماژول‌ها در design.md §20.4 مصوب است (سریال و گارانتی، فروش اقساطی، مدیریت چک) و قواعد رفتار ماژول خاموش در §5 همین سند و SKILL.md قاعده ۹ ثبت شده‌اند؛ ماتریس نمایش کنترل در §14 پیش‌نویس شده است.
 - تعیین دامنه دقیق شخصی‌سازی فونت/تراکم و آزمون آن روی دستگاه‌های هدف. → **وابستگی QA (D-7):** آزمون دستگاه هدف مستقل از UX است؛ دامنه کنترل در §14 به محدوده‌های مصوب محدود شده است.
-- مشخص‌کردن اینکه جست‌وجوی تنظیمات در نسخه اول لازم است یا خیر؛ جست‌وجوی سراسری D-054 به‌تنهایی آن را الزام نمی‌کند. → **تصمیم مالک (C-13).**
+- جست‌وجوی تنظیمات در نسخه اول. → **بسته با منبع مصوب product design §20 و ثبت D-150 (C-13).**
 - تکمیل وایرفریم تعاملی همه گروه‌های Settings و نمایش همه کنترل‌ها/گزینه‌های مصوب Stage 1؛ این مورد تأیید ساختار کلی را باز نمی‌کند. → **تکمیل‌شده به‌صورت Draft در این گذار (B-3، §14)؛ در انتظار بازبینی مالک (C-15).**
 - تعیین حدود دقیق متن ثابت در سازنده کد کالا و سقف تعداد بلوک‌ها؛ اصل امکان متن دلخواه با محدودیت طبق D-132 تأیید شده است. → **پیش‌نویس مقادیر پیشنهادی در §14 (B-3)؛ مقادیر Proposed است و بدون تأیید مالک قطعی نیست.**
 - تعیین سطح دقیق تنظیمات دستیار که در Stage 1 قابل ارائه است و جداسازی آن از قابلیت‌های مدل زبانی آینده. → **تصمیم مالک (C-14، وابسته به C-10).**
@@ -207,7 +207,7 @@
 
 - گروه‌های فعال Stage 1 به ترتیب §2 نمایش داده می‌شوند؛ گروهی که در نسخه جاری قابل استفاده نیست نمایش داده نمی‌شود (قاعده §2).
 - هر ردیف گروه: عنوان، توضیح یک‌خطی، خلاصه وضعیت فعلی (مثلاً «تومان، تقویم شمسی») و نشان جهت‌دار RTL؛ هدف لمس کل ردیف ≥48dp.
-- جست‌وجوی تنظیمات فقط در صورت تأیید C-13 اضافه می‌شود؛ تا آن زمان فیلد جست‌وجو در وایرفریم با asterisk شرطی باقی می‌ماند.
+- جست‌وجوی محلی تنظیمات مطابق product design §20 در سربرگ صفحه فرود ارائه می‌شود؛ جست‌وجو فقط گروه‌ها و کنترل‌های موجود در Settings را پوشش می‌دهد.
 - «مرکز پشتیبان‌گیری و بازیابی» در این فهرست نیست؛ مقصد مستقل در «بیشتر» است (قاعده §2).
 - حالت‌های §10 (بارگذاری، خطای ذخیره، تغییر بدون ذخیره، آفلاین، بازنشانی) روی فرود و همه صفحات جزئی اعمال می‌شوند.
 
@@ -290,3 +290,8 @@ Draft برای بازبینی مالک؛ تا تأیید، HO این عملیا�
 ## Owner disposition — D-150 (2026-11-29)
 
 Settings search is excluded from Stage 1 (C-13). The B-3 group-detail composition is approved only for the already-approved controls and settings groups. SKU custom-text-block limits in §14.5 remain Proposed and non-binding; the post-setup store-profile change flow in §14.12 remains Draft and Implementation-Blocked pending its safety, backup, migration, and engineering gates. Assistant settings are limited to enable/disable, supported message categories, and Android notification preference/permission status (C-14); unsupported per-domain permission controls are not included. Visual UI remains Missing for these rows until upstream UX approval and visual work.
+
+
+## Owner disposition — D-150 source reconciliation (2026-11-29)
+
+Local Settings search is included because approved product design §20 explicitly requires a grouped Settings page with search. Its scope is limited to Settings groups and controls; it is not global search. B-3 approval remains partial: SKU limits are Proposed and the profile-change migration flow remains Draft/Blocked.
