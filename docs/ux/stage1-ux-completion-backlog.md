@@ -277,3 +277,8 @@ The 22 remaining Draft-Vis rows have been reviewed one-to-one in [Stage 1 Visual
 ## 15. D-151 visual-review disposition — 2026-11-29
 
 Delegated visual review approved 11 of the 17 Batch 2 applications: Home, Warehouse inventory/tree/internal transfer, Sales Invoice List, all five Person Account surfaces, and Reports landing. Six other visual applications remain Draft because their full visual treatment depends on unresolved payment, bank-import or hardware details; five rows remain held before visual application. Current Vis totals are 60 Approved / 11 Draft / 23 Missing. D-7 QA and the D-130/CI gates remain open.
+
+
+## 16. D-152 onboarding and More visual close-out — 2026-11-29
+
+The five onboarding inventory surfaces and the More/grouped-destinations landing now have D-146 visual specifications approved under delegated D-152. This closes their Visual UI dimension only. Demo-data isolation/deletion, import internals, app-lock, profile migration, backup security and D-7 QA remain separate. Current Vis totals: 66 Approved / 11 Draft / 17 Missing; zero Implementation-ready rows.
