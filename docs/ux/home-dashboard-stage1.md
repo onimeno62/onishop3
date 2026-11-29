@@ -205,3 +205,23 @@ Review the olive/cream visual application on a phone-sized preview, then resolve
 ## Owner disposition — D-150 (2026-11-29)
 
 B-1 / §11.1–§11.4 is approved for structural composition and behavior: four equal-priority financial cards, the 320 dp fallback, the approved quick-action set, subordinate today summaries, and the conditional below-the-fold trend chart. No new metric (including open receivables) is added. Visual UI remains Draft pending its separate visual review and device QA.
+
+
+## 12. D-146 visual application — Draft for owner review (Batch 2, 2026-11-29)
+
+**Scope:** Home dashboard only. §11.1–§11.4 structural composition and behavior are approved under D-150; this section applies the existing D-146 tokens without adding metrics, actions, or navigation.
+
+### Layout and components
+- App background uses Background; page title and store/date context use TextPrimary/TextSecondary on the standard 16dp page gutter.
+- The four financial overview cards remain equal in visual priority, use Surface with restrained level-1 elevation/border, and preserve the exact order and tap destinations in §4. Use tabular numerals for amounts; labels remain visible and are never encoded by color alone.
+- Apply the §11.1 compact-width fallback exactly at 320dp; do not shrink touch targets or hide a financial card to force a two-column layout.
+- Quick actions use the approved 2×2 component pattern in §11.2, icon + persistent verb label, minimum 48dp target. No extra shortcut is introduced.
+- Assistant summary is visually subordinate on SurfaceSecondary/PrimaryContainer, with the D-149 contrast rule applied; it does not become a second hero card.
+- Today summaries use compact, low-emphasis surfaces; the trend section stays below the fold/collapsible per §11.4. Conditional profit uses the existing neutral/unavailable state, never a fabricated zero.
+
+### States and responsive behavior
+- Skeletons preserve card geometry; missing/stale/offline values use their §5 state labels and do not resemble valid zero.
+- Masked values retain layout and show the approved privacy cue. Error state is local to the affected card; do not blank the whole dashboard.
+- Light/Dark/System use D-146 tokens only. At 320/360/400dp and large text, labels may wrap; amount and currency unit stay associated. All controls remain ≥48dp.
+
+**Status:** Visual application Draft. Owner visual review and D-7 device/accessibility QA remain; no visual approval or implementation readiness is implied.
