@@ -334,13 +334,13 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Demo data deletion preview/confirmation | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | onboarding-stage1.md §§4.5 and 9.4; WF/Beh approved D-150; visual approved D-152; domain deletion safety remains separate |
 | Guided store setup wizard | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | onboarding-stage1.md §§4.6–4.7 and 9.5–9.6; WF/Beh approved D-150; visual approved D-152; profile/import/app-lock gates remain |
 | Home dashboard | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | home-dashboard-stage1.md §11.1–§11.4 approved for structure/behavior under D-150; D-146 visual specification approved under D-151 in §12; D-7 QA remains; no new metrics/actions |
-| Smart assistant card / alerts | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | smart-assistant-stage1.md capability scope + §8 proposed contract owner-bounded (C-10); Beh normalized from out-of-vocabulary "Draft" to Partial |
+| Smart assistant card / alerts | Complete | Partial | Approved | Approved | Approved | Partial | Not ready | smart-assistant-stage1.md §§13–14; D-150 message scope and D-153 WF/Beh/Visual approved; battery/CPU/message persistence and D-7 remain |
 | Main bottom navigation | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | dashboard-and-navigation.md §7; D-146 visual application drafted; five-slot structure preserved; owner visual approval 2026-11-26 (D-149). |
 | More / grouped destinations | Approved | Complete | Approved | Approved | Approved | Complete | Not ready | more-menu-stage1.md §§9–10; destination set/behavior approved D-150; visual approved D-152; no More search or Stage 2 destinations |
 | More — Backup Center entry | Approved | Complete | Draft | Complete | Missing | Partial | Blocked | backup flows have text wireframe + AC (§2.G); Beh normalized "Draft"→Complete-as-drafted; §10 security/engineering gates (D-2) |
-| More — Smart Assistant destination | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | smart-assistant-stage1.md §8 proposed contract; scope owner-bounded (C-10); Beh normalized "Draft"→Partial |
-| Smart Assistant — dedicated page | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | §8 interaction contract is proposed, not approved (C-10); Beh normalized "Draft"→Partial |
-| Settings — Smart Assistant controls | Approved | Complete | Draft | Complete | Missing | Complete | Not ready | settings-stage1.md §14.10/§14.11 drafted 2026-11-27 (register B-3); exact Stage 1 assistant scope remains C-10/C-14; Vis stays Missing until upstream approval |
+| More — Smart Assistant destination | Complete | Partial | Approved | Approved | Approved | Partial | Not ready | more-menu-stage1.md §10 and smart-assistant-stage1.md §13; D-150 route/scope and D-153 WF/Beh/Visual approved; no chat or write action |
+| Smart Assistant — dedicated page | Complete | Partial | Approved | Approved | Approved | Partial | Not ready | smart-assistant-stage1.md §§13–14; D-150 scope and D-153 WF/Beh/Visual approved; technical schedule/persistence and D-7 remain |
+| Settings — Smart Assistant controls | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | settings-stage1.md §§14.10/14.13; D-150 control scope, D-153 WF/Beh/Visual approved; D-7 QA remains |
 | Settings — SKU custom text-block builder | Approved | Complete | Draft | Complete | Missing | Complete | Not ready | settings-stage1.md §14.5 drafted 2026-11-27 (register B-3); proposed limits (3 blocks × 12 chars, 2–6 digit sequence, 24 total) are explicitly Proposed and non-final until owner approval |
 | Global search / notifications | Open | Missing | Missing | Missing | Missing | Missing | Not ready | Not confirmed as Stage 1 destinations; excluded from scope until product scope confirms |
 
@@ -463,7 +463,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 Counts below were verified by script parsing of the family tables (9-column data rows) on 2026-11-25, superseding the earlier 96/38/5 tallies recorded before the owner's visual-approval pass.
 
 - Register coverage: **94 screen rows** reconciled across families 7.A–7.H against their owning artifacts (family tables above).
-- Visual UI (Vis) totals: **66 Approved** — 49 prior approvals plus 11 D-151 and 6 D-152 visual specifications — plus **11 Draft** and **17 Missing**.
+- Visual UI (Vis) totals: **70 Approved** — 49 prior approvals plus 11 D-151, 6 D-152 and 4 D-153 visual specifications — plus **11 Draft** and **13 Missing**.
 - Draft-Vis rows whose **only** remaining gap is visual review (Draft Vis with Spec/WF/Beh/AC complete): **0 rows**. Sales Invoice List's visual specification was approved under delegated D-151; remaining Draft rows have explicit upstream or technical dependencies.
 - Visual application disposition as of 2026-11-26: the owner approved all **32 Class B D-146 drafts** (D-149); the existing Product List visual §12 was also approved, with its already-specified separate 48dp cart action under D-143 and no new gesture. Thus 33 of the 34 rows whose only remaining gap was visual review are now Vis=Approved. Sales Invoice List remains Draft because the D-150 overflow-menu trigger still needs a visual specification/review; no new gesture or action is added.
 - Rows with **package-drafted compositions**: **20 rows** map to the package's **25 screen surfaces** (several rows cover several package surfaces; see the counting note in Package §16). All 22 originally delegated surfaces carry their review dispositions ([Package §16](stage1-ux06-screen-compositions.md)); the three purchase-order surfaces are drafted in §17.
@@ -488,3 +488,6 @@ Counts below were verified by script parsing of the family tables (9-column data
 
 
 **D-152 visual status update (2026-11-29):** the five onboarding inventory surfaces and More/grouped destinations now have Visual UI Approved under delegated D-152. D-7 device/accessibility QA remains mandatory; demo-data isolation/deletion, import internals, app-lock, profile migration and backup security gates are unchanged. Current totals: **66 Approved / 11 Draft / 17 Missing**; zero Implementation-ready.
+
+
+**D-153 Assistant update (2026-11-29):** Smart assistant card/alerts, More Assistant destination, dedicated Assistant page and Assistant Settings controls now have approved Stage 1 scope, WF/Beh and D-146 visual specification. D-7 QA and technical message scheduling/persistence remain separate. Current totals: **70 Approved / 11 Draft / 13 Missing**; zero Implementation-ready.
