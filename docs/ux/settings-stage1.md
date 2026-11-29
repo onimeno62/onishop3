@@ -290,7 +290,7 @@ Draft برای بازبینی مالک؛ تا تأیید، HO این عملیا�
 
 ## Owner disposition — D-150 (2026-11-29)
 
-Settings search is included per approved product design §20 (C-13). The B-3 group-detail composition is approved only for the already-approved controls and settings groups. SKU custom-text-block limits in §14.5 remain Proposed and non-binding; the post-setup store-profile change flow in §14.12 remains Draft and Implementation-Blocked pending its safety, backup, migration, and engineering gates. Assistant settings are limited to enable/disable, supported message categories, and Android notification preference/permission status (C-14); unsupported per-domain permission controls are not included. Visual UI remains Missing for these rows until upstream UX approval and visual work.
+Settings search is included per approved product design §20 (C-13). The B-3 group-detail composition is approved only for the already-approved controls and settings groups. SKU custom-text-block limits in §14.5 remain Proposed and non-binding; the post-setup store-profile change flow in §14.12 remains Draft and Implementation-Blocked pending its safety, backup, migration, and engineering gates. Assistant settings are limited to enable/disable, supported message categories, and Android notification preference/permission status (C-14); unsupported per-domain permission controls are not included. WF/Beh and Visual are approved under D-153; D-7 QA remains.
 
 
 ## Owner disposition — D-150 source reconciliation (2026-11-29)
