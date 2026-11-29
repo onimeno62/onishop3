@@ -207,7 +207,7 @@ Review the olive/cream visual application on a phone-sized preview, then resolve
 B-1 / §11.1–§11.4 is approved for structural composition and behavior: four equal-priority financial cards, the 320 dp fallback, the approved quick-action set, subordinate today summaries, and the conditional below-the-fold trend chart. No new metric (including open receivables) is added. Visual UI remains Draft pending its separate visual review and device QA.
 
 
-## 12. D-146 visual application — Draft for owner review (Batch 2, 2026-11-29)
+## 12. D-146 visual application — Approved under D-151 (2026-11-29)
 
 **Scope:** Home dashboard only. §11.1–§11.4 structural composition and behavior are approved under D-150; this section applies the existing D-146 tokens without adding metrics, actions, or navigation.
 
@@ -224,4 +224,4 @@ B-1 / §11.1–§11.4 is approved for structural composition and behavior: four 
 - Masked values retain layout and show the approved privacy cue. Error state is local to the affected card; do not blank the whole dashboard.
 - Light/Dark/System use D-146 tokens only. At 320/360/400dp and large text, labels may wrap; amount and currency unit stay associated. All controls remain ≥48dp.
 
-**Status:** Visual application Draft. Owner visual review and D-7 device/accessibility QA remain; no visual approval or implementation readiness is implied.
+**Status:** Visual specification Approved under delegated D-151. D-7 device/accessibility QA remains mandatory; no implementation readiness is implied.
