@@ -102,7 +102,7 @@ The owner delegated low-risk UX decisions to the coordinator, with the instructi
 | C-8 | Offline help limited to app information and introduction replay | Step-by-step guide deferred |
 | C-9 | Add approved «پایان روز» summary to Reports financial group | No separate general cash-flow report; never conflate with profit |
 | C-10 | Minimal local rule-based read-only Assistant scope approved | No forecast, free-form chat, LLM, commands, or write actions |
-| C-13 | Settings search excluded from Stage 1 | Revisit only if the surface materially grows |
+| C-13 | Settings search included per approved product design §20 | Existing approved requirement; no new feature scope |
 | C-14 | Assistant settings limited to enable/disable, supported categories, Android notification preference/status | No unsupported per-domain permission controls |
 | C-16 | Person-account §4 structural composition approved | §5 proposals and all financial/ledger rules remain outside this approval |
 
@@ -132,3 +132,6 @@ This register is corrected only from owning-artifact evidence, per the Screen In
 
 
 **2026-11-29 update:** D-150 closes C-1, C-2, C-3c, C-6–C-10, C-13, C-14 and C-16 within explicit scope; B-1/B-2/B-4/B-5 approved, B-3 partially approved; C-15 remains open for the 22 Visual-Draft rows. C-3a/b, C-4, C-5, C-11 and C-12 remain open.
+
+
+**Source reconciliation:** C-13 is closed by product design §20 (Settings search is required). C-7's destination list is reconciled with product design §19 as specified in the D-150 clarification; local More search remains deferred.
