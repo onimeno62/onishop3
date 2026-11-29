@@ -148,3 +148,29 @@ B-4 / §9 is approved within its derived Stage 1 destination set and grouping. L
 ## Owner disposition — D-150 source reconciliation (2026-11-29)
 
 The approved More destination set follows product design §19: supplier purchasing, people, cheques when enabled, warehouse access when the separate-warehouse route exists, Backup Center, peripherals, Settings, and the minimal Help/About entry. A simple cash-expense entry is shown only when the D-097 route is actually available; comprehensive expense reporting is not added. Reports remain an independent destination and disappear from More when selected in the configurable fourth slot. The local More search is deferred. No destination without a real Stage 1 route may be shown.
+
+
+## 10. D-146 visual application — Draft for delegated review (2026-11-29)
+
+**Scope:** More landing screen and its approved Stage 1 destination rows from §9. No destination, search, group or Stage boundary is added.
+
+### Layout
+- Use the standard app shell, screen title «بیشتر», 16dp page gutter and a single-column vertical list. Do not use large dashboard-style cards.
+- Each approved group title uses SectionTitle. Each destination is a compact Surface row with a 20–24dp semantic icon, clear title, optional one-line explanation and RTL trailing arrow. The entire row is one hit target with a minimum 48dp height.
+- Group order follows §9. Use subtle spacing/dividers rather than nested cards or extra shadows. No local search field is present.
+- The configurable fourth navigation destination is omitted from More; Reports is shown here only when it is not selected in that slot.
+- The Stage 1 list includes the approved Reports, limited Smart Assistant, People, supplier purchasing, cheques when enabled, warehouse access where a real route exists, Backup Center, peripherals, Settings and minimal About/intro replay. Sales contacts remain Stage 2 and are not shown.
+
+### Row and module states
+- Module-off destinations are removed from the active list under SKILL rule 9; historical data remains accessible through the approved history routes. Do not show a misleading disabled entry as if it were usable.
+- Backup Center may be displayed as an approved destination, but its operations remain blocked until D-2 security/engineering gates pass; do not present an active backup action from More.
+- Smart Assistant destination follows the D-150 read-only, local rule-based scope. It must not be styled as a free-form chat entry.
+- If an approved destination has no usable route in the current build, it is not presented as an active row.
+- Empty/loading/error states use shared list patterns. Offline is a normal state for local destinations; no network-required placeholder is shown.
+
+### Responsive and accessibility
+- At 320/360/400dp and large font scaling, group headings and destination labels wrap without truncating meaning. Keep all row targets ≥48dp.
+- Selection/focus/pressed states use D-146 Primary/PrimaryContainer and visible non-color indicators. Icons supplement labels and never replace them.
+- Light/Dark/System use the approved palette and D-149 contrast dispositions. No extra palette, theme selector, animation or elevation is introduced.
+
+**Status:** Visual specification Draft pending delegated review. D-7 TalkBack, font-scaling and device-width verification remain.
