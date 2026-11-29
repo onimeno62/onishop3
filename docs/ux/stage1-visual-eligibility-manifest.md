@@ -159,20 +159,20 @@
 
 The sections above are the historical Batch 0 snapshot dated 2026-11-25 and are intentionally preserved. They must not be used as the current eligibility list without this reconciliation.
 
-Current Screen Inventory §7 has 94 rows and 22 Vis=Draft rows. D-149 moved Product List §12 into the approved visual set; D-150 resolved the Sales Invoice List trigger and approved the upstream compositions listed below. Batch 2 reviewed every remaining Draft-Vis row:
+Current Screen Inventory §7 has 94 rows and 11 Vis=Draft rows. D-149 moved Product List §12 into the approved visual set; D-150 resolved the Sales Invoice List trigger and approved the upstream compositions listed below. Batch 2 reviewed every remaining Draft-Vis row:
 
 | Current disposition | Rows | Current treatment |
 |---|---:|---|
-| Vis Approved | 49 | Existing owner approvals preserved; no change in Batch 2 |
-| Vis Draft — visual application in owning artifact | 17 | D-146 application drafted; owner review remains mandatory |
+| Vis Approved | 60 | 49 prior approvals + 11 delegated visual approvals under D-151 |
+| Vis Draft — bounded visual application in owning artifact | 6 | Three payment shells, bank reconciliation and two peripheral surfaces remain limited by C/D dependencies |
 | Vis Draft — upstream hold | 5 | Do not invent missing behavior/data contracts |
 | Vis Missing | 23 | Upstream WF/Beh or security dependencies remain |
 | **Total** | **94** | **0 Implementation-ready** |
 
-**The 17 visual-application drafts:** Home dashboard; Warehouse inventory; Warehouse locations tree; Internal location transfer form; Sales Invoice List; all five Person Account surfaces; General receipt; Installment receipt; Supplier payment dialog; Bank reconciliation; Reports landing; Barcode scan interaction; Receipt preview/print options.
+**The 17 visual applications created in Batch 2 (11 now approved, 6 still Draft):** Home dashboard; Warehouse inventory; Warehouse locations tree; Internal location transfer form; Sales Invoice List; all five Person Account surfaces; General receipt; Installment receipt; Supplier payment dialog; Bank reconciliation; Reports landing; Barcode scan interaction; Receipt preview/print options.
 
 **The five upstream holds:** Price selection during sale (C-4); Warehouse details overview metrics (D-11); POS product search/barcode scan handoff (behavior/device validation); Payment and mixed-settlement dialogs (C-3a/b and C-12); Purchase payment/allocation (WF and financial cases remain open).
 
 The Product List is not a remaining Draft-Vis row: its §12 visual was approved under D-149. The Sales Invoice List is the single presentation-trigger row resolved by D-150; its visual application is now documented in `sales-and-purchase-invoices.md §11`, but Vis remains Draft until owner review.
 
-No token, business rule, financial policy, screen approval, or implementation gate is changed by this reconciliation. D-7 device/accessibility QA remains a separate verification gate.
+D-151 approves 11 visual specifications only: Home, Warehouse inventory/tree/transfer, Sales Invoice List, the five Person Account surfaces, and Reports landing. Six visual applications remain Draft (payment shells, bank reconciliation, barcode scan, receipt preview/print); five further rows remain held by upstream gaps. No token, business rule, financial policy or implementation gate is changed. D-7 device/accessibility QA remains a separate verification gate.
