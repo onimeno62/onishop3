@@ -258,3 +258,12 @@ Visual-design-only pass on isolated branch `docs/stage1-visual-application` (cut
 - **Inventory reconciliation:** §7 rows re-verified row-by-row; out-of-vocabulary dimension values normalized to the closest honest §1 value with no approval advanced (8 WF "Partial"/"Complete"/"Proposed" → Draft; 10 Beh "Draft" → Complete-as-drafted or Partial per row evidence); rows whose items were B-drafted moved Spec/Beh/AC to Complete-as-drafted (Home, 8 Settings rows, 3 warehouse rows); warehouse-overview stays Partial (D-11/C-6 genuinely open). **Vis totals unchanged: 49 Approved / 22 Draft / 23 Missing of 94; 0 Implementation-ready; 6 Blocked.**
 - **Locks honored:** onboarding §9 untouched (C-1); Sales Invoice List trigger untouched (C-2); no financial/security/architecture policy invented (C-3/C-11); infra-dependent items recorded as dependencies only (D-3/D-4/D-8/D-9/D-11). The D-130 v2 report of 2026-11-25 is preserved verbatim; a new read-only refresh was produced as `docs/development/reports/2026-11-27-stage1-d130-pre-implementation-design-audit-v3.md`.
 - No code, schema, migration, test, CI workflow or production configuration changed; no local test was run; no merge was performed. Main implementation remains blocked pending owner review of the register/B-drafts (C-15), the D-130 refresh, one real green CI run (D-1), and the explicit merge authorization.
+
+
+## 14. D-150 owner-delegated close-out update — 2026-11-29
+
+- Canonical decision D-150 and its source reconciliation are recorded in `docs/decisions/decisions.md`.
+- Four B-drafts (Home, warehouse presentation, More destinations, report route verification) are approved within their scopes. Settings B-3 is partially approved; proposed SKU limits and safe profile migration remain open.
+- Closed by D-150 / approved sources: onboarding WF/Beh review, Sales Invoice List action trigger, partial cheque collection deferral, warehouse overflow exclusion, reconciled More destinations, offline-help boundary, end-of-day report composition, bounded Assistant scope/settings, Settings search per product design §20, person-account §4 composition. The 22 Visual-Draft rows remain open for review.
+- Remaining C items: C-3a/b, C-4, C-5, C-11, C-12, and C-15 (visual review). Remaining D dependencies are unchanged. Visual totals remain 49/22/23; zero Implementation-ready rows.
+- The D-130 v3 report remains a read-only audit artifact; its Conditional Go conditions are not waived. CI is not green and implementation/merge remain unauthorized.
