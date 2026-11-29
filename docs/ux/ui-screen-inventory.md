@@ -426,12 +426,12 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Person account — installments | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | partial cheque collection remains unresolved (C-3c) and must not be shown as supported; WF normalized "Proposed"→Draft |
 | Person account — cheques | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §4 composition approved under D-150; lifecycle rules unchanged; visual review remains |
 | Person account — profile/info | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §4 composition approved under D-150; visual review remains |
-| General receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | payment-dialogs.md documented; partial-cheque question applies |
-| Installment receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | partial cheque collection unavailable until separately approved |
-| Supplier payment dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | three §9 source-listed questions open |
+| General receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | payment-dialogs.md §11 visual shell Draft; cashbox overdraw C-3a and partial-cheque C-3c remain open |
+| Installment receipt dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | payment-dialogs.md §11 visual shell Draft; partial cheque collection unavailable under C-3c |
+| Supplier payment dialog / flow | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | payment-dialogs.md §11 visual shell Draft; supplier-overpayment mapping C-3b remains open |
 | Cashbox and bank account management | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | cash-bank-checks-and-reconciliation.md §13.1; visual application drafted; authoritative balance and masked identifiers preserved; owner visual approval 2026-11-26 (D-149). |
 | Cheque lifecycle and events | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | cash-bank-checks-and-reconciliation.md §13.2; lifecycle/settlement visual separation drafted; no partial clearance added; owner visual approval 2026-11-26 (D-149). |
-| Bank reconciliation | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | approved; import format = engineering/domain dependency |
+| Bank reconciliation | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | cash-bank-checks-and-reconciliation.md §14 visual draft; import format remains D-9 |
 
 ### 7.G Reports, backup, and app security
 
@@ -455,8 +455,8 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Screen / surface | Req | Spec | WF | Beh | Vis | AC | HO | Evidence / remaining gap |
 |---|---|---|---|---|---|---|---|---|
 | Simple cash expense entry (D-097) | Approved | Complete | Approved | Complete | Approved | Complete | Blocked | simple-cash-expense-stage1.md §11; visual specification owner-approved 2026-11-26 (D-149); D-097 §10 financial/engineering gates remain; implementation Blocked. |
-| Barcode scan interaction / permission / fallback | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §9 real-device validation + owner review remain |
-| Receipt preview / print options | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | §9 printer model/protocol tests, receipt content/layout, saved printer policy + owner review remain |
+| Barcode scan interaction / permission / fallback | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | barcode-and-receipt-device-states-stage1.md §10.1 visual draft; D-6 hardware and D-7 device QA remain |
+| Receipt preview / print options | Approved | Complete | Approved | Complete | Draft | Partial | Not ready | barcode-and-receipt-device-states-stage1.md §10.2 visual draft; D-6 printer/content decisions and D-7 QA remain |
 
 ### 7.I Register summary and counting
 
