@@ -1594,3 +1594,25 @@
 - Battery/CPU scheduling, message persistence/contract implementation and D-7 device/accessibility QA remain technical gates. This approval does not authorize implementation.
 
 **Resulting inventory:** Vis becomes **70 Approved / 11 Draft / 13 Missing** across 94 rows; zero rows are Implementation-ready.
+
+
+### D-154 — Delegated visual approval of core Settings controls
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of low-risk UX/presentation decisions.  
+**Authority:** B-3/D-150 approves the group-detail composition of already-approved Settings controls. D-146 supplies the only Stage 1 visual system; D-149 contrast rules remain mandatory.
+
+**Approved Screen Inventory rows (4):**
+1. Regional display settings — settings-stage1.md §14.14.
+2. Optional module toggles — settings-stage1.md §14.15.
+3. Navigation slot and Home customization — settings-stage1.md §14.16.
+4. Theme and appearance settings — settings-stage1.md §14.17.
+
+**Boundaries:**
+- Regional controls are limited to approved currency/language/calendar/digit/number display preferences and the approved three-zero helper; no stored amount/date is rewritten.
+- Module toggles are limited to the approved Stage 1 module list and SKILL rule 9; history is preserved and unsafe disable operations remain blocked.
+- Navigation retains three fixed destinations, one configurable fourth slot and More; no extra slot, gesture or destination is added.
+- Appearance is limited to the single D-146 Skin in Light/Dark/System modes. No palette picker, custom color, accent editor or multiple Skin is introduced.
+- Settings landing/groups remain Visual Draft in §14.18; SKU numeric limits remain Proposed; post-setup profile migration remains Draft/Blocked; app-lock and backup security gates are untouched.
+- D-7 rendering, font-scale, TalkBack and older-device QA remains mandatory. This is visual-specification approval only, not implementation authorization.
+
+**Resulting inventory:** Vis becomes **74 Approved / 12 Draft / 8 Missing** across 94 rows; zero rows are Implementation-ready.
