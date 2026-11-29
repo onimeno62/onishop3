@@ -191,3 +191,8 @@ D-153 approves four Assistant-related visual specifications: Smart assistant car
 ## 10. D-154 Settings update — 2026-11-29
 
 D-154 approves four visual specifications: Regional display, optional module toggles, Navigation/Home customization and Theme/appearance. Settings landing/groups received a bounded landing-only visual Draft; detailed group wireframes remain partial. Current Screen Inventory totals are **74 Vis Approved / 12 Vis Draft / 8 Vis Missing**. D-7 QA and security/profile/SKU dependencies remain.
+
+
+## 11. Visual-Missing triage — 2026-11-29
+
+The eight remaining Missing rows and their exact gates are recorded in stage1-visual-missing-triage.md. The set includes Backup Center/backup/restore (D-2), SKU limits (C-5), global search/notification-center scope (not confirmed Stage 1), Debtors report historical balance (D-3), App lock (C-11) and safe post-setup store-profile migration (B-3). Current totals remain 74/12/8; zero Implementation-ready.
