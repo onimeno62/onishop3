@@ -75,3 +75,6 @@ Additional detailed UX artifacts—such as wireframes, design tokens, component 
 ## 2026-11-29 — Visual application Batch 2
 
 - [Stage 1 Visual Application — Batch 2 Review](stage1-visual-application-batch2.md): one-to-one review of all 22 remaining Draft-Vis rows, with 17 owning-artifact visual drafts and five explicit upstream holds. All remain Draft pending owner review; no new visual approval is implied.
+
+
+- **Decision update (2026-11-29):** D-151 approves 11 Batch 2 visual specifications under the owner's delegated UX authority. See decisions.md and stage1-visual-application-batch2.md; 11 Draft rows and D-7 QA remain open.
