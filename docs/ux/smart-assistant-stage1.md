@@ -180,7 +180,7 @@
 - پرسش آزاد یا پرسش سریع در Stage 1 ارائه نمی‌شود (D-150).
 - طراحی تعاملی و آزمون usability؛ وایرفریم حاضر هنوز تأیید نشده است.
 
-**وضعیت تحویل:** معماری محلی طبق D-132 و دامنه محدود قابلیت‌ها طبق D-150 تعیین شده‌اند؛ جزئیات فنی زمان‌بندی/مصرف منابع، قرارداد پیام و UX اجرایی هنوز نیازمند طراحی و آزمون است و implementation مجاز نیست.
+**وضعیت تحویل:** معماری محلی طبق D-132، دامنه Stage 1 طبق D-150 و WF/Beh/Visual طبق D-153 تأیید شده‌اند؛ زمان‌بندی/مصرف منابع، قرارداد فنی و persistence پیام‌ها، D-7 QA و implementation gate باقی‌اند.
 
 
 ## Owner disposition — D-150 (2026-11-29)
@@ -251,7 +251,7 @@ The Stage 1 settings surface contains only:
 
 No per-domain data-access permission matrix, arbitrary notification schedule, quiet-hours policy, chat history, model selector or prompt controls are added.
 
-## 14. D-146 visual application — Draft for delegated review
+## 14. D-146 visual application — Approved under D-153
 
 - Dashboard card uses a compact Surface/SurfaceSecondary container, title + last-check time, counts only for valid current alerts/reminders, and one «مشاهده» action. It remains subordinate to the four financial cards and never becomes a second hero panel.
 - Dedicated page uses a single-column list. Category filters are compact segmented chips; each message row shows icon + title, reason summary, source label and actual timestamp. Validity is a separate text label and icon; never color alone.
@@ -260,4 +260,4 @@ No per-domain data-access permission matrix, arbitrary notification schedule, qu
 - Settings uses grouped switches for enable/disable and supported categories; Android notification preference and permission status are a separate group. Disabled categories remain visible only where their source module is enabled.
 - Light/Dark/System use D-146 tokens and D-149 contrast rules. Persian RTL, tabular counts, minimum 48dp controls and 320/360/400dp wrapping apply.
 
-**Status:** Visual application Draft pending delegated review. D-7 rendering, font-scale, TalkBack and older-device QA remain separate.
+**Status:** Visual specification Approved under delegated D-153. D-7 rendering, font-scale, TalkBack and older-device QA remain separate.
