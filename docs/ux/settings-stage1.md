@@ -313,7 +313,7 @@ Local Settings search is included because approved product design §20 explicitl
 **Status:** Visual specification Approved under delegated D-153; D-7 rendering, font-scale and TalkBack QA remain.
 
 
-## 14.14 D-146 visual application — Regional display settings (Draft for delegated review)
+## 14.14 D-146 visual application — Approved under D-154
 
 - Group the approved controls in the order: currency display, language, calendar, digits, number separators, and the optional three-zero entry helper.
 - Each preference is a full-width labeled row with the current value visible; use a native single-select list/bottom sheet for mutually exclusive values. The selected value has both a check indicator and text.
@@ -323,9 +323,9 @@ Local Settings search is included because approved product design §20 explicitl
 - Apply changes using the existing immediate-persistence behavior in §4; save/error states preserve the prior valid setting. No financial or stored-date mutation is shown.
 - D-146 tokens, Persian RTL, mixed-script isolation, ≥48dp targets and 320/360/400dp wrapping apply.
 
-**Status:** Visual application Draft for delegated review; no new regional option or conversion rule is introduced.
+**Status:** Visual specification Approved under delegated D-154; no new regional option or conversion rule is introduced.
 
-## 14.15 D-146 visual application — Optional module toggles (Draft for delegated review)
+## 14.15 D-146 visual application — Approved under D-154
 
 - Present the approved Stage 1 module list from §14.7 as compact settings rows with icon, title, one-line effect description and switch.
 - The row's secondary text names the affected entry points (e.g. cheque method/tab/new-cheque entry; installment option/tab) without implying historical data is deleted.
@@ -333,9 +333,9 @@ Local Settings search is included because approved product design §20 explicitl
 - Enabled/disabled state uses switch position + text, not color alone. Dependencies are grouped directly below the parent module.
 - Do not introduce new modules, tiers, or destructive reset controls. Historical records remain accessible as defined by the approved business rules.
 
-**Status:** Visual application Draft for delegated review; behavior remains governed by §5 and SKILL rule 9.
+**Status:** Visual specification Approved under delegated D-154; behavior remains governed by §5 and SKILL rule 9.
 
-## 14.16 D-146 visual application — Navigation slot and Home customization (Draft for delegated review)
+## 14.16 D-146 visual application — Approved under D-154
 
 - Split the page into two clearly titled sections: bottom navigation and Home cards/shortcuts.
 - The navigation preview shows the three fixed destinations, the configurable fourth slot and More. Selecting a destination uses the approved destination catalog; the selected destination is removed from More in the preview.
@@ -344,9 +344,9 @@ Local Settings search is included because approved product design §20 explicitl
 - Apply/Cancel follows the existing preview-and-save behavior; leaving without applying preserves the previous navigation/home configuration. Do not add a new gesture or shortcut.
 - D-146 surfaces and spacing, RTL, ≥48dp targets and 320/360/400dp responsive behavior apply.
 
-**Status:** Visual application Draft for delegated review; no navigation or dashboard capability is added.
+**Status:** Visual specification Approved under delegated D-154; no navigation or dashboard capability is added.
 
-## 14.17 D-146 visual application — Theme and appearance (Draft for delegated review)
+## 14.17 D-146 visual application — Approved under D-154
 
 - The screen contains only the three approved mode choices: «روشن»، «تاریک»، «مطابق سیستم».
 - Use three mutually exclusive option rows with a small, static preview of the same approved Skin; the preview demonstrates background, card, primary action and normal text in that mode.
@@ -354,7 +354,7 @@ Local Settings search is included because approved product design §20 explicitl
 - Selecting a mode updates the preview; Apply commits it. Cancel/back restores the prior mode. System mode follows the OS appearance.
 - Error/fallback uses the valid default Skin and readable contrast. D-149 contrast rules apply in both Light and Dark.
 
-**Status:** Visual application Draft for delegated review; D-146 remains the sole Stage 1 visual source.
+**Status:** Visual specification Approved under delegated D-154; D-146 remains the sole Stage 1 visual source.
 
 ## 14.18 Settings landing and groups — visual application (Draft, landing only)
 
@@ -366,3 +366,6 @@ Local Settings search is included because approved product design §20 explicitl
 - At 320/360/400dp and large text, labels wrap without truncation; all targets remain ≥48dp. Use D-146/D-149 tokens and no extra elevation.
 
 **Status:** Visual application Draft only for the landing/group index. Detailed settings-group wireframes remain partially approved under B-3; no full Settings UI approval is implied.
+
+
+**D-154 status:** The four visual applications in §§14.14–14.17 are approved. Settings landing/group index in §14.18 remains Draft; SKU limits remain Proposed; profile migration remains Draft/Blocked.
