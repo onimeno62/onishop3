@@ -138,3 +138,8 @@
 - هر ردیف فقط وقتی نمایش داده می‌شود که مسیر route واقعی و مصوب داشته باشد (§7؛ مقصد بدون عملکرد نمایشی ممنوع).
 
 **معیار پذیرش §9:** پس از تأیید C-7/C-8، تمام ردیف‌های فعال More دقیقاً همین فهرست خواهند بود؛ هر تغییر آینده از مسیر تصمیم مصوب جدید انجام می‌شود.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+B-4 / §9 is approved within its derived Stage 1 destination set and grouping. Local More-page search is excluded from Stage 1 (C-7). Offline help is limited to app information and replaying the introduction (C-8); a separate step-by-step guide is deferred. No Stage 2 destination or duplicate fourth-navigation destination is added.
