@@ -153,3 +153,46 @@
 - Sales Invoice List remains the sole unresolved Class C trigger. The approved wireframe in UX-06 Package §2.1 already lists «ثبت دریافت»، «ثبت مرجوعی» and «اصلاح» row actions, but their presentation trigger is not specified. The owner approved adding no new action; this does not authorize removing the existing approved actions or inventing a menu/gesture. Keep Vis=Draft until the existing action presentation is explicitly resolved.
 - Contrast disposition: normal text on light `surfaceSecondary` uses `textPrimary` rather than the 4.33:1 `textSecondary` pair; normal-size text is not placed on dark gold `accent`-filled surfaces (4.47:1). Token values remain unchanged.
 - Onboarding §9 structural/behavior owner review, the other owner-bounded/domain/engineering/security dependencies, actual Android rendering/accessibility QA and the D-130 audit gate remain open. No implementation handoff or merge is authorized.
+
+
+## 7. Current-state reconciliation after D-150 and Batch 2 (2026-11-29)
+
+The sections above are the historical Batch 0 snapshot dated 2026-11-25 and are intentionally preserved. They must not be used as the current eligibility list without this reconciliation.
+
+Current Screen Inventory §7 has 94 rows and 11 Vis=Draft rows. D-149 moved Product List §12 into the approved visual set; D-150 resolved the Sales Invoice List trigger and approved the upstream compositions listed below. Batch 2 reviewed every remaining Draft-Vis row:
+
+| Current disposition | Rows | Current treatment |
+|---|---:|---|
+| Vis Approved | 60 | 49 prior approvals + 11 delegated visual approvals under D-151 |
+| Vis Draft — bounded visual application in owning artifact | 6 | Three payment shells, bank reconciliation and two peripheral surfaces remain limited by C/D dependencies |
+| Vis Draft — upstream hold | 5 | Do not invent missing behavior/data contracts |
+| Vis Missing | 23 | Upstream WF/Beh or security dependencies remain |
+| **Total** | **94** | **0 Implementation-ready** |
+
+**The 17 visual applications created in Batch 2 (11 now approved, 6 still Draft):** Home dashboard; Warehouse inventory; Warehouse locations tree; Internal location transfer form; Sales Invoice List; all five Person Account surfaces; General receipt; Installment receipt; Supplier payment dialog; Bank reconciliation; Reports landing; Barcode scan interaction; Receipt preview/print options.
+
+**The five upstream holds:** Price selection during sale (C-4); Warehouse details overview metrics (D-11); POS product search/barcode scan handoff (behavior/device validation); Payment and mixed-settlement dialogs (C-3a/b and C-12); Purchase payment/allocation (WF and financial cases remain open).
+
+The Product List is not a remaining Draft-Vis row: its §12 visual was approved under D-149. The Sales Invoice List is the single presentation-trigger row resolved by D-150; its visual application is now documented in `sales-and-purchase-invoices.md §11`, but Vis remains Draft until owner review.
+
+D-151 approves 11 visual specifications only: Home, Warehouse inventory/tree/transfer, Sales Invoice List, the five Person Account surfaces, and Reports landing. Six visual applications remain Draft (payment shells, bank reconciliation, barcode scan, receipt preview/print); five further rows remain held by upstream gaps. No token, business rule, financial policy or implementation gate is changed. D-7 device/accessibility QA remains a separate verification gate.
+
+
+## 8. D-152 update — onboarding and More (2026-11-29)
+
+D-152 approves D-146 visual specifications for the five onboarding inventory surfaces and More/grouped destinations. Current Screen Inventory totals are **66 Vis Approved / 11 Vis Draft / 17 Vis Missing**. The remaining Missing rows are not silently treated as visual work: their upstream behavior, security or technical prerequisites remain incomplete. D-7 device/accessibility QA remains mandatory for all approved visual specifications.
+
+
+## 9. D-153 Assistant visual update — 2026-11-29
+
+D-153 approves four Assistant-related visual specifications: Smart assistant card/alerts, More — Smart Assistant destination, Smart Assistant dedicated page, and Settings — Smart Assistant controls. Current Screen Inventory totals are **70 Vis Approved / 11 Vis Draft / 13 Vis Missing**. Technical message scheduling/persistence and D-7 QA remain separate gates.
+
+
+## 10. D-154 Settings update — 2026-11-29
+
+D-154 approves four visual specifications: Regional display, optional module toggles, Navigation/Home customization and Theme/appearance. Settings landing/groups received a bounded landing-only visual Draft; detailed group wireframes remain partial. Current Screen Inventory totals are **74 Vis Approved / 12 Vis Draft / 8 Vis Missing**. D-7 QA and security/profile/SKU dependencies remain.
+
+
+## 11. Visual-Missing triage — 2026-11-29
+
+The eight remaining Missing rows and their exact gates are recorded in stage1-visual-missing-triage.md. The set includes Backup Center/backup/restore (D-2), SKU limits (C-5), global search/notification-center scope (not confirmed Stage 1), Debtors report historical balance (D-3), App lock (C-11) and safe post-setup store-profile migration (B-3). Current totals remain 74/12/8; zero Implementation-ready.

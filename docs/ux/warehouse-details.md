@@ -481,12 +481,12 @@ Dispositions for all four items are recorded in the [UX-06 open-items register](
 
 - Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters. → **Drafted in §10.1 (B-2)**; no advanced filter beyond the approved core set is proposed.
 - Precise metric definitions where the data model offers multiple valid interpretations. → **Engineering/data-contract dependency (register D-11)**; the candidate definitions stay as §3.2 records them.
-- Overflow-menu actions and their confirmation rules. → **Owner decision (register C-6)**; coordinator suggestion recorded there (no warehouse-level overflow in Stage 1).
+- Overflow-menu actions and their confirmation rules. → **Closed by D-150 (C-6): no warehouse-level overflow in Stage 1.**
 - Exact interaction details for the approved internal-location transfer form (field order, confirmation copy, and presentation of validation errors). → **Drafted in §10.2 (B-2)** on top of the approved §9.1 specification.
 
-## 10.1 List presentation for Inventory, Movements, Documents and the Locations tree — Draft (2026-11-27)
+## 10.1 List presentation for Inventory, Movements, Documents and the Locations tree — approved (D-150)
 
-**Status:** Draft produced under Issue #16 Phase 1 (register B-2). It composes only the approved §4 behaviors and the D-146 shared component patterns (filter bottom sheet + removable active-filter chips, status icon+label, bottom action bar separation, 12 dp@320/16 dp gutter). Nothing here is approved until the owner reviews it; no advanced filter beyond the approved core set is introduced.
+**Status:** Approved under D-150 for structural presentation and behavior. It composes only approved §4 behaviors and D-146 shared patterns; no advanced filter beyond the approved core set is introduced. Visual UI remains Draft.
 
 ### Inventory tab (§4.2)
 
@@ -551,3 +551,31 @@ Dispositions for all four items are recorded in the [UX-06 open-items register](
 - Detailed receive, transfer, stocktake, adjustment, and internal-location movement forms.
 - Costing/accounting calculations.
 - Implementation code.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+B-2 / §§10.1–10.2 is approved for the specified list/tree presentation, approved-core filters, row density, and internal-location transfer-form field order/copy/error presentation. No warehouse-level overflow menu is included in Stage 1 (C-6). The summary-metric data contract remains open under D-11; receipt/transfer lifecycle and ledger dependencies remain governed by their existing gates. Visual UI remains Draft.
+
+
+## 12. D-146 visual application — Approved under D-151 for §§12.1–12.3 (2026-11-29)
+
+**Scope:** Inventory list, locations tree, and internal-location transfer form only. The warehouse overview metric layout remains visually unfinalized until D-11 defines the data contract. No warehouse-level overflow menu is added.
+
+### 12.1 Inventory list
+- Use the standard app bar and warehouse identity context; tabs retain the approved order from §3.4.
+- Search occupies the first content row; approved core filters use the shared filter control and removable active-filter chips. Do not add advanced filters.
+- Inventory rows use Surface/SurfaceSecondary separation, product identity first, then unit and authoritative available quantity. Status is icon + label, never color alone. Row density follows §10.1; no horizontal scrolling for core identity/quantity.
+- Empty, loading, stale/offline and error states use the shared list patterns. A missing quantity is not zero.
+
+### 12.2 Locations tree
+- Tree rows use a consistent 16dp indentation step per hierarchy level, with explicit expand/collapse affordances and ≥48dp row targets. Location name and active/inactive state remain readable at 320dp.
+- Current selection uses PrimaryContainer plus a non-color selection marker. Child rows are visually grouped without nested card shadows. Search and empty results follow §10.1; do not imply a location is a separate warehouse.
+
+### 12.3 Internal-location transfer form
+- Preserve §10.2 field order. Source and destination selectors are full-width fields; source→destination relationship is repeated once in the review header, not on every line.
+- Product lines use a compact two-line layout: product identity and available quantity on the first line; quantity/unit and remove affordance on the second. Validation is inline and uses Danger + explicit Persian text.
+- The review screen groups warehouse, source, destination and line quantities on a Surface card. Finalization uses the shared confirmation dialog; destructive-looking emphasis is reserved for the irreversible final action.
+- Do not use a floating action button or warehouse-level overflow menu.
+
+**Status:** Visual application Draft for the three rows above. D-11 still blocks the overview metrics; D-7 device/accessibility verification remains.

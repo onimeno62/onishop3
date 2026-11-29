@@ -258,3 +258,42 @@ Visual-design-only pass on isolated branch `docs/stage1-visual-application` (cut
 - **Inventory reconciliation:** §7 rows re-verified row-by-row; out-of-vocabulary dimension values normalized to the closest honest §1 value with no approval advanced (8 WF "Partial"/"Complete"/"Proposed" → Draft; 10 Beh "Draft" → Complete-as-drafted or Partial per row evidence); rows whose items were B-drafted moved Spec/Beh/AC to Complete-as-drafted (Home, 8 Settings rows, 3 warehouse rows); warehouse-overview stays Partial (D-11/C-6 genuinely open). **Vis totals unchanged: 49 Approved / 22 Draft / 23 Missing of 94; 0 Implementation-ready; 6 Blocked.**
 - **Locks honored:** onboarding §9 untouched (C-1); Sales Invoice List trigger untouched (C-2); no financial/security/architecture policy invented (C-3/C-11); infra-dependent items recorded as dependencies only (D-3/D-4/D-8/D-9/D-11). The D-130 v2 report of 2026-11-25 is preserved verbatim; a new read-only refresh was produced as `docs/development/reports/2026-11-27-stage1-d130-pre-implementation-design-audit-v3.md`.
 - No code, schema, migration, test, CI workflow or production configuration changed; no local test was run; no merge was performed. Main implementation remains blocked pending owner review of the register/B-drafts (C-15), the D-130 refresh, one real green CI run (D-1), and the explicit merge authorization.
+
+
+## 14. D-150 owner-delegated close-out update — 2026-11-29
+
+- Canonical decision D-150 and its source reconciliation are recorded in `docs/decisions/decisions.md`.
+- Four B-drafts (Home, warehouse presentation, More destinations, report route verification) are approved within their scopes. Settings B-3 is partially approved; proposed SKU limits and safe profile migration remain open.
+- Closed by D-150 / approved sources: onboarding WF/Beh review, Sales Invoice List action trigger, partial cheque collection deferral, warehouse overflow exclusion, reconciled More destinations, offline-help boundary, end-of-day report composition, bounded Assistant scope/settings, Settings search per product design §20, person-account §4 composition. The 22 Visual-Draft rows remain open for review.
+- Remaining C items: C-3a/b, C-4, C-5, C-11, C-12, and C-15 (visual review). Remaining D dependencies are unchanged. Visual totals remain 49/22/23; zero Implementation-ready rows.
+- The D-130 v3 report remains a read-only audit artifact; its Conditional Go conditions are not waived. CI is not green and implementation/merge remain unauthorized.
+
+
+## 14. Batch 2 visual review close-out — 2026-11-29
+
+The 22 remaining Draft-Vis rows have been reviewed one-to-one in [Stage 1 Visual Application — Batch 2 Review](stage1-visual-application-batch2.md). Seventeen rows received a bounded D-146 visual application in their owning specialist artifact; five remain held for incomplete upstream behavior or data/financial decisions. All 22 remain Vis=Draft pending owner review. The inventory totals remain 49 Approved / 22 Draft / 23 Missing; no Implementation-ready row is created. D-7 QA, D-1 CI, remaining owner decisions and D-130 owner approval are still separate gates.
+
+
+## 15. D-151 visual-review disposition — 2026-11-29
+
+Delegated visual review approved 11 of the 17 Batch 2 applications: Home, Warehouse inventory/tree/internal transfer, Sales Invoice List, all five Person Account surfaces, and Reports landing. Six other visual applications remain Draft because their full visual treatment depends on unresolved payment, bank-import or hardware details; five rows remain held before visual application. Current Vis totals are 60 Approved / 11 Draft / 23 Missing. D-7 QA and the D-130/CI gates remain open.
+
+
+## 16. D-152 onboarding and More visual close-out — 2026-11-29
+
+The five onboarding inventory surfaces and the More/grouped-destinations landing now have D-146 visual specifications approved under delegated D-152. This closes their Visual UI dimension only. Demo-data isolation/deletion, import internals, app-lock, profile migration, backup security and D-7 QA remain separate. Current Vis totals: 66 Approved / 11 Draft / 17 Missing; zero Implementation-ready rows.
+
+
+## 17. D-153 Assistant UX close-out — 2026-11-29
+
+The four Assistant inventory rows now have approved Stage 1 scope, WF/Beh and D-146 visual specifications under D-153. The implementation contract remains local, rule-based and read-only. Battery/CPU scheduling, message persistence/technical contract, and D-7 QA remain open. Current Vis totals: 70 Approved / 11 Draft / 13 Missing; zero Implementation-ready.
+
+
+## 18. D-154 Settings visual close-out — 2026-11-29
+
+Regional display, optional module toggles, navigation/Home customization and Theme/appearance are approved under D-154, using only existing product-approved controls and D-146 tokens. Settings landing/groups has a landing-only visual Draft; detailed group wireframes remain partial under B-3. SKU limits, profile migration, app lock and backup security remain open. Current Vis totals: 74 Approved / 12 Draft / 8 Missing.
+
+
+## 19. Eight Visual-Missing rows triaged — 2026-11-29
+
+All eight remaining Visual=Missing rows were checked one-by-one and recorded in [stage1-visual-missing-triage.md](stage1-visual-missing-triage.md). They remain Missing because of D-2 backup security, C-5 SKU limits, Stage 1 scope exclusion, D-3 historical debtor balance, C-11 app-lock security or B-3 profile-migration safety. No visual status was advanced without a complete upstream contract. Current totals remain 74/12/8; zero Implementation-ready.

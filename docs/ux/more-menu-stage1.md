@@ -1,6 +1,6 @@
 # UX: صفحه بیشتر — Stage 1
 
-**وضعیت:** جهت‌گیری معماری اطلاعات و جایگاه مستقل دستیار و مرکز پشتیبان‌گیری طبق D-132 تأیید شده؛ وایرفریم ساختاری حاضر Draft و نیازمند بازبینی مالک است.
+**وضعیت:** معماری اطلاعات و فهرست مقصدهای Stage 1 در §9 تحت D-150 تأیید شده‌اند؛ Visual UI و QA مستقل باقی‌اند.
 **پلتفرم:** Android-first، mobile-first، فارسی و RTL، آفلاین.
 **منابع:** D-131، D-132، `dashboard-and-navigation.md`، `settings-stage1.md` و اسناد UX ماژول‌های Stage 1.
 
@@ -36,13 +36,11 @@
 - **تجهیزات جانبی:** نقطه ورود مستقل برای وضعیت و تنظیم دستگاه‌های پشتیبانی‌شده Stage 1 مانند چاپگر و بارکدخوان است. اتصال کارت‌خوان/ترازو فقط وقتی ارائه می‌شود که دامنه و پیاده‌سازی همان مرحله تأیید شده باشد.
 - **تنظیمات:** کنترل رفتار و نمایش برنامه؛ تنظیمات دستیار در این بخش قرار می‌گیرد، نه خود صفحه مکالمه/تحلیل دستیار.
 
-## 4. جست‌وجو و رفتار فهرست
+## 4. رفتار فهرست بدون جست‌وجوی محلی
 
-- جست‌وجوی محلی در مقصدهای قابل دسترس صفحه «بیشتر» پیشنهاد می‌شود؛ وجود جست‌وجوی سراسری برنامه از این تصمیم نتیجه نمی‌شود.
-- جست‌وجو باید عنوان و توضیح کوتاه مقصد را پوشش دهد.
-- نتایج باید بر اساس گروه دسته‌بندی شوند و مقصد تکراری حذف شود.
-- حالت بدون نتیجه باید راه پاک‌کردن عبارت و بازگشت به گروه‌ها را فراهم کند.
-- اگر مقصد به‌علت غیرفعال‌بودن ماژول قابل استفاده نیست، به‌طور پیش‌فرض از فهرست فعال حذف شود؛ وضعیت وابستگی در Settings توضیح داده می‌شود.
+- صفحه More در Stage 1 جست‌وجوی محلی ندارد؛ فهرست عمودی و گروه‌بندی‌شده باید با اولویت‌بندی روشن قابل اسکن باشد.
+- مقصد جایگاه چهارم در صورت انتخاب، از More حذف می‌شود تا ورودی تکراری ایجاد نشود.
+- اگر مقصد به‌علت غیرفعال‌بودن ماژول قابل استفاده نیست، از فهرست فعال حذف می‌شود؛ وضعیت وابستگی در Settings توضیح داده می‌شود.
 - فهرست باید در گوشی‌های کوچک قابل اسکن باشد؛ از کارت‌های بزرگ و تزئینی و اسکرول طولانی اجتناب شود.
 
 ## 5. وایرفریم ساختاری پیشنهادی
@@ -50,7 +48,6 @@
 ```text
 ┌──────────────────────────────────┐
 │ بیشتر                            │
-│ [جست‌وجو در بخش‌های بیشتر...]     │
 ├──────────────────────────────────┤
 │ گزارش‌ها                         │
 │  گزارش‌های فروشگاه             › │
@@ -60,11 +57,14 @@
 ├──────────────────────────────────┤
 │ مدیریت فروشگاه                   │
 │  اشخاص                          › │
-│  محل‌های نگهداری (در صورت فعال) › │
+│  خرید از تأمین‌کننده             › │
+│  چک‌ها (در صورت فعال بودن ماژول) › │
+│  انبارها (در صورت فعال بودن)     › │
 ├──────────────────────────────────┤
 │ ابزارها                          │
 │  مرکز پشتیبان‌گیری              › │
 │  تجهیزات جانبی                  › │
+│  هزینه نقدی ساده (در صورت فعال) › │
 ├──────────────────────────────────┤
 │ تنظیمات                          │
 │  تنظیمات فروشگاه و برنامه       › │
@@ -73,7 +73,7 @@
 └──────────────────────────────────┘
 ```
 
-این وایرفریم فهرست نهایی تمام ماژول‌ها نیست؛ نمونه ساختار و اولویت‌بندی است. گزینه‌های هر گروه باید با دامنه مصوب Stage 1 تکمیل شوند.
+این وایرفریم، ترکیب تأییدشده مقصدهای §9 را نشان می‌دهد؛ هر ردیف فقط در صورت وجود route واقعی و فعال نمایش داده می‌شود.
 
 ## 6. معیارهای پذیرش
 
@@ -82,7 +82,7 @@
 3. مرکز پشتیبان‌گیری و دستیار هوشمند مقصدهای مستقل‌اند.
 4. تنظیمات دستیار در Settings است؛ عملیات دستیار در صفحه مستقل خودش انجام می‌شود.
 5. قابلیت خارج از Stage 1 به‌عنوان مقصد فعال نمایش داده نمی‌شود.
-6. جست‌وجوی صفحه «بیشتر» صرفاً مقصدهای همین صفحه را می‌یابد و با جست‌وجوی سراسری اشتباه نمی‌شود.
+6. جست‌وجوی محلی در More وجود ندارد؛ فهرست گروه‌بندی‌شده بدون آن قابل اسکن است.
 7. بازگشت از مقصد، در صورت امکان، موقعیت قبلی فهرست را حفظ می‌کند.
 8. صفحه در اندازه‌های کوچک، با RTL و دسترس‌پذیری مناسب قابل استفاده است.
 
@@ -91,9 +91,6 @@
 | حالت | رفتار صفحه |
 |---|---|
 | ورود عادی | گروه‌های قابل استفاده Stage 1 با ترتیب ثابت و مقصدهای معتبر نمایش داده شوند. |
-| جست‌وجوی خالی | همه گروه‌های مجاز دیده شوند؛ فیلد جست‌وجو مزاحم اسکن فهرست نباشد. |
-| جست‌وجوی دارای نتیجه | فقط مقصدهای منطبق نمایش داده شوند؛ نام گروه حفظ شود و نتیجه تکراری نباشد. |
-| بدون نتیجه | پیام کوتاه «موردی پیدا نشد»، امکان پاک‌کردن عبارت و بازگشت به فهرست کامل. |
 | ماژول خاموش | مقصد عملیاتی آن ماژول از فهرست فعال حذف شود؛ تنظیم روشن‌کردن در Settings قابل یافتن باشد. |
 | وابستگی ناقص/غیرقابل استفاده | مقصدی که هنوز مسیر معتبر ندارد نمایش داده نشود؛ گزینه نمایشیِ بدون عملکرد ممنوع است. |
 | بازگشت از مقصد | اسکرول، عبارت جست‌وجو و گروه قبلی در صورت امکان حفظ شوند؛ وضعیت فیلتر ناخواسته پاک نشود. |
@@ -109,32 +106,71 @@
 
 تعیین تکلیف هر مورد در [ثبت Unified موارد باز UX-06](stage1-ux06-open-items-register.md) انجام شده است؛ وضعیت بدون تأیید مالک تغییر نمی‌کند:
 
-- تعیین فهرست دقیق مقصدهای Stage 1 و ترتیب نهایی گروه‌ها. → **پیش‌نویس مشتق‌شده در §9 (B-4)؛ تأیید فهرست و ترتیب نهایی تصمیم مالک است (C-7).**
-- تصمیم درباره جست‌وجوی محلی صفحه «بیشتر» در نسخه اول. → **تصمیم مالک (C-7).**
-- تعیین اینکه راهنما و پشتیبانی آفلاین چه محتوایی را پوشش می‌دهد. → **تصمیم مالک (C-8).**
-- وایرفریم تعاملی و حالت‌های خالی، جست‌وجو، ماژول غیرفعال و اندازه‌های مختلف صفحه. → ساختار و حالت‌ها در §§4–7 همین سند کامل است؛ تکمیل نهایی مقصدها به C-7 گره خورده است.
+- تعیین فهرست دقیق مقصدهای Stage 1 و ترتیب گروه‌ها. → **تأییدشده با D-150 پس از تطبیق با product design §19؛ فهرست جاری در §9 مرجع است.**
+- جست‌وجوی محلی صفحه «بیشتر» در نسخه اول. → **در Stage 1 ارائه نمی‌شود (D-150).**
+- دامنه راهنمای آفلاین. → **به «درباره برنامه» و پخش دوباره معرفی محدود است (D-150).**
+- وایرفریم تعاملی و حالت‌های خالی، ماژول غیرفعال و اندازه‌های مختلف صفحه. → ساختار و حالت‌ها در §§4–7 و فهرست مقصدها در §9 تحت D-150 تعیین تکلیف شده‌اند؛ Visual UI و QA مستقل باقی‌اند.
 
-**وضعیت تحویل:** Draft؛ جهت‌گیری مقصدهای مستقل و جابه‌جایی پشتیبان‌گیری/دستیار طبق D-132 تأیید شده است. حالت‌های فهرست، جست‌وجو، مقصد غیرفعال و بازگشت تعریف شده‌اند؛ فهرست مشتق‌شده Stage 1 در §9 پیش‌نویس شده و تأیید مالک همچنان باقی است.
+**وضعیت تحویل:** ترکیب مقصدها و فهرست Stage 1 در §9 تحت D-150 تأیید شده است؛ جست‌وجوی محلی More در Stage 1 ارائه نمی‌شود. Visual UI و QA مستقل همچنان وضعیت جداگانه دارند.
 
-## 9. فهرست مشتق‌شده مقصدهای Stage 1 — پیش‌نویس (2026-11-27)
+## 9. فهرست مقصدهای Stage 1 — تأییدشده تحت D-150 (2026-11-29)
 
-**وضعیت:** پیش‌نویس تولیدشده در گذار Issue #16 Phase 1 (ثبت B-4 در ثبت موارد باز). فقط دامنه مصوب Stage 1 (`docs/development/stages.md`، Screen Inventory §2/§7) و قواعد §§1–4 همین سند را ترکیب می‌کند؛ هیچ مقصد، قابلیت یا دسته جدیدی اضافه نمی‌شود. تا تأیید مالک (C-7/C-8)، هیچ ردیفی از این جهت Approved نمی‌شود.
+**وضعیت:** ترکیب مقصدهای Stage 1 تحت D-150 تأیید شده است؛ Visual UI و QA مستقل همچنان وضعیت جداگانه دارند. فهرست با product design §19 و مسیرهای واقعی Stage 1 تطبیق داده شده است.
 
 ### گروه‌ها و مقصدهای مشتق‌شده
 
-1. **گزارش‌ها:** صفحه فرود گزارش‌ها (مقصد مستقل مصوب D-131؛ می‌تواند در جایگاه چهارم هم قرار گیرد و در آن صورت طبق §1 از More حذف می‌شود).
-2. **دستیار هوشمند:** صفحه مستقل دستیار (D-132)؛ دامنه قابلیت‌ها تابع تصمیم C-10 است.
-3. **مدیریت فروشگاه:** اشخاص (مقصد مصوب Stage 1). «محل‌های نگهداری» به‌عنوان مقصد مستقل در More قرار نمی‌گیرد: مدیریت انبار/محل از زمینه‌های ورود موجودی و صفحه جزئیات انبار مسیر دارد و فهرست مستقل انبارها خارج از دامنه مصوب است (`product-inventory-entry-points.md` §10).
-4. **ابزارها:** مرکز پشتیبان‌گیری و بازیابی (مقصد مستقل D-132؛ Blocked برای پیاده‌سازی با دروازه‌های §10 سند پشتیبان‌گیری)، تجهیزات جانبی.
+1. **گزارش‌ها:** صفحه فرود گزارش‌ها (مقصد مستقل مصوب D-131؛ در صورت انتخاب جایگاه چهارم طبق §1 از More حذف می‌شود).
+2. **دستیار هوشمند:** صفحه مستقل دستیار (D-132)؛ دامنه قابلیت‌ها مطابق D-150 محدود به تحلیل محلی قاعده‌محور است.
+3. **مدیریت فروشگاه:** اشخاص، خرید از تأمین‌کننده و دسترسی انبارها در صورت فعال بودن قابلیت انبار مجزا و وجود مسیر واقعی. مقصدی که در جایگاه چهارم قرار گرفته از More حذف می‌شود.
+4. **ابزارها:** مرکز پشتیبان‌گیری و بازیابی (مقصد مستقل D-132؛ پیاده‌سازی تابع D-2)، تجهیزات جانبی، و ثبت هزینه نقدی ساده فقط در صورت فراهم بودن مسیر معتبر D-097.
 5. **تنظیمات:** تنظیمات فروشگاه و برنامه.
-6. **راهنما و پشتیبانی:** طبق تصمیم C-8؛ در نبود تصمیم، فقط «درباره برنامه» و پخش دوباره معرفی (مصوب design §27) نمایش داده می‌شود.
+6. **راهنما و پشتیبانی:** فقط «درباره برنامه» و پخش دوباره معرفی (مصوب design §27)؛ راهنمای گام‌به‌گام آفلاین به مرحله بعد موکول است.
 
 ### قواعد اعمال‌شده
 
-- چک‌ها و فروش اقساطی به‌عنوان مقصد مستقل More در Stage 1 اضافه نمی‌شوند: فهرست چک‌ها و اقساط از حساب شخص و صندوق/بانک مسیر دارد و ماژول‌های خاموش طبق SKILL قاعده ۹ و §7 از فهرست فعال حذف می‌شوند. در صورت تصمیم مالک برای مقصد مستقل چک‌ها، آن یک تصمیم دامنه جدید است و در این گذار انجام نمی‌شود.
-- خرید از تأمین‌کننده و هزینه‌ها به‌عنوان مقصد مستقل More در §9 نمی‌آیند: ثبت خرید از میانبر مصوب خانه (design §17) و فهرست فاکتورهای خرید از مسیرهای مصوب ماژول خرید؛ لیست مستقل هزینه‌ها Stage 2 است (D-048).
-- ترتیب گروه‌ها مطابق §§2 و 5 است؛ ترتیب نهایی با تأیید C-7 قطعی می‌شود.
+- مقصد چک‌ها فقط وقتی نمایش داده می‌شود که ماژول چک روشن باشد؛ در غیر این صورت طبق SKILL قاعده ۹ از تمام مسیرهای ایجاد/عملیات جدید پنهان می‌شود. اقساط فقط در مسیرهای مصوب اشخاص/حساب‌ها ارائه می‌شوند.
+- خرید از تأمین‌کننده مقصد مستقل Stage 1 است، مطابق product design §19؛ این مقصد فاکتور خرید و مسیر ثبت خرید مصوب را باز می‌کند.
+- مخاطبین فروش در product design §19 به‌عنوان مقصد کلی محصول آمده‌اند، اما خود ماژول طبق stages.md و product design §23 در Stage 2 است؛ بنابراین در منوی Stage 1 نمایش داده نمی‌شود.
+- هزینه جامع Stage 2 است؛ فقط گردش ساده هزینه نقدی D-097 در صورت وجود route واقعی و فعال قابل نمایش است. مقصد بدون عملکرد واقعی نمایش داده نمی‌شود.
+- گزارش‌ها مستقل باقی می‌مانند؛ اگر Reports در جایگاه چهارم انتخاب شود، از More حذف می‌شود.
+- ترتیب گروه‌ها مطابق §§2 و 5 و D-150 قطعی است.
 - هیچ مقصد Stage 2 به‌عنوان گزینه فعال نمایش داده نمی‌شود (قاعده §1).
 - هر ردیف فقط وقتی نمایش داده می‌شود که مسیر route واقعی و مصوب داشته باشد (§7؛ مقصد بدون عملکرد نمایشی ممنوع).
 
-**معیار پذیرش §9:** پس از تأیید C-7/C-8، تمام ردیف‌های فعال More دقیقاً همین فهرست خواهند بود؛ هر تغییر آینده از مسیر تصمیم مصوب جدید انجام می‌شود.
+**معیار پذیرش §9:** مقصدهای More با product design §19، مراحل Stage 1، وضعیت ماژول‌ها و routeهای واقعی هم‌ترازند؛ هیچ مقصد تکراری یا فاقد عملکرد نمایش داده نمی‌شود. جست‌وجوی محلی More در Stage 1 وجود ندارد؛ راهنما به «درباره برنامه» و معرفی مجدد محدود است.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+B-4 / §9 is approved within its derived Stage 1 destination set and grouping. Local More-page search is excluded from Stage 1 (C-7). Offline help is limited to app information and replaying the introduction (C-8); a separate step-by-step guide is deferred. No Stage 2 destination or duplicate fourth-navigation destination is added.
+
+
+## Owner disposition — D-150 source reconciliation (2026-11-29)
+
+The approved More destination set follows product design §19: supplier purchasing, people, cheques when enabled, warehouse access when the separate-warehouse route exists, Backup Center, peripherals, Settings, and the minimal Help/About entry. A simple cash-expense entry is shown only when the D-097 route is actually available; comprehensive expense reporting is not added. Reports remain an independent destination and disappear from More when selected in the configurable fourth slot. The local More search is deferred. No destination without a real Stage 1 route may be shown.
+
+
+## 10. D-146 visual application — Approved under D-152 (2026-11-29)
+
+**Scope:** More landing screen and its approved Stage 1 destination rows from §9. No destination, search, group or Stage boundary is added.
+
+### Layout
+- Use the standard app shell, screen title «بیشتر», 16dp page gutter and a single-column vertical list. Do not use large dashboard-style cards.
+- Each approved group title uses SectionTitle. Each destination is a compact Surface row with a 20–24dp semantic icon, clear title, optional one-line explanation and RTL trailing arrow. The entire row is one hit target with a minimum 48dp height.
+- Group order follows §9. Use subtle spacing/dividers rather than nested cards or extra shadows. No local search field is present.
+- The configurable fourth navigation destination is omitted from More; Reports is shown here only when it is not selected in that slot.
+- The Stage 1 list includes the approved Reports, limited Smart Assistant, People, supplier purchasing, cheques when enabled, warehouse access where a real route exists, Backup Center, peripherals, Settings and minimal About/intro replay. Sales contacts remain Stage 2 and are not shown.
+
+### Row and module states
+- Module-off destinations are removed from the active list under SKILL rule 9; historical data remains accessible through the approved history routes. Do not show a misleading disabled entry as if it were usable.
+- Backup Center may be displayed as an approved destination, but its operations remain blocked until D-2 security/engineering gates pass; do not present an active backup action from More.
+- Smart Assistant destination follows the D-150 read-only, local rule-based scope. It must not be styled as a free-form chat entry.
+- If an approved destination has no usable route in the current build, it is not presented as an active row.
+- Empty/loading/error states use shared list patterns. Offline is a normal state for local destinations; no network-required placeholder is shown.
+
+### Responsive and accessibility
+- At 320/360/400dp and large font scaling, group headings and destination labels wrap without truncating meaning. Keep all row targets ≥48dp.
+- Selection/focus/pressed states use D-146 Primary/PrimaryContainer and visible non-color indicators. Icons supplement labels and never replace them.
+- Light/Dark/System use the approved palette and D-149 contrast dispositions. No extra palette, theme selector, animation or elevation is introduced.
+
+**Status:** Visual specification Approved under delegated D-152. D-7 TalkBack, font-scaling and device-width verification remain.
