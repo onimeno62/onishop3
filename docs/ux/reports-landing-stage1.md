@@ -172,3 +172,8 @@
 | بازگشت از جزئیات به فرود با حفظ نما/فیلتر/موقعیت | §4 همین سند + قواعد حفظ زمینه در اسناد مرجع | قاعده در همه اسناد مرجع موجود است؛ راستی‌آزمایی نهایی روی دستگاه به D-7 منتقل شد |
 
 **نتیجه:** یکپارچگی مسیرها در سطح مستندات کامل است؛ هیچ شکاف مسیری جدیدی یافت نشد. موارد باقی‌مانده: تصمیم C-9 (جریان نقدی/پایان روز)، راستی‌آزمایی زیرساخت گزارش‌های ذخیره‌شده (D-4) و آزمون نهایی مسیرها روی دستگاه (D-7).
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+The financial group includes the already-approved «پایان روز» summary from product design §18 as its Stage 1 destination (C-9). This is not a new general cash-flow report and must not be presented as profit. B-5's documented route/return verification is approved as documentation evidence only; real-device route and accessibility QA remains D-7. Saved-report persistence remains D-4.
