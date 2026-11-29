@@ -100,7 +100,7 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 
 - D-150 is recorded in the canonical decision log. It approves onboarding §9 structural/behavior scope; the per-row overflow-menu trigger for the three existing Sales Invoice List actions; no warehouse overflow; the reconciled More destinations; the approved «پایان روز» summary in Reports; a bounded local rule-based read-only Assistant; Settings search per product design §20; and person-account §4 structural composition.
 - B-1 Home, B-2 warehouse presentation, B-4 More and B-5 report-route verification are approved within scope. B-3 Settings is only partially approved: SKU limits remain Proposed; profile migration remains Draft/Blocked. The owning specialist artifacts are canonical; the UX-06 Package is the cross-screen index/history.
-- The 22 Visual-Draft rows remain Draft. Sales Invoice List's trigger is selected, but its visual specification/review remains pending. Visual totals remain 49 Approved / 22 Draft / 23 Missing; no row is Implementation-ready.
+- D-151 approves 11 Batch 2 visual specifications: Home, Warehouse inventory/tree/internal transfer, Sales Invoice List, five Person Account surfaces and Reports landing. Six visual applications remain Draft and five rows remain upstream-held. Visual totals are 60 Approved / 11 Draft / 23 Missing; no row is Implementation-ready.
 - Remaining owner decisions: C-3a/b, C-4, C-5, C-11, C-12. C-15 remains open for the 22 Visual-Draft review. D-1…D-11 remain open until their exit criteria are evidenced. D-130 remains Conditional Go; no Go, implementation authorization, CI-green claim or merge is implied.
 
 
@@ -108,6 +108,6 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 
 - All 22 Draft-Vis rows were individually reviewed in `docs/ux/stage1-visual-application-batch2.md`.
 - Seventeen received bounded D-146 visual application drafts in their owning artifacts; five remain held at upstream WF/Beh or data/financial gates.
-- All 22 remain Vis=Draft pending owner review. Visual counts remain 49/22/23; zero Implementation-ready rows.
+- Eleven visual specifications are Approved under delegated D-151; eleven remain Draft. Visual counts are 60/11/23; zero Implementation-ready rows.
 - D-7 Android device/accessibility QA remains open. D-1 CI remains red/unexecuted at the runner level; no test assertion result is evidenced.
 - D-130 v3 is preserved as the historical audit. A new read-only audit revision is required only after the remaining visual owner review and repository/CI evidence; implementation remains unauthorized.
