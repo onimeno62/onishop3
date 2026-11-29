@@ -106,9 +106,9 @@ The owner delegated low-risk UX decisions to the coordinator, with the instructi
 | C-14 | Assistant settings limited to enable/disable, supported categories, Android notification preference/status | No unsupported per-domain permission controls |
 | C-16 | Person-account §4 structural composition approved | §5 proposals and all financial/ledger rules remain outside this approval |
 
-**C-15 partial outcome:** B-1, B-2, B-4 and B-5 are approved within their documented scope. B-3 is approved only for the composition of already-approved controls; proposed SKU limits and profile-change migration remain Draft/Blocked. The m-4 record-keeping choice is resolved in favor of owning specialist artifacts as canonical, with the UX-06 Package as index/history. The 22 Visual-Draft rows were reviewed in Batch 2. D-151 approved 11 visual specifications; 11 remain Draft due explicit upstream/technical dependencies. C-15 remains open only for review/disposition of those 11 remaining Draft rows.
+**C-15 partial outcome:** B-1, B-2, B-4 and B-5 are approved within their documented scope. B-3 is approved only for the composition of already-approved controls; proposed SKU limits and profile-change migration remain Draft/Blocked. The m-4 record-keeping choice is resolved in favor of owning specialist artifacts as canonical, with the UX-06 Package as index/history. The 22 Visual-Draft rows were reviewed in Batch 2. D-151 approved 11 visual specifications; 11 remain Draft due explicit upstream/technical dependencies. C-15 remains open for review/disposition of the 12 current Draft visual rows, including the bounded Settings landing draft added under D-154.
 
-**Still open:** C-3a, C-3b, C-4, C-5, C-11 and C-12. C-15 remains open for review/disposition of the 11 remaining Visual-Draft rows. All D dependencies remain open until their exit evidence is recorded.
+**Still open:** C-3a, C-3b, C-4, C-5, C-11 and C-12. C-15 remains open for review/disposition of the 12 current Visual-Draft rows. All D dependencies remain open until their exit evidence is recorded.
 
 ## 6. Disposition D — engineering/security/QA dependencies
 
@@ -137,4 +137,7 @@ This register is corrected only from owning-artifact evidence, per the Screen In
 **Source reconciliation:** C-13 is closed by product design §20 (Settings search is required). C-7's destination list is reconciled with product design §19 as specified in D-150; local More search remains deferred. C-13 is closed by product design §20: Settings search is included.
 
 
-**D-151 update (2026-11-29):** 11 of the 22 Batch 2 Visual-Draft rows are Approved within the exact visual-specification scope recorded in decisions.md. The remaining 11 stay Draft: six have bounded but incomplete visual applications due C-3a/b/c, D-6 or D-9; five are held at upstream WF/Beh/data gates. C-15 remains open for these 11 rows and D-7 QA remains open for all approved visual specs.
+**D-151 update (2026-11-29):** 11 of the 22 Batch 2 Visual-Draft rows are Approved within the exact visual-specification scope recorded in decisions.md. The remaining 11 stay Draft: six have bounded but incomplete visual applications due C-3a/b/c, D-6 or D-9; five are held at upstream WF/Beh/data gates. C-15 remains open for these 12 rows and D-7 QA remains open for all approved visual specs.
+
+
+**D-154 update (2026-11-29):** Regional display, module toggles, navigation/Home customization and Theme/appearance are Vis=Approved under D-154. Settings landing/groups is now a bounded Visual Draft (landing only) pending completion of detailed group WF. Current totals: **74 Approved / 12 Draft / 8 Missing**; C-15 remains open for the 12 Draft rows. D-7 QA remains open.
