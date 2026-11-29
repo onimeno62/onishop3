@@ -443,12 +443,12 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Manual backup — configuration → result | Approved | Complete | Draft | Complete | Missing | Complete | Blocked | text wireframe + AC documented; owner review + §10 security/engineering gates |
 | Backup restore — selection → result | Approved | Complete | Draft | Complete | Missing | Complete | Blocked | same restore sequence; §10 gates incl. conflict policy/key handling |
 | App lock — setup/unlock/recovery | Approved | Partial | Draft | Partial | Missing | Partial | Not ready | failed-attempt/recovery policy and masking scope owner decisions; Android security gates |
-| Settings landing and groups | Approved | Complete | Draft | Complete | Missing | Complete | Not ready | settings-stage1.md §14 group-detail wireframes partially approved under D-150; Settings search included per product design §20; assistant controls bounded by D-150; Vis remains Missing |
+| Settings landing and groups | Approved | Complete | Draft | Complete | Draft | Complete | Not ready | settings-stage1.md §14.18 visual draft for landing/index only; detailed group WF remains partial under B-3; SKU/profile controls excluded |
 | Store profile and basic information settings | Approved | Complete | Draft | Complete | Missing | Complete | Blocked | safe-change flow drafted in settings-stage1.md §14.12 on 2026-11-27 (register B-3); stays Blocked pending owner approval of the flow and §10 security gates |
-| Regional display settings | Approved | Complete | Draft | Complete | Missing | Complete | Not ready | regional group wireframed in settings-stage1.md §14.3 (register B-3); display/storage separation unchanged; stored values must not be rewritten |
-| Optional module toggles | Approved | Complete | Draft | Complete | Missing | Complete | Not ready | module list closed by approved design §20.4 (register A-1); toggle matrix drafted in settings-stage1.md §14.7 (B-3) |
-| Navigation slot and home customization | Approved | Complete | Draft | Complete | Missing | Complete | Not ready | controls drafted in settings-stage1.md §14.8 (register B-3); approved fixed destinations preserved |
-| Theme and appearance settings | Approved | Complete | Draft | Complete | Missing | Complete | Not ready | controls drafted in settings-stage1.md §14.9 (register B-3); Light/Dark/System only per D-146 — no palette/skin picker in Stage 1 |
+| Regional display settings | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | settings-stage1.md §14.14; approved controls/WF/Beh and D-146 visual spec under D-150/D-154; no stored date/money rewrite |
+| Optional module toggles | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | settings-stage1.md §14.15; approved module list and SKILL rule 9; visual spec approved under D-154; D-7 QA remains |
+| Navigation slot and home customization | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | settings-stage1.md §14.16; three fixed + one configurable slot and More; visual spec approved under D-154 |
+| Theme and appearance settings | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | settings-stage1.md §14.17; single D-146 Skin, Light/Dark/System only; visual spec approved under D-154 |
 
 ### 7.H Stage 1 minimal expense capability and peripherals
 
@@ -463,7 +463,7 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 Counts below were verified by script parsing of the family tables (9-column data rows) on 2026-11-25, superseding the earlier 96/38/5 tallies recorded before the owner's visual-approval pass.
 
 - Register coverage: **94 screen rows** reconciled across families 7.A–7.H against their owning artifacts (family tables above).
-- Visual UI (Vis) totals: **70 Approved** — 49 prior approvals plus 11 D-151, 6 D-152 and 4 D-153 visual specifications — plus **11 Draft** and **13 Missing**.
+- Visual UI (Vis) totals: **74 Approved** — 49 prior approvals plus 11 D-151, 6 D-152, 4 D-153 and 4 D-154 visual specifications — plus **12 Draft** and **8 Missing**.
 - Draft-Vis rows whose **only** remaining gap is visual review (Draft Vis with Spec/WF/Beh/AC complete): **0 rows**. Sales Invoice List's visual specification was approved under delegated D-151; remaining Draft rows have explicit upstream or technical dependencies.
 - Visual application disposition as of 2026-11-26: the owner approved all **32 Class B D-146 drafts** (D-149); the existing Product List visual §12 was also approved, with its already-specified separate 48dp cart action under D-143 and no new gesture. Thus 33 of the 34 rows whose only remaining gap was visual review are now Vis=Approved. Sales Invoice List remains Draft because the D-150 overflow-menu trigger still needs a visual specification/review; no new gesture or action is added.
 - Rows with **package-drafted compositions**: **20 rows** map to the package's **25 screen surfaces** (several rows cover several package surfaces; see the counting note in Package §16). All 22 originally delegated surfaces carry their review dispositions ([Package §16](stage1-ux06-screen-compositions.md)); the three purchase-order surfaces are drafted in §17.
@@ -491,3 +491,6 @@ Counts below were verified by script parsing of the family tables (9-column data
 
 
 **D-153 Assistant update (2026-11-29):** Smart assistant card/alerts, More Assistant destination, dedicated Assistant page and Assistant Settings controls now have approved Stage 1 scope, WF/Beh and D-146 visual specification. D-7 QA and technical message scheduling/persistence remain separate. Current totals: **70 Approved / 11 Draft / 13 Missing**; zero Implementation-ready.
+
+
+**D-154 Settings update (2026-11-29):** Regional display, optional module toggles, navigation/Home customization and Theme/appearance now have WF and D-146 visual specifications Approved under D-150/D-154. Settings landing/groups received a bounded landing-only visual Draft in §14.18; detailed group WF remains partial. Current totals: **74 Approved / 12 Draft / 8 Missing**; zero Implementation-ready.
