@@ -213,3 +213,8 @@
 - برگشت چک تاریخچه رویدادها را حفظ کند.
 - تغییر تب یا بازگشت به صفحه باعث اجرای دوباره عملیات مالی نشود.
 - رابط در اندازه موبایل، با صفحه‌کلید باز و ارقام فارسی/عربی/انگلیسی قابل استفاده بماند.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+The structural composition in §4 is approved for the five person-account inventory surfaces. This is a screen-composition approval only. The proposals in §5 (contact synchronization, expanded communications, and configurable reminders) remain outside the approved scope unless separately decided. All ledger, cheque, installment, overpayment, allocation, and audit rules remain governed by the approved product design and decision log; no financial behavior is changed.
