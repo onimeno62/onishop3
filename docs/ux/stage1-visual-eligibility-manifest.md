@@ -181,3 +181,8 @@ D-151 approves 11 visual specifications only: Home, Warehouse inventory/tree/tra
 ## 8. D-152 update — onboarding and More (2026-11-29)
 
 D-152 approves D-146 visual specifications for the five onboarding inventory surfaces and More/grouped destinations. Current Screen Inventory totals are **66 Vis Approved / 11 Vis Draft / 17 Vis Missing**. The remaining Missing rows are not silently treated as visual work: their upstream behavior, security or technical prerequisites remain incomplete. D-7 device/accessibility QA remains mandatory for all approved visual specifications.
+
+
+## 9. D-153 Assistant visual update — 2026-11-29
+
+D-153 approves four Assistant-related visual specifications: Smart assistant card/alerts, More — Smart Assistant destination, Smart Assistant dedicated page, and Settings — Smart Assistant controls. Current Screen Inventory totals are **70 Vis Approved / 11 Vis Draft / 13 Vis Missing**. Technical message scheduling/persistence and D-7 QA remain separate gates.
