@@ -176,9 +176,4 @@
 
 ## Owner disposition — D-150 (2026-11-29)
 
-The financial group includes the already-approved «پایان روز» summary from product design §18 as its Stage 1 destination (C-9). This is not a new general cash-flow report and must not be presented as profit. B-5's documented route/return verification is approved as documentation evidence only; real-device route and accessibility QA remains D-7. Saved-report persistence remains D-4.
-
-
-## Owner disposition — D-150 (2026-11-29)
-
 The Stage 1 financial group includes the approved end-of-day cash-closing summary from product design §18. The summary is one-day scoped and shows sales by payment method, customer receipts, expenses, collected cheques, and cash balance with source-linked drill-down. It is not a general cash-flow report and is not a profit calculation. C-9 is closed; D-4 and D-7 remain open.
