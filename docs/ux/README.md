@@ -87,3 +87,6 @@ Additional detailed UX artifacts—such as wireframes, design tokens, component 
 
 
 - **D-154 Settings update (2026-11-29):** four approved Settings control surfaces received D-146 visual specifications. Settings landing/groups remains a bounded visual Draft; security/profile/SKU gates are unchanged.
+
+
+- **Visual Missing triage (2026-11-29):** [Stage 1 Visual UI — Missing-row triage](stage1-visual-missing-triage.md) records the eight remaining Missing rows and their exact upstream gates. No row was promoted without evidence.
