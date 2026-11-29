@@ -285,3 +285,8 @@ Draft برای بازبینی مالک؛ تا تأیید، HO این عملیا�
 6. ثبت سابقه تغییر (پروفایل قبلی/جدید، زمان، عامل)؛ snapshot نسخه مؤثر پروفایل در اسناد آینده طبق design §5 (اسناد تاریخی معنای خود را حفظ می‌کنند).
 
 **معیارهای پذیرش §14:** هر صفحه جزئی فقط کنترل‌های مصوب همان گروه را نشان می‌دهد؛ هیچ گزینه‌ای صرفاً به‌دلیل نبود در نمونه اولیه D-131 حذف نشده است؛ حالت‌های §10 روی همه صفحات اعمال شده‌اند؛ هدف لمس ≥48dp و RTL/320dp رعایت شده است؛ هیچ کنترل مالی/امنیتی جدیدی معرفی نشده است.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+Settings search is excluded from Stage 1 (C-13). The B-3 group-detail composition is approved only for the already-approved controls and settings groups. SKU custom-text-block limits in §14.5 remain Proposed and non-binding; the post-setup store-profile change flow in §14.12 remains Draft and Implementation-Blocked pending its safety, backup, migration, and engineering gates. Assistant settings are limited to enable/disable, supported message categories, and Android notification preference/permission status (C-14); unsupported per-domain permission controls are not included. Visual UI remains Missing for these rows until upstream UX approval and visual work.
