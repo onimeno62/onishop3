@@ -484,9 +484,9 @@ Dispositions for all four items are recorded in the [UX-06 open-items register](
 - Overflow-menu actions and their confirmation rules. → **Owner decision (register C-6)**; coordinator suggestion recorded there (no warehouse-level overflow in Stage 1).
 - Exact interaction details for the approved internal-location transfer form (field order, confirmation copy, and presentation of validation errors). → **Drafted in §10.2 (B-2)** on top of the approved §9.1 specification.
 
-## 10.1 List presentation for Inventory, Movements, Documents and the Locations tree — Draft (2026-11-27)
+## 10.1 List presentation for Inventory, Movements, Documents and the Locations tree — approved (D-150)
 
-**Status:** Draft produced under Issue #16 Phase 1 (register B-2). It composes only the approved §4 behaviors and the D-146 shared component patterns (filter bottom sheet + removable active-filter chips, status icon+label, bottom action bar separation, 12 dp@320/16 dp gutter). Nothing here is approved until the owner reviews it; no advanced filter beyond the approved core set is introduced.
+**Status:** Approved under D-150 for structural presentation and behavior. It composes only approved §4 behaviors and D-146 shared patterns; no advanced filter beyond the approved core set is introduced. Visual UI remains Draft.
 
 ### Inventory tab (§4.2)
 
