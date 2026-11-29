@@ -186,3 +186,8 @@ D-152 approves D-146 visual specifications for the five onboarding inventory sur
 ## 9. D-153 Assistant visual update — 2026-11-29
 
 D-153 approves four Assistant-related visual specifications: Smart assistant card/alerts, More — Smart Assistant destination, Smart Assistant dedicated page, and Settings — Smart Assistant controls. Current Screen Inventory totals are **70 Vis Approved / 11 Vis Draft / 13 Vis Missing**. Technical message scheduling/persistence and D-7 QA remain separate gates.
+
+
+## 10. D-154 Settings update — 2026-11-29
+
+D-154 approves four visual specifications: Regional display, optional module toggles, Navigation/Home customization and Theme/appearance. Settings landing/groups received a bounded landing-only visual Draft; detailed group wireframes remain partial. Current Screen Inventory totals are **74 Vis Approved / 12 Vis Draft / 8 Vis Missing**. D-7 QA and security/profile/SKU dependencies remain.
