@@ -28,3 +28,6 @@ The decision log preserves the complete chronological record. The linked special
 
 
 - **Visual review update (2026-11-29):** D-152 approves the D-146 visual specifications for five onboarding surfaces and the More landing screen under delegated UX authority. Current Screen Inventory visual totals are 66 Approved / 11 Draft / 17 Missing; D-7 QA remains open.
+
+
+- **Assistant UX update (2026-11-29):** D-153 approves the bounded Stage 1 Assistant scope, wireframes, behavior and visual specifications for four inventory rows. Current totals: 70 Approved / 11 Draft / 13 Missing; technical scheduling/persistence and D-7 QA remain open.
