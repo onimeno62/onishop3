@@ -558,7 +558,7 @@ Dispositions for all four items are recorded in the [UX-06 open-items register](
 B-2 / §§10.1–10.2 is approved for the specified list/tree presentation, approved-core filters, row density, and internal-location transfer-form field order/copy/error presentation. No warehouse-level overflow menu is included in Stage 1 (C-6). The summary-metric data contract remains open under D-11; receipt/transfer lifecycle and ledger dependencies remain governed by their existing gates. Visual UI remains Draft.
 
 
-## 12. D-146 visual application — Draft for owner review (Batch 2, 2026-11-29)
+## 12. D-146 visual application — Approved under D-151 for §§12.1–12.3 (2026-11-29)
 
 **Scope:** Inventory list, locations tree, and internal-location transfer form only. The warehouse overview metric layout remains visually unfinalized until D-11 defines the data contract. No warehouse-level overflow menu is added.
 
