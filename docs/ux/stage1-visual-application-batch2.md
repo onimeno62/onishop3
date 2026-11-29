@@ -19,26 +19,26 @@ This batch is a visual-design draft and review record, not owner approval, imple
 
 | # | Screen Inventory row | Review result | Owning artifact / reason |
 |---:|---|---|---|
-| 1 | Home dashboard | Visual draft applied | `home-dashboard-stage1.md §12`; D-150 approved composition; D-146 card, quick-action, assistant, today-summary and trend treatment applied without new metrics |
+| 1 | Home dashboard | Visual specification approved under D-151 | `home-dashboard-stage1.md §12`; D-150 approved composition; D-146 card, quick-action, assistant, today-summary and trend treatment applied without new metrics |
 | 2 | Price selection during sale | Held — upstream incomplete | `product-pricing.md`; seven pricing decisions remain open under C-4. No visual treatment may imply conflict priority, override, temporary-price or zero/negative validation policy |
 | 3 | Warehouse details — overview | Held — data contract incomplete | `warehouse-details.md §10`, D-11; summary metrics have ambiguous authoritative sources. No metric card or value layout finalized |
-| 4 | Warehouse details — inventory | Visual draft applied | `warehouse-details.md §12.1`; approved core filters, row density and inventory hierarchy only |
-| 5 | Warehouse locations tree and management | Visual draft applied | `warehouse-details.md §12.2`; hierarchy, indentation, expansion, selection and empty states |
-| 6 | Internal location transfer form | Visual draft applied | `warehouse-details.md §12.3`; approved field order, review and error presentation; transfer semantics unchanged |
+| 4 | Warehouse details — inventory | Visual specification approved under D-151 | `warehouse-details.md §12.1`; approved core filters, row density and inventory hierarchy only |
+| 5 | Warehouse locations tree and management | Visual specification approved under D-151 | `warehouse-details.md §12.2`; hierarchy, indentation, expansion, selection and empty states |
+| 6 | Internal location transfer form | Visual specification approved under D-151 | `warehouse-details.md §12.3`; approved field order, review and error presentation; transfer semantics unchanged |
 | 7 | POS product search / barcode scan | Held — behavior partial | `barcode-and-receipt-device-states-stage1.md §§2–3, 9`; scanner/device validation and cross-flow handoff remain incomplete. Do not treat the standalone scan visual draft as approval of the POS handoff |
 | 8 | Payment and mixed settlement dialogs | Held — behavior/financial gates open | `payment-dialogs.md §9`; WF remains Draft; C-3a/b and C-12 remain open. No negative-cash, supplier-overpayment or correction/tax branch invented |
-| 9 | Sales invoice list / search / filters | Visual draft applied | `sales-and-purchase-invoices.md §11`; D-150 per-row overflow trigger contains exactly the three existing actions; no gesture or new action |
+| 9 | Sales invoice list / search / filters | Visual specification approved under D-151 | `sales-and-purchase-invoices.md §11`; D-150 per-row overflow trigger contains exactly the three existing actions; no gesture or new action |
 | 10 | Purchase payment / allocation | Held — upstream/financial gates open | `payment-dialogs.md §9`; WF remains Draft and C-3a/b/c plus invoice/payment gates remain unresolved. No payment-allocation policy inferred |
-| 11 | Person account — statement | Visual draft applied | `person-account.md §10`; approved §4 structure, source-linked ledger rows and separate authoritative balance |
-| 12 | Person account — invoices | Visual draft applied | `person-account.md §10`; invoice status remains separate from payment status |
-| 13 | Person account — installments | Visual draft applied, bounded | `person-account.md §10`; due/paid/remaining hierarchy only; partial cheque collection is not shown (C-3c) |
-| 14 | Person account — cheques | Visual draft applied | `person-account.md §10`; cheque lifecycle remains separate from customer-debt settlement |
-| 15 | Person account — profile/info | Visual draft applied | `person-account.md §10`; identity/contact grouping only; proposed sync/reminders remain excluded |
+| 11 | Person account — statement | Visual specification approved under D-151 | `person-account.md §10`; approved §4 structure, source-linked ledger rows and separate authoritative balance |
+| 12 | Person account — invoices | Visual specification approved under D-151 | `person-account.md §10`; invoice status remains separate from payment status |
+| 13 | Person account — installments | Visual specification approved under D-151 | `person-account.md §10`; due/paid/remaining hierarchy only; partial cheque collection is not shown (C-3c) |
+| 14 | Person account — cheques | Visual specification approved under D-151 | `person-account.md §10`; cheque lifecycle remains separate from customer-debt settlement |
+| 15 | Person account — profile/info | Visual specification approved under D-151 | `person-account.md §10`; identity/contact grouping only; proposed sync/reminders remain excluded |
 | 16 | General receipt dialog / flow | Visual shell draft applied, partial | `payment-dialogs.md §11`; common approved receipt shell only. Cashbox overdraw branch remains open (C-3a); no negative-cash path specified |
 | 17 | Installment receipt dialog / flow | Visual shell draft applied, partial | `payment-dialogs.md §11`; selected-installment context only; partial cheque collection remains unavailable (C-3c) |
 | 18 | Supplier payment dialog / flow | Visual shell draft applied, partial | `payment-dialogs.md §11`; ordinary payment/allocation shell only; supplier-overpayment mapping remains open (C-3b) |
 | 19 | Bank reconciliation | Visual draft applied, partial | `cash-bank-checks-and-reconciliation.md §14`; matched/unmatched comparison only; supported import format remains open (D-9) |
-| 20 | Reports destination / category landing | Visual draft applied | `reports-landing-stage1.md §10`; five approved groups and «پایان روز»; no saved/recent section until D-4 is verified |
+| 20 | Reports destination / category landing | Visual specification approved under D-151 | `reports-landing-stage1.md §10`; five approved groups and «پایان روز»; no saved/recent section until D-4 is verified |
 | 21 | Barcode scan interaction / permission / fallback | Visual draft applied, partial | `barcode-and-receipt-device-states-stage1.md §10.1`; permission, scan, manual fallback and result states; D-6/D-7 remain |
 | 22 | Receipt preview / print options | Visual draft applied, partial | `barcode-and-receipt-device-states-stage1.md §10.2`; generic preview/print state only; no unsupported printer, paper width or receipt content claimed (D-6) |
 
