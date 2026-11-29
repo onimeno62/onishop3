@@ -111,3 +111,11 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - Eleven visual specifications are Approved under delegated D-151; eleven remain Draft. Visual counts are 60/11/23; zero Implementation-ready rows.
 - D-7 Android device/accessibility QA remains open. D-1 CI remains red/unexecuted at the runner level; no test assertion result is evidenced.
 - D-130 v3 is preserved as the historical audit. A new read-only audit revision is required only after the remaining visual owner review and repository/CI evidence; implementation remains unauthorized.
+
+
+## 13. D-152 visual-review refresh — 2026-11-29
+
+- D-152 approves visual specifications for the five onboarding inventory surfaces and More/grouped destinations, based on the D-150 WF/Beh approvals.
+- Current visual totals are **66 Approved / 11 Draft / 17 Missing** across 94 rows; zero Implementation-ready.
+- The 11 Draft rows remain bounded by C-3a/b/c, C-4, D-6, D-9, D-11 and upstream behavior gaps. The 17 Missing rows retain their explicit WF/Beh/security dependencies; global search/notifications remain outside confirmed Stage 1 scope.
+- D-7 Android device/accessibility QA, D-1 real green CI, remaining owner decisions, D-130 owner approval and explicit PR integration remain mandatory gates. No implementation or merge is authorized.
