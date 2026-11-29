@@ -76,3 +76,7 @@ The 17 visual drafts do not resolve their separate AC or implementation dependen
 - [ ] D-130 v4 read-only audit after visual review and CI evidence is available.
 
 **Conclusion:** Batch 2 review is complete. Eleven visual specifications are Approved under delegated D-151; eleven remain Draft for the explicit dependencies above. D-7 QA and the D-130/CI gates remain open.
+
+## 6. Subsequent visual approval — D-152 (2026-11-29)
+
+After Batch 2, the five onboarding surfaces and More/grouped destinations received their D-146 visual specifications in onboarding-stage1.md §10 and more-menu-stage1.md §10. These six rows are approved under D-152. This does not change the 22-row Batch 2 review result; it advances the overall Screen Inventory to **66 Approved / 11 Draft / 17 Missing**. D-7 QA and the remaining technical/security gates remain open.
