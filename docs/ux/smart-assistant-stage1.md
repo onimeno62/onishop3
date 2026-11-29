@@ -181,3 +181,8 @@
 - طراحی تعاملی و آزمون usability؛ وایرفریم حاضر هنوز تأیید نشده است.
 
 **وضعیت تحویل:** معماری ماژولار و محلی طبق D-132 تأیید شده؛ فهرست قابلیت‌ها و UX صفحه هنوز Draft است و پیش از implementation نیازمند تکمیل و تأیید است.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+Stage 1 scope is limited to local, rule-based, read-only insights from authoritative modules: low-stock and low/no-movement signals only where valid source data and thresholds exist; due-cheque reminders only when cheque management is enabled; and incomplete-operation reminders only for valid open records. No forecast, free-form chat, LLM dependency, natural-language command execution, or financial/stock write action is in Stage 1. Message source, time, reason, validity, and destination remain mandatory. Settings are limited to enable/disable, supported message categories, and Android notification preference/permission status. The contract still requires technical design and testing; this disposition does not authorize implementation.
