@@ -23,3 +23,5 @@ The decision log preserves the complete chronological record. The linked special
 - **Index update (2026-11-26):** D-149 records the owner's visual approval of 32 D-146 drafts plus Product List §12 and the two contrast dispositions. The canonical decision history and progress header now both record through D-149.
 
 - **Index update (2026-11-29):** D-150 records the owner-delegated UX-06 dispositions and their explicit exclusions; specialist artifacts and the open-items register carry the operational scope.
+
+- **Visual review update (2026-11-29):** D-151 records delegated approval of 11 Batch 2 visual specifications; 11 other rows remain Draft due explicit upstream/technical dependencies. D-7 QA remains separate.
