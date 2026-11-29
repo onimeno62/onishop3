@@ -17,9 +17,9 @@ Each open item receives exactly one disposition:
 - **D) Engineering/security/QA dependency** — gate owner, evidence basis, and exit criteria recorded. These are not UX gaps and do not mark approved UX incomplete.
 
 **Locks honored this pass (verified, not modified):**
-1. `onboarding-stage1.md` §9 stays **Draft** pending owner review; its five inventory rows keep WF/Beh=Draft, Vis=Missing; no visual work, no status promotion (item C-1).
-2. Sales Invoice List keeps its three approved row actions (receipt, return, correction) with the presentation trigger **Open**; no gesture/menu invented, no action added or removed, Vis stays Draft (item C-2).
-3. No financial/accounting/pricing/tax/payment/stock/document-lifecycle proposal was converted into a decision; open proposals stay open (C-3, C-4, C-5, C-12).
+1. `onboarding-stage1.md` §9 is approved for WF/Beh only under D-150; Visual UI remains Missing and all demo/import/security implementation dependencies remain open.
+2. Sales Invoice List's three existing actions use the trailing per-row overflow menu under D-150; no gesture or new action is added, and Vis remains Draft pending visual specification.
+3. No financial/accounting/pricing/tax/payment/stock/document-lifecycle proposal was converted into a decision, except C-3c is explicitly deferred and remains unavailable in Stage 1; C-3a/b, C-4, C-5 and C-12 remain open.
 4. No security/app-lock/backup-encryption/key/SQLCipher policy invented or activated (C-11, D-2, D-10).
 5. Infrastructure/valid-data-dependent items are registered as dependencies with evidence and gates only (D-3, D-4, D-8, D-9, D-11).
 6. The D-130 audit stays read-only; the 2026-11-25 v2 report is preserved verbatim and only refreshed as a new dated report (`2026-11-27-stage1-d130-pre-implementation-design-audit-v3.md`).
@@ -31,8 +31,8 @@ Each open item receives exactly one disposition:
 | Disposition | Items | Meaning |
 |---|---|---|
 | A — Closed by an already-approved source | 8 | Citation recorded; item leaves the open set once the owning artifact's evidence is synced |
-| B — Completed this pass (Draft, pending owner review) | 5 | Draft specifications written into the owning artifacts this pass; nothing approved |
-| C — Owner decision required | 16 | Options + consequences + coordinator suggestion + one precise question each |
+| B — Completed this pass (subsequently reviewed under D-150) | 1 partial | Four B-drafts approved in scope; B-3 partially approved, with SKU limits Proposed and profile migration still Draft/Blocked |
+| C — Owner decision required at baseline | 7 remaining | Eleven low-risk UX decisions were dispositioned under D-150; financial, pricing, security, invoice-policy and remaining visual-review items stay open |
 | D — Engineering/security/QA dependency | 11 | Gate, owner, evidence, exit criteria |
 
 No item was closed to raise a progress percentage. Screen Inventory Visual totals are **unchanged**: 49 Approved / 22 Draft / 23 Missing across 94 rows; 0 rows Implementation-ready.
@@ -52,7 +52,7 @@ No item was closed to raise a progress percentage. Screen Inventory Visual total
 
 ## 4. Disposition B — completed this pass (Draft; pending owner review)
 
-Each item below is now specified as a **Draft** section in its owning artifact (no status advanced beyond Draft; no approval claimed). Owner review of all five is requested as one bounded round under C-15.
+Each item below is now specified as a **Draft** section in its owning artifact (no status advanced beyond Draft; no approval claimed). The owner-delegated review outcome is recorded in §5.1 / D-150: B-1, B-2, B-4 and B-5 approved within scope; B-3 partially approved with explicit exclusions.
 
 | ID | Open item (exact source) | Draft output written this pass | Effect when owner approves |
 |---|---|---|---|
@@ -87,6 +87,29 @@ Each item below is now specified as a **Draft** section in its owning artifact (
 | C-15 | Owner review round for the five B-drafts of this pass + the m-4 record-keeping choice + visual approval of the 22 Draft-Vis rows whose gates are dispositioned | Approve per package or request corrections | Unblocks the visual-review round; m-4 decides whether composition-of-record stays in the UX-06 Package/register or is integrated inline into owning artifacts | Review B-1..B-5 as one batch; then the 22 Draft-Vis rows by screen family; record m-4 choice with the approval | پنج پیش‌نویس B این گذار و انتخاب نحوه نگهداری ترکیب‌ها (m-4) تأیید می‌شود؟ |
 | C-16 | person-account.md §4 page composition owner review (5 person-account rows, WF=Proposed) | (a) approve §4 as-is; (b) corrections | Gates the five person-account rows' WF and their visual mapping; ledger rules themselves are closed and untouched | Review §4 with the same batch as C-15 | ترکیب صفحه حساب شخص (§4) تأیید می‌شود؟ |
 
+
+### 5.1 Owner-delegated UX dispositions — D-150 (2026-11-29)
+
+The owner delegated low-risk UX decisions to the coordinator, with the instruction to follow approved rules and recommendations. The following baseline C-items are closed only within the stated scope; D-150 in `docs/decisions/decisions.md` is the canonical decision record.
+
+| Item | Disposition | Remaining boundary |
+|---|---|---|
+| C-1 | Onboarding §9 approved for structural wireframes and behavior | Visual UI Missing; demo isolation, import internals, app-lock and profile-migration gates remain |
+| C-2 | Three existing Sales Invoice List actions use a trailing per-row overflow menu | No new actions/gestures; visual status remains Draft |
+| C-3c | Partial cheque collection unavailable in Stage 1; deferred | Must not be presented as supported |
+| C-6 | No warehouse-level overflow menu in Stage 1 | Existing tabs and approved prominent operations remain |
+| C-7 | Derived More destination set/grouping approved; local search excluded | No duplicate fourth navigation destination |
+| C-8 | Offline help limited to app information and introduction replay | Step-by-step guide deferred |
+| C-9 | Add approved «پایان روز» summary to Reports financial group | No separate general cash-flow report; never conflate with profit |
+| C-10 | Minimal local rule-based read-only Assistant scope approved | No forecast, free-form chat, LLM, commands, or write actions |
+| C-13 | Settings search excluded from Stage 1 | Revisit only if the surface materially grows |
+| C-14 | Assistant settings limited to enable/disable, supported categories, Android notification preference/status | No unsupported per-domain permission controls |
+| C-16 | Person-account §4 structural composition approved | §5 proposals and all financial/ledger rules remain outside this approval |
+
+**C-15 partial outcome:** B-1, B-2, B-4 and B-5 are approved within their documented scope. B-3 is approved only for the composition of already-approved controls; proposed SKU limits and profile-change migration remain Draft/Blocked. The m-4 record-keeping choice is resolved in favor of owning specialist artifacts as canonical, with the UX-06 Package as index/history. The 22 Visual-Draft rows remain Draft and require a separate screen-family review; C-15 therefore remains open only for that visual review.
+
+**Still open:** C-3a, C-3b, C-4, C-5, C-11 and C-12. C-15 remains open for the 22 Visual-Draft review. All D dependencies remain open until their exit evidence is recorded.
+
 ## 6. Disposition D — engineering/security/QA dependencies
 
 | ID | Dependency (exact source) | Gate / blocked module | Exit criteria |
@@ -105,4 +128,7 @@ Each item below is now specified as a **Draft** section in its owning artifact (
 
 ## 7. Register maintenance rule
 
-This register is corrected only from owning-artifact evidence, per the Screen Inventory maintenance rule. A disposition changes only when the cited source changes or the owner records a decision. Items move A→done (evidence synced), B→Approved (owner approval recorded in an owning document or decision), C→closed (owner decision recorded), D→closed (exit criteria evidenced). No item is removed silently; the Screen Inventory §7 register remains the per-row status authority and cites this register by ID.
+This register is corrected only from owning-artifact evidence, per the Screen Inventory maintenance rule. A disposition changes only when the cited source changes or the owner records a decision. Items move A→done (evidence synced), B→Approved (owner approval or delegated owner disposition recorded in an owning document/decision), C→closed (owner/delegated owner decision recorded), D→closed (exit criteria evidenced). No item is removed silently; the Screen Inventory §7 register remains the per-row status authority and cites this register by ID.
+
+
+**2026-11-29 update:** D-150 closes C-1, C-2, C-3c, C-6–C-10, C-13, C-14 and C-16 within explicit scope; B-1/B-2/B-4/B-5 approved, B-3 partially approved; C-15 remains open for the 22 Visual-Draft rows. C-3a/b, C-4, C-5, C-11 and C-12 remain open.
