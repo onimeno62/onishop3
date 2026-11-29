@@ -183,9 +183,9 @@ The approved product requirements and the original flow/behavior draft in §§1�
 Do not create duplicate onboarding requirements elsewhere. The Screen Inventory remains the status register.
 
 
-## 9. Screen-level wireframes and behavior mapping — Draft
+## 9. Screen-level wireframes and behavior mapping — WF/Beh approved (D-150; Visual UI Missing)
 
-**Scope:** The 16 screen/step entries in §2 are grouped under the five corresponding Stage 1 Screen Inventory rows. The following is a screen-level structural and behavior draft derived from Product design §27, D-062/D-063 and the approved constraints in §1. It introduces no new product policy. All wireframes and behavior mappings in this section require owner review; no visual specification is implied.
+**Scope:** The 16 screen/step entries in §2 are grouped under the five corresponding Stage 1 Screen Inventory rows. The following is a screen-level structural and behavior draft derived from Product design §27, D-062/D-063 and the approved constraints in §1. It introduces no new product policy. Structural wireframes and behavior mappings are approved under D-150; no visual specification is implied and Visual UI remains Missing.
 
 ### 9.1 First launch / initialization and recovery
 
