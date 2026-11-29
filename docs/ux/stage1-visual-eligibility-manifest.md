@@ -176,3 +176,8 @@ Current Screen Inventory §7 has 94 rows and 11 Vis=Draft rows. D-149 moved Prod
 The Product List is not a remaining Draft-Vis row: its §12 visual was approved under D-149. The Sales Invoice List is the single presentation-trigger row resolved by D-150; its visual application is now documented in `sales-and-purchase-invoices.md §11`, but Vis remains Draft until owner review.
 
 D-151 approves 11 visual specifications only: Home, Warehouse inventory/tree/transfer, Sales Invoice List, the five Person Account surfaces, and Reports landing. Six visual applications remain Draft (payment shells, bank reconciliation, barcode scan, receipt preview/print); five further rows remain held by upstream gaps. No token, business rule, financial policy or implementation gate is changed. D-7 device/accessibility QA remains a separate verification gate.
+
+
+## 8. D-152 update — onboarding and More (2026-11-29)
+
+D-152 approves D-146 visual specifications for the five onboarding inventory surfaces and More/grouped destinations. Current Screen Inventory totals are **66 Vis Approved / 11 Vis Draft / 17 Vis Missing**. The remaining Missing rows are not silently treated as visual work: their upstream behavior, security or technical prerequisites remain incomplete. D-7 device/accessibility QA remains mandatory for all approved visual specifications.
