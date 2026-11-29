@@ -462,7 +462,7 @@ This inventory row groups the demo choice, store-type selection, explicit creati
 The owner-delegated review approves §9 for structural wireframes and behavior across the five onboarding inventory surfaces. This approval does not cover Visual UI (still Missing), app-lock security policy, demo-data implementation/isolation, spreadsheet-import internals, or post-setup profile migration. Product and domain rules in §§1–8 remain unchanged.
 
 
-## 10. D-146 visual application — Draft for delegated review (2026-11-29)
+## 10. D-146 visual application — Approved under D-152 (2026-11-29)
 
 **Scope:** The five onboarding inventory surfaces covered by §9. WF/Beh are approved under D-150; this section applies the shared D-146 system only. No onboarding, demo-data, import, profile-migration or security rule is added.
 
@@ -505,4 +505,4 @@ The owner-delegated review approves §9 for structural wireframes and behavior a
 - Loading uses skeleton/progress patterns; offline remains a normal supported state; failure and blocked states preserve the prior data and never mimic success.
 - RTL direction applies to progress/navigation arrows; Latin identifiers remain directionally isolated.
 
-**Status:** Visual specification Draft pending delegated review. D-7 rendering, font-scale, TalkBack and older-device QA remain separate.
+**Status:** Visual specification Approved under delegated D-152. D-7 rendering, font-scale, TalkBack and older-device QA remain separate.
