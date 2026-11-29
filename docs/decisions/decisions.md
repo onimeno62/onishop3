@@ -1493,3 +1493,25 @@
 - آزمون رندر Android، TalkBack، فونت بزرگ، کنتراست مؤلفه‌ای و دستگاه‌های قدیمی همچنان QA مستقل است. موارد باز onboarding §9، تصمیم‌های دامنه/مالی و دروازه‌های امنیتی/مهندسی، D-130 و مجوز پیاده‌سازی بدون تغییر باقی می‌مانند.
 - این تصمیم هیچ تغییر محصولی/مالی، دامنه Stage 1، توکن مشترک یا مجوز Merge/پیاده‌سازی ایجاد نمی‌کند.
 - تاریخ ثبت: 2026-11-26.
+
+
+### D-150 — Owner-delegated Stage 1 UX-06 dispositions
+**Date:** 2026-11-29  
+**Status:** Approved — limited to the UX and presentation decisions explicitly delegated to the coordinator by the owner.  
+**Authority:** The owner instructed the coordinator to complete the remaining decisions using approved project rules and the coordinator's recommendations. This record does not delegate financial, accounting, tax, security, or unresolved engineering decisions.
+
+1. **Onboarding composition (C-1):** Approve `onboarding-stage1.md §9` for structural wireframes and behavior across its five inventory surfaces. This does not approve visual UI, demo-data implementation, import internals, app-lock policy, or profile-migration engineering. Visual UI remains Missing.
+2. **Sales Invoice List actions (C-2):** Present the three already-approved row actions — receipt, return, correction — in a trailing per-row overflow menu. Preserve all three actions; add no gesture, swipe, long-press, or new action. Use accessible targets and verify 320/360/400 dp layouts. Visual UI remains Draft until the menu is specified and reviewed in the visual artifact.
+3. **Partial cheque collection (C-3c):** Keep partial cheque collection unavailable in Stage 1 and defer it to a separately approved future decision. It must not be presented as supported.
+4. **Warehouse overflow (C-6):** Do not add a warehouse-level overflow menu in Stage 1. Retain only the already-approved tabs and prominent operations.
+5. **More destinations and search (C-7):** Approve the derived Stage 1 destination set and grouping in `more-menu-stage1.md §9`; do not add local search in Stage 1. Keep the approved configurable fourth navigation destination out of More to avoid duplication.
+6. **Offline help (C-8):** Limit Stage 1 offline help to app information and replaying the introduction. Defer a separate step-by-step usage guide.
+7. **Reports financial group (C-9):** Include the already-approved «پایان روز» summary from product design §18 as the Stage 1 financial-group destination. Do not introduce a separate general cash-flow report or conflate cash flow with profit.
+8. **Smart Assistant (C-10/C-14):** Limit Stage 1 to local, rule-based, read-only insights from authoritative completed modules: low-stock and low/no-movement signals where valid source data exists, due-cheque reminders where the cheque module is enabled, and incomplete-operation reminders where a valid open record exists. No forecasting, free-form chat, LLM dependency, natural-language commands, or write/financial actions. Settings are limited to enable/disable, supported message categories, and Android notification preference/permission status; no unsupported per-domain permission controls.
+9. **Settings search (C-13):** Do not include local Settings search in Stage 1.
+10. **Person account composition (C-16):** Approve `person-account.md §4` as the structural composition for the five person-account surfaces. This approves the screen composition only; it does not approve the proposals in §5 (contact synchronization, expanded communications, or configurable reminders) or alter ledger/accounting rules.
+11. **B-draft review (C-15, partial):** Approve B-1 Home, B-2 warehouse list/tree/transfer-form presentation, B-4 More destinations, and B-5 report route-verification documentation within their stated scopes. For B-3 Settings, approve only the composition of already-approved controls and group-detail structure; SKU text-block numeric limits remain Proposed, and the post-setup store-profile migration flow remains Draft/Implementation-Blocked pending its safety and engineering gates.
+12. **Composition record-keeping (m-4):** The owning specialist artifact is the canonical location for current screen composition and behavior. The UX-06 Package remains the cross-screen index and historical review record; do not maintain competing duplicated specifications.
+13. **Remaining visual review:** The 22 Visual-Draft rows are not approved by this decision. They remain Draft until individually checked against their approved wireframe, behavior, D-146 tokens, responsive states, and accessibility requirements. D-149 approvals remain unchanged.
+
+**Explicitly not decided:** C-3a (cashbox overdraw), C-3b (supplier overpayment accounting mapping), C-4 (pricing rules), C-5 (attribute migration/validation and location-report scope), C-11 (app-lock/security policy), and C-12 (invoice/tax/correction/backdating/rounding rules) remain open for the owner at their respective module gates. All D dependencies remain open until their exit evidence exists. No implementation, merge, or CI approval is granted by D-150.
