@@ -287,3 +287,8 @@ The five onboarding inventory surfaces and the More/grouped-destinations landing
 ## 17. D-153 Assistant UX close-out — 2026-11-29
 
 The four Assistant inventory rows now have approved Stage 1 scope, WF/Beh and D-146 visual specifications under D-153. The implementation contract remains local, rule-based and read-only. Battery/CPU scheduling, message persistence/technical contract, and D-7 QA remain open. Current Vis totals: 70 Approved / 11 Draft / 13 Missing; zero Implementation-ready.
+
+
+## 18. D-154 Settings visual close-out — 2026-11-29
+
+Regional display, optional module toggles, navigation/Home customization and Theme/appearance are approved under D-154, using only existing product-approved controls and D-146 tokens. Settings landing/groups has a landing-only visual Draft; detailed group wireframes remain partial under B-3. SKU limits, profile migration, app lock and backup security remain open. Current Vis totals: 74 Approved / 12 Draft / 8 Missing.
