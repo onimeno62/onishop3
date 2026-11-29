@@ -267,3 +267,8 @@ Visual-design-only pass on isolated branch `docs/stage1-visual-application` (cut
 - Closed by D-150 / approved sources: onboarding WF/Beh review, Sales Invoice List action trigger, partial cheque collection deferral, warehouse overflow exclusion, reconciled More destinations, offline-help boundary, end-of-day report composition, bounded Assistant scope/settings, Settings search per product design §20, person-account §4 composition. The 22 Visual-Draft rows remain open for review.
 - Remaining C items: C-3a/b, C-4, C-5, C-11, C-12, and C-15 (visual review). Remaining D dependencies are unchanged. Visual totals remain 49/22/23; zero Implementation-ready rows.
 - The D-130 v3 report remains a read-only audit artifact; its Conditional Go conditions are not waived. CI is not green and implementation/merge remain unauthorized.
+
+
+## 14. Batch 2 visual review close-out — 2026-11-29
+
+The 22 remaining Draft-Vis rows have been reviewed one-to-one in [Stage 1 Visual Application — Batch 2 Review](stage1-visual-application-batch2.md). Seventeen rows received a bounded D-146 visual application in their owning specialist artifact; five remain held for incomplete upstream behavior or data/financial decisions. All 22 remain Vis=Draft pending owner review. The inventory totals remain 49 Approved / 22 Draft / 23 Missing; no Implementation-ready row is created. D-7 QA, D-1 CI, remaining owner decisions and D-130 owner approval are still separate gates.
