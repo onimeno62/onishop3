@@ -1,6 +1,7 @@
 name: Dart database layer
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
