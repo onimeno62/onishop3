@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:onishop/core/database/app_database.dart';
 import 'package:onishop/core/database/backup_service.dart';
 import 'package:onishop/core/database/bootstrap_service.dart';
+import 'package:onishop/core/database/connection_pragmas.dart';
 import 'package:onishop/core/database/db_access.dart';
 import 'package:onishop/core/database/db_exception.dart';
-import 'package:onishop/core/database/connection_pragmas.dart';
 import 'package:onishop/core/database/idempotency_service.dart';
 import 'package:onishop/core/usecase/transactional_usecase.dart';
 import 'package:onishop/features/accounting/data/ledger_repositories.dart';
@@ -34,6 +34,55 @@ class _FailingUseCase extends TransactionalUseCase<String> {
     );
     throw const OperationRejectedException(
         'injected failure after first write');
+  }
+}
+
+/// Probe use case for the duplicate-submission contract (handoff §4.11):
+/// records one idempotent event and, only when the event is fresh, applies
+/// one effect row — mirroring the MappingActivationService reference
+/// pattern. A retried submission re-returns the original event id without
+/// re-applying the effect; the event and the effect commit or roll back
+/// together inside the use-case transaction.
+class _IdempotentProbeUseCase extends TransactionalUseCase<String> {
+  _IdempotentProbeUseCase(
+    super.db, {
+    required this.storeId,
+    required this.idempotencyKey,
+    required this.amountRial,
+    this.throwAfterWrite = false,
+  });
+
+  final String storeId;
+  final String idempotencyKey;
+  final int amountRial;
+  final bool throwAfterWrite;
+
+  @override
+  Future<String> action() async {
+    final idempotency = IdempotencyService(db);
+    final (eventId, alreadyRecorded) = await idempotency.recordEvent(
+      storeId: storeId,
+      eventType: 'financial_transfer',
+      idempotencyKey: idempotencyKey,
+      payload: {'amount_rial': amountRial},
+      effectiveDate: testToday,
+    );
+    if (!alreadyRecorded) {
+      await db.exec(
+        'INSERT INTO warehouses (id, store_id, name, is_default,'
+        ' created_at_utc_us, updated_at_utc_us) VALUES (?, ?, ?, 0, 1, 1)',
+        [
+          'wh-probe-$storeId-$idempotencyKey',
+          storeId,
+          'پروب $idempotencyKey',
+        ],
+      );
+    }
+    if (throwAfterWrite) {
+      throw const OperationRejectedException(
+          'injected failure after event and effect');
+    }
+    return eventId;
   }
 }
 
@@ -115,6 +164,132 @@ void main() {
       expect(
         IdempotencyService.payloadHash({'a': 1}),
         isNot(IdempotencyService.payloadHash({'a': 2})),
+      );
+    });
+  });
+
+  group('duplicate submission through a use case (handoff §4.11)', () {
+    test('a retried submission re-returns the event, applies it once',
+        () async {
+      final first = await _IdempotentProbeUseCase(
+        db,
+        storeId: storeId,
+        idempotencyKey: 'finalize-42',
+        amountRial: 250000,
+      ).execute();
+      expect(first.isSuccess, isTrue);
+      final eventId = first.valueOrThrow;
+
+      final retry = await _IdempotentProbeUseCase(
+        db,
+        storeId: storeId,
+        idempotencyKey: 'finalize-42',
+        amountRial: 250000,
+      ).execute();
+      expect(retry.isSuccess, isTrue);
+      expect(
+        retry.valueOrThrow,
+        eventId,
+        reason: 'the retry must re-return the original event id',
+      );
+
+      expect(
+        await db.scalar("SELECT COUNT(*) FROM business_events"
+            " WHERE idempotency_key = 'finalize-42'"),
+        1,
+      );
+      expect(
+        await db.scalar("SELECT COUNT(*) FROM warehouses"
+            " WHERE id = 'wh-probe-$storeId-finalize-42'"),
+        1,
+        reason: 'the retried submission must not re-apply the effect',
+      );
+    });
+
+    test('a payload conflict applies no partial effects', () async {
+      final first = await _IdempotentProbeUseCase(
+        db,
+        storeId: storeId,
+        idempotencyKey: 'finalize-43',
+        amountRial: 1000,
+      ).execute();
+      expect(first.isSuccess, isTrue);
+
+      final conflict = await _IdempotentProbeUseCase(
+        db,
+        storeId: storeId,
+        idempotencyKey: 'finalize-43',
+        amountRial: 2000,
+      ).execute();
+      expect(conflict.isSuccess, isFalse);
+      expect(
+        () => conflict.valueOrThrow,
+        throwsA(isA<IdempotencyConflictException>()),
+      );
+
+      expect(
+        await db.scalar("SELECT COUNT(*) FROM business_events"
+            " WHERE idempotency_key = 'finalize-43'"),
+        1,
+      );
+      expect(
+        await db.scalar("SELECT COUNT(*) FROM warehouses"
+            " WHERE id = 'wh-probe-$storeId-finalize-43'"),
+        1,
+        reason: 'the conflicting retry must leave the original effect alone',
+      );
+    });
+
+    test('event and effect commit or roll back together', () async {
+      final result = await _IdempotentProbeUseCase(
+        db,
+        storeId: storeId,
+        idempotencyKey: 'finalize-44',
+        amountRial: 5000,
+        throwAfterWrite: true,
+      ).execute();
+      expect(result.isSuccess, isFalse);
+      expect(
+        await db.scalar("SELECT COUNT(*) FROM business_events"
+            " WHERE idempotency_key = 'finalize-44'"),
+        0,
+        reason: 'the recorded event must roll back with the effect',
+      );
+      expect(
+        await db.scalar("SELECT COUNT(*) FROM warehouses"
+            " WHERE id = 'wh-probe-$storeId-finalize-44'"),
+        0,
+      );
+    });
+
+    test('the same key is usable per store (scoped uniqueness)', () async {
+      await db.exec(
+        'INSERT INTO stores (id, name, created_at_utc_us,'
+        ' updated_at_utc_us) VALUES (?, ?, 1, 1)',
+        ['store-2', 'فروشگاه دوم'],
+      );
+
+      final first = await _IdempotentProbeUseCase(
+        db,
+        storeId: storeId,
+        idempotencyKey: 'finalize-45',
+        amountRial: 700,
+      ).execute();
+      expect(first.isSuccess, isTrue);
+
+      final secondStore = await _IdempotentProbeUseCase(
+        db,
+        storeId: 'store-2',
+        idempotencyKey: 'finalize-45',
+        amountRial: 700,
+      ).execute();
+      expect(secondStore.isSuccess, isTrue);
+      expect(secondStore.valueOrThrow, isNot(first.valueOrThrow));
+      expect(
+        await db.scalar("SELECT COUNT(*) FROM business_events"
+            " WHERE idempotency_key = 'finalize-45'"),
+        2,
+        reason: 'UNIQUE(store_id, idempotency_key) is scoped per store',
       );
     });
   });
