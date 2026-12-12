@@ -17,9 +17,9 @@ Each open item receives exactly one disposition:
 - **D) Engineering/security/QA dependency** — gate owner, evidence basis, and exit criteria recorded. These are not UX gaps and do not mark approved UX incomplete.
 
 **Locks honored this pass (verified, not modified):**
-1. `onboarding-stage1.md` §9 stays **Draft** pending owner review; its five inventory rows keep WF/Beh=Draft, Vis=Missing; no visual work, no status promotion (item C-1).
-2. Sales Invoice List keeps its three approved row actions (receipt, return, correction) with the presentation trigger **Open**; no gesture/menu invented, no action added or removed, Vis stays Draft (item C-2).
-3. No financial/accounting/pricing/tax/payment/stock/document-lifecycle proposal was converted into a decision; open proposals stay open (C-3, C-4, C-5, C-12).
+1. `onboarding-stage1.md` §9 is approved for WF/Beh only under D-150; Visual UI remains Missing and all demo/import/security implementation dependencies remain open.
+2. Sales Invoice List's three existing actions use the trailing per-row overflow menu under D-150; no gesture or new action is added, and Vis remains Draft pending visual specification.
+3. No financial/accounting/pricing/tax/payment/stock/document-lifecycle proposal was converted into a decision, except C-3c is explicitly deferred and remains unavailable in Stage 1; C-3a/b, C-4, C-5 and C-12 remain open.
 4. No security/app-lock/backup-encryption/key/SQLCipher policy invented or activated (C-11, D-2, D-10).
 5. Infrastructure/valid-data-dependent items are registered as dependencies with evidence and gates only (D-3, D-4, D-8, D-9, D-11).
 6. The D-130 audit stays read-only; the 2026-11-25 v2 report is preserved verbatim and only refreshed as a new dated report (`2026-11-27-stage1-d130-pre-implementation-design-audit-v3.md`).
@@ -31,11 +31,11 @@ Each open item receives exactly one disposition:
 | Disposition | Items | Meaning |
 |---|---|---|
 | A — Closed by an already-approved source | 8 | Citation recorded; item leaves the open set once the owning artifact's evidence is synced |
-| B — Completed this pass (Draft, pending owner review) | 5 | Draft specifications written into the owning artifacts this pass; nothing approved |
-| C — Owner decision required | 16 | Options + consequences + coordinator suggestion + one precise question each |
+| B — Completed this pass (subsequently reviewed under D-150) | 1 partial | Four B-drafts approved in scope; B-3 partially approved, with SKU limits Proposed and profile migration still Draft/Blocked |
+| C — Owner decision required at baseline | 7 remaining | Eleven low-risk UX decisions were dispositioned under D-150; financial, pricing, security, invoice-policy and remaining visual-review items stay open |
 | D — Engineering/security/QA dependency | 11 | Gate, owner, evidence, exit criteria |
 
-No item was closed to raise a progress percentage. Screen Inventory Visual totals are **unchanged**: 49 Approved / 22 Draft / 23 Missing across 94 rows; 0 rows Implementation-ready.
+No item was closed to raise a progress percentage. Screen Inventory current Visual totals after D-151 are **60 Approved / 11 Draft / 23 Missing** across 94 rows; 0 rows Implementation-ready.
 
 ## 3. Disposition A — closed by an already-approved source
 
@@ -52,15 +52,15 @@ No item was closed to raise a progress percentage. Screen Inventory Visual total
 
 ## 4. Disposition B — completed this pass (Draft; pending owner review)
 
-Each item below is now specified as a **Draft** section in its owning artifact (no status advanced beyond Draft; no approval claimed). Owner review of all five is requested as one bounded round under C-15.
+Each item below is now specified as a **Draft** section in its owning artifact (no status advanced beyond Draft; no approval claimed). The owner-delegated review outcome is recorded in §5.1 / D-150: B-1, B-2, B-4 and B-5 approved within scope; B-3 partially approved with explicit exclusions.
 
 | ID | Open item (exact source) | Draft output written this pass | Effect when owner approves |
 |---|---|---|---|
 | B-1 | home-dashboard-stage1.md §8-1 (four-card arrangement), §8-2 (quick-action vs assistant density), composition of A-2/A-3 content | `home-dashboard-stage1.md` §11 (new): 2×2 equal-priority metric-card grid per Design System §8.1 with 320 dp single-column fallback; 2×2 48 dp quick-action grid below alerts; assistant summary beneath; compact secondary today-cards row (sales today, gross profit today, receipts by method) per design §13; collapsible trend chart section below the fold per design §13 and §6 guardrails | Home row WF Partial→Draft (also fixes an out-of-vocabulary value), Spec/Beh/AC → Complete-as-drafted; Vis stays Draft pending owner visual review |
 | B-2 | warehouse-details.md §10-1 (exact filters and row density for Inventory/Movements/Documents; tree presentation details), §10-4 (internal-transfer form field order, confirmation copy, validation-error presentation) | `warehouse-details.md` §10.1 and §10.2 (new): row structures, filter set = approved core only (no advanced filters invented), 48 dp tree rows, breadcrumb return, unallocated-stock special entry; transfer form stage order, Persian confirmation copy, field-level and line-level error presentation rules | Warehouse-details inventory/locations/internal-transfer rows: Spec/Beh/AC → Complete-as-drafted; Vis stays Draft (upstream approval now the only gap) |
 | B-3 | settings-stage1.md §13-4 (detail wireframes for all approved controls), §13-5 (SKU custom-text-block limits), §13-7 (safe post-setup store-profile change flow), and the A-1 module matrix presentation | `settings-stage1.md` §14 (new): landing group list (Stage-1-active only), per-group detail wireframes composing only approved controls (§§3–9, design §20), module toggle matrix per A-1, SKU block limits **Proposed** (explicitly non-approved), safe profile-change flow (preview → mandatory backup → validation → atomic migration → history), §13 items annotated with dispositions | Eight Settings rows: WF Missing→Draft, Spec/Beh/AC → Complete-as-drafted; Vis stays Missing (upstream not yet approved); store-profile row stays HO=Blocked pending owner approval of the flow |
-| B-4 | more-menu-stage1.md §8-1: exact Stage 1 destination list and final group order | `more-menu-stage1.md` §9 (new): derived destination list composing only approved Stage 1 scope (reports, assistant, people, cheques when module on, peripherals, Backup Center, settings, help), with the two genuinely non-derivable choices left as C-7/C-8; module-off hiding rules per SKILL rule 9 restated | More/grouped-destinations row Spec → Complete-as-drafted once owner resolves C-7/C-8; list itself stays Draft |
-| B-5 | reports-landing-stage1.md §8-1/§8-5: cross-report entry/return and drill-down route integration verification; return-path/filter preservation | `reports-landing-stage1.md` §9 (new): verification record — each report's drill-down/return behavior exists in its owning spec (sales report owner-approved; purchase/inventory reports define source records and view behavior; four financial cards map to canonical screens per approved financial-dashboard decisions); device-level verification of these routes folds into D-7 | Reports-landing row evidence updated; AC stays Partial only because C-9 (cash-flow choice) remains open |
+| B-4 | more-menu-stage1.md §8-1: exact Stage 1 destination list and final group order | `more-menu-stage1.md` §9 (new): derived destination list composing only approved Stage 1 scope (reports, assistant, people, cheques when module on, peripherals, Backup Center, settings, help), with the two genuinely non-derivable choices left as C-7/C-8; module-off hiding rules per SKILL rule 9 restated | More/grouped-destinations row structure/behavior approved under D-150; visual remains Missing |
+| B-5 | reports-landing-stage1.md §8-1/§8-5: cross-report entry/return and drill-down route integration verification; return-path/filter preservation | `reports-landing-stage1.md` §9 (new): verification record — each report's drill-down/return behavior exists in its owning spec (sales report owner-approved; purchase/inventory reports define source records and view behavior; four financial cards map to canonical screens per approved financial-dashboard decisions); device-level verification of these routes folds into D-7 | Reports-landing row evidence updated; AC Complete after D-150 C-9 disposition; D-4/D-7 remain |
 
 **Boundary:** these drafts apply only rules that are already explicit in approved sources. Where an approved source does not answer a point (e.g., «open receivables» card, module-order nuances), the point is left to the owner in §5, not invented.
 
@@ -82,16 +82,39 @@ Each item below is now specified as a **Draft** section in its owning artifact (
 | C-10 | smart-assistant-stage1.md §12: exact Stage 1 capability scope (rule-based insights list, message contract, analysis schedule/battery, report-based limited questions) | (a) minimal: low-stock/no-sale/expiry-style alerts + assistant card; (b) the §8 proposed contract as scoped | Determines the assistant card/dedicated page/settings rows' upstream completeness; §8 wireframe is explicitly a proposed contract, not approved behavior | (a) minimal Stage 1 set derived from completed modules; defer the full contract | دامنه قابلیت‌های دستیار در Stage 1 کدام گزینه باشد؟ |
 | C-11 | app-lock-stage1.md: failed-attempt/temporary-lock policy, secure recovery path, privacy-masking scope, and whether an extra password for sensitive operations is Stage 1 | Per-policy options; security-sensitive so no coordinator policy proposal is made beyond the doc's own draft | Gates the app-lock row (Spec Partial) and module 12; Android security gates in §10 are D-side | Owner decides policy with the security reference (`skills/store-business-rules/references/security.md`); UX draft already separates these as open | سیاست تلاش ناموفق/بازیابی و دامنه پوشاندن اطلاعات در قفل برنامه چگونه تصویب شود؟ |
 | C-12 | sales-and-purchase-invoices.md §9 remaining clarifications (statutory/tax fields — VAT not approved; correction-document taxonomy; backdating; discount/tax/rounding edge cases; payment edge cases) | Resolve as the invoices module batch | Gates the invoice rows' AC dimension and module 5; the two-layer tax semantics are already documented (Package §16 row 2) | Resolve at the invoices module gate, after C-4 | موارد باز §9 فاکتور فروش/خرید در دروازه ماژول فاکتور تعیین تکلیف شود؟ |
-| C-13 | settings-stage1.md §13-3: settings search in v1 (yes/no) | (a) yes; (b) no | (a) adds search implementation; (b) matches the small scannable landing | (b) no — revisit when the settings surface grows | جست‌وجوی تنظیمات در نسخه اول لازم است؟ |
+| C-13 | settings-stage1.md §13-3: settings search in v1 | **Closed by approved product design §20:** include local Settings search | Existing approved product requirement; scope is Settings only, not global search | Apply the already-approved search requirement; no new feature decision | بسته با منبع مصوب product design §20 و D-150 |
 | C-14 | settings-stage1.md §13-6: exact Stage 1 assistant settings level | Tied to C-10 outcome | Settings—assistant row upstream completeness depends on it | After C-10; controls then follow settings-stage1.md §8 bounds | سطح تنظیمات دستیار در Stage 1 مطابق کدام گزینه C-10 تعیین شود؟ |
-| C-15 | Owner review round for the five B-drafts of this pass + the m-4 record-keeping choice + visual approval of the 22 Draft-Vis rows whose gates are dispositioned | Approve per package or request corrections | Unblocks the visual-review round; m-4 decides whether composition-of-record stays in the UX-06 Package/register or is integrated inline into owning artifacts | Review B-1..B-5 as one batch; then the 22 Draft-Vis rows by screen family; record m-4 choice with the approval | پنج پیش‌نویس B این گذار و انتخاب نحوه نگهداری ترکیب‌ها (m-4) تأیید می‌شود؟ |
+| C-15 | Owner review round for the five B-drafts of this pass + the m-4 record-keeping choice + visual approval of the 11 remaining Draft-Vis rows after D-151 | Approve per package or request corrections | Unblocks the visual-review round; m-4 decides whether composition-of-record stays in the UX-06 Package/register or is integrated inline into owning artifacts | B-1..B-5 and m-4 are dispositioned; review the 11 remaining Draft-Vis rows by screen family | پنج پیش‌نویس B این گذار و انتخاب نحوه نگهداری ترکیب‌ها (m-4) تأیید می‌شود؟ |
 | C-16 | person-account.md §4 page composition owner review (5 person-account rows, WF=Proposed) | (a) approve §4 as-is; (b) corrections | Gates the five person-account rows' WF and their visual mapping; ledger rules themselves are closed and untouched | Review §4 with the same batch as C-15 | ترکیب صفحه حساب شخص (§4) تأیید می‌شود؟ |
+
+
+### 5.1 Owner-delegated UX dispositions — D-150 (2026-11-29)
+
+The owner delegated low-risk UX decisions to the coordinator, with the instruction to follow approved rules and recommendations. The following baseline C-items are closed only within the stated scope; D-150 in `docs/decisions/decisions.md` is the canonical decision record.
+
+| Item | Disposition | Remaining boundary |
+|---|---|---|
+| C-1 | Onboarding §9 approved for structural wireframes and behavior | Visual UI Missing; demo isolation, import internals, app-lock and profile-migration gates remain |
+| C-2 | Three existing Sales Invoice List actions use a trailing per-row overflow menu | No new actions/gestures; visual status remains Draft |
+| C-3c | Partial cheque collection unavailable in Stage 1; deferred | Must not be presented as supported |
+| C-6 | No warehouse-level overflow menu in Stage 1 | Existing tabs and approved prominent operations remain |
+| C-7 | Derived More destination set/grouping approved; local search excluded | No duplicate fourth navigation destination |
+| C-8 | Offline help limited to app information and introduction replay | Step-by-step guide deferred |
+| C-9 | Add approved «پایان روز» summary to Reports financial group | No separate general cash-flow report; never conflate with profit |
+| C-10 | Minimal local rule-based read-only Assistant scope approved | No forecast, free-form chat, LLM, commands, or write actions |
+| C-13 | Settings search included per approved product design §20 | Existing approved requirement; no new feature scope |
+| C-14 | Assistant settings limited to enable/disable, supported categories, Android notification preference/status | No unsupported per-domain permission controls |
+| C-16 | Person-account §4 structural composition approved | §5 proposals and all financial/ledger rules remain outside this approval |
+
+**C-15 partial outcome:** B-1, B-2, B-4 and B-5 are approved within their documented scope. B-3 is approved only for the composition of already-approved controls; proposed SKU limits and profile-change migration remain Draft/Blocked. The m-4 record-keeping choice is resolved in favor of owning specialist artifacts as canonical, with the UX-06 Package as index/history. The 22 Visual-Draft rows were reviewed in Batch 2. D-151 approved 11 visual specifications; D-152 approved six onboarding/More visuals; D-153 approved four Assistant visuals; D-154 approved four Settings control visuals. The 12 current Draft rows comprise six bounded visual applications, five upstream-held Batch 2 rows and the landing-only Settings visual draft. C-15 remains open for review/disposition of these 12 rows.
+
+**Still open:** C-3a, C-3b, C-4, C-5, C-11 and C-12. C-15 remains open for review/disposition of the 12 current Visual-Draft rows. All D dependencies remain open until their exit evidence is recorded.
 
 ## 6. Disposition D — engineering/security/QA dependencies
 
 | ID | Dependency (exact source) | Gate / blocked module | Exit criteria |
 |---|---|---|---|
-| D-1 | CI hosted-runner assignment failure: every recorded run on every head (incl. PR #15 head `5341f70b`: Dart run 45880156204, SQLite run 45880156217) failed with empty step lists and 404 `BlobNotFound` logs; Android jobs skipped; check-runs API returned 403 for this integration on 2026-11-27 | C-C of the audit; blocks all implementation (module 1 onward) | Owner-side Actions/billing/permission check; at least one real green test run on the integration base |
+| D-1 | CI hosted-runner assignment failure persists. On PR #18 head `0f9e93d20e2667938b14222d3842eed131887e02`, SQLite run `46264859007` and Dart run `46264858999` failed in ~2–4 seconds with `runner_id=0`, empty step arrays and no usable job logs; Android jobs were skipped. Retrying failed jobs (attempt 2) reproduced the same condition: SQLite job `141420670543` and Dart job `141420676550` failed immediately with `runner_id=0` and empty steps; Android jobs skipped. Prior PR #15 runs show the same empty-step/404 BlobNotFound pattern. The same condition recurred on the latest Batch 2 head `79bdcc1017fc2cc1f579bb73c78e7662fe21a74f`: SQLite run `46287299387` and Dart run `46287299369` each completed in about one second with `runner_id=0`, empty steps and no Android execution. It recurred again on the current D-154 head `53a57d89de6e586656b2fe0ab1b8b4079a6d42fe`: SQLite run `46288671131` and Dart run `46288671090` failed with `runner_id=0` and empty steps; Android jobs were skipped. Workflow YAML exists on main and the stacked PR branches; the available connector could not retrieve repository Actions permission/billing settings or diagnostic annotations, so the root cause is not yet identified. | C-C of the audit; blocks all implementation (module 1 onward) | Owner-side Actions/billing/permission check; at least one real green test run on the integration base |
 | D-2 | backup-restore-stage1.md §10: versioned format compatibility, Argon2id benchmarking, AES-256-GCM nonce management, validation, temporary-restore environment + emergency backup + atomic replacement with power-cut tests, selective-restore conflict policy, SQLCipher key-missing behavior, low-power device test | Blocks module 12 and the two backup rows (HO=Blocked) | Technical/security design approved by owner; tests executed and evidenced |
 | D-3 | Debtors historical balance source + receipt-allocation reconstruction + incomplete-historical-data output (debtors-report-stage1.md §10-2, §10-4) | Blocks the debtors row (HO=Blocked) and module 10 | Owner selects the authoritative source; allocation reconstruction defined; tests pass |
 | D-4 | Reports saved-reports shared-infrastructure verification (capability approved per A-4) | Reports module | Engineering verifies persistence of saved filter sets on the approved architecture, or defers with an owner decision |
@@ -105,4 +128,16 @@ Each item below is now specified as a **Draft** section in its owning artifact (
 
 ## 7. Register maintenance rule
 
-This register is corrected only from owning-artifact evidence, per the Screen Inventory maintenance rule. A disposition changes only when the cited source changes or the owner records a decision. Items move A→done (evidence synced), B→Approved (owner approval recorded in an owning document or decision), C→closed (owner decision recorded), D→closed (exit criteria evidenced). No item is removed silently; the Screen Inventory §7 register remains the per-row status authority and cites this register by ID.
+This register is corrected only from owning-artifact evidence, per the Screen Inventory maintenance rule. A disposition changes only when the cited source changes or the owner records a decision. Items move A→done (evidence synced), B→Approved (owner approval or delegated owner disposition recorded in an owning document/decision), C→closed (owner/delegated owner decision recorded), D→closed (exit criteria evidenced). No item is removed silently; the Screen Inventory §7 register remains the per-row status authority and cites this register by ID.
+
+
+**2026-11-29 update:** D-150 closes C-1, C-2, C-3c, C-6–C-10, C-13, C-14 and C-16 within explicit scope; B-1/B-2/B-4/B-5 approved, B-3 partially approved; C-15 remains open for the 11 remaining Visual-Draft rows. C-3a/b, C-4, C-5, C-11 and C-12 remain open.
+
+
+**Source reconciliation:** C-13 is closed by product design §20 (Settings search is required). C-7's destination list is reconciled with product design §19 as specified in D-150; local More search remains deferred. C-13 is closed by product design §20: Settings search is included.
+
+
+**D-151 update (2026-11-29):** 11 of the 22 Batch 2 Visual-Draft rows are Approved within the exact visual-specification scope recorded in decisions.md. The remaining 11 stay Draft: six have bounded but incomplete visual applications due C-3a/b/c, D-6 or D-9; five are held at upstream WF/Beh/data gates. C-15 remains open for these 12 rows and D-7 QA remains open for all approved visual specs.
+
+
+**D-154 update (2026-11-29):** Regional display, module toggles, navigation/Home customization and Theme/appearance are Vis=Approved under D-154. Settings landing/groups is now a bounded Visual Draft (landing only) pending completion of detailed group WF. Current totals: **74 Approved / 12 Draft / 8 Missing**; C-15 remains open for the 12 Draft rows. D-7 QA remains open.

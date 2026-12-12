@@ -128,7 +128,7 @@
 - داده ناقص یا بازه نامعتبر باید به پاسخ «اطلاعات کافی نیست» منجر شود، نه تخمین.
 - پاسخ دستیار نباید محاسبه‌ای را که ماژول مالک ارائه نکرده، خودش بسازد.
 
-## 9. 8. وایرفریم ساختاری پیشنهادی
+## 9. Historical proposal — superseded by D-150
 
 ```text
 ┌──────────────────────────────────┐
@@ -156,7 +156,7 @@
 └──────────────────────────────────┘
 ```
 
-مقادیر نمونه صرفاً نمایشی‌اند و نباید در محصول به‌عنوان داده واقعی استفاده شوند.
+این وایرفریم و پرسش سریع فقط پیشنهاد تاریخی است؛ مواردی که با D-150 تعارض دارند (پرسش آزاد/سریع، دسته‌های پیام گسترده و پیشنهادهای پیش‌بینی‌محور) برای Stage 1 معتبر نیستند. مقادیر نمونه نمایشی‌اند.
 
 ## 11. معیارهای پذیرش
 
@@ -173,11 +173,91 @@
 
 ## 12. وابستگی‌ها و موارد باز
 
-- تعیین دقیق قابلیت‌های قواعدی قابل ارائه در Stage 1 بر اساس ماژول‌های تکمیل‌شده و داده معتبر.
+- دامنه قابلیت‌های Stage 1 با D-150 محدود شده است؛ فقط زمان‌بندی تحلیل، کنترل مصرف باتری/CPU، قرارداد فنی پیام و QA آن باقی است.
 - تعریف قرارداد ساخت‌یافته پیام‌ها، سطح‌بندی اولویت و حذف تکرار.
 - تعریف دوره تحلیل، زمان‌بندی اجرا و مصرف باتری/CPU؛ تحلیل سنگین پیوسته ممنوع است.
 - تعیین مجوزهای داده و حریم خصوصی و اثر تنظیمات قفل/پوشاندن مبلغ.
-- تصمیم درباره پرسش‌های محدود مبتنی بر گزارش در Stage 1.
+- پرسش آزاد یا پرسش سریع در Stage 1 ارائه نمی‌شود (D-150).
 - طراحی تعاملی و آزمون usability؛ وایرفریم حاضر هنوز تأیید نشده است.
 
-**وضعیت تحویل:** معماری ماژولار و محلی طبق D-132 تأیید شده؛ فهرست قابلیت‌ها و UX صفحه هنوز Draft است و پیش از implementation نیازمند تکمیل و تأیید است.
+**وضعیت تحویل:** معماری محلی طبق D-132، دامنه Stage 1 طبق D-150 و WF/Beh/Visual طبق D-153 تأیید شده‌اند؛ زمان‌بندی/مصرف منابع، قرارداد فنی و persistence پیام‌ها، D-7 QA و implementation gate باقی‌اند.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+Stage 1 scope is limited to local, rule-based, read-only insights from authoritative modules: low-stock and low/no-movement signals only where valid source data and thresholds exist; due-cheque reminders only when cheque management is enabled; and incomplete-operation reminders only for valid open records. No forecast, free-form chat, LLM dependency, natural-language command execution, or financial/stock write action is in Stage 1. Message source, time, reason, validity, and destination remain mandatory. Settings are limited to enable/disable, supported message categories, and Android notification preference/permission status. The contract still requires technical design and testing; this disposition does not authorize implementation.
+
+
+## 13. D-150 approved Stage 1 contract — wireframe and behavior
+
+**Status:** WF/Beh Approved within D-150. This section supersedes conflicting proposals in §§3, 8–12 for Stage 1 only. D-132 local modular architecture remains unchanged.
+
+### 13.1 Allowed message classes and data sources
+Only these local, rule-based, read-only messages are in Stage 1:
+1. Low-stock signals, only where the product's approved threshold and authoritative available-stock source exist.
+2. Low/no-movement signals, only where the approved movement window and valid movement data exist.
+3. Due-cheque reminders, only when cheque management is enabled and the cheque record is valid.
+4. Incomplete-operation reminders, only for valid open/incomplete records that have an approved owner module and actionable destination.
+
+No sales/profit forecast, free-form chat, quick questions, natural-language commands, LLM dependency, autonomous action, or financial/stock write operation is in Stage 1. Do not generate a message when the required source data, threshold, date range or destination is missing.
+
+### 13.2 Card and dedicated page wireframe
+
+~~~text
+┌────────────────────────────────────┐
+│ دستیار فروشگاه             [مشاهده]│
+│ آخرین بررسی: [زمان واقعی]          │
+│ [تعداد هشدار معتبر]  [یادآوری معتبر]│
+├────────────────────────────────────┤
+│ فیلتر: [همه] [موجودی] [چک] [عملیات]│
+├────────────────────────────────────┤
+│ [آیکون] عنوان پیام                 │
+│ دلیل: [علت مبتنی بر منبع]          │
+│ منبع: [ماژول / سند]                │
+│ زمان/بازه: [زمان واقعی داده]       │
+│ اعتبار: [فعال / رفع‌شده / قدیمی]   │
+│ [مشاهده منبع]                      │
+└────────────────────────────────────┘
+~~~
+
+The dashboard card is a compact summary and entry point only. The dedicated page lists the same source-owned messages; it must not calculate a second balance, stock total or financial metric.
+
+### 13.3 Required message contract
+Every message carries and displays, in its details:
+- Stable message/rule identity and message category.
+- Source module and source record/entity.
+- Actual observation time and applicable date range.
+- Reason/condition that triggered the rule.
+- Validity state: active, resolved, stale/expired, or source unavailable.
+- Exact destination route; if the route is no longer valid, the action is unavailable with an explanation.
+
+Repeated evaluation of the same rule/source/window updates the existing message rather than creating duplicates. A resolved event is retained in history; a later recurrence is a distinct event. Read/open state must not mutate the source record.
+
+### 13.4 Behavior and safety
+- All evaluation is local and offline. It reads through authoritative module services; no direct database writes or independent financial/stock calculation.
+- Card counts include only valid current messages. A stale or unavailable source is not counted as an active alert and is not represented as zero.
+- Opening a message navigates to its source with the relevant context/filter. It never performs the suggested operation.
+- If cheque management is disabled, cheque reminders and entry points are hidden (SKILL rule 9).
+- If the assistant is disabled, no analysis or Android notification is generated. The user's setting is preserved.
+- Android notification preference is separate from the in-app card. Permission is requested only when the user explicitly enables notifications; denied permission is reported without blocking in-app messages.
+- Empty, loading, stale, source-unavailable, permission-denied and evaluation-error states are explicit. No fake counts or success state.
+- Battery/CPU scheduling and message persistence implementation remain technical dependencies; no continuous heavy analysis is implied.
+
+### 13.5 Settings controls
+The Stage 1 settings surface contains only:
+- Assistant enable/disable.
+- Toggles for the supported message categories above, subject to source-module availability.
+- Android notification preference and current OS permission status.
+
+No per-domain data-access permission matrix, arbitrary notification schedule, quiet-hours policy, chat history, model selector or prompt controls are added.
+
+## 14. D-146 visual application — Approved under D-153
+
+- Dashboard card uses a compact Surface/SurfaceSecondary container, title + last-check time, counts only for valid current alerts/reminders, and one «مشاهده» action. It remains subordinate to the four financial cards and never becomes a second hero panel.
+- Dedicated page uses a single-column list. Category filters are compact segmented chips; each message row shows icon + title, reason summary, source label and actual timestamp. Validity is a separate text label and icon; never color alone.
+- Message detail groups reason, source record, observed time/range and validity, then provides one source-navigation action. No dismiss/execute/resolve control is introduced.
+- The More destination uses the approved list-row pattern from more-menu-stage1.md §10; no chat bubble or conversational input is shown.
+- Settings uses grouped switches for enable/disable and supported categories; Android notification preference and permission status are a separate group. Disabled categories remain visible only where their source module is enabled.
+- Light/Dark/System use D-146 tokens and D-149 contrast rules. Persian RTL, tabular counts, minimum 48dp controls and 320/360/400dp wrapping apply.
+
+**Status:** Visual specification Approved under delegated D-153. D-7 rendering, font-scale, TalkBack and older-device QA remain separate.

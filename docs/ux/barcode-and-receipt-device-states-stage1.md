@@ -150,3 +150,20 @@
 - بررسی تجربه اسکن خارجی در صفحه‌های مختلف، به‌خصوص POS و چند فاکتور هم‌زمان.
 
 **وضعیت تحویل:** UX Draft؛ جریان‌های پایه و حالت‌های استثنایی مستند شده‌اند، اما سازگاری سخت‌افزاری واقعی و وایرفریم نهایی نیازمند آزمون و تأیید مالک‌اند.
+
+
+## 10. D-146 visual application — Draft for owner review (Batch 2, 2026-11-29)
+
+### 10.1 Barcode scan interaction
+- The scan surface keeps the camera preview dominant, with a restrained framing guide and a clear manual-entry fallback. Do not add decorative animation or continuous scanning effects.
+- Permission request, permission denied, camera unavailable, no-read/timeout, duplicate code, and successful match use distinct icon + Persian label states. A successful result displays product identity and the destination context before the existing add/confirm action; it must not silently add an item where the source flow requires confirmation.
+- The scan close/back control remains separate from the product action. External scanner input follows the existing source flow and must not be represented as camera permission.
+- At 320/360/400dp, the manual fallback and result identity remain visible; touch targets are ≥48dp.
+
+### 10.2 Receipt preview and print options
+- Preview uses a neutral paper-like Surface against the app background, with readable document title, store identity and the source document status. It is a preview, not a second editable invoice.
+- Print destination/status is shown in a separate settings/status region; the print action is visually primary only when a supported printer is available. Unknown print result remains a neutral/attention state, never a success badge.
+- Reprint is visually separate from document mutation and must not imply a new sale, payment or stock movement. No unsupported printer model, paper width, logo or exact receipt field is invented here.
+- At small widths, preview may scroll vertically; action controls remain fixed and accessible without covering the document content.
+
+**Status:** Visual application Draft. D-6 real hardware/protocol/content decisions and D-7 device/accessibility QA remain; no device compatibility is claimed.

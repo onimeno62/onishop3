@@ -347,3 +347,26 @@
 - تغییر سیاست چک قطعی از مسیر ویرایش عادی ممکن نباشد و به اصلاح کنترل‌شده مطابق D-115 نیاز داشته باشد.
 - سند در دوره بسته از مسیر عادی ثبت یا ویرایش نشود.
 - خطا یا تلاش مجدد، تراکنش تکراری یا نیمه‌کاره ایجاد نکند.
+
+
+## 11. D-146 visual application — Draft for owner review (Batch 2, 2026-11-29)
+
+**Scope:** General customer receipt, installment receipt and supplier-payment dialog shells only. This section does not resolve C-3a, C-3b, C-12 or any ledger mapping.
+
+### Shared presentation
+- Reuse the three-stage structure in §§2 and 8: operation identity, amount/method/allocation, then explicit review. On narrow phones the existing staged flow may occupy the available screen; do not compress financial fields into a dense single row.
+- Keep person/source document context at the top in a Surface summary. Amount input is visually dominant but not larger than the screen title hierarchy; currency unit is adjacent and tabular numerals are used.
+- Method selection uses the shared radio/selection components. Cheque-related controls appear only when the cheque module is enabled. The effective cheque policy remains visible before finalization as already specified in §6.
+- Allocation preview uses a compact list with obligation date/reference, allocated amount and remaining balance. A source link is visually distinct from the amount.
+- Review state groups total, method split, allocation destinations and resulting remainder. Finalization is the single primary action; safe return/edit is secondary. Validation is inline and preserves entered values.
+
+### Screen-specific limits
+- **General receipt:** render only the already-specified ordinary receipt and allocation presentation. The cashbox-overdraw branch remains unresolved (C-3a); do not design or imply an approval path for negative cash.
+- **Installment receipt:** pin the selected installment context and its remaining balance. Do not show partial cheque collection; C-3c remains unavailable in Stage 1.
+- **Supplier payment:** show the ordinary payment and approved allocation structure. The independent supplier-overpayment branch remains unresolved (C-3b); do not present a guessed account name, accounting treatment, or refund flow.
+
+### States
+- Disabled/hidden cheque controls follow SKILL rule 9. Stale balance, closed period, unavailable source, validation failure and transaction failure use explicit labels and preserve the form. Unknown balances never render as zero.
+- At 320/360/400dp, amount, currency, method, and allocation remain readable without horizontal scrolling. All interactive targets are ≥48dp.
+
+**Status:** Visual treatment is Draft and deliberately partial where C-3a/b and C-3c apply. It is not implementation-ready and does not change payment policy.

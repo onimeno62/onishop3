@@ -1,6 +1,6 @@
 # UX: راه‌اندازی اولیه و تجربه شروع کار — Stage 1
 
-**Status:** Structural UX draft derived from approved product design §27 and D-062/D-063. No new product decisions are introduced here.
+**Status:** WF/Beh approved under D-150 for the five onboarding inventory surfaces; D-146 visual application is in §10 and remains Draft pending delegated review. No new product decisions are introduced here.
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.
 **Purpose:** Turn the approved first-run requirements into a screen-by-screen flow with safe demo-data handling, resumable setup and clear entry to Home.
 
@@ -178,14 +178,14 @@ First launch
 
 ## 8. Current design status and next step
 
-The approved product requirements and the original flow/behavior draft in §§1–7 have now been expanded into screen-level structural wireframes and interaction mappings in §9. These additions remain **Draft**: they do not constitute owner approval of the onboarding wireframes or behavior. The next step is owner review of §9. After the structural and behavior package is approved, apply the shared D-146 visual system; do not jump directly to visual design or treat the draft as implementation-ready.
+The approved product requirements and original flow/behavior draft in §§1–7 are expanded into screen-level wireframes and interaction mappings in §9. WF/Beh are approved under D-150; Visual UI remains Missing until the D-146 application in §10 is reviewed. Do not treat visual work as implementation-ready.
 
 Do not create duplicate onboarding requirements elsewhere. The Screen Inventory remains the status register.
 
 
-## 9. Screen-level wireframes and behavior mapping — Draft
+## 9. Screen-level wireframes and behavior mapping — WF/Beh approved (D-150; Visual UI Missing)
 
-**Scope:** The 16 screen/step entries in §2 are grouped under the five corresponding Stage 1 Screen Inventory rows. The following is a screen-level structural and behavior draft derived from Product design §27, D-062/D-063 and the approved constraints in §1. It introduces no new product policy. All wireframes and behavior mappings in this section require owner review; no visual specification is implied.
+**Scope:** The 16 screen/step entries in §2 are grouped under the five corresponding Stage 1 Screen Inventory rows. The following is a screen-level structural and behavior draft derived from Product design §27, D-062/D-063 and the approved constraints in §1. It introduces no new product policy. Structural wireframes and behavior mappings are approved under D-150; no visual specification is implied and Visual UI remains Missing.
 
 ### 9.1 First launch / initialization and recovery
 
@@ -454,4 +454,55 @@ This inventory row groups the demo choice, store-type selection, explicit creati
 4. **App lock:** failed-attempt policy, recovery, masking scope and Android secure-storage behavior remain open in app-lock-stage1.md and the security reference.
 5. **Later profile changes:** safe post-setup profile-change/migration behavior remains a separately tracked design/engineering dependency; this first-run flow does not resolve it.
 
-**Review boundary:** The five onboarding inventory rows now have screen-level structural and behavior drafts, but WF and Beh remain Draft until the owner reviews them. Visual UI remains Missing. No implementation-readiness status is implied.
+**Review boundary:** The five onboarding inventory rows have WF/Beh Approved under D-150. Visual UI remains Missing until §10 is reviewed; no implementation-readiness status is implied.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+The owner-delegated review approves §9 for structural wireframes and behavior across the five onboarding inventory surfaces. This approval does not cover Visual UI (still Missing), app-lock security policy, demo-data implementation/isolation, spreadsheet-import internals, or post-setup profile migration. Product and domain rules in §§1–8 remain unchanged.
+
+
+## 10. D-146 visual application — Approved under D-152 (2026-11-29)
+
+**Scope:** The five onboarding inventory surfaces covered by §9. WF/Beh are approved under D-150; this section applies the shared D-146 system only. No onboarding, demo-data, import, profile-migration or security rule is added.
+
+### 10.1 First launch / initialization
+- Use the app Background with centered brand mark, concise progress title and supporting explanation. Keep the progress indicator indeterminate unless the initialization service exposes a real measurable phase; never invent a percentage.
+- Failure state uses a compact Danger icon + title + one-sentence explanation, then the safe retry action. Existing data-preservation reassurance remains visible; no destructive reset affordance is shown.
+- Returning launch bypasses this screen and goes to the normal app shell.
+
+### 10.2 Introduction carousel
+- One illustration area, one screen title, one short description, page-progress dots and bottom navigation controls.
+- «رد کردن» is a text action in the top app bar on every page; primary continuation remains in the bottom action area. Back/next placement follows RTL.
+- Illustration remains decorative and subordinate to the message. Do not introduce feature cards, a second CTA or new capability claims.
+- The last page uses the existing continuation action; page progress remains visible at large font scale.
+
+### 10.3 Demo choice and store-type selection
+- Demo and real-store paths are two clearly separated full-width choice rows/cards on Surface; the sample path includes a visible «آزمایشی» label and the real-store path remains the safe primary route.
+- Store-type options use a single-select list with title and short profile description sourced from the supported catalog. Do not hard-code or visually imply an unavailable profile.
+- Selected profile uses PrimaryContainer plus a non-color selection indicator. The continue action stays disabled until a valid profile is selected, only where the existing source contract requires selection.
+
+### 10.4 Demo creation confirmation and Demo Home
+- Confirmation summarizes the selected profile and the actual sample-record categories supplied by the installed demo package. The explicit create action is visually distinct from Back/Cancel.
+- Demo Home uses a persistent, high-visibility «محیط آزمایشی» banner in the app shell and on demo documents. Pair the label with an icon; do not rely on color alone.
+- The single exit action is visually separated from ordinary navigation and uses the approved destructive confirmation pattern. No implicit conversion/import affordance is shown.
+
+### 10.5 Demo deletion preview and confirmation
+- Preview uses a grouped list: categories/counts to be removed, then records/settings that remain. Counts are actual data from the deletion-scope service, never placeholders.
+- The separate confirmation dialog repeats the exact deletion scope in concise language. Destructive action uses Danger; Cancel is safe secondary.
+- Unsafe dependency state replaces the destructive action with a blocked explanation and the supported safe-recovery route. Failure preserves the original state; success is shown only after domain confirmation.
+
+### 10.6 Guided setup wizard and Home resume card
+- The wizard uses a compact title/progress header, one step title, a short explanation, the step's existing fields and a fixed bottom action area for Back/Continue/Skip.
+- Progress communicates completed/current/remaining steps without implying skipped optional steps are complete. Preserve saved answers when moving between steps.
+- Regional display, default inventory location and product-data choices use the existing shared input/select components; no extra choice is added.
+- App-lock step shows only the supported entry point and «بعداً». Do not visually promise unsupported biometrics or define unresolved security policy.
+- Setup summary groups saved values and skipped steps. The Home resume card is a compact Surface row with step title and one «ادامه» action; it disappears when no resumable steps remain.
+
+### Shared visual/state rules
+- Light/Dark/System use D-146 tokens; semantic statuses always pair icon + Persian label. D-149 contrast rules apply to SurfaceSecondary and Accent surfaces.
+- At 320/360/400dp, all primary actions remain visible and ≥48dp. Long labels wrap; controls do not overlap the keyboard or bottom navigation.
+- Loading uses skeleton/progress patterns; offline remains a normal supported state; failure and blocked states preserve the prior data and never mimic success.
+- RTL direction applies to progress/navigation arrows; Latin identifiers remain directionally isolated.
+
+**Status:** Visual specification Approved under delegated D-152. D-7 rendering, font-scale, TalkBack and older-device QA remain separate.

@@ -213,3 +213,15 @@ Safety requirements:
 - داده قدیمی، تاریخچه ناقص، مانده نامعتبر، تراکنش هم‌زمان، دسترسی ناکافی و آفلاین در کنترل‌های حساس باعث وضعیت هشدار/مسدودسازی صریح شوند؛ مانده ناشناخته هرگز صفر نمایش داده نشود.
 - شناسه‌ها LTR، تاریخ‌های سند شمسی و مبالغ مطابق تنظیم نمایش باشند. Light/Dark/System از D-146 استفاده کنند؛ وضعیت Draft تا تأیید مالک باقی می‌ماند.
 - این بخش هیچ قاعده تسویه چک، نگاشت مالی، فرمت واردکردن صورت‌حساب یا سیاستی را که در سند/تصمیم‌ها باز است حل نمی‌کند.
+
+
+## 14. Bank reconciliation — D-146 visual application (Draft, Batch 2, 2026-11-29)
+
+- Keep bank account identity and statement period in a compact Surface header; account identifiers remain masked according to the approved security policy.
+- Separate statement balance, book balance, matched rows, unmatched statement rows, unmatched book entries, and difference into labeled groups. The difference is a signed amount with an explicit label; do not use color alone.
+- A matched row shows both source references and the matched amount. An unmatched row uses a neutral/warning state with the reason where known; never color an unresolved item as successfully reconciled.
+- Preserve the existing review/confirmation step before final reconciliation. A finalization control is visually distinct from row selection and cannot be triggered by opening a row.
+- The import entry point and file-picker affordance remain visually generic until D-9 selects a supported bank-statement format. Do not name or promise CSV, Excel, OFX, or any other format.
+- Offline, stale statement, duplicate import, permission, and mismatch states use the existing §9 safety patterns. Amounts use tabular numerals and source links remain visible.
+
+**Status:** Visual application Draft. D-9 import-format decision and D-7 device/accessibility QA remain; no reconciliation or accounting rule is changed.

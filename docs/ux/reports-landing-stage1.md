@@ -65,6 +65,7 @@
 
 - نمای مالی/داشبورد مالی، چهار سنجه مستقل دارد: موجودی صندوق، موجودی بانک، چک‌های دریافتی وصول‌نشده، چک‌های پرداختی وصول‌نشده.
 - این چهار کارت متعلق به داشبورد مالی صفحه خانه هستند؛ در صفحه گزارش‌ها فقط در صورت طراحی مقصد drill-down/گزارش جزئیات، پیوند معتبر به آن‌ها ارائه شود.
+- مقصد «پایان روز» مطابق product design §18 در Stage 1 ارائه می‌شود: خلاصه یک روز برای بستن صندوق شامل فروش به تفکیک روش پرداخت، دریافتی‌ها از مشتری‌ها، هزینه‌ها، چک‌های وصول‌شده و مانده نقدی. این خلاصه گزارش سود و زیان یا جریان نقدی عمومی نیست؛ هر عدد باید به گردش/سند معتبر خود drill-down داشته باشد.
 - جریان نقدی، درآمد ثبت‌شده و هزینه ثبت‌شده سه مفهوم جدا هستند؛ انتقال داخلی درآمد یا هزینه نیست.
 - گزارش مستقل سود و زیان Stage 2 است.
 - گزارش هزینه جامع و گزارش‌های دوره‌ای هزینه Stage 2 هستند؛ در Stage 1 فقط گردش ساده هزینه نقدی مطابق D-097 وجود دارد و نباید به‌عنوان ماژول جامع گزارش هزینه معرفی شود.
@@ -110,11 +111,10 @@
 │  گزارش بدهکاران             ›  │
 ├────────────────────────────────┤
 │ مالی                           │
-│  جزئیات جریان نقدی*         ›  │
-│  گردش/جزئیات مالی*          ›  │
+│  پایان روز                   ›  │
+│  جزئیات چهار سنجه مالی       ›  │
 └────────────────────────────────┘
-* فقط در صورت وجود گزارش مستقل و مصوب Stage 1؛
-  کارت‌های چهارگانه داشبورد به‌تنهایی گزارش جدید نیستند.
+پایان روز از product design §18 مصوب است؛ جزئیات چهار سنجه مالی فقط مسیر drill-down به منابع معتبرند.
 ```
 
 ## 6. حالت‌ها
@@ -151,12 +151,12 @@
 تعیین تکلیف هر مورد در [ثبت Unified موارد باز UX-06](stage1-ux06-open-items-register.md) انجام شده است؛ شواهد راستی‌آزمایی مسیرها در §9 ثبت شده است:
 
 - جزئیات مسیرهای ورود/بازگشت و drill-down هر گزارش و آزمون نهایی آن‌ها روی موبایل. → **راستی‌آزمایی مستند در §9 (B-5)؛ آزمون دستگاه واقعی به QA مستقل (D-7) منتقل شد.**
-- روشن‌شدن اینکه در Stage 1 مقصد مستقل گزارش جریان نقدی وجود دارد یا صرفاً جزئیات drill-down داشبورد مالی؛ تا آن زمان آن را گزارش قطعی و فعال معرفی نکنیم. → **تصمیم مالک (C-9)**؛ گزینه «پایان روز» مصوب design §18 در ثبت موارد باز ارزیابی شده است.
+- مقصد گروه مالی در Stage 1. → **بسته با D-150 و product design §18:** «پایان روز» خلاصه مصوب نمایش داده می‌شود؛ گزارش مستقل جریان نقدی عمومی اضافه نمی‌شود.
 - تکمیل مبنای سن بدهی و منبع تاریخی مانده در گزارش بدهکاران. → مبنای سن با D-145 بسته شده (A-7)؛ منبع تاریخی مانده وابستگی فنی/مالی است (D-3).
 - بررسی اینکه قابلیت گزارش‌های اخیر/ذخیره‌شده در نسخه اول زیرساخت معتبر دارد یا خیر. → قابلیت در سطح محصول مصوب است (A-4، design §18)؛ راستی‌آزمایی زیرساخت ذخیره مجموعه‌فیلترها وابستگی مهندسی است (D-4).
 - تکمیل یکپارچگی مسیرهای بازگشت و حفظ فیلتر میان گزارش‌ها و اسناد. → **راستی‌آزمایی مستند در §9 (B-5).**
 
-**وضعیت تحویل:** ساختار صفحه فرود تأییدشده طبق D-131؛ جزئیات داخلی گزارش‌ها مستند و مسیرهای ورود/بازگشت در §9 راستی‌آزمایی شده‌اند؛ تصمیم جریان نقدی (C-9) و QA دستگاه (D-7) باقی‌اند.
+**وضعیت تحویل:** ساختار صفحه فرود طبق D-131 تأیید شده؛ «پایان روز» طبق D-150 در گروه مالی قرار دارد؛ مسیرهای ورود/بازگشت در §9 راستی‌آزمایی مستند شده‌اند. فقط D-4 زیرساخت گزارش ذخیره‌شده و D-7 آزمون دستگاه باقی‌اند.
 
 ## 9. راستی‌آزمایی مسیرهای ورود/بازگشت و drill-down — 2026-11-27 (B-5)
 
@@ -171,4 +171,21 @@
 | بدهکاران → حساب شخص → اسناد | debtors-report-stage1.md §8 (Draft)؛ مسیر تا زمان حل D-3 قطعی نیست | مسیر تعریف شده اما ردیف Blocked است؛ هیچ قطعیت نمایشی اضافه نشده است |
 | بازگشت از جزئیات به فرود با حفظ نما/فیلتر/موقعیت | §4 همین سند + قواعد حفظ زمینه در اسناد مرجع | قاعده در همه اسناد مرجع موجود است؛ راستی‌آزمایی نهایی روی دستگاه به D-7 منتقل شد |
 
-**نتیجه:** یکپارچگی مسیرها در سطح مستندات کامل است؛ هیچ شکاف مسیری جدیدی یافت نشد. موارد باقی‌مانده: تصمیم C-9 (جریان نقدی/پایان روز)، راستی‌آزمایی زیرساخت گزارش‌های ذخیره‌شده (D-4) و آزمون نهایی مسیرها روی دستگاه (D-7).
+**نتیجه:** یکپارچگی مسیرها در سطح مستندات کامل است؛ هیچ شکاف مسیری جدیدی یافت نشد. موارد باقی‌مانده: راستی‌آزمایی زیرساخت گزارش‌های ذخیره‌شده (D-4) و آزمون نهایی مسیرها روی دستگاه (D-7).
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+The Stage 1 financial group includes the approved end-of-day cash-closing summary from product design §18. The summary is one-day scoped and shows sales by payment method, customer receipts, expenses, collected cheques, and cash balance with source-linked drill-down. It is not a general cash-flow report and is not a profit calculation. C-9 is closed; D-4 and D-7 remain open.
+
+
+## 10. D-146 visual application — Approved under D-151 (2026-11-29)
+
+- Use a single-column mobile report landing with the five approved groups from §2. Group titles use SectionTitle; report destinations use compact Surface rows with a clear title, one-line explanation where needed, and RTL trailing arrow.
+- The report group order and each report's source destination remain unchanged. Do not add a global search field or a new report category.
+- The financial group contains the approved «پایان روز» destination. Its supporting description states that it is a one-day cash-closing summary; it must not be presented as a general cash-flow report or profit calculation.
+- If Reports is selected in the configurable fourth navigation slot, its More entry is omitted; there is never a duplicate destination.
+- Recent/saved reports are displayed only if D-4 confirms the persistence capability. Until then, do not draw a nonfunctional recent/saved section.
+- Empty/loading/error states use shared list patterns. A report group with no available data remains visible only where its route is approved; the empty state explains the missing data without fabricating zero totals.
+
+**Status:** Visual specification Approved under delegated D-151. D-4 saved-report infrastructure and D-7 real-device/accessibility verification remain.

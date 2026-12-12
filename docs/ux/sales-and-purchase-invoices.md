@@ -149,3 +149,20 @@ Invoices record the commercial transaction and its financial implications. They 
 - Multi-currency accounting and foreign exchange.
 - Advanced recurring invoices, consolidated statements, and automated collection.
 - Visual styling, implementation, and database schema.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+For the Sales Invoice List, present the three existing approved row actions — receipt, return, correction — in a trailing per-row overflow menu. Preserve the actions and their existing destinations; do not add swipe, long-press, gesture, or new action. The menu must use accessible touch targets and be checked at 320/360/400 dp. This resolves the presentation-trigger choice only; the visual specification and visual status remain Draft until the owning visual artifact is updated and reviewed. No invoice, tax, payment, correction, or accounting rule is changed.
+
+
+## 11. Sales Invoice List — D-146 visual application (Approved under D-151, 2026-11-29)
+
+- Preserve the already-approved list header, search/filter hierarchy, invoice identity and separate invoice/payment status fields.
+- Each invoice row retains its existing trailing overflow trigger from D-150. The menu contains exactly the three existing actions: «دریافت»، «مرجوعی»، «اصلاح». Each item has a text label and a distinct, non-color-only icon; the full menu row has a minimum 48dp target.
+- Anchor the menu to the trailing row action in RTL. It must not cover the invoice number or status, and opening/closing it must not navigate or mutate the invoice.
+- Do not add swipe, long-press, row tap shortcuts, quick actions, or any fourth action. The existing row body retains its approved destination.
+- At 320/360/400dp, menu labels remain readable; if the menu exceeds available height, use the platform's standard scrollable menu surface rather than reducing target size.
+- Light/Dark/System use D-146 surfaces, text and semantic status tokens. Invoice status and payment status remain independent.
+
+**Status:** Visual specification Approved under delegated D-151; D-7 responsive/accessibility verification remains. No invoice or payment rule is changed.

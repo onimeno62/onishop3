@@ -156,8 +156,7 @@
 ```text
 ┌────────────────────────────────┐
 │ تنظیمات                        │
-│ جست‌وجوی تنظیمات (در صورت      │
-│ تأیید دامنه جست‌وجوی تنظیمات)  │
+│ جست‌وجوی تنظیمات               │
 ├────────────────────────────────┤
 │ فروشگاه و اطلاعات پایه       › │
 │ نمایش و تنظیمات منطقه‌ای     › │
@@ -191,23 +190,23 @@
 
 - تعیین فهرست دقیق ماژول‌های قابل خاموش/روشن در Stage 1 و وابستگی‌های هرکدام. → **بسته با منبع مصوب (A-1):** فهرست ماژول‌ها در design.md §20.4 مصوب است (سریال و گارانتی، فروش اقساطی، مدیریت چک) و قواعد رفتار ماژول خاموش در §5 همین سند و SKILL.md قاعده ۹ ثبت شده‌اند؛ ماتریس نمایش کنترل در §14 پیش‌نویس شده است.
 - تعیین دامنه دقیق شخصی‌سازی فونت/تراکم و آزمون آن روی دستگاه‌های هدف. → **وابستگی QA (D-7):** آزمون دستگاه هدف مستقل از UX است؛ دامنه کنترل در §14 به محدوده‌های مصوب محدود شده است.
-- مشخص‌کردن اینکه جست‌وجوی تنظیمات در نسخه اول لازم است یا خیر؛ جست‌وجوی سراسری D-054 به‌تنهایی آن را الزام نمی‌کند. → **تصمیم مالک (C-13).**
+- جست‌وجوی تنظیمات در نسخه اول. → **بسته با منبع مصوب product design §20 و ثبت D-150 (C-13).**
 - تکمیل وایرفریم تعاملی همه گروه‌های Settings و نمایش همه کنترل‌ها/گزینه‌های مصوب Stage 1؛ این مورد تأیید ساختار کلی را باز نمی‌کند. → **تکمیل‌شده به‌صورت Draft در این گذار (B-3، §14)؛ در انتظار بازبینی مالک (C-15).**
 - تعیین حدود دقیق متن ثابت در سازنده کد کالا و سقف تعداد بلوک‌ها؛ اصل امکان متن دلخواه با محدودیت طبق D-132 تأیید شده است. → **پیش‌نویس مقادیر پیشنهادی در §14 (B-3)؛ مقادیر Proposed است و بدون تأیید مالک قطعی نیست.**
-- تعیین سطح دقیق تنظیمات دستیار که در Stage 1 قابل ارائه است و جداسازی آن از قابلیت‌های مدل زبانی آینده. → **تصمیم مالک (C-14، وابسته به C-10).**
+- سطح تنظیمات دستیار در Stage 1. → **بسته با D-150 (C-14): فعال/غیرفعال، دسته‌های پیام پشتیبانی‌شده و ترجیح/وضعیت مجوز اعلان Android؛ بدون کنترل مجوز دامنه‌ای فاقد مدل فنی.**
 - طراحی امن تغییر پروفایل صنفی پس از شروع عملیات؛ تا آن زمان Implementation Blocked برای این عملیات خاص. → **گردش امن به‌صورت Draft در §14 طراحی شد (B-3)؛ تا تأیید مالک، HO این عملیات Blocked می‌ماند.**
 
 **وضعیت تحویل:** ساختار کلی طبق D-131 و جهت‌گیری‌های تکمیلی طبق D-132 تأیید شده‌اند؛ جزئیات و پوشش کامل تنظیمات Stage 1 اکنون به‌صورت Draft در §14 پیش‌نویس شده و منتظر بازبینی/تأیید مالک است.
 
 ## 14. وایرفریم جزئی گروه‌ها و گردش‌های تکمیلی — Draft (2026-11-27)
 
-**وضعیت:** پیش‌نویس طراحی UX، تولیدشده در گذار Issue #16 Phase 1 (ثبت B-3 در `stage1-ux06-open-items-register.md`). فقط کنترل‌ها و گزینه‌های ازقبل‌مصوب همین سند (§§3–۹) و design.md §20 را ترکیب می‌کند؛ هیچ گزینه، ماژول، سیاست مالی/امنیتی یا دامنه جدیدی معرفی نمی‌کند. تمام این بخش Draft است و پیش از تأیید مالک، هیچ ردیفی در Screen Inventory از این جهت Approved نمی‌شود.
+**وضعیت:** ترکیب گروه‌ها و کنترل‌های ازقبل‌مصوب تحت D-150 به‌صورت جزئی تأیید شده است. این بخش فقط کنترل‌های مصوب همین سند (§§3–۹) و design.md §20 را ترکیب می‌کند؛ هیچ گزینه یا سیاست جدیدی معرفی نمی‌کند. جزئیات محدودیت SKU در §14.5 همچنان Proposed و گردش تغییر پروفایل در §14.12 همچنان Draft/Blocked است. Visual UI برای این ردیف‌ها Missing باقی می‌ماند.
 
 ### 14.1 صفحه فرود تنظیمات
 
 - گروه‌های فعال Stage 1 به ترتیب §2 نمایش داده می‌شوند؛ گروهی که در نسخه جاری قابل استفاده نیست نمایش داده نمی‌شود (قاعده §2).
 - هر ردیف گروه: عنوان، توضیح یک‌خطی، خلاصه وضعیت فعلی (مثلاً «تومان، تقویم شمسی») و نشان جهت‌دار RTL؛ هدف لمس کل ردیف ≥48dp.
-- جست‌وجوی تنظیمات فقط در صورت تأیید C-13 اضافه می‌شود؛ تا آن زمان فیلد جست‌وجو در وایرفریم با asterisk شرطی باقی می‌ماند.
+- جست‌وجوی محلی تنظیمات مطابق product design §20 در سربرگ صفحه فرود ارائه می‌شود؛ جست‌وجو فقط گروه‌ها و کنترل‌های موجود در Settings را پوشش می‌دهد.
 - «مرکز پشتیبان‌گیری و بازیابی» در این فهرست نیست؛ مقصد مستقل در «بیشتر» است (قاعده §2).
 - حالت‌های §10 (بارگذاری، خطای ذخیره، تغییر بدون ذخیره، آفلاین، بازنشانی) روی فرود و همه صفحات جزئی اعمال می‌شوند.
 
@@ -264,8 +263,10 @@
 
 ### 14.10 گروه «اعلان‌ها و هشدارها» (design §20.6 — زیرمجموعه Stage 1)
 
-- حد هشدار موجودی پیش‌فرض برای کالای جدید؛ روشن/خاموش و زمان یادآوری سررسید چک و قسط، موجودی کم، یادآوری پشتیبان و پیشنهاد دستیار (مطابق C-10/C-14 پس از تعیین دامنه دستیار)؛ ساعت سکوت.
-- هیچ یادآوری وابسته به قابلیت خاموش، به‌عنوان کنترل فعال نمایش داده نمی‌شود.
+- فعال/غیرفعال‌کردن دستیار محلی Stage 1.
+- روشن/خاموش‌کردن دسته‌های پیام مصوب D-150: موجودی کم، کم‌گردش/بی‌گردش، سررسید چک (فقط وقتی ماژول چک روشن است) و عملیات ناقص معتبر.
+- ترجیح اعلان Android و نمایش وضعیت مجوز سیستم‌عامل؛ درخواست مجوز فقط پس از فعال‌سازی صریح کاربر.
+- زمان‌بندی، ساعت سکوت، پیش‌بینی، پرسش آزاد، مدل زبانی و مجوزهای دسترسی دامنه‌ای در Stage 1 ارائه نمی‌شوند.
 
 ### 14.11 گروه «تجهیزات جانبی» و «امنیت و حریم خصوصی» و «درباره» (§9، design §22/§20.9)
 
@@ -285,3 +286,86 @@ Draft برای بازبینی مالک؛ تا تأیید، HO این عملیا�
 6. ثبت سابقه تغییر (پروفایل قبلی/جدید، زمان، عامل)؛ snapshot نسخه مؤثر پروفایل در اسناد آینده طبق design §5 (اسناد تاریخی معنای خود را حفظ می‌کنند).
 
 **معیارهای پذیرش §14:** هر صفحه جزئی فقط کنترل‌های مصوب همان گروه را نشان می‌دهد؛ هیچ گزینه‌ای صرفاً به‌دلیل نبود در نمونه اولیه D-131 حذف نشده است؛ حالت‌های §10 روی همه صفحات اعمال شده‌اند؛ هدف لمس ≥48dp و RTL/320dp رعایت شده است؛ هیچ کنترل مالی/امنیتی جدیدی معرفی نشده است.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+Settings search is included per approved product design §20 (C-13). The B-3 group-detail composition is approved only for the already-approved controls and settings groups. SKU custom-text-block limits in §14.5 remain Proposed and non-binding; the post-setup store-profile change flow in §14.12 remains Draft and Implementation-Blocked pending its safety, backup, migration, and engineering gates. Assistant settings are limited to enable/disable, supported message categories, and Android notification preference/permission status (C-14); unsupported per-domain permission controls are not included. WF/Beh and Visual are approved under D-153; D-7 QA remains.
+
+
+## Owner disposition — D-150 source reconciliation (2026-11-29)
+
+Local Settings search is included because approved product design §20 explicitly requires a grouped Settings page with search. Its scope is limited to Settings groups and controls; it is not global search. B-3 approval remains partial: SKU limits are Proposed and the profile-change migration flow remains Draft/Blocked.
+
+
+**D-150 current boundary:** The Stage 1 Assistant controls above are the complete approved control set. The earlier generic list of reminder timing/quiet hours in §14.10 is superseded; no other Assistant controls are implied.
+
+
+## 14.13 D-146 visual application — Assistant controls (Draft for delegated review)
+
+- Group the three approved control families under one Settings section: assistant enable/disable, supported message categories, Android notification preference/permission status.
+- The master switch is a full-width settings row with title, concise explanation and switch; category controls appear below only when the assistant is enabled.
+- Category rows use persistent text labels and supporting descriptions. Cheque reminders are hidden when the cheque module is disabled; do not show disabled cheque controls (SKILL rule 9).
+- Android notifications are a separate group with the app preference switch and the current OS permission state. A denied permission shows an explanation and a user-initiated route to Android settings; do not repeatedly prompt.
+- Do not display schedule/time-of-day controls, quiet hours, arbitrary threshold editors, per-domain access controls, model selectors, prompts or chat settings.
+- Loading and save errors preserve the last valid setting. A disabled assistant is visually distinct from an empty assistant feed. All controls remain ≥48dp at 320/360/400dp and use D-146/D-149 contrast rules.
+
+**Status:** Visual specification Approved under delegated D-153; D-7 rendering, font-scale and TalkBack QA remain.
+
+
+## 14.14 D-146 visual application — Approved under D-154
+
+- Group the approved controls in the order: currency display, language, calendar, digits, number separators, and the optional three-zero entry helper.
+- Each preference is a full-width labeled row with the current value visible; use a native single-select list/bottom sheet for mutually exclusive values. The selected value has both a check indicator and text.
+- The Toman/Rial choice includes the approved note that stored money remains integer Rial. Calendar choice includes the approved note that changing display does not rewrite document dates.
+- The three-zero helper has a separate switch and a short preview of the resulting entered amount; do not apply the multiplier silently or more than once.
+- Language/calendar/digit preferences are independent controls; do not combine them into one ambiguous “region” toggle.
+- Apply changes using the existing immediate-persistence behavior in §4; save/error states preserve the prior valid setting. No financial or stored-date mutation is shown.
+- D-146 tokens, Persian RTL, mixed-script isolation, ≥48dp targets and 320/360/400dp wrapping apply.
+
+**Status:** Visual specification Approved under delegated D-154; no new regional option or conversion rule is introduced.
+
+## 14.15 D-146 visual application — Approved under D-154
+
+- Present the approved Stage 1 module list from §14.7 as compact settings rows with icon, title, one-line effect description and switch.
+- The row's secondary text names the affected entry points (e.g. cheque method/tab/new-cheque entry; installment option/tab) without implying historical data is deleted.
+- Before a potentially unsafe disable action, use the existing impact-preview surface from §5: dependent open documents and consequences appear before the final confirmation. If the domain gate blocks the change, replace the switch action with a clear blocked state.
+- Enabled/disabled state uses switch position + text, not color alone. Dependencies are grouped directly below the parent module.
+- Do not introduce new modules, tiers, or destructive reset controls. Historical records remain accessible as defined by the approved business rules.
+
+**Status:** Visual specification Approved under delegated D-154; behavior remains governed by §5 and SKILL rule 9.
+
+## 14.16 D-146 visual application — Approved under D-154
+
+- Split the page into two clearly titled sections: bottom navigation and Home cards/shortcuts.
+- The navigation preview shows the three fixed destinations, the configurable fourth slot and More. Selecting a destination uses the approved destination catalog; the selected destination is removed from More in the preview.
+- Destination selection uses a single-select list with title and icon. A disabled/unavailable destination is not selectable. No fifth configurable slot is shown.
+- Home customization uses the approved list of cards and shortcuts with visible enable/disable state and reorder affordance only where the existing behavior supports it. Financial cards keep their approved data definitions.
+- Apply/Cancel follows the existing preview-and-save behavior; leaving without applying preserves the previous navigation/home configuration. Do not add a new gesture or shortcut.
+- D-146 surfaces and spacing, RTL, ≥48dp targets and 320/360/400dp responsive behavior apply.
+
+**Status:** Visual specification Approved under delegated D-154; no navigation or dashboard capability is added.
+
+## 14.17 D-146 visual application — Approved under D-154
+
+- The screen contains only the three approved mode choices: «روشن»، «تاریک»، «مطابق سیستم».
+- Use three mutually exclusive option rows with a small, static preview of the same approved Skin; the preview demonstrates background, card, primary action and normal text in that mode.
+- Do not show a palette grid, custom color picker, Skin selector, accent editor, wallpaper or animated preview. Stage 1 has one Skin under D-146.
+- Selecting a mode updates the preview; Apply commits it. Cancel/back restores the prior mode. System mode follows the OS appearance.
+- Error/fallback uses the valid default Skin and readable contrast. D-149 contrast rules apply in both Light and Dark.
+
+**Status:** Visual specification Approved under delegated D-154; D-146 remains the sole Stage 1 visual source.
+
+## 14.18 Settings landing and groups — visual application (Draft, landing only)
+
+- Use a single-column mobile list with the title «تنظیمات», the required local Settings search field, and the 12 approved groups from §2.
+- Each group row has a semantic icon, group title, one-line purpose and trailing RTL chevron. No group is presented as an independent bottom-navigation destination.
+- Search filters only Settings groups and their approved controls; it is not global search and does not search documents/products.
+- Group detail pages show only already-approved controls. SKU limits remain Proposed; post-setup profile migration remains Draft/Blocked; app-lock and backup controls route to their security-owned documents and are not visually represented as approved operations here.
+- Empty search results provide a clear reset action. Loading/error preserves the search query and current group list.
+- At 320/360/400dp and large text, labels wrap without truncation; all targets remain ≥48dp. Use D-146/D-149 tokens and no extra elevation.
+
+**Status:** Visual application Draft only for the landing/group index. Detailed settings-group wireframes remain partially approved under B-3; no full Settings UI approval is implied.
+
+
+**D-154 status:** The four visual applications in §§14.14–14.17 are approved. Settings landing/group index in §14.18 remains Draft; SKU limits remain Proposed; profile migration remains Draft/Blocked.

@@ -70,3 +70,23 @@ Additional detailed UX artifacts—such as wireframes, design tokens, component 
 - [جزئیات انبار](warehouse-details.md): تصمیم‌های UX تأییدشده درباره ساختار صفحه و تب‌ها، نوار تب چسبان و اسکرول مستقل افقی/عمودی، حفظ موقعیت تب‌ها، نمای کلی و معیارهای خلاصه، جست‌وجو و فیلتر موجودی، نمایش گردش‌ها و اسناد و وضعیت آن‌ها؛ همچنین درخت محل‌ها، ایجاد و ویرایش، جابه‌جایی در سلسله‌مراتب، غیرفعال‌سازی/فعال‌سازی و قواعد حذف امن، قواعد سند مستقل انتقال داخلی، فرم انتقال داخلی چندردیفی با مبدأ و مقصد مشترک، کنترل موجودی و نهایی‌سازی اتمیک، و اصل مصوب پشتیبانی از فروشگاه بدون انبار مجزا با «موجودی فروشگاه» سیستمی. جزئیات دقیق فرم‌های دیگر و برخی انتخاب‌های تکمیلی همچنان باز هستند.
 
 - [Product details](product-details.md): accepted structure and behavior; shared page frame and visual compositions for Overview, Inventory, Prices, Units and barcodes, Variants, Stock movements, and Related documents/history approved under D-135 through D-141; exceptional states, responsive refinements, and shared Design System tokens remain in progress.
+
+
+## 2026-11-29 — Visual application Batch 2
+
+- [Stage 1 Visual Application — Batch 2 Review](stage1-visual-application-batch2.md): one-to-one review of all 22 remaining Draft-Vis rows, with 17 owning-artifact visual drafts and five explicit upstream holds. All remain Draft pending owner review; no new visual approval is implied.
+
+
+- **Decision update (2026-11-29):** D-151 approves 11 Batch 2 visual specifications under the owner's delegated UX authority. See decisions.md and stage1-visual-application-batch2.md; 11 Draft rows and D-7 QA remain open.
+
+
+- **D-152 visual update (2026-11-29):** onboarding's five screen surfaces and the More landing screen have approved D-146 visual specifications. Device/accessibility QA and all domain/security gates remain separate.
+
+
+- **D-153 Assistant update (2026-11-29):** the card/alerts, More destination, dedicated Assistant page and Assistant Settings controls have approved Stage 1 UX/visual specifications. The scope remains local, rule-based and read-only.
+
+
+- **D-154 Settings update (2026-11-29):** four approved Settings control surfaces received D-146 visual specifications. Settings landing/groups remains a bounded visual Draft; security/profile/SKU gates are unchanged.
+
+
+- **Visual Missing triage (2026-11-29):** [Stage 1 Visual UI — Missing-row triage](stage1-visual-missing-triage.md) records the eight remaining Missing rows and their exact upstream gates. No row was promoted without evidence.

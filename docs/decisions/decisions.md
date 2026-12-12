@@ -11,7 +11,7 @@
 
 ## پیشرفت گردآوری تصمیم‌ها
 - **مرحله گردآوری اولیه: ۱۰۰/۱۰۰ تصمیم** (۱۰۰٪ از هدف اولیه). گردآوری اولیه تکمیل شده است؛ تصمیم‌های تکمیلی معماری و تجاری پس از آن نیز به‌صورت الحاقیه ثبت می‌شوند.
-- آخرین تصمیم ثبت‌شده در این دفتر: **D-149**؛ تصمیم‌های تکمیلی پس از D-132 در ادامه همین دفتر ثبت شده‌اند.
+- آخرین تصمیم ثبت‌شده در این دفتر: **D-150**؛ تصمیم‌های تکمیلی پس از D-132 در ادامه همین دفتر ثبت شده‌اند.
 - این عدد فقط پیشرفت ثبت تصمیم‌ها را نشان می‌دهد؛ به معنی درصد تکمیل طراحی فنی، کدنویسی یا آماده‌بودن محصول نیست. ممکن است با شناسایی نیازمندی‌های جدید، هدف ۱۰۰ تصمیم بازبینی شود.
 
 ## تصمیم‌های تأییدشده
@@ -1493,3 +1493,126 @@
 - آزمون رندر Android، TalkBack، فونت بزرگ، کنتراست مؤلفه‌ای و دستگاه‌های قدیمی همچنان QA مستقل است. موارد باز onboarding §9، تصمیم‌های دامنه/مالی و دروازه‌های امنیتی/مهندسی، D-130 و مجوز پیاده‌سازی بدون تغییر باقی می‌مانند.
 - این تصمیم هیچ تغییر محصولی/مالی، دامنه Stage 1، توکن مشترک یا مجوز Merge/پیاده‌سازی ایجاد نمی‌کند.
 - تاریخ ثبت: 2026-11-26.
+
+
+### D-150 — Owner-delegated Stage 1 UX-06 dispositions
+**Date:** 2026-11-29  
+**Status:** Approved — limited to the UX and presentation decisions explicitly delegated to the coordinator by the owner.  
+**Authority:** The owner instructed the coordinator to complete the remaining decisions using approved project rules and the coordinator's recommendations. This record does not delegate financial, accounting, tax, security, or unresolved engineering decisions.
+
+1. **Onboarding composition (C-1):** Approve `onboarding-stage1.md §9` for structural wireframes and behavior across its five inventory surfaces. This does not approve visual UI, demo-data implementation, import internals, app-lock policy, or profile-migration engineering. Visual UI remains Missing.
+2. **Sales Invoice List actions (C-2):** Present the three already-approved row actions — receipt, return, correction — in a trailing per-row overflow menu. Preserve all three actions; add no gesture, swipe, long-press, or new action. Use accessible targets and verify 320/360/400 dp layouts. Visual UI remains Draft until the menu is specified and reviewed in the visual artifact.
+3. **Partial cheque collection (C-3c):** Keep partial cheque collection unavailable in Stage 1 and defer it to a separately approved future decision. It must not be presented as supported.
+4. **Warehouse overflow (C-6):** Do not add a warehouse-level overflow menu in Stage 1. Retain only the already-approved tabs and prominent operations.
+5. **More destinations and search (C-7):** Approve the derived Stage 1 destination set and grouping in `more-menu-stage1.md §9`; do not add local search in Stage 1. Keep the approved configurable fourth navigation destination out of More to avoid duplication.
+6. **Offline help (C-8):** Limit Stage 1 offline help to app information and replaying the introduction. Defer a separate step-by-step usage guide.
+7. **Reports financial group (C-9):** Include the already-approved «پایان روز» summary from product design §18 as the Stage 1 financial-group destination. Do not introduce a separate general cash-flow report or conflate cash flow with profit.
+8. **Smart Assistant (C-10/C-14):** Limit Stage 1 to local, rule-based, read-only insights from authoritative completed modules: low-stock and low/no-movement signals where valid source data exists, due-cheque reminders where the cheque module is enabled, and incomplete-operation reminders where a valid open record exists. No forecasting, free-form chat, LLM dependency, natural-language commands, or write/financial actions. Settings are limited to enable/disable, supported message categories, and Android notification preference/permission status; no unsupported per-domain permission controls.
+9. **Settings search (C-13):** Include local Settings search within the grouped Settings landing, as explicitly required by approved product design §20; this is not global search.
+10. **Person account composition (C-16):** Approve `person-account.md §4` as the structural composition for the five person-account surfaces. This approves the screen composition only; it does not approve the proposals in §5 (contact synchronization, expanded communications, or configurable reminders) or alter ledger/accounting rules.
+11. **B-draft review (C-15, partial):** Approve B-1 Home, B-2 warehouse list/tree/transfer-form presentation, B-4 More destinations, and B-5 report route-verification documentation within their stated scopes. For B-3 Settings, approve only the composition of already-approved controls and group-detail structure; SKU text-block numeric limits remain Proposed, and the post-setup store-profile migration flow remains Draft/Implementation-Blocked pending its safety and engineering gates.
+12. **Composition record-keeping (m-4):** The owning specialist artifact is the canonical location for current screen composition and behavior. The UX-06 Package remains the cross-screen index and historical review record; do not maintain competing duplicated specifications.
+13. **Remaining visual review:** The 22 Visual-Draft rows are not approved by this decision. They remain Draft until individually checked against their approved wireframe, behavior, D-146 tokens, responsive states, and accessibility requirements. D-149 approvals remain unchanged.
+
+**Explicitly not decided:** C-3a (cashbox overdraw), C-3b (supplier overpayment accounting mapping), C-4 (pricing rules), C-5 (attribute migration/validation and location-report scope), C-11 (app-lock/security policy), and C-12 (invoice/tax/correction/backdating/rounding rules) remain open for the owner at their respective module gates. All D dependencies remain open until their exit evidence exists. No implementation, merge, or CI approval is granted by D-150.
+
+
+
+**D-150 clarification (same decision, 2026-11-29):** On final source reconciliation, two points are clarified without changing the decision's scope:
+- **C-7 / More destinations:** the approved list must also respect product design §19. Add supplier purchasing, cheques when the cheque module is enabled, and warehouse access where the corresponding Stage 1 route is available; include only the simple cash-expense entry when D-097 has a usable route (not a comprehensive expense module). Sales contacts are omitted from Stage 1 More because stages.md and product design §23 place that module in Stage 2, notwithstanding its appearance in the product-wide destination list in §19. Reports remain an independent destination and are omitted from More when selected in the configurable fourth slot. The More-local-search choice remains **no** for Stage 1.
+- **C-13 / Settings search:** include local Settings search because product design §20 explicitly specifies a grouped Settings page with search. This is closure by an existing approved source, not a new feature decision. This clarification supersedes item 9 in the initial D-150 text.
+
+
+### D-151 — Delegated visual review of Stage 1 UX-06 Batch 2
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of remaining low-risk UX/presentation decisions to the coordinator.  
+**Authority and scope:** This decision records the coordinator's visual review of the D-146 applications created in Batch 2. It approves only the visual specifications listed below, against their D-150-approved structural/behavior sources. It does not claim direct owner inspection of rendered app screens or device QA.
+
+**Approved visual specifications (11 Screen Inventory rows):**
+1. Home dashboard — home-dashboard-stage1.md §12.
+2. Warehouse details — inventory — warehouse-details.md §12.1.
+3. Warehouse locations tree and management — warehouse-details.md §12.2.
+4. Internal location transfer form — warehouse-details.md §12.3.
+5. Sales Invoice List — sales-and-purchase-invoices.md §11, including the D-150 trailing per-row menu with exactly the three existing actions.
+6. Person account — statement — person-account.md §10.
+7. Person account — invoices — person-account.md §10.
+8. Person account — installments — person-account.md §10, with partial cheque collection excluded (C-3c).
+9. Person account — cheques — person-account.md §10, preserving the separation of cheque lifecycle and debt settlement.
+10. Person account — profile/info — person-account.md §10, excluding unapproved contact-sync/reminder proposals.
+11. Reports destination/category landing — reports-landing-stage1.md §10, including only the approved «پایان روز» summary.
+
+**Conditions and boundaries:**
+- D-146 tokens, D-149 contrast dispositions, RTL, Jalali display, configured currency, minimum 48dp targets, and 320/360/400dp responsive rules are preserved. No token values change.
+- These approvals are visual-specification approvals only. D-7 Android rendering, TalkBack, font scaling, older-device and component-contrast QA remains mandatory and uncompleted.
+- Visual specifications for Bank reconciliation, Barcode scan interaction, and Receipt preview/print remain Draft because D-9/D-6 inputs are unresolved. The three payment-dialog visual shells remain Draft because C-3a/b/c financial branches are unresolved.
+- Five other rows remain Draft because upstream wireframe/behavior/data gates are incomplete: Price selection, Warehouse overview metrics, POS product-search/barcode handoff, Payment/mixed-settlement dialogs, and Purchase payment/allocation.
+- No financial, accounting, tax, pricing, security, document-lifecycle or Stage 2 rule is decided. No implementation, merge, CI-green claim or D-130 Go is granted.
+
+**Resulting inventory:** Vis becomes **60 Approved / 11 Draft / 23 Missing** across 94 rows. Zero rows are Implementation-ready. The 11 remaining Draft rows and their exact dependencies are recorded in docs/ux/stage1-visual-application-batch2.md.
+
+
+### D-152 — Delegated visual review of onboarding and More
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of remaining low-risk UX/presentation decisions to the coordinator.  
+**Scope:** Visual specifications in onboarding-stage1.md §10 and more-menu-stage1.md §10, based on the WF/Beh approvals in D-150 and the shared D-146 system.
+
+**Approved Screen Inventory rows (6):**
+1. App launch / initial loading and recovery.
+2. Intro / onboarding pages.
+3. Demo environment selection and confirmation.
+4. Demo data deletion preview and confirmation.
+5. Guided store setup wizard.
+6. More / grouped destinations.
+
+**Conditions and boundaries:**
+- D-146 palette, typography, spacing, shape, elevation, RTL, 48dp touch targets, responsive widths and D-149 contrast dispositions are preserved.
+- Demo isolation/deletion implementation, spreadsheet-import internals, app-lock policy, post-setup profile migration, backup security and every financial/domain rule remain governed by their existing gates.
+- Sales contacts remain Stage 2 and are not included in More. More has no local search. Reports are omitted from More when selected as the configurable fourth navigation destination.
+- A destination without a usable Stage 1 route must not be presented as active. Backup operations remain blocked by D-2; this decision does not make them executable.
+- D-7 Android rendering, TalkBack, font-scaling and older-device QA remains mandatory and uncompleted.
+- This is visual-specification approval only. No implementation, merge, CI-green claim or D-130 Go is granted.
+
+**Resulting inventory:** Vis becomes **66 Approved / 11 Draft / 17 Missing** across 94 rows; zero rows are Implementation-ready. The remaining Missing and Draft rows retain their explicit upstream and dependency gates.
+
+
+### D-153 — Delegated Stage 1 Assistant UX and visual approval
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of low-risk UX/presentation decisions, strictly within D-150.
+
+**Approved scope:** The four Assistant-related Screen Inventory rows below now have complete Stage 1 UX scope, structural wireframe/behavior and visual specification:
+1. Smart assistant card / alerts — smart-assistant-stage1.md §§13–14; the Home summary presentation remains governed by the already-approved home-dashboard-stage1.md §12.
+2. More — Smart Assistant destination — the independent read-only destination entry and route, using more-menu-stage1.md §10.
+3. Smart Assistant — dedicated page — smart-assistant-stage1.md §§13–14.
+4. Settings — Smart Assistant controls — settings-stage1.md §§14.10 and 14.13.
+
+**Hard boundaries:**
+- Only D-150 message classes are available: low-stock, low/no-movement, due-cheque (only when enabled), and valid incomplete-operation reminders.
+- Messages are local, rule-based and read-only; each requires source, observation time/range, reason, validity and exact destination.
+- No forecast, free-form/quick chat, LLM, natural-language command, write action, independent financial/stock calculation, quiet-hours schedule, arbitrary threshold editor, model selector or per-domain permission matrix.
+- Android notification preference and current OS permission status are the only notification controls; permission is requested only after explicit user action.
+- The previous generic proposals in smart-assistant-stage1.md §§3 and 8–12 and settings-stage1.md §14.10 are superseded only to the extent they conflict with D-150/D-153.
+- Battery/CPU scheduling, message persistence/contract implementation and D-7 device/accessibility QA remain technical gates. This approval does not authorize implementation.
+
+**Resulting inventory:** Vis becomes **70 Approved / 11 Draft / 13 Missing** across 94 rows; zero rows are Implementation-ready.
+
+
+### D-154 — Delegated visual approval of core Settings controls
+**Date:** 2026-11-29  
+**Status:** Approved under the owner's explicit delegation of low-risk UX/presentation decisions.  
+**Authority:** B-3/D-150 approves the group-detail composition of already-approved Settings controls. D-146 supplies the only Stage 1 visual system; D-149 contrast rules remain mandatory.
+
+**Approved Screen Inventory rows (4):**
+1. Regional display settings — settings-stage1.md §14.14.
+2. Optional module toggles — settings-stage1.md §14.15.
+3. Navigation slot and Home customization — settings-stage1.md §14.16.
+4. Theme and appearance settings — settings-stage1.md §14.17.
+
+**Boundaries:**
+- Regional controls are limited to approved currency/language/calendar/digit/number display preferences and the approved three-zero helper; no stored amount/date is rewritten.
+- Module toggles are limited to the approved Stage 1 module list and SKILL rule 9; history is preserved and unsafe disable operations remain blocked.
+- Navigation retains three fixed destinations, one configurable fourth slot and More; no extra slot, gesture or destination is added.
+- Appearance is limited to the single D-146 Skin in Light/Dark/System modes. No palette picker, custom color, accent editor or multiple Skin is introduced.
+- Settings landing/groups remain Visual Draft in §14.18; SKU numeric limits remain Proposed; post-setup profile migration remains Draft/Blocked; app-lock and backup security gates are untouched.
+- D-7 rendering, font-scale, TalkBack and older-device QA remains mandatory. This is visual-specification approval only, not implementation authorization.
+
+**Resulting inventory:** Vis becomes **74 Approved / 12 Draft / 8 Missing** across 94 rows; zero rows are Implementation-ready.

@@ -80,11 +80,11 @@
 - مانده تجمعی صورت‌حساب باید از داده معتبر حساب/دفتر دریافت شود؛ رابط کاربری نباید مانده مالی را مستقلاً و با محاسبه‌ای جداگانه بازسازی کند.
 - تغییر تب یا بازگشت به صفحه نباید باعث ثبت دوباره دریافت/پرداخت شود؛ عملیات مالی باید یک‌بار و به‌صورت اتمیک ثبت شود.
 
-## ۴. ساختار پیشنهادی وایرفریم صفحه حساب
+## ۴. ساختار تأییدشده وایرفریم صفحه حساب (D-150)
 
 ### ۴.۱ سربرگ باز
 
-ترتیب محتوایی پیشنهادی:
+ترتیب محتوایی تأییدشده:
 1. نام شخص و چیپ‌های نقش.
 2. شماره تماس اصلی و میان‌بر تماس.
 3. مانده بزرگ و روشن با برچسب بدهکار یا بستانکار.
@@ -213,3 +213,33 @@
 - برگشت چک تاریخچه رویدادها را حفظ کند.
 - تغییر تب یا بازگشت به صفحه باعث اجرای دوباره عملیات مالی نشود.
 - رابط در اندازه موبایل، با صفحه‌کلید باز و ارقام فارسی/عربی/انگلیسی قابل استفاده بماند.
+
+
+## Owner disposition — D-150 (2026-11-29)
+
+The structural composition in §4 is approved for the five person-account inventory surfaces. This is a screen-composition approval only. The proposals in §5 (contact synchronization, expanded communications, and configurable reminders) remain outside the approved scope unless separately decided. All ledger, cheque, installment, overpayment, allocation, and audit rules remain governed by the approved product design and decision log; no financial behavior is changed.
+
+
+## 10. D-146 visual application — Approved under D-151 (2026-11-29)
+
+**Scope:** The five person-account surfaces in §4. The approved ledger rules and §4 composition are unchanged. This is visual mapping only; AC remains Partial where the financial gate is open.
+
+### Shared account shell
+- Expanded header uses Surface with person identity, role labels, and one authoritative balance presentation. Balance direction is expressed in text (طلبکار/بدهکار/تسویه) plus the semantic status icon; never rely on green/red alone.
+- On scroll, use the approved compact-header transition in §4.2; do not duplicate actions or repeat the balance in a second hero card.
+- Tabs follow §4 with a single selected indicator using Primary/PrimaryContainer. At 320dp, labels may horizontally scroll only if the existing tab behavior requires it; do not truncate the meaning of a tab.
+- Amounts use tabular numerals, configured currency display, and TextPrimary; timestamps and document identifiers retain their correct direction and date basis.
+
+### Per-surface visual mapping
+- **Statement:** date-grouped ledger rows use a consistent three-part hierarchy: event/title, document/date reference, then signed amount and resulting balance. Source-linked rows use a subtle trailing directional affordance; no fabricated running balance.
+- **Invoices:** each invoice row shows document number/date, financial total, and invoice status separately from payment status. Status uses icon + label; finalized/cancelled distinctions remain explicit.
+- **Installments:** rows emphasize due date, installment amount, paid amount and remaining amount. No partial-cheque collection option or state is rendered in Stage 1 (C-3c).
+- **Cheques:** cheque lifecycle status and customer-debt settlement status are separate visual fields; pending cheques must not resemble cash/bank. Holder/location history remains accessible from the cheque row.
+- **Profile/info:** identity and contact fields are grouped separately from financial summaries. Proposed contact synchronization, expanded communications and reminders from §5 are not shown as approved controls.
+
+### States
+- Empty states link only to already-approved entry points; loading uses skeleton rows; stale/offline data is visibly marked; errors preserve the current tab and filters.
+- Archived people remain visually identifiable while historical records stay accessible. Masking follows the approved privacy setting and never changes the underlying amount.
+- At 320/360/400dp, row content wraps vertically rather than hiding amount, date, status, or source identity. Touch targets remain ≥48dp.
+
+**Status:** Visual specifications for all five surfaces are Approved under delegated D-151. Financial acceptance gates and D-7 device/accessibility QA remain separate; no ledger or payment rule is changed.
