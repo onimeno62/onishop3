@@ -50,7 +50,9 @@ The audit v4 snapshot predates PR #21 and PR #22. Current Stage 1 integration re
 
 **Stacked documentation chain:** #13 → #15 → #17 → #18 → #21 → #23.
 
-**Independent PRs:** #19 (manual database-workflow dispatch) and #20 (canonical project operating instructions).
+**Independent Stage 1 PR:** #19 (manual database-workflow dispatch).
+
+**Duplicate / not a prerequisite:** PR #20 adds project-operating-instructions.md, but PR #13 already contains the exact same file blob (SHA 6f6e568ec875d65072f0defc6b5add9e38c07795; independently fetched from both heads). Keep #20 out of the mandatory merge set; after #13 is integrated, #20 may be closed as redundant.
 
 **Not a Stage 1 prerequisite:** #22 is a historical test-environment report. It may remain open for archival review and is excluded from the Stage 1 readiness merge set.
 
