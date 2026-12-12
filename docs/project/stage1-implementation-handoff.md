@@ -153,6 +153,6 @@ The eight remaining Missing rows are individually triaged in docs/ux/stage1-visu
 
 - The owner delegated the decisions required to prepare Stage 1. D-155 records acceptance of audit v4 as **Conditional Go** and closes C-15 as a disposition round; all 12 Draft-Vis rows remain Draft, with no speculative visual promotion.
 - The one-line audit findings n-9 and n-10 are corrected on the readiness-finalization branch: the three Assistant Req values are normalized from `Complete` to `Approved` (no approval status changed), and the decision-log progress header now names D-155.
-- PR #21 contains audit v4 and the execution package; this follow-up documentation branch records D-155 and the live gate corrections. The required integration chain is #13 → #15 → #17 → #18 → #21, plus independent PRs #19 and #20. PR #22 is a historical environment-report record and is not required for Stage 1 readiness.
+- PR #21 contains audit v4 and the execution package; this follow-up documentation branch records D-155 and the live gate corrections. The required integration chain is #13 → #15 → #17 → #18 → #21 → #23, plus independent PRs #19 and #20. PR #22 is a historical environment-report record and is not required for Stage 1 readiness.
 - **Still not authorized:** merge, implementation start, or any change to unresolved financial/accounting/tax/inventory/security/architecture rules. C-B remains module-scoped; C-C residual requires green CI on updated `main`; C-D requires the owner's explicit merge authorization.
 
