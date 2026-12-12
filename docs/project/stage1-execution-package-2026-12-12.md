@@ -16,7 +16,7 @@ The agent must verify each item against the live repository and record the evide
 
 | # | Check | How to verify |
 |---|---|---|
-| G-1 (C-D) | `main` HEAD has advanced beyond `fac024d13e057f71c71cd7eaa6a45ef96ae44d0d` and contains PR #13, #15, #17, #18, #19, #20, #21, **and #23** content, merged **only with the owner's explicit authorization**. PR #22 is a historical test-environment report and is not a Stage 1 prerequisite. | `git fetch` + inspect `main` history; confirm the owner's merge authorization is recorded (decision log or PR review) |
+| G-1 (C-D) | `main` HEAD has advanced beyond `fac024d13e057f71c71cd7eaa6a45ef96ae44d0d` and contains PR #13, #15, #17, #18, #19, #21, **and #23** content. PR #20 is a byte-identical duplicate of the operating-instructions file already included in PR #13 and is not a prerequisite., merged **only with the owner's explicit authorization**. PR #22 is a historical test-environment report and is not a Stage 1 prerequisite. | `git fetch` + inspect `main` history; confirm the owner's merge authorization is recorded (decision log or PR review) |
 | G-2 (C-C residual) | At least one real green CI run exists **on the updated `main` ref itself** (the PR #19/#20 green runs do not satisfy this; they cover the same code state but not the `main` ref) | Check-runs / Actions on the `main` HEAD SHA; all four jobs success |
 | G-3 (C-A) | Audit v4 and the C-15 disposition round for the 12 Draft-Vis rows are recorded under D-155; the rows remain Draft pending their exact upstream gates | Decision log entry after D-154; register C-15 status |
 | G-4 (C-B, module-scoped) | For the module about to start, its register gates (§5/§6 of the UX-06 open-items register) are recorded as resolved | Register rows C-3a, C-3b, C-4, C-5, C-11, C-12 and D-2…D-11 as applicable |
@@ -120,7 +120,7 @@ docs/project/project-operating-instructions.md.
 
 PRECONDITIONS — verify first, in order, and include the evidence in your first report:
 1. git fetch; confirm main HEAD is newer than fac024d13e057f71c71cd7eaa6a45ef96ae44d0d
-   and contains the merged PR #13/#15/#17/#18/#19/#20/#21/#23 content, merged with the owner's
+   and contains the merged PR #13/#15/#17/#18/#19/#21/#23 content, merged with the owner's
    recorded authorization.
 2. Confirm at least one real green CI run on that main HEAD (all four jobs:
    dart-tests, android-compile, android-database-tests, sqlite-schema-tests).
