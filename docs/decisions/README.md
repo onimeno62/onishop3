@@ -1,6 +1,6 @@
 # Decision records
 
-The canonical decision history is [decisions.md](decisions.md), currently recorded through D-150. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
+The canonical decision history is [decisions.md](decisions.md), currently recorded through D-154. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
 
 ## Where current rules live
 
@@ -34,3 +34,6 @@ The decision log preserves the complete chronological record. The linked special
 
 
 - **Settings visual update (2026-11-29):** D-154 approves Regional display, module toggles, navigation/Home customization and Theme/appearance. Current totals: 74 Approved / 12 Draft / 8 Missing; Settings landing/group index remains Draft.
+
+
+- **Readiness update (2026-12-12):** the D-130 audit v4 (`docs/development/reports/2026-12-12-stage1-d130-pre-implementation-design-audit-v4.md`) re-verified the full decision log end-to-end, recorded real green CI runs at the PR #19 head `e649f7fa` (2026-12-05) and the PR #20 head `3d11f8b0` (2026-12-11) — all four jobs each — plus 51/51 passing local SQLite tests on `main` @ `fac024d`, and updated register D-1 evidence. Verdict: **Conditional Go** (C-A / C-B / C-C residual / C-D). Two one-line corrections are recorded as findings n-9/n-10 pending apply: the `decisions.md` progress header (line 14) still reads D-150 and must be corrected to D-154, and three §7 Screen Inventory rows carry an out-of-vocabulary Req value.
