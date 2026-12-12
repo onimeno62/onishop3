@@ -32,3 +32,7 @@ If sources conflict, do not silently choose. Identify the conflict and ask the o
 - Tests must precede calculation implementation. Run format, analyzer, and tests when a codebase is available.
 - Report exactly what changed and which checks were or were not run.
 - Do not claim skills are installed or tests passed unless verified in the current environment.
+
+
+## Project operating instructions
+Before any substantial task, read `docs/project/project-operating-instructions.md` in full. It complements this file and does not replace the source-of-truth hierarchy above. If it is unavailable in the checked-out revision, stop and report the missing reference rather than assuming its contents.
