@@ -308,9 +308,9 @@
 
 این قرارداد قواعد قیمت‌گذاری و دامنه Stage 1 را گسترش نمی‌دهد؛ قیمت‌گذاری فرمولی پیشرفته خارج از Stage 1 باقی می‌ماند.
 
-## 12. Visual UI — Product List (Draft v1, 2026-11-25)
+## 12. Visual UI — Product List (Owner-approved, 2026-11-26; D-149)
 
-**Status:** Visual specification draft for owner review. The D-142 structural wireframe, D-143 behavior, D-144 active-invoice summary bar and D-147 interaction contract remain binding and are not reopened. Apply the approved D-146 Light/Dark tokens and typography; this section introduces no new product behavior or domain rule.
+**Status:** Visual specification approved by owner on 2026-11-26 (D-149). The D-142 structural wireframe, D-143 behavior, D-144 active-invoice summary bar and D-147 interaction contract remain binding and are not reopened. Apply the approved D-146 Light/Dark tokens and typography; this section introduces no new product behavior or domain rule.
 
 ### 12.1 Screen frame and hierarchy
 
@@ -350,6 +350,6 @@
 - Light and Dark use the exact D-146 tokens. System follows the OS appearance. Borders and spacing establish hierarchy; do not add gradients, blur, layered shadows or decorative animation.
 - Persian RTL governs layout and reading order; numeric identifiers remain LTR-isolated. Do not use example products, fabricated prices or mock inventory values in the production specification.
 
-### 12.6 Owner review boundary
+### 12.6 Owner approval boundary
 
-Review the compact-row density, search/action hierarchy, filter-sheet grouping, four view treatments and active-invoice summary bar in Light/Dark/System. This draft does not reopen D-142/D-143/D-144/D-147, alter the approved financial/stock semantics, or resolve any unrelated open item. Android font shaping, actual device rendering and accessibility verification remain separate QA tasks.
+**Owner approval (2026-11-26, D-149):** the written visual specification in §12 is approved for Light/Dark/System. The row body remains the Product Details navigation target; the separate 48dp cart action remains the only add-to-invoice control, exactly as specified by D-143. No new gesture, trigger, or action was introduced. D-142/D-143/D-144/D-147 and all financial/stock semantics remain unchanged. Android font shaping, actual device rendering and accessibility verification remain separate QA tasks.
