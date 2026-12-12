@@ -16,9 +16,9 @@ The agent must verify each item against the live repository and record the evide
 
 | # | Check | How to verify |
 |---|---|---|
-| G-1 (C-D) | `main` HEAD has advanced beyond `fac024d13e057f71c71cd7eaa6a45ef96ae44d0d` and contains PR #13, #15, #17, #18, #19, #20 content, merged **only with the owner's explicit authorization** | `git fetch` + inspect `main` history; confirm the owner's merge authorization is recorded (decision log or PR review) |
+| G-1 (C-D) | `main` HEAD has advanced beyond `fac024d13e057f71c71cd7eaa6a45ef96ae44d0d` and contains PR #13, #15, #17, #18, #19, #20, **and #21** content, merged **only with the owner's explicit authorization**. PR #22 is a historical test-environment report and is not a Stage 1 prerequisite. | `git fetch` + inspect `main` history; confirm the owner's merge authorization is recorded (decision log or PR review) |
 | G-2 (C-C residual) | At least one real green CI run exists **on the updated `main` ref itself** (the PR #19/#20 green runs do not satisfy this; they cover the same code state but not the `main` ref) | Check-runs / Actions on the `main` HEAD SHA; all four jobs success |
-| G-3 (C-A) | The owner has explicitly approved audit v4 (or its successor) and the C-15 disposition round for the 12 Draft-Vis rows is recorded | Decision log entry after D-154; register C-15 status |
+| G-3 (C-A) | Audit v4 and the C-15 disposition round for the 12 Draft-Vis rows are recorded under D-155; the rows remain Draft pending their exact upstream gates | Decision log entry after D-154; register C-15 status |
 | G-4 (C-B, module-scoped) | For the module about to start, its register gates (§5/§6 of the UX-06 open-items register) are recorded as resolved | Register rows C-3a, C-3b, C-4, C-5, C-11, C-12 and D-2…D-11 as applicable |
 | G-5 | Working tree clean; topic branch cut fresh from updated `main`; `docs/project/project-operating-instructions.md`, `AGENTS.md`, `SKILL.md` + references, handoff, register and the owning UX artifact of the module read in full | Agent report checklist |
 
