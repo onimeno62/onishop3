@@ -1,7 +1,7 @@
 # Stage 1 Implementation Handoff — oniShop
 
 **Status:** Handoff package refreshed under D-150 for the coding agent. **It is not authorized for execution.** Per D-130 v3 and the [UX-06 open-items register](../ux/stage1-ux06-open-items-register.md), main implementation may start only after: (C-A) the owner explicitly approves the D-130 audit and the remaining review/disposition of the 12 current Draft-Vis rows; (C-B) the remaining module decisions are resolved at their gates (C-3a/b, C-4, C-5, C-11, C-12); (C-C) at least one real green CI test run exists (D-1); (C-D) PR #13, #15, #17 and the D-150 disposition PR are integrated into `main` only with the owner's explicit merge authorization, then a fresh implementation branch is cut from updated `main`.
-**Sources of truth:** `AGENTS.md`; `docs/project/project-operating-instructions.md`; `docs/product/design.md`; `docs/development/stages.md`; `docs/decisions/decisions.md` (through D-150); `skills/store-business-rules/SKILL.md` + references; the owning UX artifact of each screen; the UX-06 package (`docs/ux/stage1-ux06-screen-compositions.md`) as owner-approved; the UX-06 open-items register (disposition authority for everything still open). This package summarizes; the cited documents govern.
+**Sources of truth:** `AGENTS.md`; `docs/project/project-operating-instructions.md`; `docs/product/design.md`; `docs/development/stages.md`; `docs/decisions/decisions.md` (through D-154); `skills/store-business-rules/SKILL.md` + references; the owning UX artifact of each screen; the UX-06 package (`docs/ux/stage1-ux06-screen-compositions.md`) as owner-approved; the UX-06 open-items register (disposition authority for everything still open). This package summarizes; the cited documents govern.
 
 ## 1. Approved Stage 1 scope
 
@@ -95,14 +95,12 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 
 - **2026-11-27 (Issue #16 Phase 3):** refreshed for D-149 and the UX-06 open-items register. Status/gate block now cites the D-130 v3 audit (`2026-11-27-stage1-d130-pre-implementation-design-audit-v3.md`, Conditional Go, conditions C-A…C-D) and the register's A/B/C/D dispositions; §2 records D-149 verbatim boundaries; §3 module gates now cite register IDs (C-1…C-16, D-1…D-11) so every block/unblock criterion traces to one artifact. Module 2's UX basis now includes the settings §14 group-detail drafts (B-3) and onboarding §9 (C-1); module 3 cites the four remaining categories items (C-5) after A-5/A-6 closures; module 8 cites the warehouse §10.1/§10.2 presentation drafts (B-2) and D-8/D-11. §1 scope, §4 invariants, §5 architecture, §6 acceptance, §7 tests and §8 exclusions are unchanged from the owner-reviewed package. Execution remains unauthorized until C-A…C-D are satisfied.
 
-
 ## 11. D-150 refresh — owner-delegated UX dispositions (2026-11-29)
 
 - D-150 is recorded in the canonical decision log. It approves onboarding §9 structural/behavior scope; the per-row overflow-menu trigger for the three existing Sales Invoice List actions; no warehouse overflow; the reconciled More destinations; the approved «پایان روز» summary in Reports; a bounded local rule-based read-only Assistant; Settings search per product design §20; and person-account §4 structural composition.
 - B-1 Home, B-2 warehouse presentation, B-4 More and B-5 report-route verification are approved within scope. B-3 Settings is only partially approved: SKU limits remain Proposed; profile migration remains Draft/Blocked. The owning specialist artifacts are canonical; the UX-06 Package is the cross-screen index/history.
 - D-151 approves 11 Batch 2 visual specifications: Home, Warehouse inventory/tree/internal transfer, Sales Invoice List, five Person Account surfaces and Reports landing. Six visual applications remain Draft and five rows remain upstream-held. Visual totals are 60 Approved / 11 Draft / 23 Missing; no row is Implementation-ready.
 - Remaining owner decisions: C-3a/b, C-4, C-5, C-11, C-12. C-15 remains open for review/disposition of the 11 remaining Visual-Draft rows. D-1…D-11 remain open until their exit criteria are evidenced. D-130 remains Conditional Go; no Go, implementation authorization, CI-green claim or merge is implied.
-
 
 ## 12. Batch 2 visual-review refresh — 2026-11-29
 
@@ -112,14 +110,12 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - D-7 Android device/accessibility QA remains open. D-1 CI remains red/unexecuted at the runner level; no test assertion result is evidenced.
 - D-130 v3 is preserved as the historical audit. A new read-only audit revision is required only after the remaining visual owner review and repository/CI evidence; implementation remains unauthorized.
 
-
 ## 13. D-152 visual-review refresh — 2026-11-29
 
 - D-152 approves visual specifications for the five onboarding inventory surfaces and More/grouped destinations, based on the D-150 WF/Beh approvals.
 - Current visual totals are **66 Approved / 11 Draft / 17 Missing** across 94 rows; zero Implementation-ready.
-- The 11 Draft rows remain bounded by C-3a/b/c, C-4, D-6, D-9, D-11 and upstream behavior gaps. The 17 Missing rows retain their explicit WF/Beh/security dependencies; global search/notifications remain outside confirmed Stage 1 scope.
+- The 11 Draft rows remain bounded by C-3a/b/c, C-4, D-6, D-9, D-11 and upstream behavior gaps. The 17 Missing rows retain their explicit upstream and dependency gates; global search/notifications remain outside confirmed Stage 1 scope.
 - D-7 Android device/accessibility QA, D-1 real green CI, remaining owner decisions, D-130 owner approval and explicit PR integration remain mandatory gates. No implementation or merge is authorized.
-
 
 ## 14. D-153 Assistant UX refresh — 2026-11-29
 
@@ -128,13 +124,11 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - Technical message contract/persistence, battery/CPU scheduling and D-7 QA remain. This is not implementation authorization.
 - Current Visual totals: **70 Approved / 11 Draft / 13 Missing**; zero Implementation-ready.
 
-
 ## 15. D-154 Settings visual refresh — 2026-11-29
 
 - Four Settings rows are now Vis Approved: Regional display, optional module toggles, navigation/Home customization and Theme/appearance.
 - Settings landing/groups has only a landing/index visual Draft; detailed group WF remains partial. SKU numeric limits remain Proposed; profile migration remains Draft/Blocked.
 - Current Visual totals: **74 Approved / 12 Draft / 8 Missing**; zero Implementation-ready. D-7 QA, D-1 CI, D-130 owner approval and explicit integration remain gates.
-
 
 ## 16. D-154 current handoff status — 2026-11-29
 
@@ -143,7 +137,14 @@ Multi-store, multi-user, cloud sync, Windows/web clients; full/unpaid/partial/re
 - The 8 Missing rows remain: Backup Center entry/destination (D-2), SKU custom-text limits (Proposed), Global search/notifications (not confirmed Stage 1), Debtors report (D-3 historical-balance source), Manual backup and Restore (D-2), App lock (C-11/security), and Store profile post-setup change (migration safety gate).
 - C-15 remains open for the 12 Draft rows. D-7 device/accessibility QA, D-1 real green CI, D-130 owner approval and explicit PR integration remain mandatory gates. No implementation or merge is authorized.
 
-
 ## 17. Visual-Missing triage — 2026-11-29
 
 The eight remaining Missing rows are individually triaged in docs/ux/stage1-visual-missing-triage.md. They remain gated by D-2, C-5, explicit Stage 1 scope, D-3, C-11 or B-3 profile-migration safety. No screen was promoted without its upstream contract. Current Visual totals remain 74 Approved / 12 Draft / 8 Missing; zero Implementation-ready.
+
+## 18. 2026-12-12 readiness refresh — audit v4, CI recovery and D-1 evidence
+
+- **Audit:** D-130 audit v4 (`docs/development/reports/2026-12-12-stage1-d130-pre-implementation-design-audit-v4.md`) re-verified this documentation state at `ed9fc108` end-to-end — including the full 320 KB decision log (v3's L-4″ gap closed) and a script re-parse of the 94-row Screen Inventory (Vis **74 Approved / 12 Draft / 8 Missing**, zero Implementation-ready) — plus the business-flow, architecture, financial-invariant, RTL/Jalali and security reviews. Verdict remains **Conditional Go** with conditions C-A (owner approval of audit v4 + C-15 disposition of the 12 Draft-Vis rows), C-B (C-3a/b, C-4, C-5, C-11, C-12 at their module gates), C-C residual and C-D.
+- **CI evidence (supersedes the "D-1 remains red/unexecuted" notes above):** the hosted-runner failure pattern (`runner_id=0`, 1–4 s empty-step failures; last recorded 2026-11-30 on PR #18 head `ed9fc108`, runs `46289007436`/`46289007480`) no longer reproduces. Real green runs exist at PR #19 head `e649f7fa` (2026-12-05): run `47567495920` — `dart-tests` job `145822481691`, `android-compile` `145823345551`, `android-database-tests` `145823345555` — and run `47567495979` — `sqlite-schema-tests` `145822481640`; and at PR #20 head `3d11f8b0` (2026-12-11): runs `48895971032`/`48895971027`, same four jobs green. Both heads differ from `main` `fac024d` only by docs and a one-line workflow edit; `git diff` over `lib/`, `database/`, `test/`, `pubspec.yaml`, `android/`, `.github/` is empty. C-C's "at least one real green CI test run exists" is therefore evidenced at the integration base; re-verification on updated `main` after the owner-authorized merge remains part of C-D. These runs are **not** CI on the `main` ref itself.
+- **Local test evidence (2026-12-12):** on a fresh anonymous clone of `origin/main` @ `fac024d`, `python3 -m unittest discover -s database/tests -v` passes **51/51** (Python 3.12.16, SQLite 3.54.1). `flutter format` / `flutter analyze` / `flutter test` and the Android-emulator path remain **NOT RUN locally** (no Flutter/Dart/Android SDK in the environment); their executed evidence is the CI jobs above. No unexecuted test is claimed as passing.
+- **Pending one-line corrections (audit findings n-9/n-10):** `ui-screen-inventory.md` §7 lines 337/341/342 — Req value `Complete` → `Approved` (out-of-vocabulary, introduced by the D-153 update); `decisions.md` line 14 — progress header `D-150` → `D-154`. Neither changes any approval status; both are recorded verbatim in audit v4 §7.3 for the next doc pass.
+- **Execution package:** the owner-mandated coding-agent package is `docs/project/stage1-execution-package-2026-12-12.md` (module order, per-module gates, allowed/forbidden scope, acceptance criteria, mandatory tests, delivery criteria and the prepared Module-1 prompt). It grants no authorization; execution remains unauthorized until C-A…C-D are satisfied with the owner's explicit approval.
