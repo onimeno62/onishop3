@@ -7,7 +7,11 @@
 //   3. STRICT tables are honored by SQLCipher,
 //   4. reopening with the correct key reads the data; a wrong key is
 //      rejected (fail-closed, no silent empty database),
-//   5. guard triggers still reject through SQLCipher.
+//   5. guard triggers still reject through SQLCipher,
+//   6. D-10 key behaviors: creation (fresh file), rotation (PRAGMA rekey
+//      re-encrypts, new key reads, old key fails closed), and unavailable
+//      key (no key / empty key fails closed),
+//   7. encryption stays opt-in: a keyless fresh file remains plaintext.
 //
 // NOT production code: the Dart/Flutter key-management path (Android
 // Keystore via flutter_secure_storage) and cipher configuration remain the
@@ -31,6 +35,18 @@ DynamicLibrary _openSqlCipher() {
     throw StateError('ONISHOP_SQLCIPHER_LIB is not set');
   }
   return DynamicLibrary.open(path);
+}
+
+/// Fails the test with build instructions when the SQLCipher engine is
+/// missing, then pins the isolate to the SQLCipher engine (idempotent).
+void _requireSqlCipher() {
+  final libPath = Platform.environment['ONISHOP_SQLCIPHER_LIB'];
+  final available =
+      libPath != null && libPath.isNotEmpty && File(libPath).existsSync();
+  expect(available, isTrue,
+      reason: 'build SQLCipher first: tool/build_sqlcipher_spike.sh, then '
+          'set ONISHOP_SQLCIPHER_LIB');
+  open.overrideFor(OperatingSystem.linux, _openSqlCipher);
 }
 
 void main() {
@@ -115,6 +131,129 @@ void main() {
         reason: 'SQLCipher must fail closed on a wrong key',
       );
       wrong.dispose();
+    } finally {
+      cleanupTempDb(tmp);
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('SQLCipher D-10: rekey rotation keeps data and kills the old key', () {
+    _requireSqlCipher();
+    final tmp = createTempDb(label: 'sqlcipher-rekey');
+    const firstKey = 'rotate-key-1-do-not-use-in-production';
+    const secondKey = 'rotate-key-2-do-not-use-in-production';
+    try {
+      // Key creation: a fresh file encrypted with the first key.
+      final created = sqlite3.sqlite3.open(tmp.path);
+      created.execute("PRAGMA key = '$firstKey'");
+      created.execute('PRAGMA foreign_keys = ON');
+      created.execute('CREATE TABLE rotate_probe(a INTEGER NOT NULL)');
+      created.execute('INSERT INTO rotate_probe VALUES (7)');
+      created.dispose();
+
+      // Rotation: PRAGMA rekey on an authenticated connection. Reads keep
+      // working on the rotating connection itself, and writes after the
+      // rotation land in the re-encrypted store.
+      final rotating = sqlite3.sqlite3.open(tmp.path);
+      rotating.execute("PRAGMA key = '$firstKey'");
+      expect(
+        rotating.select('SELECT a FROM rotate_probe').first.values.first,
+        7,
+      );
+      rotating.execute("PRAGMA rekey = '$secondKey'");
+      expect(
+        rotating.select('SELECT a FROM rotate_probe').first.values.first,
+        7,
+        reason: 'reads must keep working on the rotating connection',
+      );
+      rotating.execute('INSERT INTO rotate_probe VALUES (8)');
+      expect(
+        rotating.select('SELECT COUNT(*) FROM rotate_probe').first.values.first,
+        2,
+      );
+      rotating.dispose();
+
+      // Post-rotation validation: the new key reads the data.
+      final reopened = sqlite3.sqlite3.open(tmp.path);
+      reopened.execute("PRAGMA key = '$secondKey'");
+      expect(
+        reopened.select('SELECT COUNT(*) FROM rotate_probe').first.values.first,
+        2,
+      );
+      reopened.dispose();
+
+      // The pre-rotation key must fail closed after rekey.
+      final stale = sqlite3.sqlite3.open(tmp.path);
+      stale.execute("PRAGMA key = '$firstKey'");
+      expect(
+        () => stale.select('SELECT COUNT(*) FROM sqlite_master').first,
+        throwsA(anything),
+        reason: 'the old key must not decrypt the rotated store',
+      );
+      stale.dispose();
+    } finally {
+      cleanupTempDb(tmp);
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('SQLCipher D-10: a missing or empty key fails closed', () {
+    _requireSqlCipher();
+    final tmp = createTempDb(label: 'sqlcipher-nokey');
+    const key = 'unavailable-key-scenario-do-not-use';
+    try {
+      final encrypted = sqlite3.sqlite3.open(tmp.path);
+      encrypted.execute("PRAGMA key = '$key'");
+      encrypted.execute('CREATE TABLE locked_probe(a INTEGER NOT NULL)');
+      encrypted.execute('INSERT INTO locked_probe VALUES (3)');
+      encrypted.dispose();
+
+      // Opening an encrypted store WITHOUT providing a key must fail closed
+      // on the first read and never fabricate an empty database (the D-112
+      // key-loss rule: no key, no data, no silent reset).
+      final keyless = sqlite3.sqlite3.open(tmp.path);
+      expect(
+        () => keyless.select('SELECT COUNT(*) FROM sqlite_master').first,
+        throwsA(anything),
+        reason: 'an encrypted file without a key must fail closed',
+      );
+      keyless.dispose();
+
+      // An empty PRAGMA key is not a valid unlock either: SQLCipher rejects
+      // the empty key outright, and any version that accepts the statement
+      // must still fail closed on the first read.
+      final emptyKey = sqlite3.sqlite3.open(tmp.path);
+      expect(
+        () {
+          emptyKey.execute("PRAGMA key = ''");
+          emptyKey.select('SELECT COUNT(*) FROM sqlite_master').first;
+        },
+        throwsA(anything),
+        reason: 'an empty key must not unlock the encrypted store',
+      );
+      emptyKey.dispose();
+    } finally {
+      cleanupTempDb(tmp);
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('SQLCipher D-10: keyless files stay plaintext (opt-in only)', () {
+    _requireSqlCipher();
+    final tmp = createTempDb(label: 'sqlcipher-plaintext');
+    try {
+      // D-112: encryption ships OFF by default. A store created without a
+      // key is an ordinary SQLite database, readable without any key —
+      // enabling encryption must remain an explicit user decision.
+      final plain = sqlite3.sqlite3.open(tmp.path);
+      plain.execute('CREATE TABLE plain_probe(a INTEGER NOT NULL)');
+      plain.execute('INSERT INTO plain_probe VALUES (11)');
+      plain.dispose();
+
+      final reread = sqlite3.sqlite3.open(tmp.path);
+      expect(
+        reread.select('SELECT a FROM plain_probe').first.values.first,
+        11,
+        reason: 'a file created without a key stays readable plaintext',
+      );
+      reread.dispose();
     } finally {
       cleanupTempDb(tmp);
     }
