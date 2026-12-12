@@ -120,7 +120,7 @@ docs/project/project-operating-instructions.md.
 
 PRECONDITIONS — verify first, in order, and include the evidence in your first report:
 1. git fetch; confirm main HEAD is newer than fac024d13e057f71c71cd7eaa6a45ef96ae44d0d
-   and contains the merged PR #13/#15/#17/#18/#19/#20 content, merged with the owner's
+   and contains the merged PR #13/#15/#17/#18/#19/#20/#21 content, merged with the owner's
    recorded authorization.
 2. Confirm at least one real green CI run on that main HEAD (all four jobs:
    dart-tests, android-compile, android-database-tests, sqlite-schema-tests).
@@ -131,7 +131,7 @@ PRECONDITIONS — verify first, in order, and include the evidence in your first
    docs/project/stage1-implementation-handoff.md;
    docs/ux/stage1-ux06-open-items-register.md;
    docs/project/stage1-execution-package-2026-12-12.md.
-4. Confirm the owner's approval of the D-130 audit and the C-A…C-D gate record. If ANY
+4. Confirm D-155 records delegated acceptance of audit v4 and C-15 disposition, then verify the C-A…C-D gate record. If ANY
    check fails: STOP, report what is missing, start nothing.
 
 TASK — Module 1 only:
