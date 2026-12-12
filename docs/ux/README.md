@@ -15,6 +15,7 @@ That reference covers directionality, Persian text and digits, Jalali dates, mon
 - [Pre-implementation design audit](pre-implementation-design-audit.md): mandatory D-130 gate requiring a documented, skill-assisted audit of the complete Stage 1 design before main implementation begins.
 - [Stage 1 UI screen inventory](ui-screen-inventory.md): expanded Stage 1 screen and workflow register, including missing screen-level entries, end-to-end paths, cross-cutting states, and explicit scope clarifications; individual design approvals are tracked in the screen inventory; 49 of 94 visual rows are approved as of D-149; the product-list wireframe and behavior are approved under D-142/D-143 and its visual specification under D-149.
 - [Stage 1 UX-06 screen compositions](stage1-ux06-screen-compositions.md): screen-level wireframes, behavior/state mappings and D-146 visual applications for reconciled Stage 1 flows; includes the 22-surface delegated review matrix (§16) and purchase-order surfaces (§17). Visual approvals for the 32 Class B drafts and Product List are recorded under D-149; Sales Invoice List's existing row-action trigger and other upstream/domain/engineering gates remain open.
+- [Stage 1 UX-06 open-items register](stage1-ux06-open-items-register.md): single A/B/C/D disposition register of every currently open UX-06 item (2026-11-27, Issue #16 Phase 1) — closed-by-approved-source citations, Draft clarifications completed in the owning artifacts, owner-decision questions, and engineering/security/QA dependency gates.
 
 ## UX interaction standards
 

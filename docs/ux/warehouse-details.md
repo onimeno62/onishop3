@@ -477,12 +477,73 @@ Before deletion, revalidate stock, children, and historical references. If any c
 
 ## 10. Open UX decisions
 
-The following details remain open and require a separate interaction-design decision or specification:
+Dispositions for all four items are recorded in the [UX-06 open-items register](stage1-ux06-open-items-register.md); the two interaction-design items are drafted as §10.1/§10.2 below (Draft, pending owner review):
 
-- Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters.
-- Precise metric definitions where the data model offers multiple valid interpretations.
-- Overflow-menu actions and their confirmation rules.
-- Exact interaction details for the approved internal-location transfer form (field order, confirmation copy, and presentation of validation errors).
+- Exact filters and row density for Inventory, Movements, and Documents, including any advanced filtering beyond the approved core filters. → **Drafted in §10.1 (B-2)**; no advanced filter beyond the approved core set is proposed.
+- Precise metric definitions where the data model offers multiple valid interpretations. → **Engineering/data-contract dependency (register D-11)**; the candidate definitions stay as §3.2 records them.
+- Overflow-menu actions and their confirmation rules. → **Owner decision (register C-6)**; coordinator suggestion recorded there (no warehouse-level overflow in Stage 1).
+- Exact interaction details for the approved internal-location transfer form (field order, confirmation copy, and presentation of validation errors). → **Drafted in §10.2 (B-2)** on top of the approved §9.1 specification.
+
+## 10.1 List presentation for Inventory, Movements, Documents and the Locations tree — Draft (2026-11-27)
+
+**Status:** Draft produced under Issue #16 Phase 1 (register B-2). It composes only the approved §4 behaviors and the D-146 shared component patterns (filter bottom sheet + removable active-filter chips, status icon+label, bottom action bar separation, 12 dp@320/16 dp gutter). Nothing here is approved until the owner reviews it; no advanced filter beyond the approved core set is introduced.
+
+### Inventory tab (§4.2)
+
+- Row (two-line density, default): line 1 = product name (max 2 lines at 320 dp) + internal code (single line, LTR-isolated, ellipsis); line 2 = variant chip when applicable, quantity with its own unit (tabular numerals), and the approved stock-warning badge (low = warning color + label, out = danger color + label; never color alone).
+- Filters render in a bottom sheet with the approved core set only: all / in stock / low stock (only when a threshold is configured) / out of stock, plus the existing search (name, code, barcode). Active filters appear as removable chips under the app bar; clearing a chip never clears the search term or warehouse context.
+- Selecting a row opens Product details and retains the warehouse return context (§4.2, unchanged). No inline quantity editing is shown.
+
+### Locations tab — tree presentation (§4.3)
+
+- Each tree row is a full-width ≥48 dp target: expand/collapse chevron (RTL-mirrored), location name, optional location code, and a count chip of distinct stock lines; heterogeneous quantities are never summed at parent nodes.
+- Search reveals matching nodes with their ancestor path auto-expanded; the matched node shows its breadcrumb path, and a persistent «بازگشت به درخت کامل» affordance returns to the full tree without leaving the tab.
+- Selecting a node shows its contents in the same tab with the breadcrumb path (approved §4.3, unchanged); the warehouse-level **unallocated stock** renders as a visually distinct special entry (labeled, bordered, not a normal child node) and remains selectable as a transfer endpoint.
+
+### Movements tab (§4.4)
+
+- Row (two-line): line 1 = Jalali date/time + movement-type icon and label + direction; line 2 = product/variant, quantity with unit, related document reference, and the other warehouse for transfers.
+- Filters = the approved core set (inbound, outbound, transfer in/out, internal location movement where supported, stocktake/correction, returns) in the same bottom-sheet + active-chips pattern; date range uses the shared Jalali picker.
+- Selecting a movement opens its source document read-only per §4.4; rows are never editable inline.
+
+### Documents tab (§4.5)
+
+- Row (two-line): line 1 = document-type icon + label + document number/reference (LTR-isolated); line 2 = Jalali date + status chip (draft / finalized / cancelled) using semantic colors with text, never color alone; draft and finalized remain visually and semantically distinct per §4.5.
+- Filters = the approved core set: document type, status, date range, search by number/reference.
+- Opening a document follows the document's own detail/edit permissions; finalized documents stay read-only.
+
+**Acceptance criteria (§10.1):** every tab keeps its approved core filter set with no invented advanced filters; rows never aggregate unlike units; all rows are ≥48 dp targets; chips and tree rows preserve the tab's scroll/context on return; 320/360/400 dp and font-scaling behavior verified per the shared QA checklist (D-7) before any visual QA claim.
+
+## 10.2 Internal-location transfer form — presentation details on the approved §9.1 workflow — Draft (2026-11-27)
+
+**Status:** Draft produced under Issue #16 Phase 1 (register B-2). §9.1 semantics, validation, atomicity and lifecycle are approved and unchanged; this section specifies only field order, confirmation copy, and error presentation. Nothing here is approved until the owner reviews it.
+
+### Field order (top to bottom)
+
+1. Source select (active physical locations of the current warehouse + the unallocated-stock special entry).
+2. Destination select (same list; the source entry is excluded from the destination list, and vice versa, so a same-endpoint draft cannot be built).
+3. Product/variant lines: search by name/code/barcode → line rows showing identity, available transferable quantity at the selected source (with unit), quantity input with unit, remove affordance (draft only).
+4. Optional note field.
+5. Review screen: warehouse, source, destination, and every line with quantity and unit, with the common source→destination relationship stated once above the lines.
+6. Actions: «ذخیره پیش‌نویس» and «نهایی‌سازی» — separated from destructive actions; «انصراف» uses the standard unsaved-change protection.
+
+### Confirmation copy (finalization)
+
+- Title: «نهایی‌سازی انتقال داخلی»
+- Body: «موجودی مبدأ و مقصد همین حالا تغییر می‌کند و این سند پس از نهایی‌سازی قابل ویرایش یا حذف نیست. اصلاح فقط با سند انتقال معکوس مرتبط ممکن است.»
+- Buttons: «نهایی‌سازی» (primary) / «بازگشت» (safe secondary); no nested confirmation layers per the Design System dialog pattern.
+
+### Validation-error presentation
+
+- Missing source or destination: the empty select is highlighted and the continuation affordance is disabled with the reason stated inline; both endpoints must exist before lines can be added.
+- Zero availability at the source: the line shows «موجودی قابل انتقال در این مبدأ صفر است» with actions to change the source or remove the line.
+- Insufficient quantity: the line-level error shows «مقدار واردشده بیش از موجودی قابل انتقال است؛ موجودی فعلی: X [واحد]» — the latest authoritative quantity is displayed, the entered value is preserved, and the user corrects it manually; the value is never silently reduced.
+- Quantity/precision violation: field-level error naming the permitted precision for that unit.
+- Same-endpoint conflict (defensive): both conflicting endpoints are named and the invalid select is highlighted.
+- Stock changed after review or while a draft is open: finalization is blocked, availability refreshes, affected lines are flagged with the reason, and the user corrects before retrying — never finalize against stale availability.
+- Save/finalization failure: no stock change, entered data preserved, recoverable retry path shown (§9.1, unchanged).
+
+**Acceptance criteria (§10.2):** the form's stage order matches §9.1's logical stages; every error state of §9.1 has a concrete presentation with preserved input; confirmation copy states immutability and the reverse-transfer correction route; 320/360/400 dp keeps line identity, quantities and units unclipped; all targets ≥48 dp; RTL rendering verified per the shared QA checklist (D-7).
 
 ## 11. Out of scope
 
