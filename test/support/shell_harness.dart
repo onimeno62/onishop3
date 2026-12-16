@@ -46,19 +46,16 @@ class ShellHarness {
   }) async {
     final dir = Directory.systemTemp.createTempSync('onishop_shell_test');
     final file = File('${dir.path}/store.db');
-    // backgroundIsolate:false keeps queries in the test zone — widget
-    // tests run in a fake-async environment where isolate replies are
-    // never delivered (drift's recommended synchronous test executor).
-    final opened = await AppDatabase.open(
-      file,
-      source: shellMigrationsSource,
-      backgroundIsolate: false,
-    );
-    // Everything past AppDatabase.open can still fail (bootstrap or
-    // service resolution). On failure, release the opened database and
-    // the temp directory before propagating — the ORIGINAL error is what
-    // surfaces; a cleanup failure never masks it.
+    OpenedDatabase? opened;
     try {
+      // backgroundIsolate:false keeps queries in the test zone — widget
+      // tests run in a fake-async environment where isolate replies are
+      // never delivered (drift's recommended synchronous test executor).
+      opened = await AppDatabase.open(
+        file,
+        source: shellMigrationsSource,
+        backgroundIsolate: false,
+      );
       if (bootstrapped) {
         await InitialStoreBootstrap(opened.database).run(
           storeName: storeName,
@@ -82,32 +79,77 @@ class ShellHarness {
         );
       }
       return ShellHarness._(dir, file, opened, services!);
-    } catch (error) {
-      await _release(opened, dir);
+    } catch (error, stack) {
+      // Failure path of create(): the ORIGINAL error always surfaces —
+      // rethrow below preserves it with its own stack. Cleanup (close
+      // first, delete only after a successful close) runs here too, but a
+      // cleanup failure is recorded, never swapped for the original.
+      final OpenedDatabase? openedSoFar = opened;
+      await cleanupAfterFailure(
+        openedSoFar == null
+            ? () => _deleteTempDir(dir)
+            : () => _release(openedSoFar, dir),
+        error,
+        stack,
+      );
       rethrow;
     }
   }
 
-  /// Shared teardown sequence: close the drift connection FIRST, then
-  /// delete the temporary directory.
+  /// Shared cleanup sequence: close the drift connection FIRST, then delete
+  /// the temporary directory — and the delete only runs when close()
+  /// succeeded. An open sqlite connection holds handles to store.db and its
+  /// WAL/-shm siblings inside [dir], so deleting without a successful close
+  /// would race the connection (and fail outright on Windows).
   ///
-  /// An open sqlite connection holds handles to store.db and its WAL/-shm
-  /// siblings inside [dir], so deleting the directory before close() would
-  /// race the connection (and fail outright on Windows). Each step catches
-  /// its own errors so a cleanup failure never masks the failure or error
-  /// being propagated by the caller.
-  static Future<void> _release(OpenedDatabase opened, Directory dir) async {
-    try {
-      await opened.database.close();
-    } catch (_) {
-      // the original failure, if any, takes precedence
+  /// Errors are never hidden: [dispose] lets a failed close or delete reach
+  /// its tear-down, and the create() failure path records them through
+  /// [cleanupAfterFailure] while rethrowing the ORIGINAL error.
+  static Future<void> _release(OpenedDatabase opened, Directory dir) =>
+      cleanupSequence(
+        closeDatabase: opened.database.close,
+        deleteDirectory: () => _deleteTempDir(dir),
+      );
+
+  /// The close → delete ordering with injectable steps, so tests can fail
+  /// either side and pin the contract: the directory is deleted ONLY after
+  /// the database close succeeded, and both errors propagate.
+  @visibleForTesting
+  static Future<void> cleanupSequence({
+    required Future<void> Function() closeDatabase,
+    required Future<void> Function() deleteDirectory,
+  }) async {
+    await closeDatabase();
+    await deleteDirectory();
+  }
+
+  static Future<void> _deleteTempDir(Directory dir) async {
+    if (dir.existsSync()) {
+      await dir.delete(recursive: true);
     }
+  }
+
+  /// Failure path of create(): run [cleanup] while an original failure is
+  /// already propagating. The ORIGINAL error always wins — a cleanup
+  /// failure never replaces it; it is recorded here (debugPrint) and the
+  /// caller rethrows the original unchanged.
+  @visibleForTesting
+  static Future<void> cleanupAfterFailure(
+    Future<void> Function() cleanup,
+    Object originalError, [
+    StackTrace? originalStack,
+  ]) async {
     try {
-      if (dir.existsSync()) {
-        await dir.delete(recursive: true);
-      }
-    } catch (_) {
-      // the original failure, if any, takes precedence
+      await cleanup();
+    } catch (cleanupError, cleanupStack) {
+      debugPrint(
+        'ShellHarness: cleanup failed while an original failure was already '
+        'propagating; the ORIGINAL error is rethrown unchanged.\n'
+        '  cleanup error: $cleanupError\n'
+        '  cleanup stack:\n$cleanupStack\n'
+        '  original error: $originalError\n'
+        '  original stack:\n$originalStack',
+      );
     }
   }
 
@@ -118,9 +160,11 @@ class ShellHarness {
   /// inside close(), and the directory is only removed once the connection
   /// is really gone. Keeping close() balanced per construction is also what
   /// silences drift's debug warning "created the database class AppDatabase
-  /// multiple times" — previously every new harness incremented that counter
-  /// while none was ever closed, so each test after the first warned (and
-  /// the unclosed connections were genuinely leaked).
+  /// multiple times".
+  ///
+  /// Errors are NOT hidden: a failed close or delete propagates to the
+  /// tear-down and fails the owning test loudly instead of leaking the
+  /// connection or the directory.
   Future<void> dispose() => _release(opened, directory);
 }
 
