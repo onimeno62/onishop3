@@ -22,8 +22,8 @@ enum SetupStep {
   const SetupStep(this.id);
   final String id;
 
-  static SetupStep fromId(String id) => values
-      .firstWhere((s) => s.id == id, orElse: () => SetupStep.storeProfile);
+  static SetupStep fromId(String id) => values.firstWhere((s) => s.id == id,
+      orElse: () => SetupStep.storeProfile);
 }
 
 /// Product-data starting choices (onboarding §9.5 step D): import from a
@@ -75,8 +75,7 @@ class OnboardingAnswers {
         warehouseName: json['warehouseName'] as String?,
         productStart: json['productStart'] == null
             ? null
-            : ProductStartChoice.values
-                .byName(json['productStart'] as String),
+            : ProductStartChoice.values.byName(json['productStart'] as String),
       );
 }
 
@@ -111,15 +110,15 @@ class OnboardingState {
   }
 
   /// Steps still resumable after finishing (skipped or incomplete).
-  Set<SetupStep> get resumableSteps => SetupStep.values
-      .where((s) => !completedSteps.contains(s))
-      .toSet();
+  Set<SetupStep> get resumableSteps =>
+      SetupStep.values.where((s) => !completedSteps.contains(s)).toSet();
 
   /// The store profile (store name) is the one step required to finish:
   /// bootstrap needs it, and design §20.1 makes the store name required.
-  bool get canFinish =>
-      stage == OnboardingStage.setup &&
-      completedSteps.contains(SetupStep.storeProfile);
+  /// Finish stays available after a completed finish too (`complete`
+  /// stage): resuming a skipped step from the Home card must remain
+  /// finishable, and the idempotent bootstrap changes nothing (§9.6).
+  bool get canFinish => completedSteps.contains(SetupStep.storeProfile);
 
   OnboardingState withStage(OnboardingStage stage) => OnboardingState(
         stage: stage,
@@ -147,10 +146,14 @@ class OnboardingState {
     );
   }
 
-  OnboardingState markCompletedAll() => OnboardingState(
+  /// Setup finished: the shell is entered with the real store. Finishing
+  /// is NOT completing every step (§9.5/§9.6, D-062/D-063): skipped steps
+  /// stay skipped and remain resumable from the Home card until each is
+  /// actually completed; a skipped step is never presented as complete.
+  OnboardingState markFinished() => OnboardingState(
         stage: OnboardingStage.complete,
-        completedSteps: {...completedSteps, ...SetupStep.values},
-        skippedSteps: const <SetupStep>{},
+        completedSteps: completedSteps,
+        skippedSteps: skippedSteps,
         answers: answers,
       );
 
@@ -164,9 +167,9 @@ class OnboardingState {
 
   static OnboardingState fromJson(Map<String, Object?> json) {
     final stageName = (json['stage'] as String?) ?? 'intro';
-    final stage = OnboardingStage.values
-        .where((s) => s.name == stageName)
-        .firstOrNull ?? OnboardingStage.intro;
+    final stage =
+        OnboardingStage.values.where((s) => s.name == stageName).firstOrNull ??
+            OnboardingStage.intro;
     List<SetupStep> parseSteps(Object? raw) => ((raw as List?) ?? const [])
         .map((e) => SetupStep.fromId(e as String))
         .toList();

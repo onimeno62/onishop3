@@ -124,8 +124,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                   const SizedBox(width: OniTokens.space12),
                   Expanded(
                     child: LinearProgressIndicator(
-                      value: (_index + (isSummary ? 1 : 0)) /
-                          (_steps.length + 1),
+                      value:
+                          (_index + (isSummary ? 1 : 0)) / (_steps.length + 1),
                       minHeight: 4,
                       borderRadius:
                           BorderRadius.circular(OniTokens.radiusControl),
@@ -182,26 +182,22 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                           ? _finish
                           : null,
                       style: FilledButton.styleFrom(
-                        minimumSize:
-                            const Size(160, OniTokens.minTouchTarget),
+                        minimumSize: const Size(160, OniTokens.minTouchTarget),
                       ),
                       child: controller.busy
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(l10n.wizardFinish),
                     )
                   else
                     FilledButton(
-                      onPressed: _canContinue
-                          ? () => _advance(skipped: false)
-                          : null,
+                      onPressed:
+                          _canContinue ? () => _advance(skipped: false) : null,
                       style: FilledButton.styleFrom(
-                        minimumSize:
-                            const Size(120, OniTokens.minTouchTarget),
+                        minimumSize: const Size(120, OniTokens.minTouchTarget),
                       ),
                       child: Text(l10n.wizardContinue),
                     ),
@@ -370,8 +366,7 @@ class _UnavailableRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.block_outlined,
-                  size: 16, color: tokens.textSecondary),
+              Icon(Icons.block_outlined, size: 16, color: tokens.textSecondary),
               const SizedBox(width: OniTokens.space8),
               Expanded(
                 child: Text(title,
@@ -381,8 +376,7 @@ class _UnavailableRow extends StatelessWidget {
                         color: tokens.textPrimary)),
               ),
               Text(value,
-                  style: TextStyle(
-                      fontSize: 12, color: tokens.textSecondary)),
+                  style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
             ],
           ),
           const SizedBox(height: OniTokens.space4),
@@ -493,20 +487,18 @@ class _RegionalStep extends StatelessWidget {
                       size: 16, color: tokens.primary),
                   const SizedBox(width: OniTokens.space8),
                   Text(l10n.languagePersian,
-                      style: TextStyle(
-                          fontSize: 13, color: tokens.textPrimary)),
+                      style:
+                          TextStyle(fontSize: 13, color: tokens.textPrimary)),
                   const Spacer(),
                   Text(l10n.languageEnglish,
-                      style: TextStyle(
-                          fontSize: 12, color: tokens.textSecondary)),
+                      style:
+                          TextStyle(fontSize: 12, color: tokens.textSecondary)),
                 ],
               ),
               const SizedBox(height: OniTokens.space4),
               Text(l10n.languageEnglishDisabledReason,
                   style: TextStyle(
-                      fontSize: 11,
-                      color: tokens.textSecondary,
-                      height: 1.6)),
+                      fontSize: 11, color: tokens.textSecondary, height: 1.6)),
             ],
           ),
         ),
@@ -558,24 +550,30 @@ class _RadioRow extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: tokens.textPrimary)),
           const SizedBox(height: OniTokens.space4),
-          RadioGroup<String>(
-            groupValue: selected,
-            onChanged: (v) => v == null ? null : onSelect(v),
-            child: Column(
-              children: [
-                for (final option in options)
-                  SizedBox(
-                    height: OniTokens.minTouchTarget,
-                    child: RadioListTile<String>(
-                      value: option.$2,
-                      title: Text(option.$1,
-                          style: TextStyle(
-                              fontSize: 13, color: tokens.textPrimary)),
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
+          // The tiles paint on THIS Material (a decorated Container alone
+          // would hide ListTile ink/backgrounds and break its tap ink —
+          // same disposition as the navigation settings page).
+          Material(
+            type: MaterialType.transparency,
+            child: RadioGroup<String>(
+              groupValue: selected,
+              onChanged: (v) => v == null ? null : onSelect(v),
+              child: Column(
+                children: [
+                  for (final option in options)
+                    SizedBox(
+                      height: OniTokens.minTouchTarget,
+                      child: RadioListTile<String>(
+                        value: option.$2,
+                        title: Text(option.$1,
+                            style: TextStyle(
+                                fontSize: 13, color: tokens.textPrimary)),
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -729,8 +727,8 @@ class _ChoiceTile extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(OniTokens.radiusControl),
-            border: Border.all(
-                color: selected ? tokens.primary : tokens.border),
+            border:
+                Border.all(color: selected ? tokens.primary : tokens.border),
           ),
           constraints:
               const BoxConstraints(minHeight: OniTokens.minTouchTarget),
@@ -743,14 +741,11 @@ class _ChoiceTile extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 14,
                         color: tokens.textPrimary,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w400)),
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w400)),
               ),
               Icon(
-                selected
-                    ? Icons.check_circle
-                    : Icons.radio_button_unchecked,
+                selected ? Icons.check_circle : Icons.radio_button_unchecked,
                 size: 20,
                 color: selected ? tokens.primary : tokens.textSecondary,
               ),
@@ -809,9 +804,7 @@ class _SummaryContent extends StatelessWidget {
               label: l10n.ownerNameLabel,
               value: answers.ownerName!),
         _SummaryRow(
-            tokens: tokens,
-            label: l10n.currencyLabel,
-            value: currencyLabel),
+            tokens: tokens, label: l10n.currencyLabel, value: currencyLabel),
         _SummaryRow(
             tokens: tokens, label: l10n.digitsLabel, value: digitsLabel),
         _SummaryRow(
@@ -829,12 +822,10 @@ class _SummaryContent extends StatelessWidget {
         const SizedBox(height: OniTokens.space8),
         if (skipped.isEmpty)
           Text(l10n.wizardSummaryNoSkipped,
-              style: TextStyle(
-                  fontSize: 12, color: tokens.textSecondary))
+              style: TextStyle(fontSize: 12, color: tokens.textSecondary))
         else
           ...skipped.map((step) => Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: OniTokens.space4),
+                padding: const EdgeInsets.symmetric(vertical: OniTokens.space4),
                 child: Row(
                   children: [
                     Icon(Icons.info_outline,
@@ -842,17 +833,12 @@ class _SummaryContent extends StatelessWidget {
                     const SizedBox(width: OniTokens.space8),
                     Text(
                       switch (step) {
-                        SetupStep.storeProfile =>
-                          l10n.stepStoreProfileTitle,
-                        SetupStep.regionalDisplay =>
-                          l10n.stepRegionalTitle,
-                        SetupStep.defaultLocation =>
-                          l10n.stepLocationTitle,
-                        SetupStep.productStart =>
-                          l10n.stepProductStartTitle,
+                        SetupStep.storeProfile => l10n.stepStoreProfileTitle,
+                        SetupStep.regionalDisplay => l10n.stepRegionalTitle,
+                        SetupStep.defaultLocation => l10n.stepLocationTitle,
+                        SetupStep.productStart => l10n.stepProductStartTitle,
                       },
-                      style: TextStyle(
-                          fontSize: 12, color: tokens.textPrimary),
+                      style: TextStyle(fontSize: 12, color: tokens.textPrimary),
                     ),
                   ],
                 ),
@@ -883,8 +869,7 @@ class _SummaryRow extends StatelessWidget {
           SizedBox(
             width: 110,
             child: Text(label,
-                style: TextStyle(
-                    fontSize: 12, color: tokens.textSecondary)),
+                style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
           ),
           Expanded(
             child: Text(value,

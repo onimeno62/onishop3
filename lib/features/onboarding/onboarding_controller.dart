@@ -27,8 +27,7 @@ class OnboardingController extends ChangeNotifier {
     required this.services,
     required this.theme,
     OnboardingState? initialState,
-  })
-      : _state = initialState ??
+  }) : _state = initialState ??
             const OnboardingState(stage: OnboardingStage.intro) {
     if (initialState != null) _persistQuietly();
   }
@@ -162,7 +161,9 @@ class OnboardingController extends ChangeNotifier {
         services = resolved;
       }
 
-      _state = _state.markCompletedAll();
+      // Finishing ends setup; it does NOT complete every step. Skipped
+      // steps stay skipped and resumable from the Home card (§9.6).
+      _state = _state.markFinished();
       await _persistQuietly();
       notifyListeners();
       return true;
