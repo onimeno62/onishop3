@@ -54,34 +54,74 @@ class ShellHarness {
       source: shellMigrationsSource,
       backgroundIsolate: false,
     );
-    if (bootstrapped) {
-      await InitialStoreBootstrap(opened.database).run(
-        storeName: storeName,
-        defaultWarehouseName: 'موجودی فروشگاه',
-        today: testToday,
-      );
+    // Everything past AppDatabase.open can still fail (bootstrap or
+    // service resolution). On failure, release the opened database and
+    // the temp directory before propagating — the ORIGINAL error is what
+    // surfaces; a cleanup failure never masks it.
+    try {
+      if (bootstrapped) {
+        await InitialStoreBootstrap(opened.database).run(
+          storeName: storeName,
+          defaultWarehouseName: 'موجودی فروشگاه',
+          today: testToday,
+        );
+      }
+      final theme = ThemeController();
+      AppServices? services;
+      if (bootstrapped) {
+        services = await AppServices.resolveForStore(
+          database: opened.database,
+          theme: theme,
+        );
+      } else {
+        services = AppServices(
+          database: opened.database,
+          onboarding: OnboardingPersistence(opened.database),
+          assistantEngine: buildAssistantEngine(),
+          theme: theme,
+        );
+      }
+      return ShellHarness._(dir, file, opened, services!);
+    } catch (error) {
+      await _release(opened, dir);
+      rethrow;
     }
-    final theme = ThemeController();
-    AppServices? services;
-    if (bootstrapped) {
-      services = await AppServices.resolveForStore(
-        database: opened.database,
-        theme: theme,
-      );
-    } else {
-      services = AppServices(
-        database: opened.database,
-        onboarding: OnboardingPersistence(opened.database),
-        assistantEngine: buildAssistantEngine(),
-        theme: theme,
-      );
-    }
-    return ShellHarness._(dir, file, opened, services!);
   }
 
-  void dispose() {
-    directory.deleteSync(recursive: true);
+  /// Shared teardown sequence: close the drift connection FIRST, then
+  /// delete the temporary directory.
+  ///
+  /// An open sqlite connection holds handles to store.db and its WAL/-shm
+  /// siblings inside [dir], so deleting the directory before close() would
+  /// race the connection (and fail outright on Windows). Each step catches
+  /// its own errors so a cleanup failure never masks the failure or error
+  /// being propagated by the caller.
+  static Future<void> _release(OpenedDatabase opened, Directory dir) async {
+    try {
+      await opened.database.close();
+    } catch (_) {
+      // the original failure, if any, takes precedence
+    }
+    try {
+      if (dir.existsSync()) {
+        await dir.delete(recursive: true);
+      }
+    } catch (_) {
+      // the original failure, if any, takes precedence
+    }
   }
+
+  /// Closes the database and removes the temporary directory.
+  ///
+  /// Returns a Future so every tear-down (`addTearDown(harness.dispose)`)
+  /// waits for the FULL sequence: drift decrements its debug build counter
+  /// inside close(), and the directory is only removed once the connection
+  /// is really gone. Keeping close() balanced per construction is also what
+  /// silences drift's debug warning "created the database class AppDatabase
+  /// multiple times" — previously every new harness incremented that counter
+  /// while none was ever closed, so each test after the first warned (and
+  /// the unclosed connections were genuinely leaked).
+  Future<void> dispose() => _release(opened, directory);
 }
 
 /// Pumps a widget inside the same environment the real app uses: Persian

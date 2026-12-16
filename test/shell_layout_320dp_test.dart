@@ -16,7 +16,7 @@ class _HarnessFixture {
   final ShellHarness harness;
   final OnboardingController controller;
 
-  void dispose() => harness.dispose();
+  Future<void> dispose() => harness.dispose();
 }
 
 Future<_HarnessFixture> _createFixture() async {
