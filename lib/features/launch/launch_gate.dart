@@ -26,8 +26,8 @@ typedef DatabaseOpener = Future<OpenedDatabase> Function();
 
 Future<OpenedDatabase> defaultDatabaseOpener() async {
   final dir = await getApplicationDocumentsDirectory();
-  return AppDatabase
-      .open(File('${dir.path}${Platform.pathSeparator}onishop.db'));
+  return AppDatabase.open(
+      File('${dir.path}${Platform.pathSeparator}onishop.db'));
 }
 
 enum LaunchPhase { initializing, ready, failed }
@@ -59,8 +59,7 @@ Future<LaunchResult> resolveLaunch({
     database: database,
     theme: theme,
   );
-  final persistence =
-      services?.onboarding ?? OnboardingPersistence(database);
+  final persistence = services?.onboarding ?? OnboardingPersistence(database);
   final state = await persistence.load();
   if (services != null) {
     // Returning launch: setup finished. Defensive completion for state

@@ -86,8 +86,7 @@ class ModuleCatalogService {
         ' WHERE m.module_key = ?',
         [storeId, moduleKey],
       );
-      if (after == null ||
-          (after['is_enabled'] as int) != (enabled ? 1 : 0)) {
+      if (after == null || (after['is_enabled'] as int) != (enabled ? 1 : 0)) {
         // Missing store_modules row (bootstrap normally inserts all):
         // insert it so the requested state is durable.
         final module = await _db.queryOne(

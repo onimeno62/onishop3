@@ -48,8 +48,7 @@ class DemoStoreTypePage extends StatelessWidget {
                       StateMessageView(
                         kind: SharedStateKind.disabled,
                         title: l10n.demoStoreTypeUnavailableTitle,
-                        explanation:
-                            l10n.demoStoreTypeUnavailableExplanation,
+                        explanation: l10n.demoStoreTypeUnavailableExplanation,
                       ),
                     ],
                   ),
@@ -65,8 +64,7 @@ class DemoStoreTypePage extends StatelessWidget {
                   }
                 },
                 style: FilledButton.styleFrom(
-                  minimumSize:
-                      const Size.fromHeight(OniTokens.minTouchTarget),
+                  minimumSize: const Size.fromHeight(OniTokens.minTouchTarget),
                 ),
                 child: Text(l10n.demoUnavailableRealSetup),
               ),

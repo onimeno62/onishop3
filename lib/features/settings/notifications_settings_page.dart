@@ -28,8 +28,7 @@ class NotificationsSettingsPage extends StatefulWidget {
       _NotificationsSettingsPageState();
 }
 
-class _NotificationsSettingsPageState
-    extends State<NotificationsSettingsPage> {
+class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   bool? _assistantEnabled;
   bool? _chequeModuleEnabled;
   Map<String, String> _categories = const {};
@@ -56,8 +55,7 @@ class _NotificationsSettingsPageState
       _assistantEnabled = values[SettingKeys.assistantEnabled] != '0';
       _chequeModuleEnabled = chequeEnabled;
       _categories = values;
-      _notificationsPref =
-          values[SettingKeys.notificationsEnabled] == '1';
+      _notificationsPref = values[SettingKeys.notificationsEnabled] == '1';
     });
   }
 
@@ -71,8 +69,7 @@ class _NotificationsSettingsPageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context)!.settingsSaveFailed)),
+              content: Text(AppLocalizations.of(context)!.settingsSaveFailed)),
         );
       }
     }
@@ -107,8 +104,8 @@ class _NotificationsSettingsPageState
               subtitle: l10n.assistantEnableSubtitle,
               trailing: Switch(
                 value: assistantEnabled,
-                onChanged: (v) => _write(
-                    SettingKeys.assistantEnabled, v ? '1' : '0'),
+                onChanged: (v) =>
+                    _write(SettingKeys.assistantEnabled, v ? '1' : '0'),
               ),
             ),
             const SizedBox(height: OniTokens.space12),
@@ -135,12 +132,10 @@ class _NotificationsSettingsPageState
                 l10n: l10n,
                 icon: Icons.trending_flat_outlined,
                 title: l10n.categoryLowMovement,
-                value: _categories[
-                        SettingKeys.assistantCategoryLowMovement] !=
+                value: _categories[SettingKeys.assistantCategoryLowMovement] !=
                     '0',
                 onChanged: (v) => _write(
-                    SettingKeys.assistantCategoryLowMovement,
-                    v ? '1' : '0'),
+                    SettingKeys.assistantCategoryLowMovement, v ? '1' : '0'),
               ),
               // Cheque category: hidden while the cheque module is off
               // (SKILL rule 9) — historical data stays; no disabled row.
@@ -151,24 +146,21 @@ class _NotificationsSettingsPageState
                   icon: Icons.event_note_outlined,
                   title: l10n.categoryDueCheque,
                   subtitle: l10n.categoryDueChequeRequiresModule,
-                  value: _categories[
-                          SettingKeys.assistantCategoryDueCheque] !=
+                  value: _categories[SettingKeys.assistantCategoryDueCheque] !=
                       '0',
                   onChanged: (v) => _write(
-                      SettingKeys.assistantCategoryDueCheque,
-                      v ? '1' : '0'),
+                      SettingKeys.assistantCategoryDueCheque, v ? '1' : '0'),
                 ),
               _CategoryRow(
                 tokens: tokens,
                 l10n: l10n,
                 icon: Icons.task_outlined,
                 title: l10n.categoryIncompleteOps,
-                value: _categories[
-                        SettingKeys.assistantCategoryIncompleteOps] !=
-                    '0',
+                value:
+                    _categories[SettingKeys.assistantCategoryIncompleteOps] !=
+                        '0',
                 onChanged: (v) => _write(
-                    SettingKeys.assistantCategoryIncompleteOps,
-                    v ? '1' : '0'),
+                    SettingKeys.assistantCategoryIncompleteOps, v ? '1' : '0'),
               ),
             ],
             const SizedBox(height: OniTokens.space16),
@@ -186,8 +178,8 @@ class _NotificationsSettingsPageState
                 value: _notificationsPref ?? false,
                 // Delivery/permission is not engineered in this build; the
                 // preference persists without claiming a granted state.
-                onChanged: (v) => _write(
-                    SettingKeys.notificationsEnabled, v ? '1' : '0'),
+                onChanged: (v) =>
+                    _write(SettingKeys.notificationsEnabled, v ? '1' : '0'),
               ),
             ),
             _Row(
@@ -199,9 +191,7 @@ class _NotificationsSettingsPageState
             const SizedBox(height: OniTokens.space16),
             Text(l10n.assistantSettingsNote,
                 style: TextStyle(
-                    fontSize: 11,
-                    color: tokens.textSecondary,
-                    height: 1.7)),
+                    fontSize: 11, color: tokens.textSecondary, height: 1.7)),
           ],
         ),
       ),
@@ -258,8 +248,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints:
-          const BoxConstraints(minHeight: OniTokens.minTouchTarget),
+      constraints: const BoxConstraints(minHeight: OniTokens.minTouchTarget),
       padding: const EdgeInsets.all(OniTokens.space12),
       decoration: BoxDecoration(
         color: tokens.surface,

@@ -18,8 +18,7 @@ class AppearanceSettingsPage extends StatefulWidget {
   const AppearanceSettingsPage({super.key});
 
   @override
-  State<AppearanceSettingsPage> createState() =>
-      _AppearanceSettingsPageState();
+  State<AppearanceSettingsPage> createState() => _AppearanceSettingsPageState();
 }
 
 class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
@@ -54,8 +53,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context)!.settingsSaveFailed)),
+              content: Text(AppLocalizations.of(context)!.settingsSaveFailed)),
         );
       }
     }
@@ -94,8 +92,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                 children: [
                   for (final mode in AppThemeMode.values)
                     Padding(
-                      padding:
-                          const EdgeInsets.only(bottom: OniTokens.space8),
+                      padding: const EdgeInsets.only(bottom: OniTokens.space8),
                       child: _ModeRow(
                         tokens: tokens,
                         l10n: l10n,
@@ -192,8 +189,8 @@ class _ModeRow extends StatelessWidget {
           padding: const EdgeInsets.all(OniTokens.space12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(OniTokens.radiusControl),
-            border: Border.all(
-                color: selected ? tokens.primary : tokens.border),
+            border:
+                Border.all(color: selected ? tokens.primary : tokens.border),
           ),
           child: Row(
             children: [
@@ -205,8 +202,7 @@ class _ModeRow extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: previewTokens.background,
-                  borderRadius:
-                      BorderRadius.circular(OniTokens.radiusControl),
+                  borderRadius: BorderRadius.circular(OniTokens.radiusControl),
                   border: Border.all(color: tokens.border),
                 ),
                 padding: const EdgeInsets.all(6),
@@ -217,8 +213,8 @@ class _ModeRow extends StatelessWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           color: previewTokens.surface,
-                          borderRadius: BorderRadius.circular(
-                              OniTokens.radiusControl),
+                          borderRadius:
+                              BorderRadius.circular(OniTokens.radiusControl),
                         ),
                         padding: const EdgeInsets.all(4),
                         child: Column(
@@ -255,8 +251,7 @@ class _ModeRow extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight:
-                        selected ? FontWeight.w700 : FontWeight.w400,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                     color: tokens.textPrimary,
                   ),
                 ),

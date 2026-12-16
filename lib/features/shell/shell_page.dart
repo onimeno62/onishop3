@@ -86,8 +86,7 @@ class _ShellPageState extends State<ShellPage> {
     if (!_fourthLoaded) {
       return Scaffold(
         backgroundColor: tokens.background,
-        body: const Center(
-            child: CircularProgressIndicator(strokeWidth: 2)),
+        body: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
       );
     }
     final destination = fourthSlotByStoredValue(_fourthDestination);
@@ -148,8 +147,7 @@ class _ShellPageState extends State<ShellPage> {
                   label: fourthLabel,
                   icon: _fourthIcon(destination,
                       fallback: Icons.star_border_outlined),
-                  selectedIcon:
-                      _fourthIcon(destination, fallback: Icons.star),
+                  selectedIcon: _fourthIcon(destination, fallback: Icons.star),
                   selected: _index == _fourthIndex,
                   onTap: () => setState(() => _index = _fourthIndex),
                 ),

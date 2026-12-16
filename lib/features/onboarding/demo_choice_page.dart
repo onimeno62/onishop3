@@ -144,8 +144,7 @@ class _ChoiceCard extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 15,
-                    fontWeight:
-                        isPrimary ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w500,
                     color: tokens.textPrimary,
                   ),
                 ),

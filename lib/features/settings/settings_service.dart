@@ -25,13 +25,14 @@ abstract final class SettingKeys {
   static const navFourthDestination = 'nav.fourth_destination'; // route id | ''
   static const assistantEnabled = 'assistant.enabled'; // 1 | 0
   static const assistantCategoryLowStock = 'assistant.category.low_stock';
-  static const assistantCategoryLowMovement =
-      'assistant.category.low_movement';
+  static const assistantCategoryLowMovement = 'assistant.category.low_movement';
   static const assistantCategoryDueCheque = 'assistant.category.due_cheque';
   static const assistantCategoryIncompleteOps =
       'assistant.category.incomplete_ops';
-  static const notificationsEnabled = 'assistant.notifications_enabled'; // 1 | 0
-  static const productStartChoice = 'onboarding.product_start'; // import | addLater | empty
+  static const notificationsEnabled =
+      'assistant.notifications_enabled'; // 1 | 0
+  static const productStartChoice =
+      'onboarding.product_start'; // import | addLater | empty
   static const ownerName = 'store.owner_name';
   static const addressName = 'store.address_name';
   static const storeTypeNote = 'store.store_type_status'; // deferred
@@ -114,8 +115,8 @@ class SettingsService {
     await seed(SettingKeys.assistantCategoryLowStock, '1', type: 'boolean');
     await seed(SettingKeys.assistantCategoryLowMovement, '1', type: 'boolean');
     await seed(SettingKeys.assistantCategoryDueCheque, '1', type: 'boolean');
-    await seed(
-        SettingKeys.assistantCategoryIncompleteOps, '1', type: 'boolean');
+    await seed(SettingKeys.assistantCategoryIncompleteOps, '1',
+        type: 'boolean');
     await seed(SettingKeys.notificationsEnabled, '0', type: 'boolean');
     await seed(SettingKeys.storeTypeNote, 'deferred');
   }

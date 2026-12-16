@@ -46,8 +46,7 @@ class AboutPage extends StatelessWidget {
               color: tokens.surface,
               borderRadius: BorderRadius.circular(OniTokens.radiusControl),
               child: InkWell(
-                borderRadius:
-                    BorderRadius.circular(OniTokens.radiusControl),
+                borderRadius: BorderRadius.circular(OniTokens.radiusControl),
                 onTap: () => _replayIntro(context),
                 child: Container(
                   constraints: const BoxConstraints(
@@ -92,9 +91,7 @@ class AboutPage extends StatelessWidget {
             const SizedBox(height: OniTokens.space8),
             Text(l10n.aboutReservedNote,
                 style: TextStyle(
-                    fontSize: 11,
-                    color: tokens.textSecondary,
-                    height: 1.7)),
+                    fontSize: 11, color: tokens.textSecondary, height: 1.7)),
           ],
         ),
       ),
@@ -132,8 +129,7 @@ class _AboutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints:
-          const BoxConstraints(minHeight: OniTokens.minTouchTarget),
+      constraints: const BoxConstraints(minHeight: OniTokens.minTouchTarget),
       padding: const EdgeInsets.all(OniTokens.space12),
       decoration: BoxDecoration(
         color: tokens.surface,
@@ -152,8 +148,7 @@ class _AboutRow extends StatelessWidget {
                     color: tokens.textPrimary)),
           ),
           Text(value,
-              style: TextStyle(
-                  fontSize: 13, color: tokens.textPrimary)),
+              style: TextStyle(fontSize: 13, color: tokens.textPrimary)),
         ],
       ),
     );
@@ -175,8 +170,7 @@ class _ReservedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      constraints:
-          const BoxConstraints(minHeight: OniTokens.minTouchTarget),
+      constraints: const BoxConstraints(minHeight: OniTokens.minTouchTarget),
       padding: const EdgeInsets.all(OniTokens.space12),
       decoration: BoxDecoration(
         color: tokens.surfaceSecondary,
@@ -189,8 +183,7 @@ class _ReservedRow extends StatelessWidget {
           const SizedBox(width: OniTokens.space12),
           Expanded(
             child: Text(title,
-                style: TextStyle(
-                    fontSize: 13, color: tokens.textSecondary)),
+                style: TextStyle(fontSize: 13, color: tokens.textSecondary)),
           ),
           Icon(Icons.block_outlined, size: 16, color: tokens.textSecondary),
           const SizedBox(width: OniTokens.space4),

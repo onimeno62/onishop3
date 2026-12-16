@@ -151,8 +151,8 @@ class _HomePageState extends State<HomePage> {
                 collapsed: _assistantCollapsed,
                 snapshot: _assistantSnapshot,
                 loading: _loading,
-                onToggle: () => setState(
-                    () => _assistantCollapsed = !_assistantCollapsed),
+                onToggle: () =>
+                    setState(() => _assistantCollapsed = !_assistantCollapsed),
                 onOpen: _openAssistant,
               ),
               const SizedBox(height: OniTokens.space16),
@@ -322,8 +322,7 @@ class _FinancialOverview extends StatelessWidget {
                 children: [
                   for (final card in cards)
                     Padding(
-                      padding:
-                          const EdgeInsets.only(bottom: OniTokens.space8),
+                      padding: const EdgeInsets.only(bottom: OniTokens.space8),
                       child: card,
                     ),
                 ],
@@ -336,8 +335,7 @@ class _FinancialOverview extends StatelessWidget {
               children: [
                 for (var row = 0; row < 2; row++)
                   Padding(
-                    padding:
-                        const EdgeInsets.only(bottom: OniTokens.space8),
+                    padding: const EdgeInsets.only(bottom: OniTokens.space8),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 96),
                       child: IntrinsicHeight(
@@ -427,8 +425,7 @@ class _NeedsAttention extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: OniTokens.space8),
             child: Text(message.title,
-                style: TextStyle(
-                    fontSize: 12, color: tokens.textPrimary)),
+                style: TextStyle(fontSize: 12, color: tokens.textPrimary)),
           ),
       ],
     );
@@ -543,8 +540,8 @@ class _AssistantSummary extends StatelessWidget {
                     // the card never calculates a second truth (§13.2).
                     ...snapshot!.activeMessages.take(3).map(
                           (AssistantMessage message) => Padding(
-                            padding: const EdgeInsets.only(
-                                bottom: OniTokens.space4),
+                            padding:
+                                const EdgeInsets.only(bottom: OniTokens.space4),
                             child: Text(
                               message.title,
                               style: TextStyle(
@@ -628,8 +625,7 @@ class _SetupResumeCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _stepTitle(context, step),
-                      style: TextStyle(
-                          fontSize: 12, color: tokens.textPrimary),
+                      style: TextStyle(fontSize: 12, color: tokens.textPrimary),
                     ),
                   ),
                   SizedBox(

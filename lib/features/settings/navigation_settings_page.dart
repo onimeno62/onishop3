@@ -29,8 +29,7 @@ class NavigationSettingsPage extends StatefulWidget {
   final VoidCallback? onDestinationChanged;
 
   @override
-  State<NavigationSettingsPage> createState() =>
-      _NavigationSettingsPageState();
+  State<NavigationSettingsPage> createState() => _NavigationSettingsPageState();
 }
 
 class _NavigationSettingsPageState extends State<NavigationSettingsPage> {
@@ -63,8 +62,7 @@ class _NavigationSettingsPageState extends State<NavigationSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context)!.settingsSaveFailed)),
+              content: Text(AppLocalizations.of(context)!.settingsSaveFailed)),
         );
       }
     }
@@ -162,16 +160,13 @@ class _BottomNavPreview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.navPreviewLabel,
-              style: TextStyle(
-                  fontSize: 11, color: tokens.textSecondary)),
+              style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
           const SizedBox(height: OniTokens.space8),
           Container(
-            padding:
-                const EdgeInsets.symmetric(vertical: OniTokens.space8),
+            padding: const EdgeInsets.symmetric(vertical: OniTokens.space8),
             decoration: BoxDecoration(
               color: tokens.surfaceSecondary,
-              borderRadius:
-                  BorderRadius.circular(OniTokens.radiusControl),
+              borderRadius: BorderRadius.circular(OniTokens.radiusControl),
             ),
             child: Row(
               children: [
@@ -383,8 +378,7 @@ class _ShortcutCatalog extends StatelessWidget {
           const SizedBox(height: OniTokens.space4),
           for (final (label, icon) in shortcuts)
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: OniTokens.space4),
+              padding: const EdgeInsets.symmetric(vertical: OniTokens.space4),
               child: Row(
                 children: [
                   Icon(icon, size: 18, color: tokens.textSecondary),
@@ -432,8 +426,7 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints:
-          const BoxConstraints(minHeight: OniTokens.minTouchTarget),
+      constraints: const BoxConstraints(minHeight: OniTokens.minTouchTarget),
       padding: const EdgeInsets.all(OniTokens.space12),
       decoration: BoxDecoration(
         color: tokens.surface,

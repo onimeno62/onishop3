@@ -58,8 +58,7 @@ class AssistantMessage {
   /// Dedup identity (contract §2): ruleId + entity + window.
   String get identityKey => '$ruleId|$sourceEntityId|${windowKey ?? ''}';
 
-  AssistantMessage copyWith({AssistantValidity? validity}) =>
-      AssistantMessage(
+  AssistantMessage copyWith({AssistantValidity? validity}) => AssistantMessage(
         messageId: messageId,
         ruleId: ruleId,
         ruleVersion: ruleVersion,

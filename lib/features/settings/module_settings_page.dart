@@ -100,8 +100,7 @@ class _ModuleSettingsPageState extends State<ModuleSettingsPage> {
                 children: [
                   for (final module in modules)
                     Padding(
-                      padding:
-                          const EdgeInsets.only(bottom: OniTokens.space8),
+                      padding: const EdgeInsets.only(bottom: OniTokens.space8),
                       child: _ModuleRow(
                         tokens: tokens,
                         title: module.moduleKey == 'cheques'
@@ -139,8 +138,7 @@ class _ModuleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints:
-          const BoxConstraints(minHeight: OniTokens.minTouchTarget),
+      constraints: const BoxConstraints(minHeight: OniTokens.minTouchTarget),
       padding: const EdgeInsets.all(OniTokens.space12),
       decoration: BoxDecoration(
         color: tokens.surface,

@@ -108,8 +108,7 @@ class _AssistantPageState extends State<AssistantPage> {
                     tokens: tokens,
                     label: l10n.assistantFilterAll,
                     selected: _filter == _AssistantFilter.all,
-                    onTap: () =>
-                        setState(() => _filter = _AssistantFilter.all),
+                    onTap: () => setState(() => _filter = _AssistantFilter.all),
                   ),
                   _FilterChip(
                     tokens: tokens,
@@ -130,8 +129,8 @@ class _AssistantPageState extends State<AssistantPage> {
                     tokens: tokens,
                     label: l10n.assistantFilterOperations,
                     selected: _filter == _AssistantFilter.operations,
-                    onTap: () => setState(
-                        () => _filter = _AssistantFilter.operations),
+                    onTap: () =>
+                        setState(() => _filter = _AssistantFilter.operations),
                   ),
                 ],
               ),
@@ -242,21 +241,18 @@ class _MessageCard extends StatelessWidget {
     );
     final (validityLabel, validityIcon) = switch (message.validity) {
       AssistantValidity.active => (
-        l10n.validityActive,
-        Icons.check_circle_outline
-      ),
+          l10n.validityActive,
+          Icons.check_circle_outline
+        ),
       AssistantValidity.resolved => (
-        l10n.validityResolved,
-        Icons.done_all_outlined
-      ),
-      AssistantValidity.stale => (
-        l10n.validityStale,
-        Icons.history_outlined
-      ),
+          l10n.validityResolved,
+          Icons.done_all_outlined
+        ),
+      AssistantValidity.stale => (l10n.validityStale, Icons.history_outlined),
       AssistantValidity.sourceUnavailable => (
-        l10n.validitySourceUnavailable,
-        Icons.cloud_off_outlined
-      ),
+          l10n.validitySourceUnavailable,
+          Icons.cloud_off_outlined
+        ),
     };
     return Container(
       decoration: BoxDecoration(
@@ -314,9 +310,7 @@ class _MessageCard extends StatelessWidget {
               label: l10n.assistantSourceLabel,
               value: message.sourceModule),
           _DetailRow(
-              tokens: tokens,
-              label: l10n.assistantTimeLabel,
-              value: timeText),
+              tokens: tokens, label: l10n.assistantTimeLabel, value: timeText),
           if (message.rangeLabel != null)
             _DetailRow(
                 tokens: tokens,

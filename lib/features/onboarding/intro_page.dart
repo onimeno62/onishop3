@@ -55,16 +55,8 @@ class _IntroPageState extends State<IntroPage> {
     final l10n = AppLocalizations.of(context)!;
     final tokens = context.oniTokens;
     final pages = [
-      (
-        l10n.introPage1Title,
-        l10n.introPage1Body,
-        Icons.point_of_sale_outlined
-      ),
-      (
-        l10n.introPage2Title,
-        l10n.introPage2Body,
-        Icons.inventory_2_outlined
-      ),
+      (l10n.introPage1Title, l10n.introPage1Body, Icons.point_of_sale_outlined),
+      (l10n.introPage2Title, l10n.introPage2Body, Icons.inventory_2_outlined),
       (l10n.introPage3Title, l10n.introPage3Body, Icons.people_outline),
       (l10n.introPage4Title, l10n.introPage4Body, Icons.wifi_off_outlined),
     ];
@@ -73,8 +65,8 @@ class _IntroPageState extends State<IntroPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        title: Text(l10n.introTitle,
-            style: TextStyle(color: tokens.textPrimary)),
+        title:
+            Text(l10n.introTitle, style: TextStyle(color: tokens.textPrimary)),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(
@@ -147,9 +139,7 @@ class _IntroPageState extends State<IntroPage> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: OniTokens.space4),
                             child: Icon(
-                              i == _page
-                                  ? Icons.circle
-                                  : Icons.circle_outlined,
+                              i == _page ? Icons.circle : Icons.circle_outlined,
                               size: 10,
                               color: i == _page
                                   ? tokens.primary
@@ -162,8 +152,7 @@ class _IntroPageState extends State<IntroPage> {
                   FilledButton(
                     onPressed: _next,
                     style: FilledButton.styleFrom(
-                      minimumSize:
-                          const Size(120, OniTokens.minTouchTarget),
+                      minimumSize: const Size(120, OniTokens.minTouchTarget),
                     ),
                     child: Text(
                       _page == _pageCount - 1

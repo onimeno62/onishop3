@@ -62,8 +62,7 @@ class _RegionalSettingsPageState extends State<RegionalSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context)!.settingsSaveFailed)),
+              content: Text(AppLocalizations.of(context)!.settingsSaveFailed)),
         );
       }
       await _load();
@@ -99,13 +98,11 @@ class _RegionalSettingsPageState extends State<RegionalSettingsPage> {
                           const SizedBox(width: 8),
                           // Non-color selection indicator + text
                           // (D-154 §14.14).
-                          Icon(Icons.check,
-                              size: 16, color: tokens.primary),
+                          Icon(Icons.check, size: 16, color: tokens.primary),
                           Text(
                             l10n.selectedIndicator,
                             style: TextStyle(
-                                fontSize: 11,
-                                color: tokens.textSecondary),
+                                fontSize: 11, color: tokens.textSecondary),
                           ),
                         ],
                       ],
@@ -133,9 +130,8 @@ class _RegionalSettingsPageState extends State<RegionalSettingsPage> {
         _currencyUnit == 'RIAL' ? l10n.currencyRial : l10n.currencyToman;
     final digitLabel =
         _digitStyle == 'latin' ? l10n.digitsLatin : l10n.digitsPersian;
-    final calendarLabel = _calendar == 'gregorian'
-        ? l10n.calendarGregorian
-        : l10n.calendarJalali;
+    final calendarLabel =
+        _calendar == 'gregorian' ? l10n.calendarGregorian : l10n.calendarJalali;
     return Scaffold(
       backgroundColor: tokens.background,
       appBar: AppBar(
@@ -307,8 +303,8 @@ class _PrefRow extends StatelessWidget {
                             color: tokens.textPrimary)),
                   ),
                   Text(value,
-                      style: TextStyle(
-                          fontSize: 12, color: tokens.textSecondary)),
+                      style:
+                          TextStyle(fontSize: 12, color: tokens.textSecondary)),
                   const SizedBox(width: OniTokens.space4),
                   Icon(Icons.chevron_left,
                       size: 18, color: tokens.textSecondary),
@@ -350,8 +346,7 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints:
-          const BoxConstraints(minHeight: OniTokens.minTouchTarget),
+      constraints: const BoxConstraints(minHeight: OniTokens.minTouchTarget),
       padding: const EdgeInsets.all(OniTokens.space12),
       decoration: BoxDecoration(
         color: tokens.surface,
