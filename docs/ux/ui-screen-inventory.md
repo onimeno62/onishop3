@@ -359,8 +359,8 @@ Status codes: Req = Product requirement; Spec = UX specification; WF = Structura
 | Product details — variants | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-139 composition preserved; D-146 visual application in product-details.md §21.6; owner visual approval 2026-11-26 (D-149). |
 | Product details — movements | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-140 composition preserved; D-146 visual application in product-details.md §21.7; owner visual approval 2026-11-26 (D-149). |
 | Product details — related documents/history | Approved | Complete | Approved | Complete | Approved | Complete | Not ready | D-141 composition preserved; D-146 visual application in product-details.md §21.8; owner visual approval 2026-11-26 (D-149). |
-| Category / tag / attribute management | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | domain rules and screen behavior approved; visual specification in Package §18.6 owner-approved 2026-11-25; §7 items dispositioned 2026-11-27: four remain owner decisions (C-5), deletion policy and internal-move-history closed by approved sources (register A-5/A-6) |
-| Price selection during sale | Approved | Complete | Draft | Complete | Draft | Partial | Not ready | product-pricing.md open-rules list («موارد باز برای تصمیم‌گیری», 7 rules: conflicts, temporary price, override, zero/negative validation) remain owner decisions (C-4); WF normalized from out-of-vocabulary "Complete" to Draft — the owning spec's text wireframe is not separately composition-approved |
+| Category / tag / attribute management | Approved | Complete | Approved| Approved| Approved | Complete | Not ready | domain rules and screen behavior approved; visual specification in Package §18.6 owner-approved 2026-11-25; C-5 §7-1/§7-2 closed by D-163/D-164 (2026-12-17); §7-4 variant select/scan remains open for Module 5; §7-5 location-based reporting remains outside approved Stage 1 scope; deletion policy and internal-move-history closed by A-5/A-6 |
+| Price selection during sale | Approved | Complete | Draft | Complete | Draft | Partial | Not ready | C-4's seven pricing rules are closed by D-156…D-162 (2026-12-17); WF remains Draft because the owning spec's text wireframe is not separately composition-approved, and Vis remains Draft pending its separate visual review |
 
 ### 7.C Warehouses and inventory operations
 
@@ -497,3 +497,6 @@ Counts below were verified by script parsing of the family tables (9-column data
 
 
 **Visual-Missing triage (2026-11-29):** all eight remaining Visual=Missing rows and their exact upstream gates are documented in stage1-visual-missing-triage.md. No Missing row was promoted without a complete approved WF/Beh/security/data contract.
+
+
+**2026-12-17 Module 3 gate update:** C-4 is closed by D-156…D-162; C-5 §7-1/§7-2 are closed by D-163/D-164. The Category/Tag/Attribute screen remains at its existing Approved visual status. Price Selection remains WF=Draft, Vis=Draft, AC=Partial and HO=Not ready; closing the domain decisions does not approve its unfinished composition/visual specification or advance implementation readiness. C-5 §7-4 remains attached to Module 5; §7-5 remains outside the approved Stage 1 scope.
