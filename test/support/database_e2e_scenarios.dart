@@ -75,32 +75,32 @@ void runDatabaseE2eScenarios() {
       final opened = await AppDatabase.open(dbFile, source: source);
       final db = opened.database;
       expect(opened.migrations.fromVersion, 0);
-      expect(opened.migrations.toVersion, 20);
-      expect(opened.migrations.appliedMigrations, hasLength(20));
+      expect(opened.migrations.toVersion, 21);
+      expect(opened.migrations.appliedMigrations, hasLength(21));
       expect(opened.migrations.appliedSeeds, hasLength(3));
 
       // --- database object counts after migration ---------------------------
       expect(
         await db.scalar("SELECT COUNT(*) FROM sqlite_master"
             " WHERE type='table' AND name NOT LIKE 'sqlite_%'"),
-        72,
+        89,
         reason: 'tables',
       );
       expect(
         await db.scalar("SELECT COUNT(*) FROM sqlite_master WHERE type='view'"),
-        8,
+        9,
         reason: 'views',
       );
       expect(
         await db
             .scalar("SELECT COUNT(*) FROM sqlite_master WHERE type='trigger'"),
-        177,
+        208,
         reason: 'triggers',
       );
       expect(
         await db.scalar("SELECT COUNT(*) FROM sqlite_master"
             " WHERE type='index' AND name NOT LIKE 'sqlite_%'"),
-        29,
+        42,
         reason: 'indexes',
       );
 

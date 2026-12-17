@@ -77,10 +77,10 @@ void main() {
       db.execute('PRAGMA foreign_keys = ON');
       final runner = _SpikeRunner(db);
       final appliedVersion = runner.runAll();
-      expect(appliedVersion, 20);
+      expect(appliedVersion, 21);
       expect(
         db.select('SELECT COUNT(*) FROM schema_migrations').first.values.first,
-        20,
+        21,
       );
 
       // 3: STRICT honored through SQLCipher.
