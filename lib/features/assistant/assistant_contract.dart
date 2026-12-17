@@ -57,23 +57,6 @@ class AssistantMessage {
 
   /// Dedup identity (contract §2): ruleId + entity + window.
   String get identityKey => '$ruleId|$sourceEntityId|${windowKey ?? ''}';
-
-  AssistantMessage copyWith({AssistantValidity? validity}) => AssistantMessage(
-        messageId: messageId,
-        ruleId: ruleId,
-        ruleVersion: ruleVersion,
-        category: category,
-        priority: priority,
-        sourceModule: sourceModule,
-        sourceEntityId: sourceEntityId,
-        title: title,
-        reason: reason,
-        observedAtUtc: observedAtUtc,
-        validity: validity ?? this.validity,
-        destinationRoute: destinationRoute,
-        windowKey: windowKey,
-        rangeLabel: rangeLabel,
-      );
 }
 
 /// Result of one source provider's evaluation for one message class.
@@ -209,19 +192,22 @@ class AssistantEngine {
   }
 
   /// Upsert semantics (contract §2/§3): the identity tuple (ruleId, entity,
-  /// window) updates the existing message instead of duplicating it. A
-  /// resolved message whose condition re-occurs later is a distinct event:
-  /// its stored copy was already replaced by the provider's re-observation,
-  /// so recurrence detection keys on validity transitions recorded by the
-  /// provider (the provider emits a fresh messageId for a new occurrence).
+  /// window) updates the existing message instead of duplicating it. The
+  /// update stores the FRESH evaluation wholesale — title, reason,
+  /// observation time, priority, range, destination, ruleVersion and
+  /// validity all come from the latest observation; only the identity
+  /// tuple is fixed. Keeping earlier content would present outdated source
+  /// data as the current finding (§2's update contract).
+  ///
+  /// messageId follows the fresh observation: the provider derives and
+  /// owns message ids (§2), so this map never rewrites one and never
+  /// duplicates a message — one entry per identity, replaced on every
+  /// re-observation. Recurrence (a resolved condition happening again) is
+  /// a provider-level event: the provider emits a fresh messageId for the
+  /// new occurrence; this derived map is rebuilt from the providers on
+  /// every evaluation and keeps no cross-evaluation history (contract §3).
   void _upsert(Map<String, AssistantMessage> messages, AssistantMessage next) {
-    final existing = messages[next.identityKey];
-    if (existing == null) {
-      messages[next.identityKey] = next;
-      return;
-    }
-    // Same identity: refresh content/validity, keep the original identity.
-    messages[next.identityKey] = existing.copyWith(validity: next.validity);
+    messages[next.identityKey] = next;
   }
 
   /// Marks presentation-only "seen" state (contract §3): an in-memory flag

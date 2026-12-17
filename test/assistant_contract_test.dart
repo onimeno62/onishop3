@@ -93,6 +93,36 @@ AssistantMessage _message({
 
 final DateTime _now = DateTime.utc(2026, 12, 13, 9);
 
+/// A message whose every content field is controllable, for pinning the
+/// §2 update contract (what survives an identity-based upsert).
+AssistantMessage _content({
+  required String messageId,
+  required int ruleVersion,
+  required AssistantPriority priority,
+  required String title,
+  required String reason,
+  required DateTime observedAt,
+  required AssistantValidity validity,
+  String? rangeLabel,
+}) {
+  return AssistantMessage(
+    messageId: messageId,
+    ruleId: 'low-stock',
+    ruleVersion: ruleVersion,
+    category: AssistantCategory.lowStock,
+    priority: priority,
+    sourceModule: 'inventory',
+    sourceEntityId: 'p1',
+    title: title,
+    reason: reason,
+    observedAtUtc: observedAt,
+    validity: validity,
+    destinationRoute: '/assistant',
+    windowKey: '1405/09/22',
+    rangeLabel: rangeLabel,
+  );
+}
+
 void main() {
   test('every message carries the mandatory contract fields', () {
     final message = _message(ruleId: 'r1', entityId: 'e1');
@@ -132,6 +162,111 @@ void main() {
     // the first instead of duplicating (contract §2).
     expect(snapshot.messages.length, 1);
     expect(snapshot.activeMessages.length, 1);
+  });
+
+  test(
+      'same identity stores the fresh evaluation wholesale — every mutable '
+      'field is replaced, not just validity (§2 update contract)', () {
+    final stale = _content(
+      messageId: 'm1',
+      ruleVersion: 1,
+      priority: AssistantPriority.normal,
+      title: 'عنوان قبلی',
+      reason: 'دلیل قبلی',
+      observedAt: DateTime.utc(2026, 12, 13, 8),
+      validity: AssistantValidity.active,
+    );
+    final fresh = _content(
+      messageId: 'm2',
+      ruleVersion: 2,
+      priority: AssistantPriority.critical,
+      title: 'عنوان تازه',
+      reason: 'دلیل تازه',
+      observedAt: _now,
+      validity: AssistantValidity.resolved,
+      rangeLabel: '۰ تا ۵',
+    );
+    // Same identity tuple (ruleId, entity, window), different content.
+    expect(fresh.identityKey, stale.identityKey);
+    final provider = _ScriptedProvider(
+      'inventory',
+      AssistantCategory.lowStock,
+      messages: [stale, fresh],
+    );
+    final snapshot = AssistantEngine(providers: [provider]).evaluate(now: _now);
+    expect(snapshot.messages, hasLength(1),
+        reason: 'the update never creates a duplicate (§2)');
+    final stored = snapshot.messages.single;
+    expect(stored.messageId, 'm2',
+        reason: 'messageId follows the fresh observation the provider owns');
+    expect(stored.ruleVersion, 2);
+    expect(stored.priority, AssistantPriority.critical);
+    expect(stored.title, 'عنوان تازه');
+    expect(stored.reason, 'دلیل تازه');
+    expect(stored.observedAtUtc, _now);
+    expect(stored.rangeLabel, '۰ تا ۵');
+    expect(stored.validity, AssistantValidity.resolved);
+    expect(snapshot.activeMessages, isEmpty,
+        reason: 'the fresh observation is resolved, not active');
+    expect(stored.identityKey, stale.identityKey,
+        reason: 'only the identity tuple stays fixed');
+  });
+
+  test(
+      'a later evaluation replaces the stored content for the same '
+      'identity — no cross-evaluation content is kept (§2/§3)', () {
+    final inventory = _SequencedProvider(
+      'inventory',
+      AssistantCategory.lowStock,
+      [
+        () => ProviderEvaluation(
+              messages: [
+                _content(
+                  messageId: 'm1',
+                  ruleVersion: 1,
+                  priority: AssistantPriority.normal,
+                  title: 'عنوان قبلی',
+                  reason: 'دلیل قبلی',
+                  observedAt: DateTime.utc(2026, 12, 13, 8),
+                  validity: AssistantValidity.active,
+                ),
+              ],
+              observedAtUtc: DateTime.utc(2026, 12, 13, 8),
+              isAvailable: true,
+            ),
+        () => ProviderEvaluation(
+              messages: [
+                _content(
+                  messageId: 'm2',
+                  ruleVersion: 2,
+                  priority: AssistantPriority.critical,
+                  title: 'عنوان تازه',
+                  reason: 'دلیل تازه',
+                  observedAt: _now,
+                  validity: AssistantValidity.active,
+                  rangeLabel: '۰ تا ۵',
+                ),
+              ],
+              observedAtUtc: _now,
+              isAvailable: true,
+            ),
+      ],
+    );
+    final engine = AssistantEngine(providers: [inventory]);
+
+    final first = engine.evaluate(now: DateTime.utc(2026, 12, 13, 8));
+    expect(first.messages.single.title, 'عنوان قبلی');
+
+    final second = engine.evaluate(now: _now);
+    expect(second.messages, hasLength(1));
+    final stored = second.messages.single;
+    expect(stored.messageId, 'm2');
+    expect(stored.title, 'عنوان تازه');
+    expect(stored.reason, 'دلیل تازه');
+    expect(stored.observedAtUtc, _now);
+    expect(stored.priority, AssistantPriority.critical);
+    expect(stored.rangeLabel, '۰ تا ۵');
+    expect(stored.ruleVersion, 2);
   });
 
   test('different entities produce independent messages', () {
