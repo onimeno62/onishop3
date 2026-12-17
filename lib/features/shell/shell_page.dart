@@ -19,6 +19,7 @@ import '../../features/home/home_page.dart';
 import '../../features/more/more_page.dart';
 import '../../features/shared/module_unavailable_page.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../catalog/product_list_page.dart';
 import '../onboarding/onboarding_controller.dart';
 import '../settings/about_page.dart';
 import '../settings/navigation_settings_page.dart';
@@ -97,7 +98,7 @@ class _ShellPageState extends State<ShellPage> {
     final pages = <Widget>[
       HomePage(onboarding: widget.onboarding),
       const ModuleUnavailablePage(),
-      const ModuleUnavailablePage(),
+      const ProductListPage(),
       _pageForDestination(destination),
       MorePage(
         fourthDestinationStoredValue: _fourthDestination,

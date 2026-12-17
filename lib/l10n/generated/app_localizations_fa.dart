@@ -678,4 +678,625 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get selectedIndicator => 'انتخاب‌شده';
+
+  @override
+  String get productListTitle => 'کالاها';
+
+  @override
+  String get productListExcelImport => 'ورود از اکسل';
+
+  @override
+  String get productListNewProduct => 'کالای جدید';
+
+  @override
+  String get productListQuickAdd => 'ثبت سریع کالا';
+
+  @override
+  String get productListSearchHint => 'جست‌وجو بر اساس نام، کد یا بارکد';
+
+  @override
+  String get productListScanAction => 'اسکن بارکد';
+
+  @override
+  String get productListScanUnavailable =>
+      'اسکن با دوربین پس از تأیید ماتریس دستگاهی (D-6) فعال می‌شود؛ جست‌وجوی دستی در دسترس است.';
+
+  @override
+  String productListSummaryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count کالا',
+      zero: 'کالایی نیست',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productListSummaryValue => 'ارزش موجودی به قیمت خرید';
+
+  @override
+  String get productListStatusAll => 'همه';
+
+  @override
+  String get productListStatusInStock => 'موجود';
+
+  @override
+  String get productListStatusOut => 'تمام‌شده';
+
+  @override
+  String get productListStatusBelowMin => 'زیر حداقل';
+
+  @override
+  String get productListAllWarehouses => 'همه انبارها';
+
+  @override
+  String get productListSortPanelTitle => 'مرتب‌سازی و فیلتر';
+
+  @override
+  String get productListSortName => 'نام کالا';
+
+  @override
+  String get productListSortStock => 'موجودی';
+
+  @override
+  String get productListSortPrice => 'قیمت';
+
+  @override
+  String get productListSortNewest => 'جدیدترین';
+
+  @override
+  String get productListSortBestSelling => 'پرفروش‌ترین';
+
+  @override
+  String get productListSortLastSold => 'آخرین فروش';
+
+  @override
+  String get productListManageCategories => 'مدیریت دسته‌ها';
+
+  @override
+  String get productListManageTags => 'مدیریت برچسب‌ها';
+
+  @override
+  String get productListCategoryFilter => 'دسته و زیرگروه';
+
+  @override
+  String get productListApplyFilter => 'اعمال';
+
+  @override
+  String get productListClearFilter => 'پاک‌کردن';
+
+  @override
+  String get productListEmptyTitle => 'هنوز کالایی ثبت نشده است';
+
+  @override
+  String get productListEmptyExplanation =>
+      'با «کالای جدید» اولین کالا را ثبت کنید یا با «ثبت سریع کالا» در چهار فیلد شروع کنید.';
+
+  @override
+  String get productListNoResults => 'نتیجه‌ای برای این جست‌وجو/فیلتر نیست';
+
+  @override
+  String get productListClearSearch => 'پاک‌کردن عبارت جست‌وجو';
+
+  @override
+  String get productListArchivedBadge => 'آرشیو';
+
+  @override
+  String get productListLowStockLabel => 'زیر حداقل';
+
+  @override
+  String get productListOutOfStockLabel => 'تمام‌شده';
+
+  @override
+  String get productListAddToInvoice => 'افزودن به فاکتور';
+
+  @override
+  String get productListInvoiceUnavailable =>
+      'گردش فروش در این نسخه ارائه نشده است؛ افزودن به فاکتور با ماژول فاکتور فعال می‌شود. داده کالا دست‌نخورده ماند.';
+
+  @override
+  String get productListViewCompact => 'فشرده';
+
+  @override
+  String get productListViewCard => 'کارتی';
+
+  @override
+  String get productListViewGrid => 'شبکه‌ای';
+
+  @override
+  String get productListViewTable => 'جدولی';
+
+  @override
+  String productListSelectionCount(int count) {
+    return '$count کالا انتخاب شده';
+  }
+
+  @override
+  String get productListCancelSelection => 'لغو انتخاب';
+
+  @override
+  String get productListBulkArchive => 'آرشیو';
+
+  @override
+  String get productListBulkActivate => 'فعال‌سازی';
+
+  @override
+  String productListBulkArchiveConfirm(int count) {
+    return 'آرشیو $count کالای انتخابی؟ سوابق حفظ می‌شود و این کالاها در فروش جدید قابل انتخاب نیستند.';
+  }
+
+  @override
+  String get productListNeedsPrice => 'نیازمند تعیین قیمت';
+
+  @override
+  String get productLoadFailed => 'خواندن داده کالا ناموفق بود.';
+
+  @override
+  String get productSaveFailed =>
+      'ذخیره کالا انجام نشد؛ داده‌های واردشده حفظ شدند.';
+
+  @override
+  String get productQuickAddTitle => 'ثبت سریع کالا';
+
+  @override
+  String get productQuickAddNameLabel => 'نام کالا';
+
+  @override
+  String get productQuickAddCategoryLabel => 'دسته‌بندی';
+
+  @override
+  String get productQuickAddUnitLabel => 'واحد پایه';
+
+  @override
+  String get productQuickAddPriceLabel => 'قیمت پیش‌فرض فروش';
+
+  @override
+  String get productQuickAddSave => 'ذخیره کالا';
+
+  @override
+  String get productQuickAddContinue => 'تکمیل اطلاعات کالا';
+
+  @override
+  String get productFormTitleNew => 'کالای جدید';
+
+  @override
+  String get productFormTitleEdit => 'ویرایش کالا';
+
+  @override
+  String get productFormSave => 'ذخیره کالا';
+
+  @override
+  String get productFormSaveChanges => 'ذخیره تغییرات';
+
+  @override
+  String get productFormCodeLabel => 'کد داخلی کالا';
+
+  @override
+  String get productFormCodeAuto => 'تولید خودکار در زمان ذخیره';
+
+  @override
+  String get productFormArchiveToggle => 'کالای بایگانی‌شده';
+
+  @override
+  String get productFormArchiveConfirm =>
+      'با آرشیو، این کالا در فروش جدید قابل انتخاب نیست اما سوابق و اسناد قبلی حفظ می‌شوند.';
+
+  @override
+  String get productFormImageSection => 'تصویر کالا';
+
+  @override
+  String get productFormImageAdd => 'افزودن تصویر';
+
+  @override
+  String get productFormImagePrimary => 'تصویر اصلی';
+
+  @override
+  String get productFormNameLabel => 'نام کالا';
+
+  @override
+  String get productFormCategoryLabel => 'دسته‌بندی';
+
+  @override
+  String get productFormCategoryUncategorized => 'دسته‌بندی‌نشده';
+
+  @override
+  String get productFormUnitsSection => 'واحدها';
+
+  @override
+  String get productFormBaseUnitLabel => 'واحد پایه';
+
+  @override
+  String get productFormAddSubUnit => 'افزودن واحد فرعی';
+
+  @override
+  String get productFormSubUnitLabel => 'واحد فرعی';
+
+  @override
+  String get productFormConversionLabel => 'ضریب تبدیل به واحد پایه';
+
+  @override
+  String get productFormBarcodesSection => 'بارکدها';
+
+  @override
+  String get productFormAddBarcode => 'افزودن بارکد';
+
+  @override
+  String get productFormBarcodeProduct => 'بارکد کالا';
+
+  @override
+  String get productFormBarcodeUnit => 'بارکد واحد';
+
+  @override
+  String get productFormStockSection => 'موجودی';
+
+  @override
+  String get productFormStockNotRecorded => 'موجودی هنوز ثبت نشده است';
+
+  @override
+  String get productFormMinStockSection => 'حداقل موجودی';
+
+  @override
+  String get productFormAddMinStock => 'افزودن آستانه برای انبار';
+
+  @override
+  String get productFormPurchaseRefLabel => 'قیمت خرید مرجع';
+
+  @override
+  String get productFormPurchaseRefHint => 'اطلاعاتی؛ بهای واقعی موجودی نیست';
+
+  @override
+  String get productFormSalePriceLabel => 'قیمت فروش اصلی';
+
+  @override
+  String get productFormPriceDetails => 'جزئیات قیمت';
+
+  @override
+  String productFormPriceLevel(int level) {
+    return 'سطح $level';
+  }
+
+  @override
+  String get productFormDefaultLevel => 'پیش‌فرض';
+
+  @override
+  String get productFormMinimumSalePrice => 'حداقل قیمت فروش';
+
+  @override
+  String get productFormMethodManual => 'دستی';
+
+  @override
+  String get productFormMethodPercent => 'درصد';
+
+  @override
+  String get productFormMethodFormula => 'فرمول';
+
+  @override
+  String get productFormPercentBase => 'مبنای درصد';
+
+  @override
+  String get productFormPercentBaseWac => 'میانگین موزون';
+
+  @override
+  String get productFormPercentBaseLastPurchase => 'آخرین قیمت خرید';
+
+  @override
+  String get productFormPercentBaseManualCost => 'بهای دستی';
+
+  @override
+  String get productFormPercentValue => 'درصد سود';
+
+  @override
+  String get productFormFormulaInvalid =>
+      'فرمول نامعتبر است؛ فقط متغیرها و عملگرهای مجاز قابل استفاده‌اند.';
+
+  @override
+  String get productFormSuggestedPrice => 'پیشنهاد محاسبه‌شده';
+
+  @override
+  String get productFormRulesSection => 'قواعد قیمت گروه مشتری و تعداد';
+
+  @override
+  String get productFormAddRule => 'افزودن قاعده';
+
+  @override
+  String get productFormRuleGroup => 'گروه مشتری';
+
+  @override
+  String get productFormRuleMinQty => 'حداقل تعداد (واحد پایه)';
+
+  @override
+  String get productFormRuleTargetLevel => 'سطح قیمت هدف';
+
+  @override
+  String get productFormRuleCombined => 'ترکیبی';
+
+  @override
+  String get productFormRuleGroupOnly => 'گروه مشتری';
+
+  @override
+  String get productFormRuleQtyOnly => 'آستانه تعداد';
+
+  @override
+  String get productFormNoGroups =>
+      'گروهی تعریف نشده است؛ مدیریت گروه مشتریان با ماژول اشخاص ارائه می‌شود.';
+
+  @override
+  String get productFormTemporarySection => 'قیمت موقت';
+
+  @override
+  String get productFormStartTemporary => 'شروع قیمت موقت';
+
+  @override
+  String get productFormTemporaryLevel => 'سطح';
+
+  @override
+  String get productFormTemporaryDefault => 'تغییر سطح پیش‌فرض';
+
+  @override
+  String get productFormTemporaryFixed => 'مبلغ ثابت';
+
+  @override
+  String get productFormTemporaryFormula => 'فرمولی/درصدی';
+
+  @override
+  String get productFormTemporaryStart => 'تاریخ شروع';
+
+  @override
+  String get productFormTemporaryEnd => 'تاریخ پایان';
+
+  @override
+  String get productFormTemporaryReason => 'دلیل';
+
+  @override
+  String get productFormEndTemporary => 'پایان دادن به قیمت موقت';
+
+  @override
+  String get productFormTemporaryActiveNotice =>
+      'یک قیمت موقت فعال روی این سطح است؛ با پایان دوره، تنظیمات قبلی از snapshot بازگردانده می‌شود.';
+
+  @override
+  String get productFormMoreSection => 'اطلاعات تکمیلی';
+
+  @override
+  String get productFormTagsLabel => 'برچسب‌ها';
+
+  @override
+  String get productFormAttributesLabel => 'ویژگی‌ها';
+
+  @override
+  String get productFormVariantsLabel => 'تنوع‌ها';
+
+  @override
+  String get productFormVariantsEnable => 'فعال‌سازی قابلیت تنوع';
+
+  @override
+  String get productFormAddVariantAxis => 'افزودن ویژگی تنوع';
+
+  @override
+  String get productFormAddCombination => 'افزودن ترکیب قابل فروش';
+
+  @override
+  String get productFormVariantSharedPrice => 'قیمت مشترک';
+
+  @override
+  String get productFormVariantIndependentPrice => 'قیمت مستقل';
+
+  @override
+  String get productFormUnsavedChangesTitle => 'خروج از فرم؟';
+
+  @override
+  String get productFormUnsavedChangesBody =>
+      'تغییرات ذخیره‌نشده از بین می‌رود.';
+
+  @override
+  String get productFormLeave => 'خروج بدون ذخیره';
+
+  @override
+  String get productFormStay => 'ادامه ویرایش';
+
+  @override
+  String get productFormRequiredField => 'این فیلد الزامی است';
+
+  @override
+  String get productFormDuplicateCode =>
+      'این کد قبلاً برای کالای دیگری ثبت شده است';
+
+  @override
+  String get productFormDuplicateBarcode =>
+      'این بارکد قبلاً به کالای دیگری اختصاص یافته است';
+
+  @override
+  String get productCategoryMovePreviewTitle => 'پیش‌نمایش انتقال دسته';
+
+  @override
+  String get productCategoryMoveCompatible => 'مقادیر سازگار حفظ می‌شوند';
+
+  @override
+  String get productCategoryMoveIncompatible =>
+      'مقادیر ناسازگار — تعیین تکلیف لازم است';
+
+  @override
+  String get productCategoryMoveMap => 'نگاشت به ویژگی مقصد';
+
+  @override
+  String get productCategoryMoveKeepLegacy => 'نگهداری به‌عنوان مقدار قدیمی';
+
+  @override
+  String get productCategoryMoveRemove => 'حذف از مشخصات فعال';
+
+  @override
+  String get productCategoryMoveApply => 'اعمال انتقال';
+
+  @override
+  String get productDetailsTitle => 'جزئیات کالا';
+
+  @override
+  String get productDetailsEdit => 'ویرایش';
+
+  @override
+  String get productDetailsOverview => 'نمای کلی';
+
+  @override
+  String get productDetailsInventory => 'موجودی';
+
+  @override
+  String get productDetailsPrices => 'قیمت‌ها';
+
+  @override
+  String get productDetailsUnitsBarcodes => 'واحدها و بارکدها';
+
+  @override
+  String get productDetailsVariants => 'تنوع‌ها';
+
+  @override
+  String get productDetailsMovements => 'گردش موجودی';
+
+  @override
+  String get productDetailsDocuments => 'اسناد و سوابق';
+
+  @override
+  String get productDetailsArchiveAction => 'آرشیو';
+
+  @override
+  String get productDetailsReactivateAction => 'فعال‌سازی مجدد';
+
+  @override
+  String get productDetailsCopyCode => 'کپی کد';
+
+  @override
+  String get productDetailsCopied => 'کپی شد';
+
+  @override
+  String get productDetailsReceiveStock => 'ورود موجودی';
+
+  @override
+  String get productDetailsTransfer => 'انتقال بین انبارها';
+
+  @override
+  String get productDetailsStocktake => 'انبارگردانی';
+
+  @override
+  String get productDetailsMovementsLink => 'گردش‌ها';
+
+  @override
+  String get productDetailsPurchaseRefNote =>
+      'قیمت خرید مرجع — اطلاعاتی؛ نه بهای واقعی موجودی';
+
+  @override
+  String get productDetailsMinSalePriceNote => 'حداقل قیمت فروش';
+
+  @override
+  String get productDetailsNoMovements => 'گردشی ثبت نشده است';
+
+  @override
+  String get productDetailsNoDocuments => 'سند مرتبطی وجود ندارد';
+
+  @override
+  String get productDetailsNoHistory => 'تغییری ثبت نشده است';
+
+  @override
+  String get productDetailsDocumentsGroup => 'اسناد عملیاتی مرتبط';
+
+  @override
+  String get productDetailsHistoryGroup => 'تاریخچه تغییر ویژگی‌های کالا';
+
+  @override
+  String get productDetailsVariantActive => 'فعال';
+
+  @override
+  String get productDetailsVariantInactive => 'غیرفعال';
+
+  @override
+  String get categoryPageTitle => 'مدیریت دسته‌ها';
+
+  @override
+  String get categoryAddGroup => 'افزودن دسته';
+
+  @override
+  String get categoryAddSubgroup => 'افزودن زیرگروه';
+
+  @override
+  String get categoryRename => 'تغییر نام';
+
+  @override
+  String get categoryMove => 'جابه‌جایی';
+
+  @override
+  String get categoryDeactivate => 'غیرفعال‌سازی';
+
+  @override
+  String get categoryProtected => 'دسته پیش‌فرض — قابل حذف یا جابه‌جایی نیست';
+
+  @override
+  String get categoryHasDependencies =>
+      'این دسته کالا یا زیرگروه دارد و حذف آن مجاز نیست';
+
+  @override
+  String get tagPageTitle => 'مدیریت برچسب‌ها';
+
+  @override
+  String get tagAdd => 'برچسب جدید';
+
+  @override
+  String get tagDeactivate => 'غیرفعال‌سازی';
+
+  @override
+  String get tagInactiveNote =>
+      'برچسب غیرفعال برای کالاهای جدید قابل انتخاب نیست؛ ارتباط‌های قبلی حفظ می‌شود.';
+
+  @override
+  String get attributePageTitle => 'ویژگی‌های دسته';
+
+  @override
+  String get attributeInherited => 'ارث‌رسیده';
+
+  @override
+  String get attributeOwn => 'مخصوص این دسته';
+
+  @override
+  String get attributeAdd => 'افزودن ویژگی';
+
+  @override
+  String get attributeTypeText => 'متن';
+
+  @override
+  String get attributeTypeNumber => 'عدد';
+
+  @override
+  String get attributeTypeSelect => 'انتخابی';
+
+  @override
+  String get attributeTypeDate => 'تاریخ';
+
+  @override
+  String get attributeRequired => 'اجباری';
+
+  @override
+  String get attributeOptional => 'اختیاری';
+
+  @override
+  String get attributeOptionsLabel => 'گزینه‌ها';
+
+  @override
+  String get attributeHideInherited => 'عدم نمایش در این زیرگروه';
+
+  @override
+  String get attributeShowInherited => 'نمایش در این زیرگروه';
+
+  @override
+  String get productDeletedPriceState => 'قیمت معتبر ثبت نشده است';
+
+  @override
+  String get productCategoryMoveChangedNotice =>
+      'با تغییر دسته، ویژگی‌های ناسازگار باید تعیین تکلیف شوند؛ هیچ داده‌ای بی‌صدا حذف نمی‌شود.';
+
+  @override
+  String get stateEmptyCategories => 'دسته‌ای ثبت نشده است';
+
+  @override
+  String get stateEmptyTags => 'برچسبی ثبت نشده است';
+
+  @override
+  String get stateEmptyAttributes => 'برای این دسته ویژگی‌ای تعریف نشده است';
 }

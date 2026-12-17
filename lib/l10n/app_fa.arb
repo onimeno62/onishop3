@@ -2,7 +2,6 @@
   "@@locale": "fa",
   "appTitle": "oniShop",
   "databaseCoreReadyMessage": "هسته دیتابیس آماده است — رابط کاربری در مرحله بعدی توسعه",
-
   "stateLoadingTitle": "در حال بارگذاری…",
   "stateEmptyTitle": "موردی برای نمایش نیست",
   "stateOfflineTitle": "حالت آفلاین",
@@ -10,12 +9,10 @@
   "stateErrorTitle": "خطا",
   "stateDisabledTitle": "غیرفعال",
   "retryAction": "تلاش دوباره",
-
   "launchPreparing": "در حال آماده‌سازی",
   "launchChecking": "بررسی اطلاعات محلی برنامه",
   "launchErrorTitle": "آماده‌سازی انجام نشد",
   "launchErrorExplanation": "اطلاعات قبلی حفظ شده‌اند. می‌توانید تلاش دوباره کنید.",
-
   "introSkip": "رد کردن",
   "introNext": "بعدی",
   "introBack": "قبلی",
@@ -28,7 +25,6 @@
   "introPage3Body": "بدهی، اقساط و چک‌ها.",
   "introPage4Title": "همه‌چیز آفلاین و امن",
   "introPage4Body": "بدون اینترنت کار می‌کند و پشتیبان‌گیری دارد.",
-
   "demoChoiceTitle": "آشنایی عملی با فروشگاه",
   "demoChoiceExplanation": "می‌توانید محیط نمونه را امتحان کنید یا مستقیم فروشگاه واقعی را تنظیم کنید. داده‌های نمونه واقعی نیستند.",
   "demoChoiceDemo": "انتخاب محیط آزمایشی",
@@ -38,10 +34,18 @@
   "demoStoreTypeUnavailableTitle": "محیط آزمایشی در این نسخه فعال نیست",
   "demoStoreTypeUnavailableExplanation": "سرویس دامنه ایزوله‌سازی و حذف امن داده نمونه در این نسخه ارائه نشده است؛ برای جلوگیری از ورود داده آزمایشی به گزارش‌های واقعی، ایجاد محیط آزمایشی مسدود است. می‌توانید مستقیم فروشگاه واقعی را تنظیم کنید.",
   "demoUnavailableRealSetup": "شروع تنظیم فروشگاه واقعی",
-
   "setupTitle": "راه‌اندازی فروشگاه",
   "setupStepOf": "مرحله {n} از {total}",
-  "@setupStepOf": { "placeholders": { "n": { "type": "int" }, "total": { "type": "int" } } },
+  "@setupStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "wizardWelcome": "مراحل را می‌توانید اکنون کامل کنید یا بعداً از صفحه خانه ادامه دهید.",
   "wizardContinue": "ادامه",
   "wizardBack": "قبلی",
@@ -51,7 +55,6 @@
   "wizardSummarySavedValues": "مقادیر ذخیره‌شده",
   "wizardSummarySkipped": "مراحل ردشده/ناتمام",
   "wizardSummaryNoSkipped": "مرحله‌ای رد نشده است.",
-
   "stepStoreProfileTitle": "مشخصات فروشگاه",
   "stepStoreProfileExplanation": "نام فروشگاه برای ساخت فضای کاری لازم است.",
   "storeNameLabel": "نام فروشگاه",
@@ -61,7 +64,6 @@
   "storeTypeLabel": "صنف فروشگاه",
   "storeTypeValueUnset": "تعیین نشده",
   "storeTypeUnavailableReason": "کاتالوگ پروفایل صنف در این نسخه ارائه نشده است؛ تعیین صنف بدون ایجاد پروفایل ساختگی به بعد موکول می‌شود.",
-
   "stepRegionalTitle": "نمایش و تنظیمات منطقه‌ای",
   "currencyLabel": "واحد نمایش مبلغ",
   "currencyToman": "تومان",
@@ -78,23 +80,19 @@
   "digitsLatin": "لاتین",
   "noteStorageRial": "مبلغ در پایگاه داده همیشه به ریال صحیح ذخیره می‌شود؛ تغییر واحد نمایش چیزی را بازنویسی نمی‌کند.",
   "noteCalendarNoRewrite": "تغییر تقویم فقط قالب نمایش را عوض می‌کند؛ تاریخ اسناد تغییر نمی‌کند.",
-
   "stepLocationTitle": "محل نگهداری پیش‌فرض موجودی",
   "locationDefaultLabel": "نام محل پیش‌فرض",
   "locationDefaultName": "موجودی فروشگاه",
   "locationNote": "برای فروشگاه ساده، انبار جداگانه لازم نیست؛ محل پیش‌فرض خود فروشگاه است.",
-
   "stepProductStartTitle": "نقطه شروع داده کالا",
   "productStartImport": "ورود از فایل صفحه‌گسترده",
   "productStartAddLater": "بعداً کالا اضافه می‌کنم",
   "productStartEmpty": "شروع با فهرست خالی",
   "productStartImportUnavailableReason": "سرویس واردسازی و اعتبارسنجی فایل در این نسخه ارائه نشده است؛ ورود بدون بازبینی و تأیید انجام نمی‌شود.",
   "productStartNote": "ورود کالا به‌تنهایی موجودی اولیه نمی‌سازد؛ ثبت موجودی فقط از مسیر کنترل‌شده اسناد انجام می‌شود.",
-
   "homeSetupResumeTitle": "تکمیل راه‌اندازی",
   "homeSetupResumeExplanation": "چند مرحله هنوز باقی مانده است.",
   "homeSetupResumeStepPrefix": "ادامه",
-
   "homeFinancialOverviewTitle": "نمای مالی",
   "homeNeedsAttentionTitle": "نیازمند توجه",
   "cardCash": "موجودی صندوق",
@@ -105,11 +103,22 @@
   "metricNoSourceExplanation": "حساب مرتبط با این شاخص هنوز از ماژول مالک آن فراهم نشده است؛ مقدار ساختگی نمایش داده نمی‌شود.",
   "metricMaskedShort": "پنهان‌شده",
   "metricStaleLabel": "داده قدیمی — آخرین به‌روزرسانی: {time}",
-  "@metricStaleLabel": { "placeholders": { "time": { "type": "String" } } },
-
+  "@metricStaleLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "assistantCardTitle": "دستیار فروشگاه",
   "assistantLastCheck": "آخرین بررسی: {time}",
-  "@assistantLastCheck": { "placeholders": { "time": { "type": "String" } } },
+  "@assistantLastCheck": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "assistantCalmMessage": "فعلاً مورد فوری برای پیگیری پیدا نکردم.",
   "assistantOpenAction": "مشاهده",
   "assistantPageTitle": "دستیار فروشگاه",
@@ -130,7 +139,6 @@
   "validityStale": "قدیمی",
   "validitySourceUnavailable": "منبع در دسترس نیست",
   "assistantViewSource": "مشاهده منبع",
-
   "navHome": "خانه",
   "navSales": "فروش",
   "navProducts": "کالاها",
@@ -138,7 +146,6 @@
   "navMore": "بیشتر",
   "moduleNotAvailableTitle": "این بخش در این نسخه در دسترس نیست",
   "moduleNotAvailableExplanation": "این مقصد با ماژول خودش در مرحله بعدی پیاده‌سازی می‌شود؛ هیچ داده یا صفحه ساختگی ارائه نشده است.",
-
   "moreTitle": "بیشتر",
   "moreGroupAssistant": "دستیار هوشمند",
   "moreRowAssistant": "تحلیل و پیشنهادهای فروشگاه",
@@ -149,7 +156,6 @@
   "moreGroupHelp": "راهنما و پشتیبانی",
   "moreRowAbout": "درباره برنامه",
   "moreRowAboutSubtitle": "نسخه برنامه و پخش دوباره معرفی",
-
   "settingsTitle": "تنظیمات",
   "settingsSearchHint": "جست‌وجوی تنظیمات",
   "settingsSearchEmptyTitle": "نتیجه‌ای پیدا نشد",
@@ -167,15 +173,19 @@
   "groupNotificationsSubtitle": "دستیار محلی و دسته پیام‌ها",
   "groupAbout": "درباره برنامه و راهنما",
   "groupAboutSubtitle": "نسخه و معرفی مجدد",
-
   "regionalPageTitle": "نمایش و تنظیمات منطقه‌ای",
   "thousandSeparatorLabel": "جداکننده هزارگان",
   "threeZeroHelperLabel": "افزودن سریع سه صفر",
   "threeZeroHelperPreview": "پیش‌نمایش: {preview}",
-  "@threeZeroHelperPreview": { "placeholders": { "preview": { "type": "String" } } },
+  "@threeZeroHelperPreview": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
   "onOption": "روشن",
   "offOption": "خاموش",
-
   "modulesPageTitle": "قابلیت‌ها و ماژول‌ها",
   "moduleChequesTitle": "مدیریت چک",
   "moduleChequesEffect": "با خاموش‌شدن، روش پرداخت چک و مسیرهای ثبت چک جدید از همه مسیرها پنهان می‌شود؛ داده‌های تاریخی حذف نمی‌شوند.",
@@ -185,7 +195,6 @@
   "moduleDisableConfirmBody": "مسیرهای ایجاد عملیات جدید این ماژول پنهان می‌شوند و داده تاریخی باقی می‌ماند. ادامه می‌دهید؟",
   "cancelAction": "انصراف",
   "confirmAction": "تأیید",
-
   "navigationPageTitle": "ناوبری و صفحه خانه",
   "navSectionBottomNav": "ناوبری پایین",
   "fourthSlotSettingLabel": "مقصد جایگاه چهارم",
@@ -199,7 +208,6 @@
   "shortcutReceive": "دریافت وجه",
   "shortcutScan": "اسکن",
   "shortcutUnavailableReason": "مسیر عملیات در این نسخه فعال نشده است.",
-
   "appearancePageTitle": "ظاهر برنامه",
   "appearanceModeLight": "روشن",
   "appearanceModeDark": "تاریک",
@@ -208,7 +216,6 @@
   "appearancePreviewCardLabel": "نمونه کارت",
   "appearancePreviewPrimaryLabel": "دکمه اصلی",
   "appearanceApply": "اعمال",
-
   "assistantSettingsTitle": "اعلان‌ها و هشدارها",
   "assistantEnableLabel": "دستیار محلی",
   "assistantEnableSubtitle": "فعال/غیرفعال‌کردن تحلیل محلی قانون‌محور",
@@ -223,22 +230,248 @@
   "notificationsPermissionLabel": "وضعیت مجوز اعلان",
   "notificationsPermissionUnset": "در این نسخه تنظیم نشده است",
   "assistantSettingsNote": "خاموش‌کردن دستیار، داده یا ماژول اصلی را غیرفعال نمی‌کند؛ پیام‌های دستیار فقط‌خواندنی‌اند.",
-
   "aboutPageTitle": "درباره برنامه",
   "aboutVersionLabel": "نسخه",
   "aboutReplayIntro": "پخش دوباره معرفی",
   "aboutReservedUsers": "کاربران و دسترسی‌ها",
   "aboutReservedSync": "همگام‌سازی با سرور",
   "aboutReservedNote": "غیرفعال و رزرو (خارج از دامنه نسخه اول).",
-
   "moduleDisabledRowSuffix": "غیرفعال — {reason}",
-  "@moduleDisabledRowSuffix": { "placeholders": { "reason": { "type": "String" } } },
-
+  "@moduleDisabledRowSuffix": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "themeLoadErrorFallback": "بازگشت به پوسته معتبر پیش‌فرض",
-
   "saveSuccessGeneric": "ذخیره شد",
   "settingsSaveFailed": "ذخیره انجام نشد؛ مقدار قبلی حفظ شد.",
-
   "selectionSheetTitle": "انتخاب",
-  "selectedIndicator": "انتخاب‌شده"
+  "selectedIndicator": "انتخاب‌شده",
+  "productListTitle": "کالاها",
+  "productListExcelImport": "ورود از اکسل",
+  "productListNewProduct": "کالای جدید",
+  "productListQuickAdd": "ثبت سریع کالا",
+  "productListSearchHint": "جست‌وجو بر اساس نام، کد یا بارکد",
+  "productListScanAction": "اسکن بارکد",
+  "productListScanUnavailable": "اسکن با دوربین پس از تأیید ماتریس دستگاهی (D-6) فعال می‌شود؛ جست‌وجوی دستی در دسترس است.",
+  "productListSummaryCount": "{count, plural, =0{کالایی نیست} other{{count} کالا}}",
+  "@productListSummaryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productListSummaryValue": "ارزش موجودی به قیمت خرید",
+  "productListStatusAll": "همه",
+  "productListStatusInStock": "موجود",
+  "productListStatusOut": "تمام‌شده",
+  "productListStatusBelowMin": "زیر حداقل",
+  "productListAllWarehouses": "همه انبارها",
+  "productListSortPanelTitle": "مرتب‌سازی و فیلتر",
+  "productListSortName": "نام کالا",
+  "productListSortStock": "موجودی",
+  "productListSortPrice": "قیمت",
+  "productListSortNewest": "جدیدترین",
+  "productListSortBestSelling": "پرفروش‌ترین",
+  "productListSortLastSold": "آخرین فروش",
+  "productListManageCategories": "مدیریت دسته‌ها",
+  "productListManageTags": "مدیریت برچسب‌ها",
+  "productListCategoryFilter": "دسته و زیرگروه",
+  "productListApplyFilter": "اعمال",
+  "productListClearFilter": "پاک‌کردن",
+  "productListEmptyTitle": "هنوز کالایی ثبت نشده است",
+  "productListEmptyExplanation": "با «کالای جدید» اولین کالا را ثبت کنید یا با «ثبت سریع کالا» در چهار فیلد شروع کنید.",
+  "productListNoResults": "نتیجه‌ای برای این جست‌وجو/فیلتر نیست",
+  "productListClearSearch": "پاک‌کردن عبارت جست‌وجو",
+  "productListArchivedBadge": "آرشیو",
+  "productListLowStockLabel": "زیر حداقل",
+  "productListOutOfStockLabel": "تمام‌شده",
+  "productListAddToInvoice": "افزودن به فاکتور",
+  "productListInvoiceUnavailable": "گردش فروش در این نسخه ارائه نشده است؛ افزودن به فاکتور با ماژول فاکتور فعال می‌شود. داده کالا دست‌نخورده ماند.",
+  "productListViewCompact": "فشرده",
+  "productListViewCard": "کارتی",
+  "productListViewGrid": "شبکه‌ای",
+  "productListViewTable": "جدولی",
+  "productListSelectionCount": "{count} کالا انتخاب شده",
+  "@productListSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productListCancelSelection": "لغو انتخاب",
+  "productListBulkArchive": "آرشیو",
+  "productListBulkActivate": "فعال‌سازی",
+  "productListBulkArchiveConfirm": "آرشیو {count} کالای انتخابی؟ سوابق حفظ می‌شود و این کالاها در فروش جدید قابل انتخاب نیستند.",
+  "@productListBulkArchiveConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productListNeedsPrice": "نیازمند تعیین قیمت",
+  "productLoadFailed": "خواندن داده کالا ناموفق بود.",
+  "productSaveFailed": "ذخیره کالا انجام نشد؛ داده‌های واردشده حفظ شدند.",
+  "productQuickAddTitle": "ثبت سریع کالا",
+  "productQuickAddNameLabel": "نام کالا",
+  "productQuickAddCategoryLabel": "دسته‌بندی",
+  "productQuickAddUnitLabel": "واحد پایه",
+  "productQuickAddPriceLabel": "قیمت پیش‌فرض فروش",
+  "productQuickAddSave": "ذخیره کالا",
+  "productQuickAddContinue": "تکمیل اطلاعات کالا",
+  "productFormTitleNew": "کالای جدید",
+  "productFormTitleEdit": "ویرایش کالا",
+  "productFormSave": "ذخیره کالا",
+  "productFormSaveChanges": "ذخیره تغییرات",
+  "productFormCodeLabel": "کد داخلی کالا",
+  "productFormCodeAuto": "تولید خودکار در زمان ذخیره",
+  "productFormArchiveToggle": "کالای بایگانی‌شده",
+  "productFormArchiveConfirm": "با آرشیو، این کالا در فروش جدید قابل انتخاب نیست اما سوابق و اسناد قبلی حفظ می‌شوند.",
+  "productFormImageSection": "تصویر کالا",
+  "productFormImageAdd": "افزودن تصویر",
+  "productFormImagePrimary": "تصویر اصلی",
+  "productFormNameLabel": "نام کالا",
+  "productFormCategoryLabel": "دسته‌بندی",
+  "productFormCategoryUncategorized": "دسته‌بندی‌نشده",
+  "productFormUnitsSection": "واحدها",
+  "productFormBaseUnitLabel": "واحد پایه",
+  "productFormAddSubUnit": "افزودن واحد فرعی",
+  "productFormSubUnitLabel": "واحد فرعی",
+  "productFormConversionLabel": "ضریب تبدیل به واحد پایه",
+  "productFormBarcodesSection": "بارکدها",
+  "productFormAddBarcode": "افزودن بارکد",
+  "productFormBarcodeProduct": "بارکد کالا",
+  "productFormBarcodeUnit": "بارکد واحد",
+  "productFormStockSection": "موجودی",
+  "productFormStockNotRecorded": "موجودی هنوز ثبت نشده است",
+  "productFormMinStockSection": "حداقل موجودی",
+  "productFormAddMinStock": "افزودن آستانه برای انبار",
+  "productFormPurchaseRefLabel": "قیمت خرید مرجع",
+  "productFormPurchaseRefHint": "اطلاعاتی؛ بهای واقعی موجودی نیست",
+  "productFormSalePriceLabel": "قیمت فروش اصلی",
+  "productFormPriceDetails": "جزئیات قیمت",
+  "productFormPriceLevel": "سطح {level}",
+  "@productFormPriceLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "productFormDefaultLevel": "پیش‌فرض",
+  "productFormMinimumSalePrice": "حداقل قیمت فروش",
+  "productFormMethodManual": "دستی",
+  "productFormMethodPercent": "درصد",
+  "productFormMethodFormula": "فرمول",
+  "productFormPercentBase": "مبنای درصد",
+  "productFormPercentBaseWac": "میانگین موزون",
+  "productFormPercentBaseLastPurchase": "آخرین قیمت خرید",
+  "productFormPercentBaseManualCost": "بهای دستی",
+  "productFormPercentValue": "درصد سود",
+  "productFormFormulaInvalid": "فرمول نامعتبر است؛ فقط متغیرها و عملگرهای مجاز قابل استفاده‌اند.",
+  "productFormSuggestedPrice": "پیشنهاد محاسبه‌شده",
+  "productFormRulesSection": "قواعد قیمت گروه مشتری و تعداد",
+  "productFormAddRule": "افزودن قاعده",
+  "productFormRuleGroup": "گروه مشتری",
+  "productFormRuleMinQty": "حداقل تعداد (واحد پایه)",
+  "productFormRuleTargetLevel": "سطح قیمت هدف",
+  "productFormRuleCombined": "ترکیبی",
+  "productFormRuleGroupOnly": "گروه مشتری",
+  "productFormRuleQtyOnly": "آستانه تعداد",
+  "productFormNoGroups": "گروهی تعریف نشده است؛ مدیریت گروه مشتریان با ماژول اشخاص ارائه می‌شود.",
+  "productFormTemporarySection": "قیمت موقت",
+  "productFormStartTemporary": "شروع قیمت موقت",
+  "productFormTemporaryLevel": "سطح",
+  "productFormTemporaryDefault": "تغییر سطح پیش‌فرض",
+  "productFormTemporaryFixed": "مبلغ ثابت",
+  "productFormTemporaryFormula": "فرمولی/درصدی",
+  "productFormTemporaryStart": "تاریخ شروع",
+  "productFormTemporaryEnd": "تاریخ پایان",
+  "productFormTemporaryReason": "دلیل",
+  "productFormEndTemporary": "پایان دادن به قیمت موقت",
+  "productFormTemporaryActiveNotice": "یک قیمت موقت فعال روی این سطح است؛ با پایان دوره، تنظیمات قبلی از snapshot بازگردانده می‌شود.",
+  "productFormMoreSection": "اطلاعات تکمیلی",
+  "productFormTagsLabel": "برچسب‌ها",
+  "productFormAttributesLabel": "ویژگی‌ها",
+  "productFormVariantsLabel": "تنوع‌ها",
+  "productFormVariantsEnable": "فعال‌سازی قابلیت تنوع",
+  "productFormAddVariantAxis": "افزودن ویژگی تنوع",
+  "productFormAddCombination": "افزودن ترکیب قابل فروش",
+  "productFormVariantSharedPrice": "قیمت مشترک",
+  "productFormVariantIndependentPrice": "قیمت مستقل",
+  "productFormUnsavedChangesTitle": "خروج از فرم؟",
+  "productFormUnsavedChangesBody": "تغییرات ذخیره‌نشده از بین می‌رود.",
+  "productFormLeave": "خروج بدون ذخیره",
+  "productFormStay": "ادامه ویرایش",
+  "productFormRequiredField": "این فیلد الزامی است",
+  "productFormDuplicateCode": "این کد قبلاً برای کالای دیگری ثبت شده است",
+  "productFormDuplicateBarcode": "این بارکد قبلاً به کالای دیگری اختصاص یافته است",
+  "productCategoryMovePreviewTitle": "پیش‌نمایش انتقال دسته",
+  "productCategoryMoveCompatible": "مقادیر سازگار حفظ می‌شوند",
+  "productCategoryMoveIncompatible": "مقادیر ناسازگار — تعیین تکلیف لازم است",
+  "productCategoryMoveMap": "نگاشت به ویژگی مقصد",
+  "productCategoryMoveKeepLegacy": "نگهداری به‌عنوان مقدار قدیمی",
+  "productCategoryMoveRemove": "حذف از مشخصات فعال",
+  "productCategoryMoveApply": "اعمال انتقال",
+  "productDetailsTitle": "جزئیات کالا",
+  "productDetailsEdit": "ویرایش",
+  "productDetailsOverview": "نمای کلی",
+  "productDetailsInventory": "موجودی",
+  "productDetailsPrices": "قیمت‌ها",
+  "productDetailsUnitsBarcodes": "واحدها و بارکدها",
+  "productDetailsVariants": "تنوع‌ها",
+  "productDetailsMovements": "گردش موجودی",
+  "productDetailsDocuments": "اسناد و سوابق",
+  "productDetailsArchiveAction": "آرشیو",
+  "productDetailsReactivateAction": "فعال‌سازی مجدد",
+  "productDetailsCopyCode": "کپی کد",
+  "productDetailsCopied": "کپی شد",
+  "productDetailsReceiveStock": "ورود موجودی",
+  "productDetailsTransfer": "انتقال بین انبارها",
+  "productDetailsStocktake": "انبارگردانی",
+  "productDetailsMovementsLink": "گردش‌ها",
+  "productDetailsPurchaseRefNote": "قیمت خرید مرجع — اطلاعاتی؛ نه بهای واقعی موجودی",
+  "productDetailsMinSalePriceNote": "حداقل قیمت فروش",
+  "productDetailsNoMovements": "گردشی ثبت نشده است",
+  "productDetailsNoDocuments": "سند مرتبطی وجود ندارد",
+  "productDetailsNoHistory": "تغییری ثبت نشده است",
+  "productDetailsDocumentsGroup": "اسناد عملیاتی مرتبط",
+  "productDetailsHistoryGroup": "تاریخچه تغییر ویژگی‌های کالا",
+  "productDetailsVariantActive": "فعال",
+  "productDetailsVariantInactive": "غیرفعال",
+  "categoryPageTitle": "مدیریت دسته‌ها",
+  "categoryAddGroup": "افزودن دسته",
+  "categoryAddSubgroup": "افزودن زیرگروه",
+  "categoryRename": "تغییر نام",
+  "categoryMove": "جابه‌جایی",
+  "categoryDeactivate": "غیرفعال‌سازی",
+  "categoryProtected": "دسته پیش‌فرض — قابل حذف یا جابه‌جایی نیست",
+  "categoryHasDependencies": "این دسته کالا یا زیرگروه دارد و حذف آن مجاز نیست",
+  "tagPageTitle": "مدیریت برچسب‌ها",
+  "tagAdd": "برچسب جدید",
+  "tagDeactivate": "غیرفعال‌سازی",
+  "tagInactiveNote": "برچسب غیرفعال برای کالاهای جدید قابل انتخاب نیست؛ ارتباط‌های قبلی حفظ می‌شود.",
+  "attributePageTitle": "ویژگی‌های دسته",
+  "attributeInherited": "ارث‌رسیده",
+  "attributeOwn": "مخصوص این دسته",
+  "attributeAdd": "افزودن ویژگی",
+  "attributeTypeText": "متن",
+  "attributeTypeNumber": "عدد",
+  "attributeTypeSelect": "انتخابی",
+  "attributeTypeDate": "تاریخ",
+  "attributeRequired": "اجباری",
+  "attributeOptional": "اختیاری",
+  "attributeOptionsLabel": "گزینه‌ها",
+  "attributeHideInherited": "عدم نمایش در این زیرگروه",
+  "attributeShowInherited": "نمایش در این زیرگروه",
+  "productDeletedPriceState": "قیمت معتبر ثبت نشده است",
+  "productCategoryMoveChangedNotice": "با تغییر دسته، ویژگی‌های ناسازگار باید تعیین تکلیف شوند؛ هیچ داده‌ای بی‌صدا حذف نمی‌شود.",
+  "stateEmptyCategories": "دسته‌ای ثبت نشده است",
+  "stateEmptyTags": "برچسبی ثبت نشده است",
+  "stateEmptyAttributes": "برای این دسته ویژگی‌ای تعریف نشده است"
 }
