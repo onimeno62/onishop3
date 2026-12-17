@@ -113,13 +113,23 @@ class AssistantSnapshot {
     required this.messages,
     required this.lastCheckAtUtc,
     required this.availableSources,
+    this.unavailableSources = const [],
   });
 
   final List<AssistantMessage> messages;
   final DateTime lastCheckAtUtc;
 
-  /// Source modules that answered in this evaluation.
+  /// Source modules that answered successfully in this evaluation.
   final List<String> availableSources;
+
+  /// Source modules that were REGISTERED for this evaluation but did not
+  /// answer successfully (contract §4/§6): their provider either threw or
+  /// reported itself unavailable. A failing source is never silently
+  /// dropped, never mimics success and never gets a fabricated message or
+  /// staleness here — the engine has no validity-window knowledge, so
+  /// message-level staleness stays the provider's own reporting duty.
+  /// Unavailable sources are excluded from the active count (§13.4).
+  final List<String> unavailableSources;
 
   /// Messages currently valid and active (the only ones counted on the
   /// dashboard card — contract §7; stale/unavailable never counted).
@@ -163,16 +173,26 @@ class AssistantEngine {
   AssistantSnapshot evaluate({required DateTime now}) {
     final messages = <String, AssistantMessage>{};
     final available = <String>[];
+    final unavailable = <String>[];
     for (final provider in _providers) {
       ProviderEvaluation evaluation;
       try {
         evaluation = provider.evaluate(now: now);
       } catch (_) {
-        // A failing provider is reported, never fatal and never faked
-        // (contract §6): other sources are unaffected.
+        // A failing provider is REPORTED as unavailable — never fatal,
+        // never silently dropped and never faked (contract §6): the
+        // source cannot mimic success and no message or stale status is
+        // fabricated for it (the engine holds no validity window).
+        // Other sources are unaffected.
+        unavailable.add(provider.moduleName);
         continue;
       }
-      if (!evaluation.isAvailable) continue;
+      if (!evaluation.isAvailable) {
+        // Contract §4/§6: a source that cannot answer reports
+        // sourceUnavailable and produces NO messages.
+        unavailable.add(provider.moduleName);
+        continue;
+      }
       available.add(provider.moduleName);
       for (final message in evaluation.messages) {
         _upsert(messages, message);
@@ -182,6 +202,7 @@ class AssistantEngine {
       messages: messages.values.toList(),
       lastCheckAtUtc: now,
       availableSources: available,
+      unavailableSources: unavailable,
     );
     _lastSnapshot = snapshot;
     return snapshot;

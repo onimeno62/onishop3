@@ -39,6 +39,32 @@ class _ScriptedProvider implements AssistantSourceProvider {
   }
 }
 
+/// A provider whose consecutive evaluations run through a fixed script of
+/// steps; a step may throw to simulate a source failure mid-session. When
+/// the script is exhausted the last step repeats (the real providers are
+/// re-evaluated indefinitely).
+class _SequencedProvider implements AssistantSourceProvider {
+  _SequencedProvider(
+    this.moduleName,
+    this.category, [
+    List<ProviderEvaluation Function()> steps = const [],
+  ]) : _steps = steps;
+
+  @override
+  final String moduleName;
+  @override
+  final AssistantCategory category;
+
+  final List<ProviderEvaluation Function()> _steps;
+  int _cursor = 0;
+
+  @override
+  ProviderEvaluation evaluate({required DateTime now}) {
+    final cursor = _cursor < _steps.length ? _cursor++ : _steps.length - 1;
+    return _steps[cursor]();
+  }
+}
+
 AssistantMessage _message({
   required String ruleId,
   required String entityId,
@@ -186,7 +212,105 @@ void main() {
     final engine = AssistantEngine(providers: [failing, healthy]);
     final snapshot = engine.evaluate(now: _now);
     expect(snapshot.availableSources, ['inventory']);
+    // §6: the failing source is REPORTED (unavailable), not silently
+    // dropped and not mimicking success.
+    expect(snapshot.unavailableSources, ['broken']);
     expect(snapshot.activeMessages.length, 1);
+  });
+
+  test(
+      'a provider that reports itself unavailable appears as unavailable, '
+      'not just empty (§4)', () {
+    final provider = _ScriptedProvider(
+      'cheques',
+      AssistantCategory.dueCheque,
+      available: false,
+    );
+    final engine = AssistantEngine(providers: [provider]);
+    final snapshot = engine.evaluate(now: _now);
+    expect(snapshot.availableSources, isEmpty);
+    expect(snapshot.unavailableSources, ['cheques']);
+    expect(snapshot.messages, isEmpty);
+  });
+
+  test(
+      'mixed sources: thrown, self-reported unavailable and healthy are '
+      'all reflected in one snapshot (§6)', () {
+    final failing = _ScriptedProvider(
+      'broken',
+      AssistantCategory.lowStock,
+      throwOnEvaluate: true,
+    );
+    final unavailable = _ScriptedProvider(
+      'cheques',
+      AssistantCategory.dueCheque,
+      available: false,
+    );
+    final healthy = _ScriptedProvider(
+      'inventory',
+      AssistantCategory.lowStock,
+      messages: [
+        _message(ruleId: 'r', entityId: 'p1'),
+        _message(ruleId: 'r', entityId: 'p2'),
+      ],
+    );
+    final engine = AssistantEngine(providers: [failing, unavailable, healthy]);
+    final snapshot = engine.evaluate(now: _now);
+    // Healthy output is preserved verbatim…
+    expect(snapshot.availableSources, ['inventory']);
+    expect(snapshot.activeMessages.length, 2);
+    // …and BOTH failing sources are reported with their own status.
+    expect(snapshot.unavailableSources, ['broken', 'cheques']);
+    expect(
+      snapshot.messages.where((m) => m.sourceModule != 'inventory'),
+      isEmpty,
+      reason: 'no output is fabricated for a failing source',
+    );
+    // A source is either available or unavailable — never both.
+    expect(
+      snapshot.availableSources
+          .toSet()
+          .intersection(snapshot.unavailableSources.toSet()),
+      isEmpty,
+    );
+  });
+
+  test(
+      'a previously healthy source that now throws is reported '
+      'unavailable; its old messages are not carried over as if it '
+      'answered (§6: never mimics success)', () {
+    final inventory = _SequencedProvider(
+      'inventory',
+      AssistantCategory.lowStock,
+      [
+        () => ProviderEvaluation(
+              messages: [_message(ruleId: 'r', entityId: 'p1')],
+              observedAtUtc: _now,
+              isAvailable: true,
+            ),
+        () => throw StateError('simulated source failure'),
+      ],
+    );
+    final cheques = _ScriptedProvider(
+      'cheques',
+      AssistantCategory.dueCheque,
+      messages: [_message(ruleId: 'r-cheque', entityId: 'c1')],
+    );
+    final engine = AssistantEngine(providers: [inventory, cheques]);
+
+    final first = engine.evaluate(now: _now);
+    expect(first.availableSources, ['inventory', 'cheques']);
+    expect(first.unavailableSources, isEmpty);
+
+    final second = engine.evaluate(now: _now.add(const Duration(minutes: 5)));
+    // The failing source is reported…
+    expect(second.unavailableSources, ['inventory']);
+    // …its previous messages are NOT replayed (nothing is fabricated;
+    // the engine holds no window knowledge to mark them stale)…
+    expect(second.messages.map((m) => m.ruleId), ['r-cheque']);
+    // …and the unaffected source keeps its valid output.
+    expect(second.availableSources, ['cheques']);
+    expect(second.activeMessages.length, 1);
   });
 
   test('read-only guarantee: the contract exposes no write surface', () {
