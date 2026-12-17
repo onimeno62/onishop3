@@ -40,6 +40,12 @@ class AppDatabase extends GeneratedDatabase {
   /// Phase 2 opens the drift executor in a background isolate with the same
   /// pragma policy and re-verifies the contract in beforeOpen.
   ///
+  /// [backgroundIsolate]: production always keeps the default (true). Widget
+  /// tests run inside the tester's fake-async zone, where background-isolate
+  /// replies are never delivered; passing false selects the SAME sqlite file
+  /// with a synchronous in-zone executor so queries resolve immediately.
+  /// This changes nothing about the pragma policy, schema or guarantees.
+  ///
   /// Resource guarantee: if any phase fails, the resources created so far
   /// (the raw migration connection, the drift executor) are released and the
   /// ORIGINAL error propagates — a cleanup failure never masks it.
@@ -48,6 +54,7 @@ class AppDatabase extends GeneratedDatabase {
     MigrationsSource source = const BundledMigrationsSource(),
     ConnectionPragmas pragmas = const ConnectionPragmas(),
     bool applySeeds = true,
+    bool backgroundIsolate = true,
   }) async {
     final runner = MigrationRunner(
         source: source, pragmas: pragmas, applySeeds: applySeeds);
@@ -67,10 +74,12 @@ class AppDatabase extends GeneratedDatabase {
     raw.dispose();
 
     final db = AppDatabase._(
-      NativeDatabase.createInBackground(
-        file,
-        setup: (rawDb) => pragmas.apply(rawDb, fileBacked: true),
-      ),
+      backgroundIsolate
+          ? NativeDatabase.createInBackground(
+              file,
+              setup: (rawDb) => pragmas.apply(rawDb, fileBacked: true),
+            )
+          : _synchronousFileExecutor(file, pragmas),
       source: source,
     );
     try {
@@ -81,6 +90,19 @@ class AppDatabase extends GeneratedDatabase {
       rethrow;
     }
     return OpenedDatabase(database: db, migrations: runResult);
+  }
+
+  /// Synchronous executor over the same file (widget-test mode only).
+  static QueryExecutor _synchronousFileExecutor(
+    File file,
+    ConnectionPragmas pragmas,
+  ) {
+    final connection = sqlite3.sqlite3.open(file.path);
+    pragmas.apply(connection, fileBacked: true);
+    return NativeDatabase.opened(
+      connection,
+      setup: (rawDb) => pragmas.apply(rawDb, fileBacked: true),
+    );
   }
 
   /// In-memory variant for tests (no WAL).
