@@ -115,7 +115,6 @@ Module-specific reminders that are easy to get wrong:
 | C-3a | 6, 9 | cash payment exceeding available cashbox: block / allow with confirmation / cap the component | affected payment dialogs stay unimplemented; never default to an option |
 | C-3b | 6, 9 | naming + accounting mapping of independent supplier overpayment | same |
 | C-5 | 5 only | invoice variant select/scan UX (§7-4); §7-5 location-report scope remains outside Stage 1 | Module 3 §7-1/§7-2 are closed by D-163/D-164; Module 5 variant invoice UX remains unimplemented until its gate closes |
-
 | C-11 | 2, 12 | app-lock failed-attempt/recovery/masking policy | no app-lock UI is implemented |
 | C-12 | 5 | invoice §9 clarifications (tax fields, correction taxonomy, backdating, edge cases) | invoice module stays unimplemented |
 | C-15 | visual closure of the 12 Draft-Vis rows (§4) | per-family owner disposition | affected surfaces' visual completion claims blocked; logic may proceed only where WF/Beh/AC are approved and the module's other gates are closed |
