@@ -1,6 +1,6 @@
 # Stage 1 Execution Package — oniShop (2026-12-12)
 
-**Status (refreshed 2026-12-17):** Preparation deliverable required by the Stage-1-readiness mission and audit v4 §9.5. **This package authorizes nothing.** The current `main` baseline satisfies G-1/G-2; D-155 records G-3; the Module 3 decision gates G-4 are closed by D-156…D-164; G-5 is satisfied for this documentation task. Module 3's implementation task is prepared below, but no coding agent is started by this document. The owner must explicitly instruct the agent to begin; all module-specific and cross-cutting QA gates remain in force. The [implementation handoff](stage1-implementation-handoff.md) remains the summary of record; this package operationalizes it into an ordered, gated task list for the coding agent.
+**Status (refreshed 2026-12-17):** Preparation deliverable required by the Stage-1-readiness mission and audit v4 §9.5. **This package authorizes nothing.** The current `main` baseline satisfies G-1/G-2; D-155 records G-3; the Module 3 decision gates G-4 are closed by D-156…D-164; G-5 was checked for this documentation change and must be re-verified by the implementation agent on its fresh branch. Module 3's implementation task is prepared below, but no coding agent is started by this document. The owner must explicitly instruct the agent to begin; all module-specific and cross-cutting QA gates remain in force. The [implementation handoff](stage1-implementation-handoff.md) remains the summary of record; this package operationalizes it into an ordered, gated task list for the coding agent.
 
 **Evidence basis:** D-130 audit v4 (`docs/development/reports/2026-12-12-stage1-d130-pre-implementation-design-audit-v4.md`, Conditional Go) plus live repository refresh 2026-12-17. Current `main` HEAD: `670cf88d92d63412e11091d53c7dd773941c5389` (Merge PR #25). Required PR content #13/#15/#17/#18/#19/#21/#23 is present on main. On that exact main HEAD, SQLite run `49981360973` has `sqlite-schema-tests` success; Dart run `49981360806` has `dart-tests`, `android-compile`, and `android-database-tests` success. Screen Inventory totals remain 94 rows; 74 Approved / 12 Draft / 8 Missing; zero Implementation-ready. D-156…D-164 close Module 3's C-4 and C-5 §7-1/§7-2 owner decisions; visual QA and unrelated module gates remain separate.
 
@@ -114,8 +114,8 @@ Module-specific reminders that are easy to get wrong:
 |---|---|---|---|
 | C-3a | 6, 9 | cash payment exceeding available cashbox: block / allow with confirmation / cap the component | affected payment dialogs stay unimplemented; never default to an option |
 | C-3b | 6, 9 | naming + accounting mapping of independent supplier overpayment | same |
-| C-4 | 3, 5 | the seven open pricing rules (one bounded batch) | pricing engine and invoice price-selection stay unimplemented |
-| C-5 | 3, 5 | attribute migration/validation limits; variant select/scan UX; location-report scope | category-move validation, variant entry in invoices, any location-level report stay unimplemented |
+| C-5 | 5 only | invoice variant select/scan UX (§7-4); §7-5 location-report scope remains outside Stage 1 | Module 3 §7-1/§7-2 are closed by D-163/D-164; Module 5 variant invoice UX remains unimplemented until its gate closes |
+
 | C-11 | 2, 12 | app-lock failed-attempt/recovery/masking policy | no app-lock UI is implemented |
 | C-12 | 5 | invoice §9 clarifications (tax fields, correction taxonomy, backdating, edge cases) | invoice module stays unimplemented |
 | C-15 | visual closure of the 12 Draft-Vis rows (§4) | per-family owner disposition | affected surfaces' visual completion claims blocked; logic may proceed only where WF/Beh/AC are approved and the module's other gates are closed |
