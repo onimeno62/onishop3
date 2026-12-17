@@ -1,6 +1,6 @@
 # Decision records
 
-The canonical decision history is [decisions.md](decisions.md), currently recorded through D-155. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
+The canonical decision history is [decisions.md](decisions.md), currently recorded through D-164. Keep this file concise as a chronological record and index; maintain the current operational rule in its relevant specialist document.
 
 ## Where current rules live
 
@@ -38,3 +38,6 @@ The decision log preserves the complete chronological record. The linked special
 
 - **Readiness update (2026-12-12):** D-130 audit v4 remains **Conditional Go**. D-155 records delegated acceptance of audit v4 and disposition of C-15; all 12 Draft-Vis rows deliberately remain Draft. The n-9/n-10 one-line corrections are applied on the Stage-1 readiness-finalization branch: three Assistant Req values now use `Approved` (without changing approval status), and the decision-log progress header records D-155. C-B, the updated-main CI residual and the explicitly authorized PR integration remain outstanding.
 - **D-155 (2026-12-12):** records delegated acceptance of the D-130 v4 Conditional-Go baseline and a conservative C-15 disposition; no unresolved financial, accounting, tax, inventory, security or engineering decision is resolved by this record.
+
+
+- **C-4 / Module 3 decision update (2026-12-17):** D-156…D-162 close all seven Stage 1 pricing rules; D-163/D-164 close the two category-attribute rules that gate Module 3. Current operational rules are in `product-pricing.md` and `product-categories-variants-warehouses.md`; C-5 §7-4 (variant select/scan UX for invoices) and §7-5 (additional location-based reporting) remain open/out of Module 3.
