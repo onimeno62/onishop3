@@ -1,8 +1,8 @@
 # Stage 1 Execution Package — oniShop (2026-12-12)
 
-**Status:** Preparation deliverable required by the Stage-1-readiness mission and audit v4 §9.5. **This package authorizes nothing.** Main implementation stays stopped until the global gate in §2 is satisfied with the owner's explicit approval (audit gates C-A…C-D). The [implementation handoff](stage1-implementation-handoff.md) remains the summary of record; this package operationalizes it into an ordered, gated task list for the coding agent.
+**Status (refreshed 2026-12-17):** Preparation deliverable required by the Stage-1-readiness mission and audit v4 §9.5. **This package authorizes nothing.** The current `main` baseline satisfies G-1/G-2; D-155 records G-3; the Module 3 decision gates G-4 are closed by D-156…D-164; G-5 is satisfied for this documentation task. Module 3's implementation task is prepared below, but no coding agent is started by this document. The owner must explicitly instruct the agent to begin; all module-specific and cross-cutting QA gates remain in force. The [implementation handoff](stage1-implementation-handoff.md) remains the summary of record; this package operationalizes it into an ordered, gated task list for the coding agent.
 
-**Evidence basis:** D-130 audit v4 (`docs/development/reports/2026-12-12-stage1-d130-pre-implementation-design-audit-v4.md`, Conditional Go) — repository state verified at stack tip `ed9fc108` + this branch's alignment commits; Screen Inventory §7 re-parsed by script (94 rows; Vis **74 Approved / 12 Draft / 8 Missing**; HO 88 Not-ready / 6 Blocked; zero Implementation-ready); real green CI runs at PR #19 head `e649f7fa` (2026-12-05) and PR #20 head `3d11f8b0` (2026-12-11), all four jobs each; local Python SQLite suite **51/51** on `main` @ `fac024d`.
+**Evidence basis:** D-130 audit v4 (`docs/development/reports/2026-12-12-stage1-d130-pre-implementation-design-audit-v4.md`, Conditional Go) plus live repository refresh 2026-12-17. Current `main` HEAD: `670cf88d92d63412e11091d53c7dd773941c5389` (Merge PR #25). Required PR content #13/#15/#17/#18/#19/#21/#23 is present on main. On that exact main HEAD, SQLite run `49981360973` has `sqlite-schema-tests` success; Dart run `49981360806` has `dart-tests`, `android-compile`, and `android-database-tests` success. Screen Inventory totals remain 94 rows; 74 Approved / 12 Draft / 8 Missing; zero Implementation-ready. D-156…D-164 close Module 3's C-4 and C-5 §7-1/§7-2 owner decisions; visual QA and unrelated module gates remain separate.
 
 ---
 
@@ -16,8 +16,8 @@ The agent must verify each item against the live repository and record the evide
 
 | # | Check | How to verify |
 |---|---|---|
-| G-1 (C-D) | `main` HEAD has advanced beyond `fac024d13e057f71c71cd7eaa6a45ef96ae44d0d` and contains PR #13, #15, #17, #18, #19, #21, **and #23** content. PR #20 is a byte-identical duplicate of the operating-instructions file already included in PR #13 and is not a prerequisite. All required PR content must be merged **only with the owner's explicit authorization**. PR #22 is a historical test-environment report and is not a Stage 1 prerequisite. | `git fetch` + inspect `main` history; confirm the owner's merge authorization is recorded (decision log or PR review) |
-| G-2 (C-C residual) | At least one real green CI run exists **on the updated `main` ref itself** (the PR #19/#20 green runs do not satisfy this; they cover the same code state but not the `main` ref) | Check-runs / Actions on the `main` HEAD SHA; all four jobs success |
+| G-1 (C-D) | <badge>Verified 2026-12-17</badge> `main` @ `670cf88d` contains PR #13, #15, #17, #18, #19, #21 and #23 content. PR #20 is a duplicate operating-instructions file and PR #22 is a historical environment report; neither is a prerequisite. | Confirm required content and merge history on live `main`; no direct changes to `main` are permitted. |
+| G-2 (C-C residual) | <badge>Verified 2026-12-17</badge> All four required jobs are green on `main` HEAD `670cf88d`: `sqlite-schema-tests` (run `49981360973`), `dart-tests`, `android-compile`, `android-database-tests` (run `49981360806`). | Re-check Actions against the exact current `main` HEAD before starting any new module. |
 | G-3 (C-A) | Audit v4 and the C-15 disposition round for the 12 Draft-Vis rows are recorded under D-155; the rows remain Draft pending their exact upstream gates | Decision log entry after D-154; register C-15 status |
 | G-4 (C-B, module-scoped) | For the module about to start, its register gates (§5/§6 of the UX-06 open-items register) are recorded as resolved | Register rows C-3a, C-3b, C-4, C-5, C-11, C-12 and D-2…D-11 as applicable |
 | G-5 | Working tree clean; topic branch cut fresh from updated `main`; `docs/project/project-operating-instructions.md`, `AGENTS.md`, `SKILL.md` + references, handoff, register and the owning UX artifact of the module read in full | Agent report checklist |
@@ -179,3 +179,13 @@ with options and consequences. Never invent a policy.
 - Review criteria for every PR: scope cleanliness (no unrelated changes), zero edits to approved decisions/statuses, all invariants tested, evidence completeness, honest open-items list.
 - A module is "delivered" only when its AC (handoff §6 + §5 sheet) is met, its gates' exit criteria are evidenced, and the module-level owner approval is recorded — then, and only then, the next module starts.
 - This package is a planning artifact: any conflict between it and an owner-approved document is resolved in favor of the approved document, and the conflict is reported.
+
+
+## 12. Module 3 gate and task refresh (2026-12-17)
+
+- **G-1:** verified against current main @ `670cf88d92d63412e11091d53c7dd773941c5389`; required PR content is present.
+- **G-2:** verified on that exact main SHA: `sqlite-schema-tests`, `dart-tests`, `android-compile`, `android-database-tests` all succeeded.
+- **G-3:** D-155 remains the accepted C-A disposition; no Draft-Vis row was promoted by this refresh.
+- **G-4 / Module 3:** C-4 is closed by D-156…D-162; C-5 §7-1/§7-2 are closed by D-163/D-164. The detailed Module 3 task sheet is inserted under §5. C-5 §7-4 remains a Module 5 gate; §7-5 is not added to Stage 1.
+- **G-5:** the documentation branch was cut fresh from the then-current main and each changed artifact was fetched from that branch before update. Before agent execution, the agent must independently re-fetch main, confirm clean working tree, cut a fresh implementation branch, and re-read all references listed in the Module 3 task sheet.
+- **Execution status:** task prepared only. No coding agent was started, no application code changed, no implementation PR created, and no merge authorization is granted here.
