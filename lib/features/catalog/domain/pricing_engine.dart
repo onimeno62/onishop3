@@ -14,6 +14,12 @@
 // Highest eligible quantity threshold applies to ALL units of the product in
 // the document (per-unit-tier model, not marginal pricing). Same-level
 // ambiguous ties never resolve silently: they surface as a conflict (D-157).
+//
+// D-162 unset-vs-zero contract: a SALE price of zero or less is never valid,
+// so no write path accepts one. A level with no stored amount (or the
+// append-only unset marker row) is the approved «نیازمند تعیین قیمت» state —
+// it is reported separately through PriceNotSetException/resolvePriceState
+// and is never conflated with a zero price.
 library;
 
 import '../../../core/database/db_exception.dart';
@@ -136,6 +142,16 @@ class PriceValidationException extends OperationRejectedException {
   const PriceValidationException(super.message);
 }
 
+/// The approved «نیازمند تعیین قیمت» state (D-162 audit separation): the
+/// level has no stored amount at all. This is distinct from a stored ZERO
+/// amount, which stays a [PriceValidationException] — zero is never a price.
+class PriceNotSetException extends OperationRejectedException {
+  const PriceNotSetException(this.priceKind)
+      : super('price level ${priceKind.key} is not set (نیازمند تعیین قیمت)');
+
+  final PriceKind priceKind;
+}
+
 /// D-162: a sale price of zero or less is never valid. Positive amounts pass.
 void validateSalePriceRial(int amountRial) {
   if (amountRial <= 0) {
@@ -146,6 +162,20 @@ void validateSalePriceRial(int amountRial) {
     throw PriceValidationException('amount outside the safe integer range');
   }
 }
+
+/// D-161 (shared by the resolver and the list/details read paths so all
+/// surfaces agree): a MANUAL level price whose last write precedes the
+/// latest purchase-reference write needs review. Unset levels and calculated
+/// levels never warn.
+bool manualLevelNeedsReview({
+  required bool isManual,
+  required int? levelWrittenAtUtcUs,
+  required int? latestReferenceWrittenAtUtcUs,
+}) =>
+    isManual &&
+    levelWrittenAtUtcUs != null &&
+    latestReferenceWrittenAtUtcUs != null &&
+    levelWrittenAtUtcUs < latestReferenceWrittenAtUtcUs;
 
 /// D-162: thresholds must be positive, strictly ascending and unique. Returns
 /// them normalized in ascending order; a violation throws.
@@ -334,6 +364,15 @@ int calculateProfitPercentPrice({
 
 /// D-108: percentage pricing over a selected base. The calculated price is a
 /// SUGGESTION until the user confirms — this function never persists.
+///
+/// Stage 1 formula surface (calculations.md, design §20.3): variables are
+/// exactly last_purchase, wac, sale_1, sale_2, extra_cost and tax_rate (no
+/// sale_3 — a level never references itself); operations are + - * / with
+/// parentheses and rounding to a multiple; evaluation is exact rational
+/// arithmetic with D-014 rounding at the final stage only. Cross-level
+/// variables (sale_1/sale_2) are only resolvable when the caller supplies
+/// their current amounts through [formulaVariableOverrides]; otherwise the
+/// evaluation fails with a missing-variable error — never a fabricated zero.
 int? calculateSuggestedPrice({
   required PricingMethod method,
   PricingFormula? formula,
@@ -394,6 +433,11 @@ int? calculateSuggestedPrice({
 ///
 /// Returns the resolved price with provenance, or throws
 /// [PricingConflictException] on a same-level ambiguity (D-157).
+///
+/// Unset levels throw [PriceNotSetException] (the «نیازمند تعیین قیمت»
+/// state); stored zero/negative amounts throw [PriceValidationException]
+/// (D-162). Use [resolvePriceState] when the caller wants the unset state as
+/// a value instead of an exception.
 ResolvedPrice resolvePrice({
   required PriceResolutionRequest request,
   required List<PricingRule> rules,
@@ -438,10 +482,9 @@ ResolvedPrice resolvePrice({
     references: references,
   );
 
-  // D-162: the resolved FINAL amount of a sale must be positive. Storing a
-  // zero level is allowed (a product may be saved without a price and shows
-  // "نیازمند تعیین قیمت"), but a zero/negative amount can never resolve as a
-  // sellable price.
+  // D-162: a stored zero/negative amount can never resolve as a sellable
+  // price. Unset levels never reach this point — they throw
+  // PriceNotSetException inside _resolveAmount before any amount is read.
   validateSalePriceRial(amount.amount);
 
   return ResolvedPrice(
@@ -452,6 +495,54 @@ ResolvedPrice resolvePrice({
     temporaryId: amount.appliedTempId,
     warning: amount.warning,
   );
+}
+
+/// The resolution outcome as a VALUE: either a priced resolution with
+/// provenance, or the approved unset state («نیازمند تعیین قیمت»). A stored
+/// zero amount still throws [PriceValidationException] (D-162) — unset and
+/// zero are never conflated.
+sealed class PriceResolutionState {
+  const PriceResolutionState();
+}
+
+class PricedResolution extends PriceResolutionState {
+  const PricedResolution(this.price);
+
+  final ResolvedPrice price;
+}
+
+class UnsetPriceResolution extends PriceResolutionState {
+  const UnsetPriceResolution(this.priceKind);
+
+  final PriceKind priceKind;
+}
+
+/// Non-throwing wrapper around [resolvePrice] for callers (the future invoice
+/// price selection, the details surfaces) that must render the unset state.
+PriceResolutionState resolvePriceState({
+  required PriceResolutionRequest request,
+  required List<PricingRule> rules,
+  required Map<PriceKind, LevelAmount> levels,
+  required PriceKind defaultLevel,
+  List<TemporaryPrice> activeLevelTemps = const [],
+  List<TemporaryPrice> activeDefaultTemps = const [],
+  PricingReferences? references,
+  int? latestReferenceWrittenAtUtcUs,
+}) {
+  try {
+    return PricedResolution(resolvePrice(
+      request: request,
+      rules: rules,
+      levels: levels,
+      defaultLevel: defaultLevel,
+      activeLevelTemps: activeLevelTemps,
+      activeDefaultTemps: activeDefaultTemps,
+      references: references,
+      latestReferenceWrittenAtUtcUs: latestReferenceWrittenAtUtcUs,
+    ));
+  } on PriceNotSetException catch (error) {
+    return UnsetPriceResolution(error.priceKind);
+  }
 }
 
 class _RuleOutcome {
@@ -543,8 +634,10 @@ _AmountOutcome _resolveAmount({
 }) {
   final level = levels[priceKind];
   if (level == null) {
-    throw PriceValidationException(
-        'price level ${priceKind.key} has no current amount');
+    // D-162 audit separation: an UNSET level is stored-data absence, not a
+    // zero price. It surfaces as the typed needs-price state (the UI shows
+    // «نیازمند تعیین قیمت»); a stored zero amount below still throws D-162.
+    throw PriceNotSetException(priceKind);
   }
 
   // D-158/D-159: an active temporary on this level decides the amount.
@@ -619,9 +712,11 @@ _AmountOutcome _resolveAmount({
   // D-161: a manual level price whose last write precedes the latest
   // reference-price change needs review. Surfaces on the resolved price so
   // list/details/invoice can render the approved warning.
-  if (level.isManual &&
-      latestReferenceWrittenAtUtcUs != null &&
-      level.lastWrittenAtUtcUs < latestReferenceWrittenAtUtcUs) {
+  if (manualLevelNeedsReview(
+    isManual: level.isManual,
+    levelWrittenAtUtcUs: level.lastWrittenAtUtcUs,
+    latestReferenceWrittenAtUtcUs: latestReferenceWrittenAtUtcUs,
+  )) {
     warning = 'قیمت دستی نیازمند بازبینی پس از تغییر قیمت مرجع است';
   }
 
