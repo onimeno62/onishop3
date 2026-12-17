@@ -12,7 +12,7 @@ class SqlScript {
     required this.sql,
   });
 
-  /// 0001..0020 for migrations; leading file number for seeds.
+  /// 0001..0021 for migrations; leading file number for seeds.
   final int version;
   final String name;
   final String sha256;
