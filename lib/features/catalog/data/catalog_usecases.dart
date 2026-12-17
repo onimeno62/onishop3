@@ -730,7 +730,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
     };
   }
 
-  /// Typed columns of one validated value, keyed by column name.
+  /// Typed columns of one validated value, keyed by column name. The empty
+  /// state (audit B-06) maps to no columns — its callers never persist it.
   Map<String, Object?> _valuePayload(AttributeValue value) => switch (value) {
         SelectAttributeValue(:final optionId) => {'option_id': optionId},
         TextAttributeValue(:final text) => {'value_text': text},
@@ -740,18 +741,22 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             'value_jm': date.month,
             'value_jd': date.day,
           },
+        EmptyAttributeValue() => const {},
       };
 
-  /// Canonical JSON serialization of a STORED value row for the change
-  /// history (D-141): the same display shape as AttributeValue.toDisplayJson,
-  /// with the option VALUE string resolved through the join.
-  String _storedRowValueJson(Map<String, Object?> row) => jsonEncode({
-        if (row['option_value'] != null) 'option': row['option_value'],
-        if (row['value_text'] != null) 'text': row['value_text'],
-        if (row['value_integer'] != null) 'number': row['value_integer'],
-        if (row['value_jy'] != null)
-          'date': '${row['value_jy']}/${row['value_jm']}/${row['value_jd']}',
-      });
+  /// The NEW side of a history event through the ONE B-07 contract; select
+  /// values resolve their display value through the loaded options.
+  Map<String, Object?> _valueEventJson(
+          AttributeValue? value, Map<String, AttributeOptionView> optionById) =>
+      attributeValueHistoryJson(value,
+          option: value is SelectAttributeValue
+              ? optionById[value.optionId]
+              : null);
+
+  /// The OLD side of a history event: the actual stored row through the ONE
+  /// B-07 contract (D-141: before/after with time and actor).
+  Map<String, Object?> _rowEventJson(Map<String, Object?> row) =>
+      attributeRowHistoryJson(row);
 
   Future<void> _insertAttributeValue(AppDatabase db, String productId,
       String definitionId, Map<String, Object?> payload, int now) async {
@@ -810,6 +815,13 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       {required Map<String, Map<String, Object?>> previousByDefinition}) async {
     final definitions =
         await _effectiveDefinitions(input.storeId, input.categoryId);
+    // Option display values for the unified history contract (B-07).
+    final optionById = <String, AttributeOptionView>{};
+    for (final definition in definitions.values) {
+      for (final option in await _options(input.storeId, definition.id)) {
+        optionById[option.id] = option;
+      }
+    }
     final validated = <String, AttributeValue>{};
     for (final entry in input.attributeValues.entries) {
       final definition = definitions[entry.key];
@@ -822,7 +834,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
     for (final definition in definitions.values) {
       if (definition.isRequired && definition.isActive) {
         final value = validated[definition.id];
-        if (value == null || _isEmpty(value)) {
+        if (value == null || isAttributeValueEmpty(value)) {
           throw AttributeValidationException(
               'مقدار ویژگی اجباری «${definition.label}» ثبت نشده است');
         }
@@ -831,7 +843,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
     for (final entry in validated.entries) {
       final value = entry.value;
       final previous = previousByDefinition[entry.key];
-      if (_isEmpty(value)) {
+      if (isAttributeValueEmpty(value)) {
         // an emptied optional value: remove the stored row explicitly
         if (previous != null) {
           await db.exec(
@@ -839,7 +851,9 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             [input.storeId, previous['id'] as String],
           );
           await _recordAttributeEvent(db, productId, entry.key, 'removed',
-              oldJson: _storedRowValueJson(previous), occurredAt: now);
+              oldJson: jsonEncode(_rowEventJson(previous)),
+              newJson: jsonEncode(emptyAttributeValueEvent),
+              occurredAt: now);
         }
         continue;
       }
@@ -847,7 +861,9 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       if (previous == null) {
         await _insertAttributeValue(db, productId, entry.key, payload, now);
         await _recordAttributeEvent(db, productId, entry.key, 'set',
-            newJson: jsonEncode(value.toDisplayJson()), occurredAt: now);
+            oldJson: jsonEncode(emptyAttributeValueEvent),
+            newJson: jsonEncode(_valueEventJson(value, optionById)),
+            occurredAt: now);
       } else if (_payloadChanged(previous, payload)) {
         await db.exec(
           'UPDATE product_attribute_values SET option_id = ?, value_text = ?,'
@@ -866,8 +882,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
           ],
         );
         await _recordAttributeEvent(db, productId, entry.key, 'changed',
-            oldJson: _storedRowValueJson(previous),
-            newJson: jsonEncode(value.toDisplayJson()),
+            oldJson: jsonEncode(_rowEventJson(previous)),
+            newJson: jsonEncode(_valueEventJson(value, optionById)),
             occurredAt: now);
       }
     }
@@ -882,7 +898,9 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
         [input.storeId, previous['id'] as String],
       );
       await _recordAttributeEvent(db, productId, previousId, 'removed',
-          oldJson: _storedRowValueJson(previous), occurredAt: now);
+          oldJson: jsonEncode(_rowEventJson(previous)),
+          newJson: jsonEncode(emptyAttributeValueEvent),
+          occurredAt: now);
     }
   }
 
@@ -1022,11 +1040,14 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
                 db, productId, destinationDefinitionId, 'mapped',
                 oldJson: jsonEncode({
                   'definition': current.definitionId,
-                  'value': _storedRowValueJson(previous),
+                  'value': _rowEventJson(previous),
                 }),
                 newJson: jsonEncode({
                   'definition': destinationDefinitionId,
-                  'value': _storedRowValueJson(previous),
+                  // the display value is unchanged; a select re-links to the
+                  // destination option id (same value string)
+                  'value': attributeRowHistoryJson(
+                      {...previous, 'option_id': newOptionId}),
                 }),
                 reason:
                     'انتقال دسته: حفظ مقدار سازگار با نگاشت به مقصد (D-163)',
@@ -1042,7 +1063,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
               [now, input.storeId, previous['id'] as String],
             );
             await _recordAttributeEvent(db, productId, key, 'kept_legacy',
-                oldJson: _storedRowValueJson(previous),
+                oldJson: jsonEncode(_rowEventJson(previous)),
+                newJson: jsonEncode(emptyAttributeValueEvent),
                 reason: 'انتقال دسته: نگهداری به‌عنوان مقدار قدیمی (D-163)',
                 occurredAt: now);
           } else if (input.removedFromActiveValues.containsKey(key)) {
@@ -1052,7 +1074,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             );
             await _recordAttributeEvent(
                 db, productId, key, 'removed_from_active',
-                oldJson: _storedRowValueJson(previous),
+                oldJson: jsonEncode(_rowEventJson(previous)),
+                newJson: jsonEncode(emptyAttributeValueEvent),
                 reason: 'انتقال دسته: حذف از مشخصات فعال با تأیید صریح (D-163)',
                 occurredAt: now);
           } else {
@@ -1068,20 +1091,30 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             }
             final mappedValue =
                 await _mappedValue(target, current, destinationOptions);
+            final destOptionById = {
+              for (final option in destinationOptions) option.id: option,
+            };
+            // An empty mapped value (audit B-06) is NOT persisted as a row:
+            // the explicit empty state is recorded in the history instead.
+            final mappedIsEmpty = isAttributeValueEmpty(mappedValue);
             await db.exec(
               'DELETE FROM product_attribute_values WHERE store_id = ? AND id = ?',
               [input.storeId, previous['id'] as String],
             );
-            await _insertAttributeValue(
-                db, productId, target.id, _valuePayload(mappedValue), now);
+            if (!mappedIsEmpty) {
+              await _insertAttributeValue(
+                  db, productId, target.id, _valuePayload(mappedValue), now);
+            }
             await _recordAttributeEvent(db, productId, target.id, 'mapped',
                 oldJson: jsonEncode({
                   'definition': key,
-                  'value': _storedRowValueJson(previous),
+                  'value': _rowEventJson(previous),
                 }),
                 newJson: jsonEncode({
                   'definition': target.id,
-                  'value': jsonEncode(mappedValue.toDisplayJson()),
+                  'value': mappedIsEmpty
+                      ? emptyAttributeValueEvent
+                      : _valueEventJson(mappedValue, destOptionById),
                 }),
                 reason: 'انتقال دسته: نگاشت به ویژگی سازگار مقصد (D-163)',
                 occurredAt: now);
@@ -1136,13 +1169,6 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
     }
     return SelectAttributeValue(match.first.id);
   }
-
-  bool _isEmpty(AttributeValue value) => switch (value) {
-        TextAttributeValue(:final text) => text.isEmpty,
-        NumberAttributeValue(:final scaled) => scaled == 0,
-        SelectAttributeValue() => false,
-        DateAttributeValue() => false,
-      };
 
   /// Effective definitions (own + inherited minus hidden overrides) through
   /// the ONE shared implementation — validation and saving apply inheritance

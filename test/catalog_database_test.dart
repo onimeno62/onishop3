@@ -7,6 +7,8 @@
 // snapshot/restore lifecycle (D-158/D-159); D-163 atomic category move;
 // transaction rollback (nothing persisted on failure); persistence across
 // close/reopen; duplicate-submission resistance via the idempotency key.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onishop/core/database/app_database.dart';
@@ -778,7 +780,9 @@ void main() {
       expect(setAttrs.isSuccess, true);
       final setEvent = (await repo.attributeValueEvents(storeId, productId))
           .firstWhere((e) => e['event_kind'] == 'set');
-      expect(setEvent['old_value_json'], isNull);
+      // no previous value is the explicit {'kind':'empty'} state (B-07)
+      expect(
+          jsonDecode(setEvent['old_value_json'] as String), {'kind': 'empty'});
       expect(setEvent['new_value_json'], contains('"number":750'));
 
       // a NORMAL save without attribute input must not wipe the stored value
@@ -1339,6 +1343,345 @@ void main() {
         scopedBelow.$1.firstWhere((r) => r.id == productId).onHandScaled,
         10,
       );
+    });
+  });
+
+  Future<String> createNumberDef(String category,
+      {required bool isRequiredFlag}) async {
+    final result = await SaveAttributeDefinitionUseCase(
+      db,
+      SaveAttributeDefinitionInput(
+        storeId: storeId,
+        categoryId: category,
+        key: 'weight_g',
+        label: 'وزن گرم',
+        valueType: AttributeValueType.number,
+        selectionMode: 'single',
+        isRequired: isRequiredFlag,
+        today: testToday,
+      ),
+    ).execute();
+    return (result as UseCaseSuccess<String>).value;
+  }
+
+  group('B-06 zero vs empty through the save paths', () {
+    test('required numeric attribute accepts and stores a real zero', () async {
+      final category = await createCategory('دسته عددی اجباری');
+      final defId = await createNumberDef(category, isRequiredFlag: true);
+      final productId =
+          await createProduct(name: 'کالای صفر اجباری', categoryId: category);
+      final save = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای صفر اجباری',
+          categoryId: category,
+          baseUnitId: 'unit-piece',
+          attributeValues: {defId: RawAttributeValue(scaledNumber: 0)},
+          today: testToday,
+        ),
+      ).execute();
+      expect(save.isSuccess, true);
+      final row = await db.queryOne(
+        'SELECT value_integer FROM product_attribute_values'
+        ' WHERE store_id = ? AND product_id = ? AND definition_id = ?'
+        ' AND is_legacy = 0',
+        [storeId, productId, defId],
+      );
+      expect(row!['value_integer'], 0);
+    });
+
+    test(
+        'optional numeric zero is saved, survives normal saves and edits, '
+        'and is never silently dropped', () async {
+      final category = await createCategory('دسته عددی اختیاری');
+      final defId = await createNumberDef(category, isRequiredFlag: false);
+      final productId =
+          await createProduct(name: 'کالای صفر اختیاری', categoryId: category);
+
+      Future<UseCaseResult<String>> saveWith(int? scaled) => SaveProductUseCase(
+            db,
+            SaveProductInput(
+              storeId: storeId,
+              productId: productId,
+              name: 'کالای صفر اختیاری',
+              categoryId: category,
+              baseUnitId: 'unit-piece',
+              attributeValues: scaled == null
+                  ? const {}
+                  : {defId: RawAttributeValue(scaledNumber: scaled)},
+              today: testToday,
+            ),
+          ).execute();
+
+      Future<int?> storedValue() async {
+        final row = await db.queryOne(
+          'SELECT value_integer FROM product_attribute_values'
+          ' WHERE store_id = ? AND product_id = ? AND definition_id = ?'
+          ' AND is_legacy = 0',
+          [storeId, productId, defId],
+        );
+        return row?['value_integer'] as int?;
+      }
+
+      // zero IS a value: stored, not dropped
+      expect((await saveWith(0)).isSuccess, true);
+      expect(await storedValue(), 0);
+
+      // a NORMAL save (omitted entry = not part of the save) keeps the zero
+      expect((await saveWith(null)).isSuccess, true);
+      expect(await storedValue(), 0);
+
+      // edit to non-zero and back to zero — no removal anywhere
+      expect((await saveWith(900)).isSuccess, true);
+      expect(await storedValue(), 900);
+      expect((await saveWith(0)).isSuccess, true);
+      expect(await storedValue(), 0);
+      final kinds = (await repo.attributeValueEvents(storeId, productId))
+          .map((e) => e['event_kind'] as String)
+          .toList();
+      expect(kinds, isNot(contains('removed')));
+      expect(kinds, containsAll(['set', 'changed']));
+    });
+  });
+
+  group('B-07 exact before/after history JSON contract', () {
+    test('set/changed/removed carry the exact unified shape', () async {
+      final category = await createCategory('دسته قرارداد');
+      final defId = await createNumberDef(category, isRequiredFlag: false);
+      final productId =
+          await createProduct(name: 'کالای قرارداد', categoryId: category);
+
+      Future<UseCaseResult<String>> saveWith(
+              Map<String, RawAttributeValue> values) =>
+          SaveProductUseCase(
+            db,
+            SaveProductInput(
+              storeId: storeId,
+              productId: productId,
+              name: 'کالای قرارداد',
+              categoryId: category,
+              baseUnitId: 'unit-piece',
+              attributeValues: values,
+              today: testToday,
+            ),
+          ).execute();
+
+      expect(
+          (await saveWith({defId: RawAttributeValue(scaledNumber: 750)}))
+              .isSuccess,
+          true);
+      final setEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'set');
+      expect(
+          jsonDecode(setEvent['old_value_json'] as String), {'kind': 'empty'});
+      expect(jsonDecode(setEvent['new_value_json'] as String),
+          {'kind': 'number', 'number': 750});
+
+      expect(
+          (await saveWith({defId: RawAttributeValue(scaledNumber: 900)}))
+              .isSuccess,
+          true);
+      final changedEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'changed');
+      expect(jsonDecode(changedEvent['old_value_json'] as String),
+          {'kind': 'number', 'number': 750});
+      expect(jsonDecode(changedEvent['new_value_json'] as String),
+          {'kind': 'number', 'number': 900});
+
+      expect(
+          (await saveWith({defId: const RawAttributeValue()})).isSuccess, true);
+      final removedEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'removed');
+      expect(jsonDecode(removedEvent['old_value_json'] as String),
+          {'kind': 'number', 'number': 900});
+      expect(jsonDecode(removedEvent['new_value_json'] as String),
+          {'kind': 'empty'});
+    });
+
+    test('select values record option id AND display value on both sides',
+        () async {
+      final category = await createCategory('دسته انتخابی قرارداد');
+      final defResult = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: category,
+          key: 'size',
+          label: 'اندازه',
+          valueType: AttributeValueType.select,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+          options: const [
+            AttributeOptionInput(value: 'کوچک'),
+            AttributeOptionInput(value: 'بزرگ'),
+          ],
+        ),
+      ).execute();
+      final defId = (defResult as UseCaseSuccess<String>).value;
+      final productId = await createProduct(
+          name: 'کالای انتخابی قرارداد', categoryId: category);
+
+      Future<String> optionId(String value) async {
+        final row = await db.queryOne(
+          'SELECT id FROM attribute_options'
+          ' WHERE store_id = ? AND definition_id = ? AND value = ?',
+          [storeId, defId, value],
+        );
+        return row!['id'] as String;
+      }
+
+      Future<UseCaseResult<String>> saveWithOption(String targetOptionId) =>
+          SaveProductUseCase(
+            db,
+            SaveProductInput(
+              storeId: storeId,
+              productId: productId,
+              name: 'کالای انتخابی قرارداد',
+              categoryId: category,
+              baseUnitId: 'unit-piece',
+              attributeValues: {
+                defId: RawAttributeValue(optionId: targetOptionId),
+              },
+              today: testToday,
+            ),
+          ).execute();
+
+      final smallId = await optionId('کوچک');
+      final largeId = await optionId('بزرگ');
+      expect((await saveWithOption(smallId)).isSuccess, true);
+      expect((await saveWithOption(largeId)).isSuccess, true);
+      final changedEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'changed');
+      // the SAME shape on both sides: id AND display value together
+      expect(jsonDecode(changedEvent['old_value_json'] as String), {
+        'kind': 'select',
+        'option': {'id': smallId, 'value': 'کوچک'},
+      });
+      expect(jsonDecode(changedEvent['new_value_json'] as String), {
+        'kind': 'select',
+        'option': {'id': largeId, 'value': 'بزرگ'},
+      });
+    });
+
+    test(
+        'compatible numeric zero survives a category move; the mapped event '
+        'records an inner value OBJECT (never a double-encoded string)',
+        () async {
+      final sourceCategory = await createCategory('دسته مبدأ صفر');
+      final destinationCategory = await createCategory('دسته مقصد صفر');
+      // same key+type on both categories → compatible
+      final srcDefId =
+          await createNumberDef(sourceCategory, isRequiredFlag: false);
+      final dstDefId =
+          await createNumberDef(destinationCategory, isRequiredFlag: false);
+      final productId = await createProduct(
+          name: 'کالای صفر متحرک', categoryId: sourceCategory);
+      final setZero = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای صفر متحرک',
+          categoryId: sourceCategory,
+          baseUnitId: 'unit-piece',
+          attributeValues: {srcDefId: RawAttributeValue(scaledNumber: 0)},
+          today: testToday,
+        ),
+      ).execute();
+      expect(setZero.isSuccess, true);
+
+      final move = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای صفر متحرک',
+          categoryId: destinationCategory,
+          baseUnitId: 'unit-piece',
+          categoryChanged: true,
+          today: testToday,
+        ),
+      ).execute();
+      expect(move.isSuccess, true);
+
+      final row = await db.queryOne(
+        'SELECT definition_id, value_integer FROM product_attribute_values'
+        ' WHERE store_id = ? AND product_id = ? AND is_legacy = 0',
+        [storeId, productId],
+      );
+      expect(row!['definition_id'], dstDefId);
+      expect(row['value_integer'], 0);
+
+      final mappedEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'mapped');
+      final oldJson =
+          jsonDecode(mappedEvent['old_value_json'] as String) as Map;
+      final newJson =
+          jsonDecode(mappedEvent['new_value_json'] as String) as Map;
+      expect(oldJson['definition'], srcDefId);
+      expect(newJson['definition'], dstDefId);
+      // the inner value must decode to a MAP with the exact contract shape —
+      // a regression of the double-encoded-string bug fails here
+      expect(oldJson['value'], {'kind': 'number', 'number': 0});
+      expect(newJson['value'], {'kind': 'number', 'number': 0});
+    });
+
+    test('kept_legacy records the exact old value and the empty after',
+        () async {
+      final sourceCategory = await createCategory('دسته مبدأ قدیمی');
+      final destinationCategory = await createCategory('دسته مقصد قدیمی');
+      final srcDefId =
+          await createNumberDef(sourceCategory, isRequiredFlag: false);
+      final productId =
+          await createProduct(name: 'کالای قدیمی', categoryId: sourceCategory);
+      final setOld = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای قدیمی',
+          categoryId: sourceCategory,
+          baseUnitId: 'unit-piece',
+          attributeValues: {srcDefId: RawAttributeValue(scaledNumber: 750)},
+          today: testToday,
+        ),
+      ).execute();
+      expect(setOld.isSuccess, true);
+
+      final move = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای قدیمی',
+          categoryId: destinationCategory,
+          baseUnitId: 'unit-piece',
+          categoryChanged: true,
+          legacyAttributeValues: {
+            srcDefId: RawAttributeValue(scaledNumber: 750),
+          },
+          today: testToday,
+        ),
+      ).execute();
+      expect(move.isSuccess, true);
+
+      final legacyRow = await db.queryOne(
+        'SELECT is_legacy, value_integer FROM product_attribute_values'
+        ' WHERE store_id = ? AND product_id = ?',
+        [storeId, productId],
+      );
+      expect(legacyRow!['is_legacy'], 1);
+      expect(legacyRow['value_integer'], 750);
+
+      final keptEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'kept_legacy');
+      expect(jsonDecode(keptEvent['old_value_json'] as String),
+          {'kind': 'number', 'number': 750});
+      expect(
+          jsonDecode(keptEvent['new_value_json'] as String), {'kind': 'empty'});
     });
   });
 }

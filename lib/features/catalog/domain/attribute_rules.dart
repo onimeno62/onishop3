@@ -96,6 +96,25 @@ class NumberAttributeValue extends AttributeValue {
   final int scaled;
 }
 
+/// The explicit EMPTY state (audit B-06): no value at all. This is a
+/// DIFFERENT state from a real zero — zero is a valid number value (D-164:
+/// bounds apply only when explicitly configured, and nothing invents a
+/// non-zero default), while empty means the attribute has no value.
+class EmptyAttributeValue extends AttributeValue {
+  const EmptyAttributeValue();
+}
+
+/// B-06: ONLY the explicit empty state (and an emptied TEXT) is empty. A
+/// stored zero is a value, never an absence — a required numeric attribute
+/// may hold 0 and an optional numeric 0 is persisted, not dropped.
+bool isAttributeValueEmpty(AttributeValue value) => switch (value) {
+      EmptyAttributeValue() => true,
+      TextAttributeValue(:final text) => text.isEmpty,
+      NumberAttributeValue() => false, // zero is a real value (audit B-06)
+      SelectAttributeValue() => false,
+      DateAttributeValue() => false,
+    };
+
 class SelectAttributeValue extends AttributeValue {
   const SelectAttributeValue(this.optionId);
   final String optionId;
@@ -139,16 +158,68 @@ class AttributeValidationException extends OperationRejectedException {
   const AttributeValidationException(super.message);
 }
 
-extension AttributeValueJson on AttributeValue {
-  /// Compact serialized form for event logs.
-  Map<String, Object?> toDisplayJson() => switch (this) {
-        TextAttributeValue(:final text) => {'text': text},
-        NumberAttributeValue(:final scaled) => {'number': scaled},
-        SelectAttributeValue(:final optionId) => {'option': optionId},
-        DateAttributeValue(:final date) => {
-            'date': '${date.year}/${date.month}/${date.day}'
-          },
-      };
+/// B-07 — the ONE canonical before/after JSON contract for attribute-value
+/// history events (D-141 history tab, D-163 migration decisions). Every
+/// event kind (`set`, `changed`, `removed`, `mapped`, `kept_legacy`,
+/// `removed_from_active`) records its old/new value in exactly this shape,
+/// so before/after values are mechanically comparable and the history tab
+/// renders consistently.
+///
+///   text   -> `{'kind':'text',   'text': <trimmed text>}`
+///   number -> `{'kind':'number', 'number': <scaled integer>}`  (0 is a value)
+///   select -> `{'kind':'select', 'option': {'id': …, 'value': …}}`
+///   date   -> `{'kind':'date',   'date': 'jy/jm/jd'}`
+///   empty  -> `{'kind':'empty'}`
+///
+/// Select values record BOTH the option id AND its display value, with the
+/// same shape on the old and the new side. A missing value is the explicit
+/// empty state — never a zero and never a differently-shaped object.
+const Map<String, Object?> emptyAttributeValueEvent = {'kind': 'empty'};
+
+Map<String, Object?> attributeValueHistoryJson(
+  AttributeValue? value, {
+  AttributeOptionView? option,
+}) =>
+    switch (value) {
+      null => emptyAttributeValueEvent,
+      EmptyAttributeValue() => emptyAttributeValueEvent,
+      TextAttributeValue(:final text) => {'kind': 'text', 'text': text},
+      NumberAttributeValue(:final scaled) => {
+          'kind': 'number',
+          'number': scaled
+        },
+      SelectAttributeValue(:final optionId) => {
+          'kind': 'select',
+          'option': {'id': optionId, 'value': option?.value ?? ''},
+        },
+      DateAttributeValue(:final date) => {
+          'kind': 'date',
+          'date': '${date.year}/${date.month}/${date.day}',
+        },
+    };
+
+/// The same contract from a STORED `product_attribute_values` row (the
+/// queries join attribute_options, so the option display value is resolved).
+Map<String, Object?> attributeRowHistoryJson(Map<String, Object?> row) {
+  if (row['option_id'] != null) {
+    return {
+      'kind': 'select',
+      'option': {'id': row['option_id'], 'value': row['option_value'] ?? ''},
+    };
+  }
+  if (row['value_text'] != null) {
+    return {'kind': 'text', 'text': row['value_text']};
+  }
+  if (row['value_integer'] != null) {
+    return {'kind': 'number', 'number': row['value_integer']};
+  }
+  if (row['value_jy'] != null) {
+    return {
+      'kind': 'date',
+      'date': '${row['value_jy']}/${row['value_jm']}/${row['value_jd']}',
+    };
+  }
+  return emptyAttributeValueEvent;
 }
 
 /// Validates and normalizes a text value (D-164 text rule).
@@ -166,7 +237,11 @@ TextAttributeValue validateTextValue(
 
 /// Validates a number value (D-164 number rule): valid integer, configured
 /// bounds only. [scaled] is the value at the product's precision.
-NumberAttributeValue validateNumberValue(
+///
+/// B-06: an ABSENT value (null) is the explicit [EmptyAttributeValue] state
+/// for an optional attribute — it is never silently turned into a zero, and
+/// a real zero is never turned into an absence.
+AttributeValue validateNumberValue(
   AttributeDefinitionView definition,
   int? scaled,
 ) {
@@ -175,7 +250,7 @@ NumberAttributeValue validateNumberValue(
       throw AttributeValidationException(
           'مقدار ویژگی اجباری «${definition.label}» ثبت نشده است');
     }
-    return const NumberAttributeValue(0); // absent value is empty, not zero
+    return const EmptyAttributeValue(); // absent ≠ zero (audit B-06)
   }
   final min = definition.numberMin;
   final max = definition.numberMax;

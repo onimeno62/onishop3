@@ -1,5 +1,7 @@
 // Module 3 attribute rules tests (pure Dart): D-164 typed validation and
 // D-163 category-move compatibility planning.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onishop/core/date_time/persian_date.dart';
@@ -51,9 +53,13 @@ void main() {
   group('D-164 number validation', () {
     test('bounds applied ONLY when configured (no invented limits)', () {
       final unbounded = _def('n', AttributeValueType.number);
-      expect(validateNumberValue(unbounded, -999999).scaled, -999999);
+      expect(
+          (validateNumberValue(unbounded, -999999) as NumberAttributeValue)
+              .scaled,
+          -999999);
       final bounded = _def('n', AttributeValueType.number, min: 0, max: 100);
-      expect(validateNumberValue(bounded, 100).scaled, 100);
+      expect((validateNumberValue(bounded, 100) as NumberAttributeValue).scaled,
+          100);
       expect(
         () => validateNumberValue(bounded, 101),
         throwsA(isA<AttributeValidationException>()),
@@ -333,6 +339,149 @@ void main() {
       final b = PersianDate(1405, 2, 1);
       expect(a.isBeforeOrEqual(b), true);
       expect(b.isBeforeOrEqual(a), false);
+    });
+  });
+
+  group('B-06 zero vs empty (audit round 2)', () {
+    test('zero is a real value, never an absence', () {
+      final value =
+          validateNumberValue(_def('n', AttributeValueType.number), 0);
+      expect(value, isA<NumberAttributeValue>());
+      expect((value as NumberAttributeValue).scaled, 0);
+      expect(isAttributeValueEmpty(value), false);
+    });
+
+    test('zero passes when the explicit bounds include it', () {
+      final bounded = _def('n', AttributeValueType.number, min: 0, max: 100);
+      final value = validateNumberValue(bounded, 0) as NumberAttributeValue;
+      expect(value.scaled, 0);
+      expect(isAttributeValueEmpty(value), false);
+    });
+
+    test('zero still violates an explicit minimum (D-164 bounds unchanged)',
+        () {
+      final bounded = _def('n', AttributeValueType.number, min: 5, max: 100);
+      expect(() => validateNumberValue(bounded, 0),
+          throwsA(isA<AttributeValidationException>()));
+    });
+
+    test('absent optional number is the EMPTY state, distinct from zero', () {
+      final value =
+          validateNumberValue(_def('n', AttributeValueType.number), null);
+      expect(value, isA<EmptyAttributeValue>());
+      expect(value, isNot(isA<NumberAttributeValue>()));
+      expect(isAttributeValueEmpty(value), true);
+    });
+
+    test('absent required number stays rejected (D-164 unchanged)', () {
+      expect(
+        () => validateNumberValue(
+            _def('n', AttributeValueType.number, required: true), null),
+        throwsA(isA<AttributeValidationException>()),
+      );
+    });
+
+    test('emptied TEXT is still empty; select and date values never are', () {
+      expect(isAttributeValueEmpty(const TextAttributeValue('')), true);
+      expect(isAttributeValueEmpty(const TextAttributeValue('متن')), false);
+      expect(isAttributeValueEmpty(const SelectAttributeValue('o1')), false);
+      expect(
+        isAttributeValueEmpty(DateAttributeValue(PersianDate(1404, 5, 10))),
+        false,
+      );
+    });
+  });
+
+  group('B-07 unified before/after JSON contract', () {
+    test('text value shape', () {
+      expect(
+        attributeValueHistoryJson(const TextAttributeValue('متن')),
+        {'kind': 'text', 'text': 'متن'},
+      );
+    });
+
+    test('number zero is recorded as a value, never as empty', () {
+      expect(
+        attributeValueHistoryJson(const NumberAttributeValue(0)),
+        {'kind': 'number', 'number': 0},
+      );
+    });
+
+    test('select records BOTH the option id and the display value', () {
+      final option = AttributeOptionView(
+          id: 'o1', definitionId: 's', value: 'قرمز', isActive: true);
+      expect(
+        attributeValueHistoryJson(
+          const SelectAttributeValue('o1'),
+          option: option,
+        ),
+        {
+          'kind': 'select',
+          'option': {'id': 'o1', 'value': 'قرمز'},
+        },
+      );
+    });
+
+    test('date shape', () {
+      expect(
+        attributeValueHistoryJson(DateAttributeValue(PersianDate(1404, 5, 10))),
+        {'kind': 'date', 'date': '1404/5/10'},
+      );
+    });
+
+    test('absent value is the explicit empty state', () {
+      expect(attributeValueHistoryJson(null), {'kind': 'empty'});
+      expect(
+        attributeValueHistoryJson(const EmptyAttributeValue()),
+        {'kind': 'empty'},
+      );
+    });
+
+    test('stored-row shapes mirror the value shapes exactly', () {
+      expect(
+        attributeRowHistoryJson({
+          'option_id': 'o1',
+          'option_value': 'قرمز',
+          'value_text': null,
+          'value_integer': null,
+          'value_jy': null,
+        }),
+        {
+          'kind': 'select',
+          'option': {'id': 'o1', 'value': 'قرمز'},
+        },
+      );
+      expect(
+        attributeRowHistoryJson({'value_text': 'متن'}),
+        {'kind': 'text', 'text': 'متن'},
+      );
+      expect(
+        attributeRowHistoryJson({'value_integer': 0}),
+        {'kind': 'number', 'number': 0},
+      );
+      expect(
+        attributeRowHistoryJson(
+            {'value_jy': 1404, 'value_jm': 5, 'value_jd': 10}),
+        {'kind': 'date', 'date': '1404/5/10'},
+      );
+      expect(attributeRowHistoryJson({}), {'kind': 'empty'});
+    });
+
+    test('JSON round-trip decodes to the exact same structure', () {
+      final encoded =
+          jsonEncode(attributeValueHistoryJson(const NumberAttributeValue(0)));
+      expect(jsonDecode(encoded), {'kind': 'number', 'number': 0});
+      final encodedSelect = jsonEncode(
+        attributeValueHistoryJson(
+          const SelectAttributeValue('o1'),
+          option: AttributeOptionView(
+              id: 'o1', definitionId: 's', value: 'قرمز', isActive: true),
+        ),
+      );
+      expect(jsonDecode(encodedSelect), {
+        'kind': 'select',
+        'option': {'id': 'o1', 'value': 'قرمز'},
+      });
     });
   });
 }
