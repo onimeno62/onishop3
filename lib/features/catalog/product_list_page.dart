@@ -375,7 +375,6 @@ class _ProductListPageState extends State<ProductListPage> {
   Widget _controlsArea(AppLocalizations l10n, OniTokens tokens) {
     final services = AppScope.of(context);
     final display = services.display;
-    final collapsed = _controlsCollapsed;
     return Container(
       color: tokens.background,
       padding: const EdgeInsets.symmetric(horizontal: OniTokens.space16),
@@ -412,7 +411,7 @@ class _ProductListPageState extends State<ProductListPage> {
           ),
           const SizedBox(height: OniTokens.space8),
           _summaryCard(l10n, tokens, display),
-          if (!collapsed) ...[
+          if (!_controlsCollapsed) ...[
             const SizedBox(height: OniTokens.space8),
             // approved touch chips: stock status + warehouse + view modes
             Row(children: [
@@ -502,6 +501,21 @@ class _ProductListPageState extends State<ProductListPage> {
               overflow: TextOverflow.visible,
               softWrap: true,
             ),
+          ),
+          // approved collapse toggle («جمع/باز», product-list §10.1): keeps
+          // the filters/status visible through state, never clearing them
+          IconButton(
+            tooltip: l10n.productListSortPanelTitle,
+            onPressed: () =>
+                setState(() => _controlsCollapsed = !_controlsCollapsed),
+            icon: Icon(
+              _controlsCollapsed
+                  ? Icons.keyboard_arrow_down
+                  : Icons.keyboard_arrow_up,
+              size: 20,
+            ),
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           ),
         ],
       ),

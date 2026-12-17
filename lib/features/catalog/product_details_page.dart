@@ -6,6 +6,8 @@
 // tab is omitted entirely when the product has none (§20.2). Stock, price and
 // history values come from authoritative sources; no editing happens here —
 // editing uses the product-edit flow, stock actions are entry points only.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -64,7 +66,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -252,7 +254,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       );
       return;
     }
-    _load();
+    unawaited(_load());
   }
 
   Widget _identityHeader(
@@ -334,7 +336,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             child: _summaryItem(
               tokens,
               l10n.productListStatusInStock,
-              '${quantityTextDisplay(display, onHand)}',
+              quantityTextDisplay(display, onHand),
               onTap: () => _selectSection(_Section.inventory),
             ),
           ),
@@ -706,7 +708,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         children: [
           Expanded(
             child: Text(
-              '${priceLevelLabel(l10n, kind)}',
+              priceLevelLabel(l10n, kind),
               style: TextStyle(color: tokens.textSecondary, fontSize: 13),
             ),
           ),

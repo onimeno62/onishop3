@@ -60,8 +60,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
   List<SubUnitInput> _subUnits = [];
   List<_BarcodeRow> _barcodeRows = [];
   List<_MinStockRow> _minStockRows = [];
-  List<_VariantAxisRow> _axes = [];
-  List<_VariantCombinationRow> _combinations = [];
+  final List<_VariantAxisRow> _axes = [];
+  final List<_VariantCombinationRow> _combinations = [];
   bool _variantsEnabled = false;
   List<Map<String, Object?>>? _existingVariants;
   List<Map<String, Object?>>? _existingRules;

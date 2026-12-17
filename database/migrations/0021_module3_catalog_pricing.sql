@@ -234,7 +234,7 @@ BEFORE DELETE ON product_attribute_value_events BEGIN
   SELECT RAISE(ABORT, 'attribute value history cannot be deleted');
 END;
 
--- 4. Optional sellable variants (categories doc §4): real combinations only,
+-- 4. Optional sellable variants (categories doc §4): explicit combinations only,
 --    independent identity, independent stock tracking, optional barcode,
 --    shared (default) or independent pricing with the same three-level model.
 CREATE TABLE product_variant_axes (

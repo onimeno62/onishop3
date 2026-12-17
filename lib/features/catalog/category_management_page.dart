@@ -7,6 +7,8 @@
 // Attribute management: per-category lists with inherited markers, typed
 // forms, chip options. Tag management: flat list, deactivate as the safe
 // default. D-146 tokens; empty states are real.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/app_scope.dart';
@@ -45,7 +47,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -329,7 +331,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
           content: Text((result as UseCaseFailure<String>).failure.message)));
       return;
     }
-    _load();
+    unawaited(_load());
   }
 
   Future<String?> _textDialog(
@@ -457,7 +459,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
           content: Text((result as UseCaseFailure<String>).failure.message)));
       return;
     }
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _deactivateTag(
@@ -479,7 +481,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
           content: Text((result as UseCaseFailure<String>).failure.message)));
       return;
     }
-    _load();
+    unawaited(_load());
   }
 
   // ------------------------------------------------------------- attributes
@@ -636,7 +638,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
           content: Text((result as UseCaseFailure<String>).failure.message)));
       return;
     }
-    _loadAttributes(_attributeCategoryId!);
+    unawaited(_loadAttributes(_attributeCategoryId!));
   }
 
   Future<void> _attributeAction(
@@ -667,7 +669,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
           content: Text((result as UseCaseFailure<String>).failure.message)));
       return;
     }
-    _loadAttributes(_attributeCategoryId!);
+    unawaited(_loadAttributes(_attributeCategoryId!));
   }
 
   Future<void> _editAttribute(
@@ -802,6 +804,6 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
           content: Text((result as UseCaseFailure<String>).failure.message)));
       return;
     }
-    _loadAttributes(_attributeCategoryId!);
+    unawaited(_loadAttributes(_attributeCategoryId!));
   }
 }
