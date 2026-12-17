@@ -21,6 +21,7 @@ import '../../features/shared/money_display.dart';
 import '../../features/shared/state_views.dart';
 import 'data/catalog_repositories.dart';
 import 'data/catalog_usecases.dart';
+import 'catalog_strings.dart';
 import '../../core/usecase/transactional_usecase.dart';
 import 'product_form_page.dart';
 
@@ -46,6 +47,7 @@ enum _Section {
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   Map<String, Object?>? _product;
   Map<String, Map<String, Object?>>? _prices;
+  Map<String, Map<String, Object?>>? _priceReview;
   List<Map<String, Object?>>? _stockRows;
   List<Map<String, Object?>>? _minimumRows;
   List<Map<String, Object?>>? _conversions;
@@ -82,6 +84,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       }
       final prices = await repo.currentPrices(
           storeId, widget.productId, today.year, today.month, today.day);
+      // D-161 per-level review state (audit F-5): manual levels whose write
+      // precedes the latest reference-price change are flagged here.
+      final priceReview = await repo.priceReviewState(
+          storeId, widget.productId, today.year, today.month, today.day);
       final stockRows = await repo.stockByWarehouse(storeId, widget.productId);
       final minimumRows =
           await repo.minimumStockRows(storeId, widget.productId);
@@ -110,6 +116,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       setState(() {
         _product = product;
         _prices = prices;
+        _priceReview = priceReview;
         _stockRows = stockRows;
         _minimumRows = minimumRows;
         _conversions = conversions;
@@ -328,6 +335,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         ? null
         : formatMoneyDisplay(sale1,
             displayUnit: display.moneyUnit, digitStyle: display.digitStyle);
+    // D-161: a stale manual sale_1 must not present itself as the up-to-date
+    // price — the summary item carries the warning styling too (audit F-5).
+    final sale1NeedsReview = _priceReview?['sale_1']?['needs_review'] == true;
     return Padding(
       padding: const EdgeInsets.all(OniTokens.space16),
       child: Row(
@@ -348,7 +358,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   ? l10n.productListNeedsPrice
                   : '${sale1Money.amountText} ${sale1Money.unitLabel}',
               l10n.productDetailsPrices,
-              warning: sale1Money == null,
+              warning: sale1Money == null || sale1NeedsReview,
               onTap: () => _selectSection(_Section.prices),
             ),
           ),
@@ -702,25 +712,41 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         ? null
         : formatMoneyDisplay(amount,
             displayUnit: display.moneyUnit, digitStyle: display.digitStyle);
+    // D-161 (audit F-5): the review warning names the level and the cause;
+    // the stale price is never presented as the up-to-date one.
+    final needsReview = _priceReview?[kind]?['needs_review'] == true;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              priceLevelLabel(l10n, kind),
-              style: TextStyle(color: tokens.textSecondary, fontSize: 13),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  priceLevelLabel(l10n, kind),
+                  style: TextStyle(color: tokens.textSecondary, fontSize: 13),
+                ),
+              ),
+              Text(
+                money == null
+                    ? l10n.productListNeedsPrice
+                    : '${money.amountText} ${money.unitLabel}',
+                style: TextStyle(
+                  color: money == null ? tokens.warning : tokens.textPrimary,
+                  fontSize: 14,
+                ),
+              ),
+            ],
           ),
-          Text(
-            money == null
-                ? l10n.productListNeedsPrice
-                : '${money.amountText} ${money.unitLabel}',
-            style: TextStyle(
-              color: money == null ? tokens.warning : tokens.textPrimary,
-              fontSize: 14,
+          if (needsReview)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                '${priceLevelLabel(l10n, kind)} — $kPriceReviewBadge: $kPriceReviewReason',
+                style: TextStyle(color: tokens.warning, fontSize: 11),
+              ),
             ),
-          ),
         ],
       ),
     );

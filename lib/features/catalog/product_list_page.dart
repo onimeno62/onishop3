@@ -20,6 +20,7 @@ import '../shared/ltr_isolate.dart';
 import '../shared/money_display.dart';
 import '../shared/state_views.dart';
 import '../../../core/database/db_access.dart';
+import 'catalog_strings.dart';
 import 'data/catalog_repositories.dart';
 import 'data/catalog_usecases.dart';
 import 'category_management_page.dart';
@@ -794,9 +795,26 @@ class _ProductListPageState extends State<ProductListPage> {
                           style: TextStyle(color: tokens.textSecondary))),
                       DataCell(Text(quantityText(display, row.onHandScaled),
                           style: TextStyle(color: tokens.textPrimary))),
-                      DataCell(Text(row.hasSale1Price
-                          ? quantityText(display, row.sale1Rial)
-                          : l10n.productListNeedsPrice)),
+                      DataCell(
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                                row.hasSale1Price
+                                    ? quantityText(display, row.sale1Rial)
+                                    : l10n.productListNeedsPrice,
+                                style: TextStyle(
+                                    color: row.hasSale1Price
+                                        ? tokens.textPrimary
+                                        : tokens.warning)),
+                            if (row.sale1NeedsReview)
+                              Text(kPriceReviewBadge,
+                                  style: TextStyle(
+                                      color: tokens.warning, fontSize: 11)),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
               ],
@@ -843,6 +861,11 @@ class _ProductListPageState extends State<ProductListPage> {
       color = tokens.textSecondary;
     } else if (!row.hasSale1Price) {
       label = l10n.productListNeedsPrice;
+      color = tokens.warning;
+    } else if (row.sale1NeedsReview) {
+      // D-161: the stale manual price must be flagged in the list itself;
+      // the reason and the level detail live on the details screen.
+      label = kPriceReviewBadge;
       color = tokens.warning;
     } else if (row.onHandScaled <= 0) {
       label = l10n.productListOutOfStockLabel;

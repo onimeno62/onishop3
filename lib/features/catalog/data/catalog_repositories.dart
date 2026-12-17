@@ -11,7 +11,100 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/db_access.dart';
 import '../../../core/ids/ids.dart' as ids;
 import '../domain/attribute_rules.dart';
+import '../domain/pricing_engine.dart';
 import '../domain/rational.dart';
+
+/// Effective definition rows for a category (audit F-4): the own definitions
+/// plus the inherited ones from the ancestor chain (farthest ancestor first),
+/// minus the definitions hidden by an override on THIS category. An own
+/// definition shadows an inherited one with the same key+value type; a nearer
+/// ancestor shadows a farther one. Order: inherited first (Package §18.6
+/// «ارث‌رسیده» group), then own.
+///
+/// ONE shared implementation for the read repository and the write use cases
+/// so validation and saving see exactly the same effective set (D-163/D-164:
+/// inheritance and overrides must apply in validation AND saving).
+Future<List<Map<String, Object?>>> queryEffectiveDefinitionRows(
+    AppDatabase db, String storeId, String categoryId) async {
+  final chain = await db.query(
+    'WITH RECURSIVE chain(id, depth) AS ('
+    ' SELECT id, 0 FROM categories WHERE store_id = ? AND id = ?'
+    ' UNION ALL'
+    ' SELECT c.parent_id, chain.depth + 1 FROM categories c'
+    ' JOIN chain ON c.id = chain.id AND c.store_id = ?'
+    '  AND c.parent_id IS NOT NULL'
+    ') SELECT id, depth FROM chain ORDER BY depth DESC',
+    [storeId, categoryId, storeId],
+  );
+  if (chain.isEmpty) return const [];
+  // chain is ordered farthest ancestor first; the LAST row is the category
+  // itself (depth 0).
+  final selfId = chain.last['id'] as String;
+  final seenKeys = <String>{};
+
+  // Own definitions win the key+type shadowing, so they are collected first;
+  // they are appended last for the inherited-first display order. Overrides
+  // are meaningless for own definitions and are ignored here.
+  final own = <Map<String, Object?>>[];
+  for (final row in await _definitionsOfCategory(db, storeId, selfId, selfId)) {
+    final key = '${row['key']}\u0000${row['value_type']}';
+    if (seenKeys.add(key)) {
+      own.add({...row, 'origin': 'own'});
+    }
+  }
+
+  final inherited = <Map<String, Object?>>[];
+  for (final ancestor in chain) {
+    final ancestorId = ancestor['id'] as String;
+    if (ancestorId == selfId) continue;
+    for (final row
+        in await _definitionsOfCategory(db, storeId, ancestorId, selfId)) {
+      if ((row['is_hidden'] as int) == 1) continue;
+      final key = '${row['key']}\u0000${row['value_type']}';
+      if (seenKeys.add(key)) {
+        inherited.add({...row, 'origin': 'inherited'});
+      }
+    }
+  }
+  return [...inherited, ...own];
+}
+
+Future<List<Map<String, Object?>>> _definitionsOfCategory(
+    AppDatabase db,
+    String storeId,
+    String definitionCategoryId,
+    String viewerCategoryId) async {
+  return db.query(
+    'SELECT d.id, d.category_id, d.key, d.label, d.value_type, d.selection_mode,'
+    ' d.is_required, d.number_min, d.number_max, d.is_archived,'
+    ' COALESCE((SELECT o.is_hidden FROM category_attribute_overrides o'
+    '  WHERE o.store_id = d.store_id AND o.definition_id = d.id'
+    "  AND o.category_id = ?), 0) AS is_hidden"
+    ' FROM attribute_definitions d'
+    ' WHERE d.store_id = ? AND d.category_id = ?'
+    " AND (d.is_archived = 0 OR EXISTS (SELECT 1 FROM product_attribute_values av"
+    "   WHERE av.store_id = d.store_id AND av.definition_id = d.id AND av.is_legacy = 0))"
+    ' ORDER BY d.sort_order, d.label COLLATE NOCASE',
+    [viewerCategoryId, storeId, definitionCategoryId],
+  );
+}
+
+/// Compact serialized form of one stored attribute-value row for the D-141
+/// change history (before/after values). The option VALUE string is resolved
+/// when joined so events stay human-readable. Shared with the write use cases
+/// so the recorded history uses one canonical serialization.
+String serializeAttributeValueRow(Map<String, Object?> row) {
+  final parts = <String>[];
+  if (row['option_value'] != null) parts.add('option=${row['option_value']}');
+  if (row['value_text'] != null) parts.add('text=${row['value_text']}');
+  if (row['value_integer'] != null) {
+    parts.add('number=${row['value_integer']}');
+  }
+  if (row['value_jy'] != null) {
+    parts.add('date=${row['value_jy']}/${row['value_jm']}/${row['value_jd']}');
+  }
+  return parts.isEmpty ? '' : parts.join('; ');
+}
 
 /// One product row for the list (compact/card/grid/table consumers).
 class ProductListRow {
@@ -46,11 +139,16 @@ class ProductListRow {
   final int onHandScaled;
   final int minimumStockScaled;
 
-  /// Current sale_1 amount in Rial; 0 with [hasSale1Price] == false means
-  /// «نیازمند تعیین قیمت» (the approved zero-price save rule).
+  /// Current sale_1 amount in Rial. An UNSET level (no price row, or the
+  /// append-only unset-marker row) shows as «نیازمند تعیین قیمت» — unset is
+  /// never a stored zero sale price (D-162 audit separation).
   final int sale1Rial;
   final bool hasSale1Price;
   final bool needsPrice;
+
+  /// D-161: the sale_1 level is a manual price whose last write precedes the
+  /// latest purchase-reference write — the list must flag it for review.
+  final bool sale1NeedsReview;
 
   /// Authoritative inventory value at cost for the requested scope.
   final int inventoryValueRial;
@@ -131,12 +229,19 @@ class CatalogReadRepository {
     }
 
     // Stock scope: per-warehouse or store-wide total (stock_movements only).
-    final stockExpr = q.warehouseId == null
+    // The warehouse parameter is bound by POSITION, so every occurrence of
+    // [stockExpr] in the final SQL (one in the SELECT list, plus each copy
+    // re-interpolated into a stockStatus WHERE clause) contributes one
+    // placeholder in SQL order; [params] mirrors that order exactly.
+    final warehouseId = q.warehouseId;
+    final stockExpr = warehouseId == null
         ? '(SELECT COALESCE(SUM(m.quantity_delta),0) FROM stock_movements m'
             ' WHERE m.store_id = p.store_id AND m.product_id = p.id)'
         : '(SELECT COALESCE(SUM(m.quantity_delta),0) FROM stock_movements m'
             ' WHERE m.store_id = p.store_id AND m.product_id = p.id'
             ' AND m.warehouse_id = ?)';
+    var stockPlaceholdersAhead = 0; // placeholders inside the SELECT list
+    if (warehouseId != null) stockPlaceholdersAhead = 1;
 
     // Current sale_1 price: latest effective row at or before today.
     final priceExpr = '(SELECT amount_rial FROM product_prices pp'
@@ -144,9 +249,19 @@ class CatalogReadRepository {
         " AND pp.price_kind = 'sale_1'"
         ' ORDER BY pp.effective_jy DESC, pp.effective_jm DESC, pp.effective_jd DESC,'
         ' pp.created_at_utc_us DESC LIMIT 1)';
+    final sale1WrittenExpr = '(SELECT created_at_utc_us FROM product_prices pp'
+        ' WHERE pp.store_id = p.store_id AND pp.product_id = p.id'
+        " AND pp.price_kind = 'sale_1'"
+        ' ORDER BY pp.effective_jy DESC, pp.effective_jm DESC, pp.effective_jd DESC,'
+        ' pp.created_at_utc_us DESC LIMIT 1)';
 
+    // Parameters are assembled in SQL placeholder order: the SELECT-list
+    // stock placeholder (when a warehouse filter is active) comes FIRST.
+    final params = <Object?>[
+      for (var i = 0; i < stockPlaceholdersAhead; i++) warehouseId,
+    ];
     final where = <String>['p.store_id = ?'];
-    final params = <Object?>[q.storeId];
+    params.add(q.storeId);
     if (q.archivedOnly) {
       where.add('p.is_archived = 1');
     } else if (!q.includeArchived) {
@@ -166,14 +281,23 @@ class CatalogReadRepository {
     }
     if (q.stockStatus == 'in_stock') {
       where.add('$stockExpr > 0');
+      if (warehouseId != null) params.add(warehouseId);
     } else if (q.stockStatus == 'out_of_stock') {
       where.add('$stockExpr <= 0');
+      if (warehouseId != null) params.add(warehouseId);
     } else if (q.stockStatus == 'below_minimum') {
+      // [stockExpr] appears twice in this clause; each copy carries its own
+      // warehouse placeholder when a warehouse filter is active.
       where.add(
           '$stockExpr > 0 AND $stockExpr < COALESCE((SELECT ws.minimum_stock_qty'
           ' FROM product_warehouse_settings ws WHERE ws.store_id = p.store_id'
           ' AND ws.product_id = p.id AND ws.warehouse_id = ?),'
           ' COALESCE(p.minimum_stock_qty, 0))');
+      if (warehouseId != null) {
+        params
+          ..add(warehouseId)
+          ..add(warehouseId);
+      }
       params.add(q.warehouseId);
     }
     q.attributeFilters.forEach((definitionId, tokens) {
@@ -209,6 +333,13 @@ class CatalogReadRepository {
         ' p.created_at_utc_us, p.updated_at_utc_us,'
         ' $stockExpr AS on_hand,'
         ' $priceExpr AS sale1,'
+        ' $sale1WrittenExpr AS sale1_written_at,'
+        ' (SELECT pm.method FROM product_pricing_methods pm'
+        "  WHERE pm.store_id = p.store_id AND pm.product_id = p.id"
+        "  AND pm.price_kind = 'sale_1') AS sale1_method,"
+        ' (SELECT MAX(ppr.created_at_utc_us) FROM product_prices ppr'
+        "  WHERE ppr.store_id = p.store_id AND ppr.product_id = p.id"
+        "  AND ppr.price_kind = 'purchase_reference') AS ref_written_at,"
         ' (SELECT s.quantity_on_hand FROM v_product_cost_latest s'
         '  WHERE s.store_id = p.store_id AND s.product_id = p.id) AS cost_qty,'
         ' (SELECT s.inventory_value_rial FROM v_product_cost_latest s'
@@ -250,6 +381,16 @@ class CatalogReadRepository {
       totalValue = totalValue.add(Rational.fromInt(valueRial));
       final sale1 = row['sale1'] as int? ?? 0;
       final hasPrice = sale1 > 0;
+      // D-161: a manual sale_1 whose write precedes the latest purchase-
+      // reference write needs review (shared domain rule, one reference).
+      final sale1Method = row['sale1_method'] as String?;
+      final sale1NeedsReview = hasPrice
+          ? manualLevelNeedsReview(
+              isManual: sale1Method == null || sale1Method == 'manual',
+              levelWrittenAtUtcUs: row['sale1_written_at'] as int?,
+              latestReferenceWrittenAtUtcUs: row['ref_written_at'] as int?,
+            )
+          : false;
       products.add(ProductListRow(
         id: row['id'] as String,
         name: row['name'] as String,
@@ -263,6 +404,7 @@ class CatalogReadRepository {
         sale1Rial: sale1,
         hasSale1Price: hasPrice,
         needsPrice: !hasPrice,
+        sale1NeedsReview: sale1NeedsReview,
         inventoryValueRial: valueRial,
         updatedAtUtcUs: row['updated_at_utc_us'] as int,
       ));
@@ -349,45 +491,15 @@ class CatalogReadRepository {
 
   // -------------------------------------------------------------- attributes
 
-  /// Effective definitions for a category: own + inherited (ancestor chain,
-  /// farthest ancestor first), minus hidden overrides. Order: inherited first
-  /// (Package §18.6 «ارث‌رسیده» group).
+  /// Effective definitions for a category: own + inherited minus hidden
+  /// overrides. Delegates to the ONE shared implementation so the write side
+  /// (validation and saving) sees exactly the same effective set (audit F-4).
   Future<List<EffectiveDefinition>> effectiveDefinitions(
       String storeId, String categoryId) async {
-    final ancestors = await _db.query(
-      'WITH RECURSIVE chain(id, depth) AS ('
-      ' SELECT id, 0 FROM categories WHERE store_id = ? AND id = ?'
-      ' UNION ALL'
-      ' SELECT c.parent_id, chain.depth + 1 FROM categories c'
-      ' JOIN chain ON c.id = chain.id AND c.store_id = ?'
-      '  AND c.parent_id IS NOT NULL'
-      ') SELECT id, depth FROM chain ORDER BY depth DESC',
-      [storeId, categoryId, storeId],
-    );
-    if (ancestors.isEmpty) return const [];
-    final effective = <EffectiveDefinition>[];
-    final seenKeys = <String>{};
-    for (var depth = ancestors.length - 1; depth >= 0; depth--) {
-      final cat = ancestors[depth]['id'] as String;
-      final rows = await _db.query(
-        'SELECT d.id, d.category_id, d.key, d.label, d.value_type, d.selection_mode,'
-        ' d.is_required, d.number_min, d.number_max, d.is_archived,'
-        ' COALESCE((SELECT o.is_hidden FROM category_attribute_overrides o'
-        '  WHERE o.store_id = d.store_id AND o.definition_id = d.id'
-        "  AND o.category_id = ?), 0) AS is_hidden"
-        ' FROM attribute_definitions d'
-        ' WHERE d.store_id = ? AND d.category_id = ?'
-        " AND (d.is_archived = 0 OR EXISTS (SELECT 1 FROM product_attribute_values av"
-        "   WHERE av.store_id = d.store_id AND av.definition_id = d.id AND av.is_legacy = 0))"
-        ' ORDER BY d.sort_order, d.label COLLATE NOCASE',
-        [categoryId, storeId, cat],
-      );
-      for (final row in rows) {
-        if ((row['is_hidden'] as int) == 1 && depth != 0) continue;
-        final key = '${row['key']}\u0000${row['value_type']}';
-        if (seenKeys.contains(key)) continue;
-        seenKeys.add(key);
-        effective.add(EffectiveDefinition(
+    final rows = await queryEffectiveDefinitionRows(_db, storeId, categoryId);
+    return [
+      for (final row in rows)
+        EffectiveDefinition(
           definition: AttributeDefinitionView(
             id: row['id'] as String,
             categoryId: row['category_id'] as String,
@@ -401,11 +513,11 @@ class CatalogReadRepository {
             numberMax: row['number_max'] as int?,
             isActive: (row['is_archived'] as int) == 0,
           ),
-          origin: depth == 0 ? AttributeOrigin.own : AttributeOrigin.inherited,
-        ));
-      }
-    }
-    return effective;
+          origin: row['origin'] == 'own'
+              ? AttributeOrigin.own
+              : AttributeOrigin.inherited,
+        ),
+    ];
   }
 
   Future<List<Map<String, Object?>>> attributeDefinitionsForCategory(
@@ -447,7 +559,7 @@ class CatalogReadRepository {
       for (final row in rows)
         ProductAttributeValueView(
           definitionId: row['definition_id'] as String,
-          valueJson: _valueJson(row),
+          valueJson: serializeAttributeValueRow(row),
           optionId: row['option_id'] as String?,
           optionValue: row['option_value'] as String?,
           valueText: row['value_text'] as String?,
@@ -458,20 +570,6 @@ class CatalogReadRepository {
           isLegacy: (row['is_legacy'] as int) == 1,
         ),
     ];
-  }
-
-  static String _valueJson(Map<String, Object?> row) {
-    final parts = <String>[];
-    if (row['option_value'] != null) parts.add('option=${row['option_value']}');
-    if (row['value_text'] != null) parts.add('text=${row['value_text']}');
-    if (row['value_integer'] != null) {
-      parts.add('number=${row['value_integer']}');
-    }
-    if (row['value_jy'] != null) {
-      parts
-          .add('date=${row['value_jy']}/${row['value_jm']}/${row['value_jd']}');
-    }
-    return parts.isEmpty ? '' : parts.join('; ');
   }
 
   // ---------------------------------------------------------------- variants
@@ -616,6 +714,50 @@ class CatalogReadRepository {
         [storeId, productId],
       );
 
+  /// D-161 per-level review state for the product's sale levels, shared by
+  /// the details surface (and any future invoice-side check). A level is
+  /// manual when no per-product method row exists (or it says 'manual'); a
+  /// manual level whose last write precedes the latest purchase-reference
+  /// write needs review. Unset levels (no row, or the unset-marker row with
+  /// amount 0) never warn — unset is not a price (D-162).
+  Future<Map<String, Map<String, Object?>>> priceReviewState(String storeId,
+      String productId, int todayJy, int todayJm, int todayJd) async {
+    final current =
+        await currentPrices(storeId, productId, todayJy, todayJm, todayJd);
+    final methods = await pricingMethods(storeId, productId);
+    final methodByKind = <String, String>{
+      for (final row in methods)
+        row['price_kind'] as String: row['method'] as String,
+    };
+    final refRow = await _db.queryOne(
+      'SELECT MAX(created_at_utc_us) AS written_at FROM product_prices'
+      ' WHERE store_id = ? AND product_id = ?'
+      " AND price_kind = 'purchase_reference'",
+      [storeId, productId],
+    );
+    final refWrittenAt = refRow?['written_at'] as int?;
+    final state = <String, Map<String, Object?>>{};
+    for (final kind in const ['sale_1', 'sale_2', 'sale_3']) {
+      final row = current[kind];
+      final amount = row?['amount_rial'] as int?;
+      final writtenAt = row?['created_at_utc_us'] as int?;
+      final method = methodByKind[kind];
+      final isSet = amount != null && amount > 0;
+      state[kind] = {
+        'is_set': isSet,
+        'is_manual': method == null || method == 'manual',
+        'needs_review': isSet
+            ? manualLevelNeedsReview(
+                isManual: method == null || method == 'manual',
+                levelWrittenAtUtcUs: writtenAt,
+                latestReferenceWrittenAtUtcUs: refWrittenAt,
+              )
+            : false,
+      };
+    }
+    return state;
+  }
+
   Future<List<Map<String, Object?>>> customerGroups(String storeId) =>
       _db.query(
         'SELECT id, name, is_archived FROM customer_groups WHERE store_id = ?'
@@ -716,50 +858,10 @@ class CatalogReadRepository {
 
 extension CatalogDetailQueries on CatalogReadRepository {
   /// Raw effective-definition rows (id/label/value_type/origin) for the
-  /// details screen; hidden overrides resolved per subcategory.
+  /// details screen; same shared implementation as the write side (audit F-4).
   Future<List<Map<String, Object?>>> effectiveDefinitionsRaw(
-      String storeId, String categoryId) async {
-    final ancestors = await _db.query(
-      'WITH RECURSIVE chain(id, depth) AS ('
-      ' SELECT id, 0 FROM categories WHERE store_id = ? AND id = ?'
-      ' UNION ALL'
-      ' SELECT c.parent_id, chain.depth + 1 FROM categories c'
-      ' JOIN chain ON c.id = chain.id AND c.store_id = ?'
-      '  AND c.parent_id IS NOT NULL'
-      ') SELECT id, depth FROM chain ORDER BY depth DESC',
-      [storeId, categoryId, storeId],
-    );
-    if (ancestors.isEmpty) return const [];
-    final effective = <Map<String, Object?>>[];
-    final seenKeys = <String>{};
-    for (var depth = ancestors.length - 1; depth >= 0; depth--) {
-      final cat = ancestors[depth]['id'] as String;
-      final rows = await _db.query(
-        'SELECT d.id, d.key, d.label, d.value_type, d.selection_mode, d.is_required,'
-        ' d.number_min, d.number_max, d.is_archived, d.category_id,'
-        ' COALESCE((SELECT o.is_hidden FROM category_attribute_overrides o'
-        '  WHERE o.store_id = d.store_id AND o.definition_id = d.id'
-        "  AND o.category_id = ?), 0) AS is_hidden"
-        ' FROM attribute_definitions d'
-        ' WHERE d.store_id = ? AND d.category_id = ?'
-        " AND (d.is_archived = 0 OR EXISTS (SELECT 1 FROM product_attribute_values av"
-        "   WHERE av.store_id = d.store_id AND av.definition_id = d.id AND av.is_legacy = 0))"
-        ' ORDER BY d.sort_order, d.label COLLATE NOCASE',
-        [categoryId, storeId, cat],
-      );
-      for (final row in rows) {
-        if ((row['is_hidden'] as int) == 1 && depth != 0) continue;
-        final key = '${row['key']}\u0000${row['value_type']}';
-        if (seenKeys.contains(key)) continue;
-        seenKeys.add(key);
-        effective.add({
-          ...row,
-          'origin': depth == 0 ? 'own' : 'inherited',
-        });
-      }
-    }
-    return effective;
-  }
+          String storeId, String categoryId) =>
+      queryEffectiveDefinitionRows(_db, storeId, categoryId);
 
   Future<Map<String, String>> categoryNames(String storeId) async {
     final rows = await listCategories(storeId);

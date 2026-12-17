@@ -67,10 +67,12 @@ void main() {
       expect(find.byIcon(Icons.shopping_cart_outlined), findsOneWidget);
     });
 
-    testWidgets('a zero-price product carries the needs-price badge',
+    testWidgets('an unset-price product carries the needs-price badge',
         (tester) async {
       final harness = await ShellHarness.create();
       addTearDown(harness.dispose);
+      // D-162 (audit F-1): unset = saved WITHOUT a sale_1 row; zero is not a
+      // storable price, so the badge is driven by absence, never by a zero.
       final result = await SaveProductUseCase(
         harness.db,
         SaveProductInput(
@@ -78,13 +80,33 @@ void main() {
           name: 'کالای بی‌قیمت',
           categoryId: await _firstCategoryId(harness),
           baseUnitId: 'unit-piece',
-          salePrices: const {'sale_1': 0},
           today: testToday,
         ),
       ).execute();
       expect(result.isSuccess, true);
       await pumpShellApp(tester, harness, const ProductListPage());
       expect(find.text('نیازمند تعیین قیمت'), findsOneWidget);
+    });
+
+    testWidgets('the list flags a stale manual price for review (D-161)',
+        (tester) async {
+      final harness = await ShellHarness.create();
+      addTearDown(harness.dispose);
+      final productId = await _createProduct(harness, name: 'کالای بازبینی');
+      // a LATER purchase-reference write makes the manual sale_1 stale
+      final ref = await SetProductPriceUseCase(
+        harness.db,
+        SetProductPriceInput(
+          storeId: harness.settings.storeId,
+          productId: productId,
+          priceKind: 'purchase_reference',
+          amountRial: 50000,
+          today: testToday,
+        ),
+      ).execute();
+      expect(ref.isSuccess, true);
+      await pumpShellApp(tester, harness, const ProductListPage());
+      expect(find.text('نیازمند بازبینی قیمت'), findsOneWidget);
     });
 
     testWidgets(
@@ -271,14 +293,44 @@ void main() {
         (tester) async {
       final harness = await ShellHarness.create();
       addTearDown(harness.dispose);
-      final productId =
-          await _createProduct(harness, name: 'کالای بی‌قیمت جزئیات', sale1: 0);
+      // D-162 audit F-1: unset = saved without the sale_1 row at all
+      final productId = await _createProduct(harness,
+          name: 'کالای بی‌قیمت جزئیات', sale1: null);
       await pumpShellApp(
           tester, harness, ProductDetailsPage(productId: productId));
       // the section chip sits inside the ChoiceChip; tap it disambiguately
       await tester.tap(find.widgetWithText(ChoiceChip, 'قیمت‌ها'));
       await tester.pumpAndSettle();
       expect(find.text('نیازمند تعیین قیمت'), findsAtLeastNWidgets(1));
+    });
+
+    testWidgets('prices section flags a stale manual price with the reason',
+        (tester) async {
+      final harness = await ShellHarness.create();
+      addTearDown(harness.dispose);
+      final productId =
+          await _createProduct(harness, name: 'کالای بازبینی جزئیات');
+      // a LATER purchase-reference write makes the manual sale_1 stale
+      final ref = await SetProductPriceUseCase(
+        harness.db,
+        SetProductPriceInput(
+          storeId: harness.settings.storeId,
+          productId: productId,
+          priceKind: 'purchase_reference',
+          amountRial: 50000,
+          today: testToday,
+        ),
+      ).execute();
+      expect(ref.isSuccess, true);
+      await pumpShellApp(
+          tester, harness, ProductDetailsPage(productId: productId));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'قیمت‌ها'));
+      await tester.pumpAndSettle();
+      // D-161 (audit F-5): badge + reason, naming the level and the cause
+      expect(
+          find.textContaining('نیازمند بازبینی قیمت'), findsAtLeastNWidgets(1));
+      expect(find.textContaining('قیمت دستی پس از تغییر قیمت مرجع'),
+          findsAtLeastNWidgets(1));
     });
 
     testWidgets(
@@ -333,7 +385,7 @@ Future<String> _firstCategoryId(ShellHarness harness) async {
 Future<String> _createProduct(
   ShellHarness harness, {
   required String name,
-  int sale1 = 100000,
+  int? sale1 = 100000,
 }) async {
   final result = await SaveProductUseCase(
     harness.db,
@@ -342,7 +394,7 @@ Future<String> _createProduct(
       name: name,
       categoryId: await _firstCategoryId(harness),
       baseUnitId: 'unit-piece',
-      salePrices: {'sale_1': sale1},
+      salePrices: sale1 == null ? const <String, int>{} : {'sale_1': sale1},
       today: testToday,
     ),
   ).execute();

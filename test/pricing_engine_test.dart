@@ -669,4 +669,127 @@ void main() {
       );
     });
   });
+
+  group('unset vs zero (D-162 audit separation)', () {
+    test('an unset level resolves to the needs-price state, not an error', () {
+      final state = resolvePriceState(
+        request: _request(),
+        rules: const [],
+        levels: const <PriceKind, LevelAmount>{},
+        defaultLevel: PriceKind.sale1,
+      );
+      expect(state, isA<UnsetPriceResolution>());
+      expect((state as UnsetPriceResolution).priceKind, PriceKind.sale1);
+    });
+
+    test('resolvePriceState returns the priced resolution when a price exists',
+        () {
+      final state = resolvePriceState(
+        request: _request(),
+        rules: const [],
+        levels: levels(sale1: 100000),
+        defaultLevel: PriceKind.sale1,
+      );
+      expect(state, isA<PricedResolution>());
+      expect((state as PricedResolution).price.amountRial, 100000);
+    });
+
+    test('resolvePrice throws the typed PriceNotSetException for unset levels',
+        () {
+      expect(
+        () => resolvePrice(
+          request: _request(),
+          rules: const [],
+          levels: const <PriceKind, LevelAmount>{},
+          defaultLevel: PriceKind.sale1,
+        ),
+        throwsA(isA<PriceNotSetException>()),
+      );
+    });
+
+    test('a stored zero amount stays a D-162 validation failure, never unset',
+        () {
+      // unset (absence) and zero (a stored amount of 0) are distinct states;
+      // only absence is the approved «نیازمند تعیین قیمت» representation.
+      expect(
+        () => resolvePriceState(
+          request: _request(),
+          rules: const [],
+          levels: levels(sale1: 0),
+          defaultLevel: PriceKind.sale1,
+        ),
+        throwsA(isA<PriceValidationException>()),
+      );
+    });
+  });
+
+  group('D-161 shared review helper', () {
+    test('a manual stale level needs review; a fresh write clears it', () {
+      expect(
+        manualLevelNeedsReview(
+            isManual: true,
+            levelWrittenAtUtcUs: 100,
+            latestReferenceWrittenAtUtcUs: 200),
+        true,
+      );
+      expect(
+        manualLevelNeedsReview(
+            isManual: true,
+            levelWrittenAtUtcUs: 300,
+            latestReferenceWrittenAtUtcUs: 200),
+        false,
+      );
+    });
+
+    test('calculated levels and missing inputs never warn', () {
+      expect(
+        manualLevelNeedsReview(
+            isManual: false,
+            levelWrittenAtUtcUs: 100,
+            latestReferenceWrittenAtUtcUs: 200),
+        false,
+      );
+      expect(
+        manualLevelNeedsReview(
+            isManual: true,
+            levelWrittenAtUtcUs: 100,
+            latestReferenceWrittenAtUtcUs: null),
+        false,
+      );
+      expect(
+        manualLevelNeedsReview(
+            isManual: true,
+            levelWrittenAtUtcUs: null,
+            latestReferenceWrittenAtUtcUs: 200),
+        false,
+      );
+    });
+  });
+
+  group('Stage 1 formula boundary (calculations.md, audit F-6)', () {
+    test('cross-level variables evaluate only from supplied level values', () {
+      final formula = PricingFormula.fromJsonSpec(
+          '{"kind":"binary","op":"*","left":{"kind":"variable","name":"sale_2"},'
+          '"right":{"kind":"rational","numerator":11,"denominator":10}}');
+      // without the other level's amount the reference is a hard error —
+      // never a fabricated zero
+      expect(
+        () =>
+            formula.evaluateToRial(FormulaInputs(wacRial: 50000).toVariables()),
+        throwsA(isA<FormulaEvaluationException>()),
+      );
+      // with the supplied level amount the exact suggestion computes
+      final variables = FormulaInputs(wacRial: 50000).toVariables()
+        ..addAll({'sale_2': Rational.fromInt(90000)});
+      expect(formula.evaluateToRial(variables), 99000);
+    });
+
+    test('sale_3 can never be referenced by a Stage 1 formula', () {
+      expect(
+        () =>
+            PricingFormula.fromJsonSpec('{"kind":"variable","name":"sale_3"}'),
+        throwsA(isA<FormulaSpecException>()),
+      );
+    });
+  });
 }

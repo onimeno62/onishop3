@@ -26,6 +26,7 @@ import '../domain/attribute_rules.dart';
 import '../domain/pricing_engine.dart' as engine;
 import '../domain/pricing_formula.dart';
 import '../domain/rational.dart';
+import 'catalog_repositories.dart';
 
 /// Jalali date-tuple comparison (records have no relational operators).
 bool dateTupleLessOrEqual(int ay, int am, int ad, int by, int bm, int bd) {
@@ -125,6 +126,18 @@ class MinimumStockInput {
   final int minQtyScaled;
 }
 
+class MappedAttributeValue {
+  const MappedAttributeValue({
+    required this.targetDefinitionId,
+    required this.value,
+  });
+
+  /// A definition of the DESTINATION category with the same value type
+  /// (D-163 «نگاشت به ویژگی سازگار مقصد»).
+  final String targetDefinitionId;
+  final RawAttributeValue value;
+}
+
 class SaveProductInput {
   const SaveProductInput({
     required this.storeId,
@@ -135,7 +148,9 @@ class SaveProductInput {
     this.productId,
     this.internalCode,
     this.quantityPrecision = 0,
-    this.salePrices = const {}, // 'sale_1'..'sale_3' -> Rial (>= 0)
+    // 'sale_1'..'sale_3' -> Rial (> 0). An absent level is UNSET (the
+    // approved «نیازمند تعیین قیمت» state); zero is rejected (D-162).
+    this.salePrices = const {},
     this.purchaseReferenceRial,
     this.minimumSalePriceRial,
     this.defaultPriceKind,
@@ -146,6 +161,7 @@ class SaveProductInput {
     this.attributeValues = const {}, // definitionId -> raw value (active set)
     this.legacyAttributeValues = const {}, // D-163 keepAsLegacy decisions
     this.removedFromActiveValues = const {}, // D-163 removeFromActive decisions
+    this.mappedAttributeValues = const {}, // D-163 mapToDestination decisions
     this.categoryChanged = false,
     this.notes,
     this.archive,
@@ -181,6 +197,10 @@ class SaveProductInput {
   /// payload, recorded in the event log while the active row is removed.
   final Map<String, RawAttributeValue> removedFromActiveValues;
 
+  /// D-163 «نگاشت به ویژگی سازگار مقصد»: source definition id -> the chosen
+  /// destination definition (same value type) and the carried value.
+  final Map<String, MappedAttributeValue> mappedAttributeValues;
+
   final bool categoryChanged;
   final String? notes;
   final bool? archive; // null = unchanged
@@ -208,9 +228,11 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       if (!const {'sale_1', 'sale_2', 'sale_3'}.contains(entry.key)) {
         throw OperationRejectedException('سطح قیمت نامعتبر: ${entry.key}');
       }
-      if (entry.value < 0) {
+      // D-162: a zero or negative sale price is never valid. An unset level
+      // is expressed by the ABSENCE of the entry, never by a zero amount.
+      if (entry.value <= 0) {
         throw const OperationRejectedException(
-            'قیمت فروش منفی پذیرفته نیست (D-162)');
+            'قیمت فروش صفر یا منفی معتبر نیست (D-162)');
       }
     }
     if (input.defaultPriceKind != null &&
@@ -264,6 +286,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
 
     // ---- product row -------------------------------------------------------
     String productId;
+    String? sourceCategoryId;
     if (isCreate) {
       productId = newId();
       final code = input.internalCode?.trim() ??
@@ -297,6 +320,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       if (existing == null) {
         throw const OperationRejectedException('کالای مورد نظر یافت نشد');
       }
+      // The category BEFORE this save — the source side of a D-163 move.
+      sourceCategoryId = existing['category_id'] as String?;
       final code =
           input.internalCode?.trim() ?? existing['internal_code'] as String?;
       final archived = input.archive ?? (existing['is_archived'] as int) == 1;
@@ -344,69 +369,176 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       }
     }
 
-    // ---- replaceable children (product/units form scope) --------------------
-    await db.exec(
-      'DELETE FROM product_unit_conversions WHERE store_id = ? AND product_id = ?',
+    // ---- product/units children (form scope; audit F-2: diff, not wipe) -----
+    // Identical rows keep their identity (no delete-and-recreate churn); only
+    // real changes are written and only truly removed rows are deleted.
+    final existingConversions = await db.query(
+      'SELECT id, unit_id, numerator, denominator'
+      ' FROM product_unit_conversions WHERE store_id = ? AND product_id = ?',
       [input.storeId, productId],
     );
+    final conversionByUnit = <String, Map<String, Object?>>{
+      for (final row in existingConversions) row['unit_id'] as String: row,
+    };
+    final requestedUnits = <String>{};
     for (final unit in input.subUnits) {
-      await db.exec(
-        'INSERT INTO product_unit_conversions(id, store_id, product_id, unit_id,'
-        ' numerator, denominator, valid_from_jy, valid_from_jm, valid_from_jd, is_active)'
-        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
-        [
-          newId(),
-          input.storeId,
-          productId,
-          unit.unitId,
-          unit.numerator,
-          unit.denominator,
-          input.today.year,
-          input.today.month,
-          input.today.day,
-        ],
-      );
+      if (!requestedUnits.add(unit.unitId)) {
+        throw const OperationRejectedException(
+            'هر واحد فرعی فقط یک‌بار قابل ثبت است');
+      }
+    }
+    for (final unit in input.subUnits) {
+      final existing = conversionByUnit[unit.unitId];
+      if (existing == null) {
+        await db.exec(
+          'INSERT INTO product_unit_conversions(id, store_id, product_id, unit_id,'
+          ' numerator, denominator, valid_from_jy, valid_from_jm, valid_from_jd, is_active)'
+          ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
+          [
+            newId(),
+            input.storeId,
+            productId,
+            unit.unitId,
+            unit.numerator,
+            unit.denominator,
+            input.today.year,
+            input.today.month,
+            input.today.day,
+          ],
+        );
+      } else if ((existing['numerator'] as int) != unit.numerator ||
+          (existing['denominator'] as int) != unit.denominator) {
+        // a ratio change re-dates the validity of the same row
+        await db.exec(
+          'UPDATE product_unit_conversions SET numerator = ?, denominator = ?,'
+          ' valid_from_jy = ?, valid_from_jm = ?, valid_from_jd = ?'
+          ' WHERE store_id = ? AND id = ?',
+          [
+            unit.numerator,
+            unit.denominator,
+            input.today.year,
+            input.today.month,
+            input.today.day,
+            input.storeId,
+            existing['id'] as String,
+          ],
+        );
+      }
+    }
+    for (final entry in conversionByUnit.entries) {
+      if (!requestedUnits.contains(entry.key)) {
+        await db.exec(
+          'DELETE FROM product_unit_conversions WHERE store_id = ? AND id = ?',
+          [input.storeId, entry.value['id'] as String],
+        );
+      }
     }
 
     // barcodes: only the product/unit rows are form-managed; variant barcodes
-    // belong to the variant editor and are never touched here.
-    await db.exec(
-      'DELETE FROM product_barcodes WHERE store_id = ? AND product_id = ?'
-      ' AND variant_id IS NULL',
+    // belong to the variant editor and are never touched here. Identical
+    // barcodes keep their row identity (audit F-2).
+    final existingBarcodes = await db.query(
+      'SELECT id, barcode, unit_id, barcode_type FROM product_barcodes'
+      ' WHERE store_id = ? AND product_id = ? AND variant_id IS NULL',
       [input.storeId, productId],
     );
+    final barcodeByCode = <String, Map<String, Object?>>{
+      for (final row in existingBarcodes) row['barcode'] as String: row,
+    };
+    final requestedBarcodes = <String>{};
     for (final barcode in input.barcodes) {
-      await db.exec(
-        'INSERT INTO product_barcodes(id, store_id, product_id, unit_id, variant_id,'
-        ' barcode, barcode_type, created_at_utc_us) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
-        [
-          newId(),
-          input.storeId,
-          productId,
-          barcode.unitId,
-          barcode.barcode.trim(),
-          barcode.type,
-          now,
-        ],
-      );
+      final code = barcode.barcode.trim();
+      if (!requestedBarcodes.add(code)) {
+        throw OperationRejectedException('بارکد تکراری در ورودی: $code');
+      }
+    }
+    for (final barcode in input.barcodes) {
+      final code = barcode.barcode.trim();
+      final existing = barcodeByCode[code];
+      if (existing == null) {
+        await db.exec(
+          'INSERT INTO product_barcodes(id, store_id, product_id, unit_id, variant_id,'
+          ' barcode, barcode_type, created_at_utc_us) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
+          [
+            newId(),
+            input.storeId,
+            productId,
+            barcode.unitId,
+            code,
+            barcode.type,
+            now,
+          ],
+        );
+      } else if ((existing['unit_id'] as String?) != barcode.unitId ||
+          (existing['barcode_type'] as String) != barcode.type) {
+        await db.exec(
+          'UPDATE product_barcodes SET unit_id = ?, barcode_type = ?'
+          ' WHERE store_id = ? AND id = ?',
+          [
+            barcode.unitId,
+            barcode.type,
+            input.storeId,
+            existing['id'] as String,
+          ],
+        );
+      }
+    }
+    for (final entry in barcodeByCode.entries) {
+      if (!requestedBarcodes.contains(entry.key)) {
+        await db.exec(
+          'DELETE FROM product_barcodes WHERE store_id = ? AND id = ?'
+          ' AND variant_id IS NULL',
+          [input.storeId, entry.value['id'] as String],
+        );
+      }
     }
 
-    await db.exec(
-      'DELETE FROM product_warehouse_settings WHERE store_id = ? AND product_id = ?',
+    // per-warehouse minimums: diff by warehouse (audit F-2)
+    final existingMinimums = await db.query(
+      'SELECT id, warehouse_id, minimum_stock_qty'
+      ' FROM product_warehouse_settings WHERE store_id = ? AND product_id = ?',
       [input.storeId, productId],
     );
+    final minimumByWarehouse = <String, Map<String, Object?>>{
+      for (final row in existingMinimums) row['warehouse_id'] as String: row,
+    };
+    final requestedWarehouses = <String>{};
     for (final minStock in input.minimumStock) {
-      await db.exec(
-        'INSERT INTO product_warehouse_settings(id, store_id, product_id,'
-        ' warehouse_id, minimum_stock_qty) VALUES (?, ?, ?, ?, ?)',
-        [
-          newId(),
-          input.storeId,
-          productId,
-          minStock.warehouseId,
-          minStock.minQtyScaled
-        ],
-      );
+      if (!requestedWarehouses.add(minStock.warehouseId)) {
+        throw const OperationRejectedException(
+            'حداقل موجودی هر انبار فقط یک‌بار قابل ثبت است');
+      }
+    }
+    for (final minStock in input.minimumStock) {
+      final existing = minimumByWarehouse[minStock.warehouseId];
+      if (existing == null) {
+        await db.exec(
+          'INSERT INTO product_warehouse_settings(id, store_id, product_id,'
+          ' warehouse_id, minimum_stock_qty) VALUES (?, ?, ?, ?, ?)',
+          [
+            newId(),
+            input.storeId,
+            productId,
+            minStock.warehouseId,
+            minStock.minQtyScaled
+          ],
+        );
+      } else if ((existing['minimum_stock_qty'] as int?) !=
+          minStock.minQtyScaled) {
+        await db.exec(
+          'UPDATE product_warehouse_settings SET minimum_stock_qty = ?'
+          ' WHERE store_id = ? AND id = ?',
+          [minStock.minQtyScaled, input.storeId, existing['id'] as String],
+        );
+      }
+    }
+    for (final entry in minimumByWarehouse.entries) {
+      if (!requestedWarehouses.contains(entry.key)) {
+        await db.exec(
+          'DELETE FROM product_warehouse_settings WHERE store_id = ? AND id = ?',
+          [input.storeId, entry.value['id'] as String],
+        );
+      }
     }
 
     // ---- prices (append-only rows + history) --------------------------------
@@ -495,13 +627,29 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       );
     }
 
-    // ---- tags (same transaction keeps the save consistent) ------------------
+    // ---- tags (same transaction keeps the save consistent; audit F-2: diff) --
     if (input.tagIds != null) {
-      await db.exec(
-        'DELETE FROM product_tag_links WHERE store_id = ? AND product_id = ?',
+      final existingLinks = await db.query(
+        'SELECT id, tag_id FROM product_tag_links'
+        ' WHERE store_id = ? AND product_id = ?',
         [input.storeId, productId],
       );
+      final linkByTag = <String, String>{
+        for (final row in existingLinks)
+          row['tag_id'] as String: row['id'] as String,
+      };
+      // removals: links absent from the requested set are detached
+      for (final entry in linkByTag.entries) {
+        if (!input.tagIds!.contains(entry.key)) {
+          await db.exec(
+            'DELETE FROM product_tag_links WHERE store_id = ? AND id = ?',
+            [input.storeId, entry.value],
+          );
+        }
+      }
+      // additions carry the active-tag validation; kept links are untouched
       for (final tagId in input.tagIds!) {
+        if (linkByTag.containsKey(tagId)) continue;
         final tag = await db.queryOne(
           'SELECT is_archived FROM tags WHERE store_id = ? AND id = ?',
           [input.storeId, tagId],
@@ -522,7 +670,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
     }
 
     // ---- attributes (typed validation + D-163 decisions) ---------------------
-    await _applyAttributes(db, productId, now);
+    await _applyAttributes(db, productId, now,
+        sourceCategoryId: sourceCategoryId);
 
     await recordCatalogEvent(db, input.storeId,
         eventType: 'master_data_changed',
@@ -535,9 +684,122 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
     return productId;
   }
 
-  Future<void> _applyAttributes(
-      AppDatabase db, String productId, int now) async {
-    final definitions = await _definitionsFor(input.storeId, input.categoryId);
+  Future<void> _applyAttributes(AppDatabase db, String productId, int now,
+      {required String? sourceCategoryId}) async {
+    // The ACTUAL stored active values with their real payloads — the BEFORE
+    // side of every history event (D-141: before/after, time and actor).
+    final previousRows = await db.query(
+      'SELECT v.id, v.definition_id, v.option_id, v.value_text, v.value_integer,'
+      ' v.value_jy, v.value_jm, v.value_jd, v.is_legacy, o.value AS option_value'
+      ' FROM product_attribute_values v'
+      ' LEFT JOIN attribute_options o'
+      '   ON o.store_id = v.store_id AND o.id = v.option_id'
+      ' WHERE v.store_id = ? AND v.product_id = ? AND v.is_legacy = 0',
+      [input.storeId, productId],
+    );
+    final previousByDefinition = <String, Map<String, Object?>>{
+      for (final row in previousRows) row['definition_id'] as String: row,
+    };
+
+    if (!input.categoryChanged) {
+      if (input.attributeValues.isEmpty) {
+        // Attribute values are not part of this save (they are edited through
+        // their dedicated flows): nothing is deleted or rewritten, so a
+        // normal save can never wipe stored values (audit F-2/F-3).
+        return;
+      }
+      await _saveExplicitAttributeValues(db, productId, now,
+          previousByDefinition: previousByDefinition);
+      return;
+    }
+    await _applyCategoryMoveDecisions(db, productId, now,
+        sourceCategoryId: sourceCategoryId,
+        previousByDefinition: previousByDefinition);
+  }
+
+  Future<AttributeValue> _validateRawValue(
+      AttributeDefinitionView definition, RawAttributeValue raw) async {
+    return switch (definition.valueType) {
+      AttributeValueType.text => validateTextValue(definition, raw.text),
+      AttributeValueType.number =>
+        validateNumberValue(definition, raw.scaledNumber),
+      AttributeValueType.select => validateSelectValue(definition, raw.optionId,
+          options: await _options(input.storeId, definition.id),
+          isHistoricalRead: false),
+      AttributeValueType.date =>
+        validateDateValue(definition, raw.dateJy, raw.dateJm, raw.dateJd),
+    };
+  }
+
+  /// Typed columns of one validated value, keyed by column name.
+  Map<String, Object?> _valuePayload(AttributeValue value) => switch (value) {
+        SelectAttributeValue(:final optionId) => {'option_id': optionId},
+        TextAttributeValue(:final text) => {'value_text': text},
+        NumberAttributeValue(:final scaled) => {'value_integer': scaled},
+        DateAttributeValue(:final date) => {
+            'value_jy': date.year,
+            'value_jm': date.month,
+            'value_jd': date.day,
+          },
+      };
+
+  Future<void> _insertAttributeValue(AppDatabase db, String productId,
+      String definitionId, Map<String, Object?> payload, int now) async {
+    await db.exec(
+      'INSERT INTO product_attribute_values(id, store_id, product_id, definition_id,'
+      ' option_id, value_text, value_integer, value_jy, value_jm, value_jd,'
+      ' is_legacy, recorded_at_utc_us, recorded_by)'
+      ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)',
+      [
+        newId(),
+        input.storeId,
+        productId,
+        definitionId,
+        payload['option_id'],
+        payload['value_text'],
+        payload['value_integer'],
+        payload['value_jy'],
+        payload['value_jm'],
+        payload['value_jd'],
+        now,
+        input.actorId,
+      ],
+    );
+  }
+
+  Future<void> _recordAttributeEvent(
+      AppDatabase db, String productId, String definitionId, String eventKind,
+      {String? oldJson,
+      String? newJson,
+      String? reason,
+      required int occurredAt}) async {
+    await db.exec(
+      'INSERT INTO product_attribute_value_events(id, store_id, product_id,'
+      ' definition_id, event_kind, old_value_json, new_value_json, reason,'
+      ' occurred_at_utc_us, occurred_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        newId(),
+        input.storeId,
+        productId,
+        definitionId,
+        eventKind,
+        oldJson,
+        newJson,
+        reason,
+        occurredAt,
+        input.actorId,
+      ],
+    );
+  }
+
+  /// Explicit attribute save (audit F-3): diff-write with real before/after
+  /// history. Identical values keep their row and record no event; only real
+  /// changes are written and only truly dropped values are removed.
+  Future<void> _saveExplicitAttributeValues(
+      AppDatabase db, String productId, int now,
+      {required Map<String, Map<String, Object?>> previousByDefinition}) async {
+    final definitions =
+        await _effectiveDefinitions(input.storeId, input.categoryId);
     final validated = <String, AttributeValue>{};
     for (final entry in input.attributeValues.entries) {
       final definition = definitions[entry.key];
@@ -545,20 +807,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
         throw OperationRejectedException(
             'ویژگی ${entry.key} متعلق به دسته انتخابی نیست');
       }
-      final raw = entry.value;
-      validated[entry.key] = switch (definition.valueType) {
-        AttributeValueType.text => validateTextValue(definition, raw.text),
-        AttributeValueType.number =>
-          validateNumberValue(definition, raw.scaledNumber),
-        AttributeValueType.select => validateSelectValue(
-            definition,
-            raw.optionId,
-            options: await _options(input.storeId, definition.id),
-            isHistoricalRead: false,
-          ),
-        AttributeValueType.date =>
-          validateDateValue(definition, raw.dateJy, raw.dateJm, raw.dateJd),
-      };
+      validated[entry.key] = await _validateRawValue(definition, entry.value);
     }
     for (final definition in definitions.values) {
       if (definition.isRequired && definition.isActive) {
@@ -569,123 +818,306 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
         }
       }
     }
-
-    if (input.categoryChanged) {
-      // D-163: decisions on incompatible old values are recorded explicitly;
-      // nothing is silently dropped.
-      for (final entry in input.legacyAttributeValues.entries) {
-        await db.exec(
-          'UPDATE product_attribute_values SET is_legacy = 1, recorded_at_utc_us = ?'
-          ' WHERE store_id = ? AND product_id = ? AND definition_id = ? AND is_legacy = 0',
-          [now, input.storeId, productId, entry.key],
-        );
-        await db.exec(
-          'INSERT INTO product_attribute_value_events(id, store_id, product_id,'
-          ' definition_id, event_kind, old_value_json, new_value_json, reason,'
-          ' occurred_at_utc_us, occurred_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          [
-            newId(),
-            input.storeId,
-            productId,
-            entry.key,
-            'kept_legacy',
-            jsonEncode(entry.value.toJson()),
-            null,
-            'انتقال دسته: نگهداری به‌عنوان مقدار قدیمی (D-163)',
-            now,
-            input.actorId,
-          ],
-        );
-      }
-      for (final entry in input.removedFromActiveValues.entries) {
-        await db.exec(
-          'INSERT INTO product_attribute_value_events(id, store_id, product_id,'
-          ' definition_id, event_kind, old_value_json, new_value_json, reason,'
-          ' occurred_at_utc_us, occurred_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          [
-            newId(),
-            input.storeId,
-            productId,
-            entry.key,
-            'removed_from_active',
-            jsonEncode(entry.value.toJson()),
-            null,
-            'انتقال دسته: حذف از مشخصات فعال با تأیید صریح (D-163)',
-            now,
-            input.actorId,
-          ],
-        );
-      }
-    }
-
-    final previous = await db.query(
-      'SELECT definition_id FROM product_attribute_values'
-      ' WHERE store_id = ? AND product_id = ? AND is_legacy = 0',
-      [input.storeId, productId],
-    );
-    final previousIds =
-        previous.map((r) => r['definition_id'] as String).toSet();
-
-    await db.exec(
-      'DELETE FROM product_attribute_values WHERE store_id = ? AND product_id = ?'
-      ' AND is_legacy = 0',
-      [input.storeId, productId],
-    );
     for (final entry in validated.entries) {
-      final definition = definitions[entry.key]!;
       final value = entry.value;
-      final optionId = value is SelectAttributeValue ? value.optionId : null;
-      final text = value is TextAttributeValue && value.text.isNotEmpty
-          ? value.text
-          : null;
-      final number = value is NumberAttributeValue && !_isEmpty(value)
-          ? value.scaled
-          : null;
-      final date =
-          value is DateAttributeValue && !_isEmpty(value) ? value.date : null;
-      if (optionId == null && text == null && number == null && date == null) {
-        continue; // empty optional value is not stored
+      final previous = previousByDefinition[entry.key];
+      if (_isEmpty(value)) {
+        // an emptied optional value: remove the stored row explicitly
+        if (previous != null) {
+          await db.exec(
+            'DELETE FROM product_attribute_values WHERE store_id = ? AND id = ?',
+            [input.storeId, previous['id'] as String],
+          );
+          await _recordAttributeEvent(db, productId, entry.key, 'removed',
+              oldJson: serializeAttributeValueRow(previous), occurredAt: now);
+        }
+        continue;
       }
-      await db.exec(
-        'INSERT INTO product_attribute_values(id, store_id, product_id, definition_id,'
-        ' option_id, value_text, value_integer, value_jy, value_jm, value_jd,'
-        ' is_legacy, recorded_at_utc_us, recorded_by)'
-        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)',
-        [
-          newId(),
-          input.storeId,
-          productId,
-          definition.id,
-          optionId,
-          text,
-          number,
-          date?.year,
-          date?.month,
-          date?.day,
-          now,
-          input.actorId,
-        ],
-      );
+      final payload = _valuePayload(value);
+      if (previous == null) {
+        await _insertAttributeValue(db, productId, entry.key, payload, now);
+        await _recordAttributeEvent(db, productId, entry.key, 'set',
+            newJson: jsonEncode(payload), occurredAt: now);
+      } else if (_payloadChanged(previous, payload)) {
+        await db.exec(
+          'UPDATE product_attribute_values SET option_id = ?, value_text = ?,'
+          ' value_integer = ?, value_jy = ?, value_jm = ?, value_jd = ?,'
+          ' recorded_at_utc_us = ? WHERE store_id = ? AND id = ?',
+          [
+            payload['option_id'],
+            payload['value_text'],
+            payload['value_integer'],
+            payload['value_jy'],
+            payload['value_jm'],
+            payload['value_jd'],
+            now,
+            input.storeId,
+            previous['id'] as String,
+          ],
+        );
+        await _recordAttributeEvent(db, productId, entry.key, 'changed',
+            oldJson: serializeAttributeValueRow(previous),
+            newJson: jsonEncode(payload),
+            occurredAt: now);
+      }
     }
-    for (final entry in validated.entries) {
+    // Removals cover only definitions still inside the effective set: values
+    // of hidden or since-disabled definitions are never silently dropped.
+    for (final previousId in previousByDefinition.keys) {
+      if (validated.containsKey(previousId)) continue;
+      if (!definitions.containsKey(previousId)) continue;
+      final previous = previousByDefinition[previousId]!;
       await db.exec(
-        'INSERT INTO product_attribute_value_events(id, store_id, product_id,'
-        ' definition_id, event_kind, old_value_json, new_value_json, reason,'
-        ' occurred_at_utc_us, occurred_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [
-          newId(),
-          input.storeId,
-          productId,
-          entry.key,
-          previousIds.contains(entry.key) ? 'changed' : 'set',
-          null,
-          jsonEncode(entry.value.toDisplayJson()),
-          null,
-          now,
-          input.actorId,
-        ],
+        'DELETE FROM product_attribute_values WHERE store_id = ? AND id = ?',
+        [input.storeId, previous['id'] as String],
       );
+      await _recordAttributeEvent(db, productId, previousId, 'removed',
+          oldJson: serializeAttributeValueRow(previous), occurredAt: now);
     }
+  }
+
+  bool _payloadChanged(
+      Map<String, Object?> previous, Map<String, Object?> payload) {
+    if (payload.containsKey('option_id')) {
+      return previous['option_id'] != payload['option_id'];
+    }
+    if (payload.containsKey('value_text')) {
+      return previous['value_text'] != payload['value_text'];
+    }
+    if (payload.containsKey('value_integer')) {
+      return previous['value_integer'] != payload['value_integer'];
+    }
+    return previous['value_jy'] != payload['value_jy'] ||
+        previous['value_jm'] != payload['value_jm'] ||
+        previous['value_jd'] != payload['value_jd'];
+  }
+
+  void _requireIncompatible(CategoryMovePlan plan, String definitionId) {
+    final incompatible = plan.items
+        .whereType<IncompatibleItem>()
+        .any((item) => item.current.definitionId == definitionId);
+    if (!incompatible) {
+      throw OperationRejectedException(
+          'تعیین تکلیف برای مقدار سازگار مجاز نیست (D-163): $definitionId');
+    }
+  }
+
+  /// D-163 category move (audit F-3): the plan is computed at the domain
+  /// layer from the ACTUAL stored values; compatible values are re-linked to
+  /// the destination definition with a 'mapped' event, and every incompatible
+  /// value needs an explicit keep-legacy / remove / map decision — the move
+  /// is blocked at the domain layer while any decision is missing.
+  Future<void> _applyCategoryMoveDecisions(
+      AppDatabase db, String productId, int now,
+      {required String? sourceCategoryId,
+      required Map<String, Map<String, Object?>> previousByDefinition}) async {
+    if (previousByDefinition.isEmpty) {
+      if (input.legacyAttributeValues.isNotEmpty ||
+          input.removedFromActiveValues.isNotEmpty ||
+          input.mappedAttributeValues.isNotEmpty) {
+        throw const OperationRejectedException(
+            'این کالا مقدار ویژگی فعالی برای انتقال ندارد (D-163)');
+      }
+      return;
+    }
+    final sourceDefs = await _effectiveDefinitions(
+        input.storeId, sourceCategoryId ?? input.categoryId);
+    final destinationDefs =
+        await _effectiveDefinitions(input.storeId, input.categoryId);
+    final destinationOptions = <AttributeOptionView>[];
+    for (final definition in destinationDefs.values) {
+      destinationOptions.addAll(await _options(input.storeId, definition.id));
+    }
+    final currentValues = [
+      for (final row in previousByDefinition.values)
+        ProductAttributeValueView(
+          definitionId: row['definition_id'] as String,
+          valueJson: serializeAttributeValueRow(row),
+          optionId: row['option_id'] as String?,
+          optionValue: row['option_value'] as String?,
+          valueText: row['value_text'] as String?,
+          scaledNumber: row['value_integer'] as int?,
+          dateJy: row['value_jy'] as int?,
+          dateJm: row['value_jm'] as int?,
+          dateJd: row['value_jd'] as int?,
+          isLegacy: false,
+        ),
+    ];
+    final plan = buildCategoryMovePlan(
+      sourceCategoryId: sourceCategoryId ?? input.categoryId,
+      destinationCategoryId: input.categoryId,
+      sourceDefinitions: sourceDefs.values.toList(),
+      destinationDefinitions: destinationDefs.values.toList(),
+      currentValues: currentValues,
+      destinationOptions: destinationOptions,
+    );
+
+    for (final item in plan.items.whereType<IncompatibleItem>()) {
+      final key = item.current.definitionId;
+      final hasDecision = input.legacyAttributeValues.containsKey(key) ||
+          input.removedFromActiveValues.containsKey(key) ||
+          input.mappedAttributeValues.containsKey(key);
+      if (!hasDecision) {
+        throw const OperationRejectedException(
+            'همه مقادیر ناسازگار باید پیش از انتقال تعیین تکلیف شوند (D-163)');
+      }
+    }
+    for (final entry in input.legacyAttributeValues.entries) {
+      _requireIncompatible(plan, entry.key);
+    }
+    for (final entry in input.removedFromActiveValues.entries) {
+      _requireIncompatible(plan, entry.key);
+    }
+    for (final entry in input.mappedAttributeValues.entries) {
+      _requireIncompatible(plan, entry.key);
+    }
+
+    for (final item in plan.items) {
+      switch (item) {
+        case KeepCompatibleItem(:final current, :final destinationDefinitionId):
+          final previous = previousByDefinition[current.definitionId]!;
+          if (destinationDefinitionId != current.definitionId) {
+            // re-link to the destination definition; a select value moves to
+            // the destination option with the same VALUE string.
+            var newOptionId = previous['option_id'] as String?;
+            if (newOptionId != null) {
+              final match = destinationOptions
+                  .where((o) =>
+                      o.definitionId == destinationDefinitionId &&
+                      o.value == current.optionValue &&
+                      o.isActive)
+                  .toList();
+              if (match.isEmpty) {
+                throw AttributeValidationException(
+                    'گزینه «${current.optionValue}» در ویژگی مقصد یافت نشد (D-163)');
+              }
+              newOptionId = match.first.id;
+            }
+            await db.exec(
+              'UPDATE product_attribute_values SET definition_id = ?, option_id = ?,'
+              ' recorded_at_utc_us = ? WHERE store_id = ? AND id = ?',
+              [
+                destinationDefinitionId,
+                newOptionId,
+                now,
+                input.storeId,
+                previous['id'] as String,
+              ],
+            );
+            await _recordAttributeEvent(
+                db, productId, destinationDefinitionId, 'mapped',
+                oldJson: jsonEncode({
+                  'definition': current.definitionId,
+                  'value': serializeAttributeValueRow(previous),
+                }),
+                newJson: jsonEncode({
+                  'definition': destinationDefinitionId,
+                  'value': serializeAttributeValueRow(previous),
+                }),
+                reason:
+                    'انتقال دسته: حفظ مقدار سازگار با نگاشت به مقصد (D-163)',
+                occurredAt: now);
+          }
+        case IncompatibleItem(:final current, :final currentDefinition):
+          final key = current.definitionId;
+          final previous = previousByDefinition[key]!;
+          if (input.legacyAttributeValues.containsKey(key)) {
+            await db.exec(
+              'UPDATE product_attribute_values SET is_legacy = 1,'
+              ' recorded_at_utc_us = ? WHERE store_id = ? AND id = ?',
+              [now, input.storeId, previous['id'] as String],
+            );
+            await _recordAttributeEvent(db, productId, key, 'kept_legacy',
+                oldJson: serializeAttributeValueRow(previous),
+                reason: 'انتقال دسته: نگهداری به‌عنوان مقدار قدیمی (D-163)',
+                occurredAt: now);
+          } else if (input.removedFromActiveValues.containsKey(key)) {
+            await db.exec(
+              'DELETE FROM product_attribute_values WHERE store_id = ? AND id = ?',
+              [input.storeId, previous['id'] as String],
+            );
+            await _recordAttributeEvent(
+                db, productId, key, 'removed_from_active',
+                oldJson: serializeAttributeValueRow(previous),
+                reason: 'انتقال دسته: حذف از مشخصات فعال با تأیید صریح (D-163)',
+                occurredAt: now);
+          } else {
+            final mapped = input.mappedAttributeValues[key]!;
+            final target = destinationDefs[mapped.targetDefinitionId];
+            if (target == null) {
+              throw OperationRejectedException(
+                  'مقصد نگاشت متعلق به دسته مقصد نیست: ${mapped.targetDefinitionId}');
+            }
+            if (target.valueType != currentDefinition.valueType) {
+              throw const OperationRejectedException(
+                  'نگاشت فقط به ویژگی با نوع مقدار یکسان مجاز است (D-163)');
+            }
+            final mappedValue =
+                await _mappedValue(target, current, destinationOptions);
+            await db.exec(
+              'DELETE FROM product_attribute_values WHERE store_id = ? AND id = ?',
+              [input.storeId, previous['id'] as String],
+            );
+            await _insertAttributeValue(
+                db, productId, target.id, _valuePayload(mappedValue), now);
+            await _recordAttributeEvent(db, productId, target.id, 'mapped',
+                oldJson: jsonEncode({
+                  'definition': key,
+                  'value': serializeAttributeValueRow(previous),
+                }),
+                newJson: jsonEncode(_valuePayload(mappedValue)),
+                reason: 'انتقال دسته: نگاشت به ویژگی سازگار مقصد (D-163)',
+                occurredAt: now);
+          }
+      }
+    }
+  }
+
+  /// The destination value for a D-163 map decision, re-validated against the
+  /// TARGET definition (same value type); select values must match a ACTIVE
+  /// destination option by their option VALUE string.
+  Future<AttributeValue> _mappedValue(
+      AttributeDefinitionView target,
+      ProductAttributeValueView current,
+      List<AttributeOptionView> destinationOptions) async {
+    final raw = RawAttributeValue(
+      text: current.valueText,
+      scaledNumber: current.scaledNumber,
+      optionId: current.optionId,
+      dateJy: current.dateJy,
+      dateJm: current.dateJm,
+      dateJd: current.dateJd,
+    );
+    return switch (target.valueType) {
+      AttributeValueType.text => validateTextValue(target, raw.text),
+      AttributeValueType.number =>
+        validateNumberValue(target, raw.scaledNumber),
+      AttributeValueType.select =>
+        _mappedSelectValue(target, current, destinationOptions),
+      AttributeValueType.date =>
+        validateDateValue(target, raw.dateJy, raw.dateJm, raw.dateJd),
+    };
+  }
+
+  AttributeValue _mappedSelectValue(
+      AttributeDefinitionView target,
+      ProductAttributeValueView current,
+      List<AttributeOptionView> destinationOptions) {
+    if (current.optionValue == null) {
+      throw const AttributeValidationException(
+          'مقدار انتخابی برای نگاشت فاقد گزینه معتبر است (D-163)');
+    }
+    final match = destinationOptions
+        .where((o) =>
+            o.definitionId == target.id &&
+            o.value == current.optionValue &&
+            o.isActive)
+        .toList();
+    if (match.isEmpty) {
+      throw AttributeValidationException(
+          'گزینه «${current.optionValue}» در ویژگی مقصد یافت نشد (D-163)');
+    }
+    return SelectAttributeValue(match.first.id);
   }
 
   bool _isEmpty(AttributeValue value) => switch (value) {
@@ -695,14 +1127,12 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
         DateAttributeValue() => false,
       };
 
-  Future<Map<String, AttributeDefinitionView>> _definitionsFor(
+  /// Effective definitions (own + inherited minus hidden overrides) through
+  /// the ONE shared implementation — validation and saving apply inheritance
+  /// and overrides exactly like the read side (audit F-4).
+  Future<Map<String, AttributeDefinitionView>> _effectiveDefinitions(
       String storeId, String categoryId) async {
-    final rows = await db.query(
-      'SELECT id, category_id, key, label, value_type, selection_mode, is_required,'
-      ' number_min, number_max, is_archived FROM attribute_definitions'
-      ' WHERE store_id = ? AND category_id = ?',
-      [storeId, categoryId],
-    );
+    final rows = await queryEffectiveDefinitionRows(db, storeId, categoryId);
     return {
       for (final row in rows)
         row['id'] as String: AttributeDefinitionView(
@@ -1316,11 +1746,11 @@ class SetProductPriceUseCase extends TransactionalUseCase<void> {
     if (input.amountRial < 0) {
       throw const OperationRejectedException('مبلغ منفی پذیرفته نیست');
     }
-    if (input.priceKind != 'purchase_reference' &&
-        input.amountRial == 0 &&
-        input.allowZeroPrice != true) {
+    if (input.priceKind != 'purchase_reference' && input.amountRial == 0) {
+      // D-162 (audit F-1): a zero sale price is never valid. The unset state
+      // is expressed by the absence of a price row, never by a zero amount.
       throw const OperationRejectedException(
-          'قیمت صفر فقط به‌صورت آگاهانه و با نشان «نیازمند تعیین قیمت» ذخیره می‌شود');
+          'قیمت فروش صفر یا منفی معتبر نیست (D-162)');
     }
     final current = await db.queryOne(
       'SELECT amount_rial FROM product_prices WHERE store_id = ? AND product_id = ?'
@@ -1379,7 +1809,6 @@ class SetProductPriceInput {
     required this.amountRial,
     required this.today,
     this.reason,
-    this.allowZeroPrice,
     this.actorId,
   });
   final String storeId;
@@ -1388,7 +1817,6 @@ class SetProductPriceInput {
   final int amountRial;
   final PersianDate today;
   final String? reason;
-  final bool? allowZeroPrice;
   final String? actorId;
 }
 

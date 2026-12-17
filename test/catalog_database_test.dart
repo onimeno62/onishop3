@@ -13,6 +13,7 @@ import 'package:onishop/core/database/app_database.dart';
 import 'package:onishop/core/database/bootstrap_service.dart';
 import 'package:onishop/core/database/db_access.dart';
 import 'package:onishop/core/database/db_exception.dart';
+import 'package:onishop/core/ids/ids.dart';
 import 'package:onishop/core/usecase/transactional_usecase.dart';
 import 'package:onishop/features/catalog/data/catalog_repositories.dart';
 import 'package:onishop/features/catalog/data/catalog_usecases.dart';
@@ -226,14 +227,55 @@ void main() {
       expect(rows.any((r) => r.id == id), true);
     });
 
-    test('zero sale price saves but shows the needs-price state (approved)',
-        () async {
+    test(
+        'saving without a price leaves the needs-price state; a zero price is '
+        'rejected (D-162 audit)', () async {
+      // UNSET: no sale_1 row at all — the approved «نیازمند تعیین قیمت» state
       final id =
-          await createProduct(name: 'کالای بی‌قیمت', salePrices: {'sale_1': 0});
+          await createProduct(name: 'کالای بی‌قیمت', salePrices: const {});
       final (rows, _) =
           await repo.listProducts(ProductListQuery(storeId: storeId));
       final row = rows.firstWhere((r) => r.id == id);
       expect(row.needsPrice, true);
+      // ZERO is not a storable price (D-162): rejected at the use-case layer
+      final result = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          name: 'کالای قیمت صفر',
+          categoryId: sharedCategory,
+          baseUnitId: 'unit-piece',
+          salePrices: const {'sale_1': 0},
+          today: testToday,
+        ),
+      ).execute();
+      expect(result.isSuccess, false);
+      expect((result as UseCaseFailure<String>).failure.message,
+          contains('D-162'));
+      final zeroRows = await db.query(
+        'SELECT amount_rial FROM product_prices WHERE product_id = ?'
+        ' AND price_kind = ?',
+        [id, 'sale_1'],
+      );
+      expect(zeroRows, isEmpty);
+    });
+
+    test('SetProductPriceUseCase rejects zero for a sale level (D-162)',
+        () async {
+      final productId = await createProduct(name: 'کالای قیمت‌گذار');
+      final result = await SetProductPriceUseCase(
+        db,
+        SetProductPriceInput(
+          storeId: storeId,
+          productId: productId,
+          priceKind: 'sale_1',
+          amountRial: 0,
+          today: testToday,
+        ),
+      ).execute();
+      expect(result.isSuccess, false);
+      expect(
+          (result as UseCaseFailure<void>).failure.message, contains('D-162'));
     });
 
     test('transaction rollback: a failing save leaves nothing behind',
@@ -574,6 +616,704 @@ void main() {
       } finally {
         await reopened.database.close();
       }
+    });
+  });
+
+  group('children diff — no needless delete-and-recreate (audit F-2)', () {
+    test('re-saving identical children keeps their row identity', () async {
+      final productId = await createProduct(
+        name: 'کالای پایدار',
+        barcodes: [BarcodeInput(barcode: '6001111111111')],
+      );
+      final warehouse = await db.queryOne(
+        'SELECT id FROM warehouses WHERE store_id = ? AND is_default = 1',
+        [storeId],
+      );
+      final warehouseId = warehouse!['id'] as String;
+      Future<SaveProductInput> identicalInput() async => SaveProductInput(
+            storeId: storeId,
+            productId: productId,
+            name: 'کالای پایدار',
+            categoryId: sharedCategory!,
+            baseUnitId: 'unit-piece',
+            salePrices: const {'sale_1': 100000},
+            subUnits: const [
+              SubUnitInput(unitId: 'unit-box', numerator: 12, denominator: 1),
+            ],
+            barcodes: const [BarcodeInput(barcode: '6001111111111')],
+            minimumStock: [
+              MinimumStockInput(warehouseId: warehouseId, minQtyScaled: 5),
+            ],
+            tagIds: const [],
+            today: testToday,
+          );
+      final first =
+          await SaveProductUseCase(db, await identicalInput()).execute();
+      expect(first.isSuccess, true);
+      final conversions = await repo.productUnitConversions(storeId, productId);
+      final barcodes = await repo.productBarcodes(storeId, productId);
+      final minimums = await repo.minimumStockRows(storeId, productId);
+      final conversionId = conversions.single['id'] as String;
+      final barcodeId = barcodes.single['id'] as String;
+      final minimumId = minimums.single['warehouse_id'] as String;
+      final historyCount = await db.scalar(
+          'SELECT COUNT(*) FROM product_price_history WHERE product_id = ?',
+          [productId]) as int;
+      // an identical second save must not churn anything
+      final second =
+          await SaveProductUseCase(db, await identicalInput()).execute();
+      expect(second.isSuccess, true);
+      final conversions2 =
+          await repo.productUnitConversions(storeId, productId);
+      final barcodes2 = await repo.productBarcodes(storeId, productId);
+      final minimums2 = await repo.minimumStockRows(storeId, productId);
+      expect(conversions2.single['id'], conversionId);
+      expect(barcodes2.single['id'], barcodeId);
+      expect(minimums2.single['warehouse_id'], minimumId);
+      expect(
+        await db.scalar(
+            'SELECT COUNT(*) FROM product_price_history WHERE product_id = ?',
+            [productId]) as int,
+        historyCount,
+      );
+    });
+
+    test('changed ratios update in place and removed rows are deleted',
+        () async {
+      final productId = await createProduct(name: 'کالای ضریبی');
+      final update = SaveProductInput(
+        storeId: storeId,
+        productId: productId,
+        name: 'کالای ضریبی',
+        categoryId: sharedCategory!,
+        baseUnitId: 'unit-piece',
+        subUnits: const [
+          SubUnitInput(unitId: 'unit-box', numerator: 12, denominator: 1),
+        ],
+        today: testToday,
+      );
+      final first = await SaveProductUseCase(db, update).execute();
+      expect(first.isSuccess, true);
+      final conversionId =
+          (await repo.productUnitConversions(storeId, productId)).single['id']
+              as String;
+      // ratio change keeps the same row
+      final changed = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای ضریبی',
+          categoryId: sharedCategory!,
+          baseUnitId: 'unit-piece',
+          subUnits: const [
+            SubUnitInput(unitId: 'unit-box', numerator: 24, denominator: 1),
+          ],
+          today: testToday,
+        ),
+      ).execute();
+      expect(changed.isSuccess, true);
+      final conversions = await repo.productUnitConversions(storeId, productId);
+      expect(conversions.single['id'], conversionId);
+      expect(conversions.single['numerator'], 24);
+      // removing the sub-unit deletes exactly that row
+      final removed = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای ضریبی',
+          categoryId: sharedCategory!,
+          baseUnitId: 'unit-piece',
+          today: testToday,
+        ),
+      ).execute();
+      expect(removed.isSuccess, true);
+      expect(await repo.productUnitConversions(storeId, productId), isEmpty);
+    });
+  });
+
+  group('attribute history — real before/after (audit F-3)', () {
+    test('values survive a normal save and changes record real before/after',
+        () async {
+      final category = await createCategory('دسته ویژگی‌دار');
+      final defResult = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: category,
+          key: 'weight',
+          label: 'وزن',
+          valueType: AttributeValueType.number,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final defId = (defResult as UseCaseSuccess<String>).value;
+      final productId =
+          await createProduct(name: 'کالای ویژگی‌دار', categoryId: category);
+
+      Future<SaveProductInput> inputWith(int? scaled) async => SaveProductInput(
+            storeId: storeId,
+            productId: productId,
+            name: 'کالای ویژگی‌دار',
+            categoryId: category,
+            baseUnitId: 'unit-piece',
+            attributeValues: scaled == null
+                ? const {}
+                : {
+                    defId: RawAttributeValue(scaledNumber: scaled),
+                  },
+            today: testToday,
+          );
+
+      final setAttrs =
+          await SaveProductUseCase(db, await inputWith(750)).execute();
+      expect(setAttrs.isSuccess, true);
+      final setEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'set');
+      expect(setEvent['old_value_json'], isNull);
+      expect(setEvent['new_value_json'], contains('number=750'));
+
+      // a NORMAL save without attribute input must not wipe the stored value
+      final normal =
+          await SaveProductUseCase(db, await inputWith(null)).execute();
+      expect(normal.isSuccess, true);
+      final values = await repo.productAttributeValues(storeId, productId);
+      final active =
+          values.where((v) => v.definitionId == defId && !v.isLegacy).toList();
+      expect(active, hasLength(1));
+      expect(active.single.scaledNumber, 750);
+
+      // change → 'changed' event with the REAL old AND new values
+      final change =
+          await SaveProductUseCase(db, await inputWith(900)).execute();
+      expect(change.isSuccess, true);
+      final changedEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'changed');
+      expect(changedEvent['old_value_json'], contains('number=750'));
+      expect(changedEvent['new_value_json'], contains('number=900'));
+
+      // dropping the value → 'removed' event keeping the old value
+      final drop =
+          await SaveProductUseCase(db, await inputWith(null)).execute();
+      expect(drop.isSuccess, true);
+      final removedEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'removed');
+      expect(removedEvent['old_value_json'], contains('number=900'));
+      final after = await repo.productAttributeValues(storeId, productId);
+      expect(
+        after.where((v) => v.definitionId == defId && !v.isLegacy),
+        isEmpty,
+      );
+    });
+  });
+
+  group('inheritance and overrides on validation and save (audit F-4)', () {
+    test('inherited definitions validate on save and carry the origin',
+        () async {
+      final parent = await createCategory('دسته والد');
+      final child = await createCategory('دسته فرزند', parent: parent);
+      final parentDef = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: parent,
+          key: 'brand',
+          label: 'برند',
+          valueType: AttributeValueType.text,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final parentDefId = (parentDef as UseCaseSuccess<String>).value;
+      final childDef = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: child,
+          key: 'local_note',
+          label: 'یادداشت محلی',
+          valueType: AttributeValueType.text,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final childDefId = (childDef as UseCaseSuccess<String>).value;
+      final productId =
+          await createProduct(name: 'کالای ارثی', categoryId: child);
+
+      // the effective set contains BOTH with the correct origins
+      final effective = await repo.effectiveDefinitions(storeId, child);
+      expect(
+        effective.singleWhere((e) => e.definition.id == parentDefId).origin,
+        AttributeOrigin.inherited,
+      );
+      expect(
+        effective.singleWhere((e) => e.definition.id == childDefId).origin,
+        AttributeOrigin.own,
+      );
+
+      // a value for the INHERITED definition validates and stores on save
+      final saved = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای ارثی',
+          categoryId: child,
+          baseUnitId: 'unit-piece',
+          attributeValues: {
+            parentDefId: RawAttributeValue(text: 'فلزی'),
+            childDefId: RawAttributeValue(text: 'محلی'),
+          },
+          today: testToday,
+        ),
+      ).execute();
+      expect(saved.isSuccess, true);
+      final values = await repo.productAttributeValues(storeId, productId);
+      expect(
+        values.any((v) => v.definitionId == parentDefId && !v.isLegacy),
+        true,
+      );
+    });
+
+    test('a hidden inherited definition no longer accepts new values',
+        () async {
+      final parent = await createCategory('دسته والد پنهان');
+      final child = await createCategory('دسته فرزند پنهان', parent: parent);
+      final def = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: parent,
+          key: 'hidden_attr',
+          label: 'ویژگی پنهان',
+          valueType: AttributeValueType.text,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final defId = (def as UseCaseSuccess<String>).value;
+      final productId =
+          await createProduct(name: 'کالای پنهان', categoryId: child);
+      await HideInheritedAttributeUseCase(
+        db,
+        HideInheritedAttributeInput(
+          storeId: storeId,
+          categoryId: child,
+          definitionId: defId,
+          hide: true,
+        ),
+      ).execute();
+      final effective = await repo.effectiveDefinitions(storeId, child);
+      expect(effective.where((e) => e.definition.id == defId), isEmpty);
+      final result = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای پنهان',
+          categoryId: child,
+          baseUnitId: 'unit-piece',
+          attributeValues: {defId: RawAttributeValue(text: 'مقدار')},
+          today: testToday,
+        ),
+      ).execute();
+      expect(result.isSuccess, false);
+    });
+  });
+
+  group('D-163 mapped decisions at the domain layer (audit F-3/F-4)', () {
+    test('mapToDestination re-links with an explicit mapped event', () async {
+      final sourceCategory = await createCategory('دسته مبدأ نگاشت');
+      final destinationCategory = await createCategory('دسته مقصد نگاشت');
+      final sourceDef = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: sourceCategory,
+          key: 'material',
+          label: 'جنس',
+          valueType: AttributeValueType.text,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final sourceDefId = (sourceDef as UseCaseSuccess<String>).value;
+      final destDef = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: destinationCategory,
+          key: 'mat',
+          label: 'جنس مقصد',
+          valueType: AttributeValueType.text,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final destDefId = (destDef as UseCaseSuccess<String>).value;
+      final productId =
+          await createProduct(name: 'کالای نگاشت', categoryId: sourceCategory);
+      await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای نگاشت',
+          categoryId: sourceCategory,
+          baseUnitId: 'unit-piece',
+          attributeValues: {sourceDefId: RawAttributeValue(text: 'فلزی')},
+          today: testToday,
+        ),
+      ).execute();
+
+      final move = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای نگاشت',
+          categoryId: destinationCategory,
+          baseUnitId: 'unit-piece',
+          categoryChanged: true,
+          mappedAttributeValues: {
+            sourceDefId: MappedAttributeValue(
+              targetDefinitionId: destDefId,
+              value: RawAttributeValue(text: 'فلزی'),
+            ),
+          },
+          today: testToday,
+        ),
+      ).execute();
+      expect(move.isSuccess, true);
+      final values = await repo.productAttributeValues(storeId, productId);
+      final active = values
+          .where((v) => v.definitionId == destDefId && !v.isLegacy)
+          .toList();
+      expect(active, hasLength(1));
+      expect(active.single.valueText, 'فلزی');
+      final mappedEvent = (await repo.attributeValueEvents(storeId, productId))
+          .firstWhere((e) => e['event_kind'] == 'mapped');
+      expect(mappedEvent['old_value_json'], contains('text=فلزی'));
+      expect(mappedEvent['new_value_json'], contains('value_text'));
+    });
+
+    test('mapping to a different value type is rejected (D-163)', () async {
+      final sourceCategory = await createCategory('دسته مبدأ نوع');
+      final destinationCategory = await createCategory('دسته مقصد نوع');
+      final sourceDef = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: sourceCategory,
+          key: 'weight',
+          label: 'وزن',
+          valueType: AttributeValueType.number,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final sourceDefId = (sourceDef as UseCaseSuccess<String>).value;
+      final destDef = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: destinationCategory,
+          key: 'note',
+          label: 'یادداشت',
+          valueType: AttributeValueType.text,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final destDefId = (destDef as UseCaseSuccess<String>).value;
+      final productId =
+          await createProduct(name: 'کالای نوع', categoryId: sourceCategory);
+      await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای نوع',
+          categoryId: sourceCategory,
+          baseUnitId: 'unit-piece',
+          attributeValues: {sourceDefId: RawAttributeValue(scaledNumber: 500)},
+          today: testToday,
+        ),
+      ).execute();
+      final move = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای نوع',
+          categoryId: destinationCategory,
+          baseUnitId: 'unit-piece',
+          categoryChanged: true,
+          mappedAttributeValues: {
+            sourceDefId: MappedAttributeValue(
+              targetDefinitionId: destDefId,
+              value: RawAttributeValue(scaledNumber: 500),
+            ),
+          },
+          today: testToday,
+        ),
+      ).execute();
+      expect(move.isSuccess, false);
+      expect(
+          (move as UseCaseFailure<String>).failure.message, contains('D-163'));
+    });
+
+    test('unresolved incompatible values block the move (domain layer)',
+        () async {
+      final sourceCategory = await createCategory('دسته مبدأ حل');
+      final destinationCategory = await createCategory('دسته مقصد حل');
+      final sourceDef = await SaveAttributeDefinitionUseCase(
+        db,
+        SaveAttributeDefinitionInput(
+          storeId: storeId,
+          categoryId: sourceCategory,
+          key: 'weight',
+          label: 'وزن',
+          valueType: AttributeValueType.number,
+          selectionMode: 'single',
+          isRequired: false,
+          today: testToday,
+        ),
+      ).execute();
+      final sourceDefId = (sourceDef as UseCaseSuccess<String>).value;
+      final productId =
+          await createProduct(name: 'کالای حل', categoryId: sourceCategory);
+      await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای حل',
+          categoryId: sourceCategory,
+          baseUnitId: 'unit-piece',
+          attributeValues: {sourceDefId: RawAttributeValue(scaledNumber: 500)},
+          today: testToday,
+        ),
+      ).execute();
+      final move = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای حل',
+          categoryId: destinationCategory,
+          baseUnitId: 'unit-piece',
+          categoryChanged: true,
+          today: testToday,
+        ),
+      ).execute();
+      expect(move.isSuccess, false);
+      expect(
+          (move as UseCaseFailure<String>).failure.message, contains('D-163'));
+      // nothing applied: the product is still in the source category
+      final row = await db.queryOne(
+        'SELECT category_id FROM products WHERE id = ?',
+        [productId],
+      );
+      expect(row!['category_id'], sourceCategory);
+    });
+  });
+
+  group('D-161 review state (audit F-5)', () {
+    test('a manual sale price older than the reference write needs review',
+        () async {
+      final productId = await createProduct(name: 'کالای بازبینی');
+      final before = await repo.priceReviewState(
+          storeId, productId, testToday.year, testToday.month, testToday.day);
+      expect(before['sale_1']!['needs_review'], false);
+      // a LATER purchase-reference write makes the manual price stale
+      final ref = await SetProductPriceUseCase(
+        db,
+        SetProductPriceInput(
+          storeId: storeId,
+          productId: productId,
+          priceKind: 'purchase_reference',
+          amountRial: 50000,
+          today: testToday,
+        ),
+      ).execute();
+      expect(ref.isSuccess, true);
+      final stale = await repo.priceReviewState(
+          storeId, productId, testToday.year, testToday.month, testToday.day);
+      expect(stale['sale_1']!['is_manual'], true);
+      expect(stale['sale_1']!['needs_review'], true);
+      // a fresh manual write is the explicit acknowledgment
+      final fresh = await SetProductPriceUseCase(
+        db,
+        SetProductPriceInput(
+          storeId: storeId,
+          productId: productId,
+          priceKind: 'sale_1',
+          amountRial: 120000,
+          today: testToday,
+        ),
+      ).execute();
+      expect(fresh.isSuccess, true);
+      final cleared = await repo.priceReviewState(
+          storeId, productId, testToday.year, testToday.month, testToday.day);
+      expect(cleared['sale_1']!['needs_review'], false);
+    });
+
+    test('the list row carries the D-161 flag for a stale manual price',
+        () async {
+      final productId = await createProduct(name: 'کالای بازبینی فهرست');
+      await SetProductPriceUseCase(
+        db,
+        SetProductPriceInput(
+          storeId: storeId,
+          productId: productId,
+          priceKind: 'purchase_reference',
+          amountRial: 50000,
+          today: testToday,
+        ),
+      ).execute();
+      final (rows, _) =
+          await repo.listProducts(ProductListQuery(storeId: storeId));
+      final row = rows.firstWhere((r) => r.id == productId);
+      expect(row.sale1NeedsReview, true);
+    });
+  });
+
+  group('temporary restore to unset (audit F-1)', () {
+    test('ending a temporary on an unset level restores the unset state',
+        () async {
+      // the product is saved WITHOUT sale_1 (unset, needs price)
+      final productId =
+          await createProduct(name: 'کالای موقت بی‌قیمت', salePrices: const {});
+      final tempId = await StartTemporaryPriceUseCase(
+        db,
+        StartTemporaryPriceInput(
+          storeId: storeId,
+          productId: productId,
+          target: 'level_amount',
+          priceKind: 'sale_1',
+          mode: 'fixed',
+          amountRial: 75000,
+          startJy: testToday.year,
+          startJm: testToday.month,
+          startJd: testToday.day,
+          endJy: testToday.year,
+          endJm: testToday.month,
+          endJd: 31,
+          today: testToday,
+        ),
+      ).execute();
+      expect(tempId.isSuccess, true);
+      final during = await repo.currentPrices(
+          storeId, productId, testToday.year, testToday.month, testToday.day);
+      expect(during['sale_1']!['amount_rial'], 75000);
+      await EndTemporaryPriceUseCase(
+        db,
+        EndTemporaryPriceInput(
+          storeId: storeId,
+          temporaryId: (tempId as UseCaseSuccess<String>).value,
+          today: testToday,
+        ),
+      ).execute();
+      final restored = await repo.currentPrices(
+          storeId, productId, testToday.year, testToday.month, testToday.day);
+      // the snapshot held "unset" — the restore writes the unset marker, so
+      // the product is needs-price again, never a zero sellable price
+      expect(restored['sale_1']!['amount_rial'], 0);
+      final (rows, _) =
+          await repo.listProducts(ProductListQuery(storeId: storeId));
+      expect(rows.firstWhere((r) => r.id == productId).needsPrice, true);
+      final history = await repo.priceHistory(storeId, productId);
+      expect(history.map((h) => h['change_kind']),
+          contains('temporary_end_restore'));
+    });
+  });
+
+  group('per-warehouse list filter (parameter binding)', () {
+    test('a warehouse filter returns only that warehouse quantity', () async {
+      final productId = await createProduct(name: 'کالای انباری');
+      final warehouses = await db.query(
+        'SELECT id FROM warehouses WHERE store_id = ? ORDER BY id',
+        [storeId],
+      );
+      expect(warehouses.length, greaterThanOrEqualTo(2));
+      final w1 = warehouses.first['id'] as String;
+      final w2 = warehouses.last['id'] as String;
+      Future<void> movement(String warehouseId, int delta) async {
+        final now = DateTime.now().microsecondsSinceEpoch;
+        await db.exec(
+          'INSERT INTO business_events(id, store_id, event_type, idempotency_key,'
+          ' payload_hash, effective_jy, effective_jm, effective_jd,'
+          ' recorded_at_utc_us) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            newId(),
+            storeId,
+            'system_adjustment',
+            'test-$warehouseId-$delta-$now',
+            'hash',
+            testToday.year,
+            testToday.month,
+            testToday.day,
+            now,
+          ],
+        );
+        await db.exec(
+          'INSERT INTO stock_movements(id, store_id, business_event_id, product_id,'
+          ' warehouse_id, movement_type, quantity_delta, effective_jy,'
+          ' effective_jm, effective_jd, created_at_utc_us)'
+          ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            newId(),
+            storeId,
+            (await db.queryOne(
+              'SELECT id FROM business_events WHERE store_id = ?'
+              ' AND idempotency_key = ?',
+              [storeId, 'test-$warehouseId-$delta-$now'],
+            ))!['id'] as String,
+            productId,
+            warehouseId,
+            'opening_in',
+            delta,
+            testToday.year,
+            testToday.month,
+            testToday.day,
+            now,
+          ],
+        );
+      }
+
+      await movement(w1, 10);
+      await movement(w2, 3);
+      final storeWide = await repo.listProducts(ProductListQuery(
+        storeId: storeId,
+      ));
+      expect(
+          storeWide.$1.firstWhere((r) => r.id == productId).onHandScaled, 13);
+      final scoped = await repo.listProducts(ProductListQuery(
+        storeId: storeId,
+        warehouseId: w1,
+      ));
+      expect(scoped.$1.firstWhere((r) => r.id == productId).onHandScaled, 10);
+      final scopedBelow = await repo.listProducts(ProductListQuery(
+        storeId: storeId,
+        warehouseId: w1,
+        stockStatus: 'in_stock',
+      ));
+      expect(
+        scopedBelow.$1.firstWhere((r) => r.id == productId).onHandScaled,
+        10,
+      );
     });
   });
 }

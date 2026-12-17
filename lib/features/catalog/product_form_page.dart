@@ -267,9 +267,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
       final minSale = toRial(_minSalePriceController.text.trim());
 
       // D-163 attribute payload for a category change
-      final attributeValues = <String, RawAttributeValue>{};
       final legacyValues = <String, RawAttributeValue>{};
       final removedValues = <String, RawAttributeValue>{};
+      final mappedValues = <String, MappedAttributeValue>{};
       if (!categoryChanged) {
         // keep the current active values as-is on a normal save (they are
         // edited through the dedicated attribute editors)
@@ -284,8 +284,19 @@ class _ProductFormPageState extends State<ProductFormPage> {
             case _IncompatibleResolution.remove:
               removedValues[entry.key] = entry.value.rawValue;
             case _IncompatibleResolution.map:
-              attributeValues[entry.value.targetDefinitionId!] =
-                  entry.value.rawValue;
+              // D-163: the mapping carries the SOURCE definition id and the
+              // chosen same-value-type destination definition; the use case
+              // re-validates the value against the target and records the
+              // explicit 'mapped' history event.
+              final targetId = entry.value.targetDefinitionId;
+              if (targetId == null) {
+                throw const OperationRejectedException(
+                    'همه مقادیر ناسازگار باید پیش از انتقال تعیین تکلیف شوند (D-163)');
+              }
+              mappedValues[entry.key] = MappedAttributeValue(
+                targetDefinitionId: targetId,
+                value: entry.value.rawValue,
+              );
           }
         }
       }
@@ -313,9 +324,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
               BarcodeInput(barcode: row.barcode.trim(), unitId: row.unitId),
         ],
         tagIds: _selectedTagIds,
-        attributeValues: attributeValues,
+        attributeValues: const {},
         legacyAttributeValues: legacyValues,
         removedFromActiveValues: removedValues,
+        mappedAttributeValues: mappedValues,
         categoryChanged: categoryChanged,
         notes: _notesController.text.isEmpty ? null : _notesController.text,
         archive: _isEdit ? _archived : null,
@@ -476,8 +488,16 @@ class _ProductFormPageState extends State<ProductFormPage> {
                             style:
                                 const TextStyle(fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
+                        // D-163: mapping is only offered toward destination
+                        // definitions with the SAME value type (audit fix).
                         Wrap(spacing: 8, children: [
-                          for (final decision in _IncompatibleResolution.values)
+                          for (final decision in [
+                            if (destinationDefs.any(
+                                (d) => d['value_type'] == item['value_type']))
+                              _IncompatibleResolution.map,
+                            _IncompatibleResolution.keepLegacy,
+                            _IncompatibleResolution.remove,
+                          ])
                             ChoiceChip(
                               label: Text(switch (decision) {
                                 _IncompatibleResolution.map =>
@@ -500,8 +520,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                   resolution: decision,
                                   targetDefinitionId:
                                       decision == _IncompatibleResolution.map
-                                          ? (destinationDefs.firstOrNull?['id']
-                                              as String?)
+                                          ? (destinationDefs
+                                              .where((d) =>
+                                                  d['value_type'] ==
+                                                  item['value_type'])
+                                              .firstOrNull?['id'] as String?)
                                           : null,
                                 );
                               }),
@@ -516,11 +539,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                     .targetDefinitionId,
                             items: [
                               for (final d in destinationDefs)
-                                DropdownMenuItem<String>(
-                                  value: d['id'] as String,
-                                  child: Text(
-                                      '${d['label']} (${d['value_type']})'),
-                                ),
+                                if (d['value_type'] == item['value_type'])
+                                  DropdownMenuItem<String>(
+                                    value: d['id'] as String,
+                                    child: Text(
+                                        '${d['label']} (${d['value_type']})'),
+                                  ),
                             ],
                             onChanged: (value) => setSheetState(() {
                               _incompatibleDecisions[item['id'] as String] =

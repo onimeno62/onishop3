@@ -11,6 +11,7 @@ import '../shared/catalog_clock.dart';
 import '../shared/digit_utils.dart';
 import '../shared/state_views.dart';
 import '../shared/money_display.dart';
+import 'catalog_strings.dart';
 import 'data/catalog_repositories.dart';
 import 'data/catalog_usecases.dart';
 import '../../core/usecase/transactional_usecase.dart';
@@ -77,11 +78,15 @@ class _ProductQuickAddPageState extends State<ProductQuickAddPage> {
       final services = AppScope.of(context);
       final display = services.display;
       final parsed = parseMoneyInput(_priceController.text);
-      final priceRial = parsed == null
-          ? 0
-          : display.moneyUnit == MoneyDisplayUnit.rial
-              ? parsed
-              : parsed * 10; // exact Toman→Rial (D-103)
+      // D-162 (audit F-1): an empty field means UNSET — the product is saved
+      // without a price row and shows «نیازمند تعیین قیمت». A typed zero is
+      // rejected (validator + the domain layer); it is never sent as 0.
+      final salePrices = <String, int>{};
+      if (parsed != null) {
+        salePrices['sale_1'] = display.moneyUnit == MoneyDisplayUnit.rial
+            ? parsed
+            : parsed * 10; // exact Toman→Rial (D-103)
+      }
       final useCase = SaveProductUseCase(
         services.database,
         SaveProductInput(
@@ -89,7 +94,7 @@ class _ProductQuickAddPageState extends State<ProductQuickAddPage> {
           name: _nameController.text,
           categoryId: _categoryId!,
           baseUnitId: _baseUnitId!,
-          salePrices: {'sale_1': priceRial},
+          salePrices: salePrices,
           today: catalogToday(),
         ),
       );
@@ -194,10 +199,15 @@ class _ProductQuickAddPageState extends State<ProductQuickAddPage> {
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return null; // zero price is storable (approved rule)
+                  return null; // unset price is the approved «نیازمند تعیین قیمت» state
                 }
-                if (parseMoneyInput(value) == null) {
+                final parsed = parseMoneyInput(value);
+                if (parsed == null) {
                   return l10n.productFormRequiredField;
+                }
+                // D-162: zero is not a price; the domain rejects it as well.
+                if (parsed <= 0) {
+                  return kPricePositiveRequired;
                 }
                 return null;
               },
