@@ -392,8 +392,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       if (existing == null) {
         await db.exec(
           'INSERT INTO product_unit_conversions(id, store_id, product_id, unit_id,'
-          ' numerator, denominator, valid_from_jy, valid_from_jm, valid_from_jd, is_active)'
-          ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
+          ' numerator, denominator, quantity_precision, is_base_unit, created_at_utc_us)'
+          ' VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)',
           [
             newId(),
             input.storeId,
@@ -401,24 +401,20 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             unit.unitId,
             unit.numerator,
             unit.denominator,
-            input.today.year,
-            input.today.month,
-            input.today.day,
+            input.quantityPrecision,
+            now,
           ],
         );
       } else if ((existing['numerator'] as int) != unit.numerator ||
           (existing['denominator'] as int) != unit.denominator) {
-        // a ratio change re-dates the validity of the same row
+        // a ratio change updates the SAME row in place (audit F-2)
         await db.exec(
           'UPDATE product_unit_conversions SET numerator = ?, denominator = ?,'
-          ' valid_from_jy = ?, valid_from_jm = ?, valid_from_jd = ?'
-          ' WHERE store_id = ? AND id = ?',
+          ' quantity_precision = ? WHERE store_id = ? AND id = ?',
           [
             unit.numerator,
             unit.denominator,
-            input.today.year,
-            input.today.month,
-            input.today.day,
+            input.quantityPrecision,
             input.storeId,
             existing['id'] as String,
           ],
@@ -514,13 +510,16 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       if (existing == null) {
         await db.exec(
           'INSERT INTO product_warehouse_settings(id, store_id, product_id,'
-          ' warehouse_id, minimum_stock_qty) VALUES (?, ?, ?, ?, ?)',
+          ' warehouse_id, minimum_stock_qty, created_at_utc_us, updated_at_utc_us)'
+          ' VALUES (?, ?, ?, ?, ?, ?, ?)',
           [
             newId(),
             input.storeId,
             productId,
             minStock.warehouseId,
-            minStock.minQtyScaled
+            minStock.minQtyScaled,
+            now,
+            now
           ],
         );
       } else if ((existing['minimum_stock_qty'] as int?) !=
@@ -743,6 +742,17 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
           },
       };
 
+  /// Canonical JSON serialization of a STORED value row for the change
+  /// history (D-141): the same display shape as AttributeValue.toDisplayJson,
+  /// with the option VALUE string resolved through the join.
+  String _storedRowValueJson(Map<String, Object?> row) => jsonEncode({
+        if (row['option_value'] != null) 'option': row['option_value'],
+        if (row['value_text'] != null) 'text': row['value_text'],
+        if (row['value_integer'] != null) 'number': row['value_integer'],
+        if (row['value_jy'] != null)
+          'date': '${row['value_jy']}/${row['value_jm']}/${row['value_jd']}',
+      });
+
   Future<void> _insertAttributeValue(AppDatabase db, String productId,
       String definitionId, Map<String, Object?> payload, int now) async {
     await db.exec(
@@ -829,7 +839,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             [input.storeId, previous['id'] as String],
           );
           await _recordAttributeEvent(db, productId, entry.key, 'removed',
-              oldJson: serializeAttributeValueRow(previous), occurredAt: now);
+              oldJson: _storedRowValueJson(previous), occurredAt: now);
         }
         continue;
       }
@@ -837,7 +847,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       if (previous == null) {
         await _insertAttributeValue(db, productId, entry.key, payload, now);
         await _recordAttributeEvent(db, productId, entry.key, 'set',
-            newJson: jsonEncode(payload), occurredAt: now);
+            newJson: jsonEncode(value.toDisplayJson()), occurredAt: now);
       } else if (_payloadChanged(previous, payload)) {
         await db.exec(
           'UPDATE product_attribute_values SET option_id = ?, value_text = ?,'
@@ -856,8 +866,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
           ],
         );
         await _recordAttributeEvent(db, productId, entry.key, 'changed',
-            oldJson: serializeAttributeValueRow(previous),
-            newJson: jsonEncode(payload),
+            oldJson: _storedRowValueJson(previous),
+            newJson: jsonEncode(value.toDisplayJson()),
             occurredAt: now);
       }
     }
@@ -872,7 +882,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
         [input.storeId, previous['id'] as String],
       );
       await _recordAttributeEvent(db, productId, previousId, 'removed',
-          oldJson: serializeAttributeValueRow(previous), occurredAt: now);
+          oldJson: _storedRowValueJson(previous), occurredAt: now);
     }
   }
 
@@ -920,10 +930,14 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
       }
       return;
     }
-    final sourceDefs = await _effectiveDefinitions(
+    final sourceDefs = await _effectiveDefinitionList(
         input.storeId, sourceCategoryId ?? input.categoryId);
-    final destinationDefs =
-        await _effectiveDefinitions(input.storeId, input.categoryId);
+    final destinationList =
+        await _effectiveDefinitionList(input.storeId, input.categoryId);
+    final destinationDefs = {
+      for (final effective in destinationList)
+        effective.definition.id: effective.definition,
+    };
     final destinationOptions = <AttributeOptionView>[];
     for (final definition in destinationDefs.values) {
       destinationOptions.addAll(await _options(input.storeId, definition.id));
@@ -946,8 +960,8 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
     final plan = buildCategoryMovePlan(
       sourceCategoryId: sourceCategoryId ?? input.categoryId,
       destinationCategoryId: input.categoryId,
-      sourceDefinitions: sourceDefs.values.toList(),
-      destinationDefinitions: destinationDefs.values.toList(),
+      sourceDefinitions: sourceDefs,
+      destinationDefinitions: destinationList,
       currentValues: currentValues,
       destinationOptions: destinationOptions,
     );
@@ -1008,11 +1022,11 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
                 db, productId, destinationDefinitionId, 'mapped',
                 oldJson: jsonEncode({
                   'definition': current.definitionId,
-                  'value': serializeAttributeValueRow(previous),
+                  'value': _storedRowValueJson(previous),
                 }),
                 newJson: jsonEncode({
                   'definition': destinationDefinitionId,
-                  'value': serializeAttributeValueRow(previous),
+                  'value': _storedRowValueJson(previous),
                 }),
                 reason:
                     'انتقال دسته: حفظ مقدار سازگار با نگاشت به مقصد (D-163)',
@@ -1028,7 +1042,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
               [now, input.storeId, previous['id'] as String],
             );
             await _recordAttributeEvent(db, productId, key, 'kept_legacy',
-                oldJson: serializeAttributeValueRow(previous),
+                oldJson: _storedRowValueJson(previous),
                 reason: 'انتقال دسته: نگهداری به‌عنوان مقدار قدیمی (D-163)',
                 occurredAt: now);
           } else if (input.removedFromActiveValues.containsKey(key)) {
@@ -1038,7 +1052,7 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             );
             await _recordAttributeEvent(
                 db, productId, key, 'removed_from_active',
-                oldJson: serializeAttributeValueRow(previous),
+                oldJson: _storedRowValueJson(previous),
                 reason: 'انتقال دسته: حذف از مشخصات فعال با تأیید صریح (D-163)',
                 occurredAt: now);
           } else {
@@ -1063,9 +1077,12 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
             await _recordAttributeEvent(db, productId, target.id, 'mapped',
                 oldJson: jsonEncode({
                   'definition': key,
-                  'value': serializeAttributeValueRow(previous),
+                  'value': _storedRowValueJson(previous),
                 }),
-                newJson: jsonEncode(_valuePayload(mappedValue)),
+                newJson: jsonEncode({
+                  'definition': target.id,
+                  'value': jsonEncode(mappedValue.toDisplayJson()),
+                }),
                 reason: 'انتقال دسته: نگاشت به ویژگی سازگار مقصد (D-163)',
                 occurredAt: now);
           }
@@ -1130,23 +1147,39 @@ class SaveProductUseCase extends TransactionalUseCase<String> {
   /// Effective definitions (own + inherited minus hidden overrides) through
   /// the ONE shared implementation — validation and saving apply inheritance
   /// and overrides exactly like the read side (audit F-4).
-  Future<Map<String, AttributeDefinitionView>> _effectiveDefinitions(
+  Future<List<EffectiveDefinition>> _effectiveDefinitionList(
       String storeId, String categoryId) async {
     final rows = await queryEffectiveDefinitionRows(db, storeId, categoryId);
-    return {
+    return [
       for (final row in rows)
-        row['id'] as String: AttributeDefinitionView(
-          id: row['id'] as String,
-          categoryId: row['category_id'] as String,
-          key: row['key'] as String,
-          label: row['label'] as String,
-          valueType: AttributeValueTypeKey.fromKey(row['value_type'] as String),
-          selectionMode: row['selection_mode'] as String,
-          isRequired: (row['is_required'] as int) == 1,
-          numberMin: row['number_min'] as int?,
-          numberMax: row['number_max'] as int?,
-          isActive: (row['is_archived'] as int) == 0,
+        EffectiveDefinition(
+          definition: AttributeDefinitionView(
+            id: row['id'] as String,
+            categoryId: row['category_id'] as String,
+            key: row['key'] as String,
+            label: row['label'] as String,
+            valueType:
+                AttributeValueTypeKey.fromKey(row['value_type'] as String),
+            selectionMode: row['selection_mode'] as String,
+            isRequired: (row['is_required'] as int) == 1,
+            numberMin: row['number_min'] as int?,
+            numberMax: row['number_max'] as int?,
+            isActive: (row['is_archived'] as int) == 0,
+          ),
+          origin: row['origin'] == 'own'
+              ? AttributeOrigin.own
+              : AttributeOrigin.inherited,
         ),
+    ];
+  }
+
+  /// The same effective set keyed by definition id for validation lookups.
+  Future<Map<String, AttributeDefinitionView>> _effectiveDefinitions(
+      String storeId, String categoryId) async {
+    final list = await _effectiveDefinitionList(storeId, categoryId);
+    return {
+      for (final effective in list)
+        effective.definition.id: effective.definition
     };
   }
 

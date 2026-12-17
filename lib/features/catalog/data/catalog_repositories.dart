@@ -121,6 +121,7 @@ class ProductListRow {
     required this.sale1Rial,
     required this.hasSale1Price,
     required this.needsPrice,
+    required this.sale1NeedsReview,
     required this.inventoryValueRial,
     required this.updatedAtUtcUs,
   });

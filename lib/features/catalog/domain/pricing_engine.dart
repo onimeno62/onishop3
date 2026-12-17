@@ -146,7 +146,8 @@ class PriceValidationException extends OperationRejectedException {
 /// level has no stored amount at all. This is distinct from a stored ZERO
 /// amount, which stays a [PriceValidationException] — zero is never a price.
 class PriceNotSetException extends OperationRejectedException {
-  const PriceNotSetException(this.priceKind)
+  // not const: the message interpolates the level key at throw time
+  PriceNotSetException(this.priceKind)
       : super('price level ${priceKind.key} is not set (نیازمند تعیین قیمت)');
 
   final PriceKind priceKind;

@@ -243,7 +243,7 @@ void main() {
         SaveProductInput(
           storeId: storeId,
           name: 'کالای قیمت صفر',
-          categoryId: sharedCategory,
+          categoryId: sharedCategory!,
           baseUnitId: 'unit-piece',
           salePrices: const {'sale_1': 0},
           today: testToday,
@@ -649,6 +649,11 @@ void main() {
           );
       final first =
           await SaveProductUseCase(db, await identicalInput()).execute();
+      if (!first.isSuccess) {
+        final failure = (first as UseCaseFailure<String>).failure;
+        fail('${failure.message} / sqlite: '
+            '${failure is ConstraintViolationException ? failure.sqliteMessage : '-'}');
+      }
       expect(first.isSuccess, true);
       final conversions = await repo.productUnitConversions(storeId, productId);
       final barcodes = await repo.productBarcodes(storeId, productId);
@@ -774,7 +779,7 @@ void main() {
       final setEvent = (await repo.attributeValueEvents(storeId, productId))
           .firstWhere((e) => e['event_kind'] == 'set');
       expect(setEvent['old_value_json'], isNull);
-      expect(setEvent['new_value_json'], contains('number=750'));
+      expect(setEvent['new_value_json'], contains('"number":750'));
 
       // a NORMAL save without attribute input must not wipe the stored value
       final normal =
@@ -792,16 +797,28 @@ void main() {
       expect(change.isSuccess, true);
       final changedEvent = (await repo.attributeValueEvents(storeId, productId))
           .firstWhere((e) => e['event_kind'] == 'changed');
-      expect(changedEvent['old_value_json'], contains('number=750'));
-      expect(changedEvent['new_value_json'], contains('number=900'));
+      expect(changedEvent['old_value_json'], contains('"number":750'));
+      expect(changedEvent['new_value_json'], contains('"number":900'));
 
-      // dropping the value → 'removed' event keeping the old value
-      final drop =
-          await SaveProductUseCase(db, await inputWith(null)).execute();
+      // dropping the value → 'removed' event keeping the old value. An
+      // explicit EMPTY value is the drop signal: an omitted entry means
+      // "not part of this save" and never touches stored values (audit F-2).
+      final drop = await SaveProductUseCase(
+        db,
+        SaveProductInput(
+          storeId: storeId,
+          productId: productId,
+          name: 'کالای ویژگی‌دار',
+          categoryId: category,
+          baseUnitId: 'unit-piece',
+          attributeValues: {defId: RawAttributeValue()},
+          today: testToday,
+        ),
+      ).execute();
       expect(drop.isSuccess, true);
       final removedEvent = (await repo.attributeValueEvents(storeId, productId))
           .firstWhere((e) => e['event_kind'] == 'removed');
-      expect(removedEvent['old_value_json'], contains('number=900'));
+      expect(removedEvent['old_value_json'], contains('"number":900'));
       final after = await repo.productAttributeValues(storeId, productId);
       expect(
         after.where((v) => v.definitionId == defId && !v.isLegacy),
@@ -1002,8 +1019,8 @@ void main() {
       expect(active.single.valueText, 'فلزی');
       final mappedEvent = (await repo.attributeValueEvents(storeId, productId))
           .firstWhere((e) => e['event_kind'] == 'mapped');
-      expect(mappedEvent['old_value_json'], contains('text=فلزی'));
-      expect(mappedEvent['new_value_json'], contains('value_text'));
+      expect(mappedEvent['old_value_json'], contains('فلزی'));
+      expect(mappedEvent['new_value_json'], contains('فلزی'));
     });
 
     test('mapping to a different value type is rejected (D-163)', () async {
@@ -1243,13 +1260,21 @@ void main() {
   group('per-warehouse list filter (parameter binding)', () {
     test('a warehouse filter returns only that warehouse quantity', () async {
       final productId = await createProduct(name: 'کالای انباری');
-      final warehouses = await db.query(
-        'SELECT id FROM warehouses WHERE store_id = ? ORDER BY id',
+      // the bootstrap ships ONE default warehouse; add a second one
+      final now = DateTime.now().microsecondsSinceEpoch;
+      final secondWarehouseId = newId();
+      await db.exec(
+        'INSERT INTO warehouses(id, store_id, name, is_default,'
+        ' created_at_utc_us, updated_at_utc_us, version)'
+        ' VALUES (?, ?, ?, 0, ?, ?, 1)',
+        [secondWarehouseId, storeId, 'انبار دوم', now, now],
+      );
+      final defaultRow = await db.queryOne(
+        'SELECT id FROM warehouses WHERE store_id = ? AND is_default = 1',
         [storeId],
       );
-      expect(warehouses.length, greaterThanOrEqualTo(2));
-      final w1 = warehouses.first['id'] as String;
-      final w2 = warehouses.last['id'] as String;
+      final w1 = defaultRow!['id'] as String;
+      final w2 = secondWarehouseId;
       Future<void> movement(String warehouseId, int delta) async {
         final now = DateTime.now().microsecondsSinceEpoch;
         await db.exec(
