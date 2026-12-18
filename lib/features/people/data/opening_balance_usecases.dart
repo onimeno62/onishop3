@@ -140,7 +140,7 @@ class OpeningBalancePoster {
     }
 
     await _requireNoPriorOpening(storeId, personId, role);
-    await _requireNoRoleActivity(storeId, personId);
+    await _requireNoRoleActivity(storeId, personId, role);
     final period = await _requireOpenPeriod(storeId, effectiveDate);
     final mapping = await _requireActiveMapping(storeId, role);
 
@@ -633,6 +633,9 @@ class OpeningBalancePoster {
       ' LEFT JOIN obligations o ON o.store_id = le.store_id'
       '  AND o.id = le.obligation_id'
       ' WHERE le.store_id = ? AND le.person_id = ? AND o.direction = ?'
+      ' AND NOT EXISTS (SELECT 1 FROM business_events rev'
+      '  WHERE rev.store_id = e.store_id AND rev.reverses_event_id = e.id'
+      "  AND rev.event_type = 'document_reversed')"
       ' LIMIT 1',
       ['opening_balance', storeId, personId, direction],
     );
@@ -647,14 +650,28 @@ class OpeningBalancePoster {
   /// balance do not count as ordinary activity, so a dual-role person can
   /// record each opening independently. Implemented fail-closed: ANY
   /// non-opening ledger entry blocks the one-time action.
-  Future<void> _requireNoRoleActivity(String storeId, String personId) async {
+  Future<void> _requireNoRoleActivity(
+      String storeId, String personId, String role) async {
+    final primaryKind = role == 'customer' ? 'receivable' : 'payable';
+    final secondaryKind =
+        role == 'customer' ? 'person_credit' : 'supplier_advance';
     final row = await _db.queryOne(
       'SELECT 1 FROM person_ledger_entries le'
       ' JOIN business_events e ON e.store_id = le.store_id'
       '  AND e.id = le.business_event_id'
+      ' LEFT JOIN obligations o ON o.store_id = le.store_id'
+      '  AND o.id = le.obligation_id'
       ' WHERE le.store_id = ? AND le.person_id = ?'
-      " AND e.event_type <> 'opening_balance' LIMIT 1",
-      [storeId, personId],
+      " AND e.event_type <> 'opening_balance'"
+      ' AND NOT (e.event_type = \'document_reversed\' AND EXISTS ('
+      '  SELECT 1 FROM business_events original'
+      '  WHERE original.store_id = e.store_id'
+      '   AND original.id = e.reverses_event_id'
+      "   AND original.event_type = 'opening_balance'))"
+      ' AND (le.obligation_id IS NULL OR o.obligation_kind = ?'
+      '  OR o.obligation_kind = ? OR o.obligation_kind = ?)'
+      ' LIMIT 1',
+      [storeId, personId, primaryKind, secondaryKind, 'overpayment_pending'],
     );
     if (row != null) {
       throw const OperationRejectedException(
