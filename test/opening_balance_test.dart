@@ -117,7 +117,7 @@ void main() {
     final sql = where == null
         ? 'SELECT COUNT(*) AS c FROM $table WHERE store_id = ?'
         : 'SELECT COUNT(*) AS c FROM $table WHERE store_id = ? AND $where';
-    return (await db.queryOne(sql, [storeId, ...?args]))!['c'] as int;
+    return (await db.queryOne(sql, [storeId, ...args]))!['c'] as int;
   }
 
   /// Rows produced by opening-balance postings only (the fixture's
@@ -590,9 +590,11 @@ void main() {
       ),
     ).execute();
     expect(reversal.isSuccess, true,
-        reason: reversal is UseCaseFailure<OpeningBalanceResult>
-            ? (reversal as UseCaseFailure<OpeningBalanceResult>).failure.message
-            : '');
+        reason: reversal.isSuccess
+            ? ''
+            : (reversal as UseCaseFailure<OpeningBalanceResult>)
+                .failure
+                .message);
 
     // Original records unchanged and still traceable.
     final originalJournal = await db.queryOne(

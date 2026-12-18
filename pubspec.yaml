@@ -22,7 +22,10 @@ dependencies:
   crypto: ^3.0.3
   sqlite3_flutter_libs: ^0.5.24
   path_provider: ^2.1.6
-
+  flutter_native_contact_picker: ^0.0.13
+  # One-time Android contact import in the new-person form (product design
+  # §14): the picker opens only on the user's explicit action and only the
+  # explicitly selected contacts are read.
 dev_dependencies:
   flutter_test:
     sdk: flutter

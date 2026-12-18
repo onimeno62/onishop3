@@ -511,3 +511,215 @@ class SavePersonUseCase extends TransactionalUseCase<SavePersonResult> {
     );
   }
 }
+
+/// Updates the ordinary profile fields of an existing person.
+///
+/// D-165 clause 12: there is NO opening-balance field on this path — a
+/// posted opening balance is a financial record and structurally cannot be
+/// reached from profile editing. Group assignment changes affect only future
+/// price resolution (D-156). Removing the customer role while a customer
+/// group is assigned is rejected: D-156 leaves that case to the owner
+/// (Module 4 handoff §3.B stop rule).
+class UpdatePersonUseCase extends TransactionalUseCase<String> {
+  UpdatePersonUseCase(super.db, {required this.input});
+
+  final UpdatePersonInput input;
+
+  @override
+  Future<String> action() async {
+    final trimmed = input.displayName.trim();
+    if (trimmed.isEmpty) {
+      throw const ConstraintViolationException('person name is empty');
+    }
+    final roles = input.roles.toSet().toList()..sort();
+    if (roles.isEmpty) {
+      throw const ConstraintViolationException(
+          'person needs at least one role');
+    }
+    for (final role in roles) {
+      if (!{'customer', 'supplier', 'employee', 'other'}.contains(role)) {
+        throw ConstraintViolationException('unknown person role: $role');
+      }
+    }
+    final existing = await db.queryOne(
+      'SELECT id, person_kind, customer_group_id FROM persons'
+      ' WHERE store_id = ? AND id = ?',
+      [input.storeId, input.personId],
+    );
+    if (existing == null) {
+      throw const OperationRejectedException('شخص یافت نشد');
+    }
+    if (existing['person_kind'] == 'cash_customer') {
+      throw const OperationRejectedException('مشتری نقدی قابل ویرایش نیست');
+    }
+    if (input.creditLimitRial != null &&
+        (input.creditLimitRial! < 0 ||
+            input.creditLimitRial! > kSafeIntegerMaxRial)) {
+      throw const ConstraintViolationException('credit limit is out of range');
+    }
+    final priceKind = input.defaultSalePriceKind;
+    if (priceKind != null &&
+        !(priceKind == 'sale_1' ||
+            priceKind == 'sale_2' ||
+            priceKind == 'sale_3')) {
+      throw ConstraintViolationException(
+          'unknown default sale price kind: $priceKind');
+    }
+    final currentGroup = existing['customer_group_id'] as String?;
+    final keepsCustomerRole = roles.contains('customer');
+    if (currentGroup != null && !keepsCustomerRole) {
+      throw const OperationRejectedException(
+          'حذف نقش مشتری در حالی که گروه مشتری منتسب است، نیازمند تصمیم مالک است (D-156)');
+    }
+    if (input.customerGroupId != null) {
+      if (!keepsCustomerRole) {
+        throw const ConstraintViolationException(
+            'a customer group requires the customer role');
+      }
+      final group = await db.queryOne(
+        'SELECT id FROM customer_groups WHERE store_id = ? AND id = ?',
+        [input.storeId, input.customerGroupId],
+      );
+      if (group == null) {
+        throw const ConstraintViolationException(
+            'customer group does not belong to this store');
+      }
+    }
+    final now = DateTime.now().toUtc().microsecondsSinceEpoch;
+    await db.exec(
+      'UPDATE persons SET display_name = ?, company_name = ?, national_id = ?,'
+      ' credit_limit_rial = ?, default_sale_price_kind = ?,'
+      ' customer_group_id = ?, notes = ?, updated_at_utc_us = ?,'
+      ' version = version + 1 WHERE store_id = ? AND id = ?',
+      [
+        trimmed,
+        input.companyName,
+        input.nationalId,
+        input.creditLimitRial,
+        priceKind,
+        input.customerGroupId,
+        input.notes,
+        now,
+        input.storeId,
+        input.personId,
+      ],
+    );
+    final currentRoles = await db.query(
+      'SELECT role FROM person_roles WHERE store_id = ? AND person_id = ?',
+      [input.storeId, input.personId],
+    );
+    final currentRoleSet = currentRoles.map((r) => r['role'] as String).toSet();
+    final targetSet = roles.toSet();
+    for (final role in currentRoleSet.difference(targetSet)) {
+      await db.exec(
+        'DELETE FROM person_roles WHERE store_id = ? AND person_id = ? AND role = ?',
+        [input.storeId, input.personId, role],
+      );
+    }
+    for (final role in targetSet.difference(currentRoleSet)) {
+      await db.exec(
+        'INSERT INTO person_roles (id, store_id, person_id, role,'
+        ' created_at_utc_us) VALUES (?, ?, ?, ?, ?)',
+        [newId(), input.storeId, input.personId, role, now],
+      );
+    }
+    await db.exec(
+      'DELETE FROM person_contacts WHERE store_id = ? AND person_id = ?',
+      [input.storeId, input.personId],
+    );
+    for (final contact in input.contacts) {
+      var value = contact.contactValue.trim();
+      if (contact.contactType == 'phone' || contact.contactType == 'mobile') {
+        value = SavePersonUseCase.normalizePhone(value);
+      }
+      await db.exec(
+        'INSERT INTO person_contacts (id, store_id, person_id,'
+        ' contact_type, contact_value, label, is_primary,'
+        ' created_at_utc_us) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          newId(),
+          input.storeId,
+          input.personId,
+          contact.contactType,
+          value,
+          contact.label,
+          contact.isPrimary ? 1 : 0,
+          now,
+        ],
+      );
+    }
+    return input.personId;
+  }
+}
+
+class UpdatePersonInput {
+  const UpdatePersonInput({
+    required this.storeId,
+    required this.personId,
+    required this.displayName,
+    required this.roles,
+    this.companyName,
+    this.nationalId,
+    this.notes,
+    this.contacts = const [],
+    this.creditLimitRial,
+    this.defaultSalePriceKind,
+    this.customerGroupId,
+    this.actorId,
+  });
+
+  final String storeId;
+  final String personId;
+  final String displayName;
+  final List<String> roles;
+  final String? companyName;
+  final String? nationalId;
+  final String? notes;
+  final List<PersonContactInput> contacts;
+  final int? creditLimitRial;
+  final String? defaultSalePriceKind;
+  final String? customerGroupId;
+  final String? actorId;
+}
+
+/// Archives a person (skill rule 4: people are archived, never deleted).
+class ArchivePersonUseCase extends TransactionalUseCase<String> {
+  ArchivePersonUseCase(super.db, {required this.input});
+
+  final ArchivePersonInput input;
+
+  @override
+  Future<String> action() async {
+    final existing = await db.queryOne(
+      'SELECT id, person_kind FROM persons WHERE store_id = ? AND id = ?',
+      [input.storeId, input.personId],
+    );
+    if (existing == null) {
+      throw const OperationRejectedException('شخص یافت نشد');
+    }
+    if (existing['person_kind'] == 'cash_customer') {
+      throw const OperationRejectedException('مشتری نقدی قابل بایگانی نیست');
+    }
+    final now = DateTime.now().toUtc().microsecondsSinceEpoch;
+    await db.exec(
+      'UPDATE persons SET is_archived = ?, updated_at_utc_us = ?,'
+      ' version = version + 1 WHERE store_id = ? AND id = ?',
+      [input.archive ? 1 : 0, now, input.storeId, input.personId],
+    );
+    return input.personId;
+  }
+}
+
+class ArchivePersonInput {
+  const ArchivePersonInput({
+    required this.storeId,
+    required this.personId,
+    required this.archive,
+    this.actorId,
+  });
+
+  final String storeId;
+  final String personId;
+  final bool archive;
+  final String? actorId;
+}
