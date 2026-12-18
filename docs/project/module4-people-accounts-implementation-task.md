@@ -2,8 +2,8 @@
 
 **Status:** Prepared; implementation is gated.  
 **Repository:** https://github.com/onimeno62/onishop3  
-**Current integration baseline checked:** `main` = `81c53208105c4f03ccedf8f2bea0ad245c125a8b`.  
-**Required predecessor:** Module 3 PR #27, head `e0320583cdaea0976925623be64ed912b990a896`, must be merged by explicit owner authorization and its module delivery approved before this task is started. This document does not authorize merge or implementation.
+**Current integration baseline checked:** `main` = `a438b6a049bb89a29c760a6d8c1b2e5e76b4dab2` (PR #27 merged; branch rebased 2026-12-18).  
+**Required predecessor:** Module 3 PR #27, head `e0320583cdaea0976925623be64ed912b990a896`, was merged by explicit owner authorization into `main` as `a438b6a…`, which contains migration `0021_module3_catalog_pricing.sql` and the D-156 customer-group schema, and all four CI jobs are green on that SHA. Module delivery acceptance remains an owner record separate from implementation and CI. This document does not authorize merge or implementation.
 
 ## 1. Objective
 
@@ -15,9 +15,9 @@ Use the existing domain and infrastructure. This is not a redesign of the approv
 
 The implementation agent must verify and report all gates before editing application code:
 
-1. Fetch the latest `main`; confirm PR #27 is merged with the owner's explicit authorization, and confirm its merged commit contains migration `0021_module3_catalog_pricing.sql` and the customer-group schema required by D-156. Do not copy or recreate that schema in Module 4.
+1. Fetch the latest `main`; confirm PR #27 is merged with the owner's explicit authorization, and confirm its merged commit contains migration `0021_module3_catalog_pricing.sql` and the customer-group schema required by D-156. Do not copy or recreate that schema in Module 4. **Verified 2026-12-18:** merged as `a438b6a…`.
 2. Confirm Module 3 has an owner-approved delivery record. A green CI run or a Conditional-Go review alone is not module approval.
-3. On the exact current `main` SHA, verify the four required CI jobs: `dart-tests`, `android-compile`, `android-database-tests`, and `sqlite-schema-tests`. The current checked baseline was `81c53208105c4f03ccedf8f2bea0ad245c125a8b`; runs `50011674947` and `50011674872` passed all four jobs, but re-check after the predecessor merge.
+3. On the exact current `main` SHA, verify the four required CI jobs: `dart-tests`, `android-compile`, `android-database-tests`, and `sqlite-schema-tests`. **Verified 2026-12-18:** all four checks are green on `a438b6a049bb89a29c760a6d8c1b2e5e76b4dab2`.
 4. Confirm a clean working tree; create a fresh topic branch from the updated `main`. Do not stack implementation on an unmerged PR branch.
 5. Read in full: `AGENTS.md`; `docs/project/project-operating-instructions.md`; `docs/development/stages.md`; `docs/product/design.md` §§14–15; `docs/decisions/decisions.md` including D-005…D-007, D-044…D-047, D-083/D-084, D-103/D-110/D-114/D-115/D-126/D-127/D-150/D-151/D-156 and all later entries; `skills/store-business-rules/SKILL.md` and `references/ledger.md`, `references/persian-ui.md`, `references/security.md`; `docs/ux/person-account.md`; `docs/ux/person-account-ledger-and-reconciliation.md`; `docs/ux/payment-dialogs.md`; `docs/ux/ui-screen-inventory.md`; `docs/architecture/payment-settlement-ledger-v1.md`; and the current database migrations/repositories/tests.
 6. If any gate fails, stop and report the missing evidence. Do not begin a partial implementation.
@@ -29,7 +29,8 @@ The implementation agent must verify and report all gates before editing applica
 - One shared person identity can have customer, supplier, or both roles. Never create duplicate person identities merely to represent the two roles.
 - Preserve the built-in cash customer: it is not deletable and has no person account.
 - Implement create, read, update, search, archive and list/query behavior for the approved fields: required name; multiple phone/contact entries; address; notes; optional company name and national ID; default sale-price level; customer credit limit; role(s); active/archive state.
-- Opening balance may be captured only as the approved initial entry at person creation. It is not an ordinary editable profile field after creation. Its posting must use the existing approved opening-balance document/ledger path.
+- Opening balance policy is **D-165** (approved 2026-12-18): a one-time initial financial event covering only customer opening receivable and supplier opening payable, recorded either at person creation or through the one-time opening-balance action while the corresponding role account has no financial activity and before its first ordinary transaction. It is not an ordinary editable profile field after creation. Automatic netting of a dual-role person's receivable/payable openings is prohibited. Customer credit, independent customer overpayment, supplier advance and independent supplier overpayment keep their existing approved classifications and are not opening receivable/payable.
+- Opening-balance posting must use the canonical D-165 path: balanced journal mappings through the dedicated opening-balance equity account `3010` «مانده افتتاحیه» (customer: debit `1100` / credit `3010`; supplier: debit `3010` / credit `2000`) supplied by a complete chart-template version 3 snapshot; a valid active mapping version; a valid open financial period; one effective entry per person-role; integer Rial only, with zero amount creating no financial posting; atomic creation of the source document/event, person ledger entry, obligation and balanced journal in one transaction; idempotent retry behavior; and corrections only through linked, auditable correction/reversal events compliant with D-115. Once posted, an opening balance cannot be edited or deleted through ordinary profile or account operations.
 - A person with history is archived, never hard-deleted. Do not rewrite or erase historical documents, contacts needed for audit, account events or ledger entries.
 - Preserve optimistic concurrency/version checks and store ownership constraints already used by the repository.
 
@@ -81,7 +82,7 @@ The shared account header, compact-on-scroll behavior, five tabs, mobile card tr
 - For a person with both roles, customer receivable and supplier payable are separate contexts and must never be automatically offset.
 - Distinguish customer credit, independent customer overpayment, supplier advance and independent supplier overpayment exactly as D-110/D-114 require.
 - Apply D-115 closed-period rules. No ordinary edit or posting into a closed period; corrections use linked, auditable events in the permitted open period.
-- Opening balance is a financial event, not a free-standing mutable number. It must use the existing balanced, atomic, idempotent posting path and preserve source/actor/time/reason metadata required by the owning rules.
+- Opening balance is a financial event, not a free-standing mutable number. It must use the canonical balanced, atomic, idempotent posting path of D-165 (clauses 9–14) and preserve effective/document date, source/setup reference, actor, registration timestamp and audit metadata required by the owning rules.
 - All money is integer Rial in storage/domain; Toman conversion is presentation-only. No floating-point money arithmetic.
 - Every multi-write operation is atomic and duplicate-submission resistant. Do not add a parallel ledger or bypass the accounting services.
 - Missing, stale, partial or failed financial data must not produce fabricated totals. Suppress affected figures and explain the unavailable/stale state.
@@ -115,7 +116,7 @@ The shared account header, compact-on-scroll behavior, five tabs, mobile card tr
 - Create/update/archive persistence, store isolation, optimistic concurrency and transaction rollback.
 - Multiple contacts, primary contact behavior, phone normalization and duplicate-number warning.
 - Customer group create/rename/archive/assignment, one effective group per customer, unassigned customer, store isolation and group changes affecting future pricing resolution only. Stop rather than invent unresolved archive/role-removal semantics.
-- Opening balance creation posts once through the canonical path; it cannot be edited through ordinary profile update; retries do not duplicate document, journal or balance effects.
+- Opening balance (D-165 mandatory matrix): customer receivable and supplier payable mappings each produce a balanced journal; a dual-role person records independent openings without netting; zero amount creates no financial event; positive integer Rial validation; one effective opening entry per person-role; retry/idempotency and concurrent duplicate submission post once; posting is rejected after ordinary financial activity exists for the role; closed-period effective dates are rejected; missing or inactive mapping versions are rejected; atomic rollback leaves no partial rows on failure at every write stage; source reference, actor, timestamp and effective date are traceable; ordinary profile editing cannot modify a posted opening balance; and the approved correction/reversal path preserves the original history.
 - Person balance and statement projections reconcile to authoritative ledger views; dual-role receivable/payable are never netted.
 - Filters/search/sort, last-transaction ordering, missing/stale/partial-data behavior and source-document navigation.
 - PDF export retains selected scope, Jalali date basis, role and filters; generated timestamp is present.
