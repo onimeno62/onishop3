@@ -47,6 +47,7 @@ class _PersonAccountPageState extends State<PersonAccountPage>
   List<Map<String, Object?>>? _cheques;
   bool? _chequesEnabled;
   bool? _installmentsEnabled;
+  Set<String> _openingEligibleRoles = <String>{};
   bool _loading = true;
   String? _error;
 
@@ -92,6 +93,8 @@ class _PersonAccountPageState extends State<PersonAccountPage>
           .firstOrNull;
       final statement =
           await _statementRepo!.statement(_storeId, widget.personId);
+      final openingEligibleRoles = await _statementRepo!
+          .openingBalanceEligibleRoles(_storeId, widget.personId);
       final invoices = await db.query(
         "SELECT id, document_type, status, final_number, document_jy,"
         ' document_jm, document_jd, total_rial FROM documents'
@@ -128,6 +131,7 @@ class _PersonAccountPageState extends State<PersonAccountPage>
         _person = person;
         _balance = balance;
         _statement = statement;
+        _openingEligibleRoles = openingEligibleRoles;
         _invoices = invoices;
         _installments = installments;
         _cheques = cheques;
@@ -155,16 +159,14 @@ class _PersonAccountPageState extends State<PersonAccountPage>
         person.isArchived) {
       return false;
     }
-    if ((_statement ?? const []).isNotEmpty) return false;
-    return person.roles.contains('customer') ||
-        person.roles.contains('supplier');
+    return _openingEligibleRoles.isNotEmpty;
   }
 
   Future<void> _postOpeningBalance() async {
     final person = _person!;
     final roles = <String>[
-      if (person.roles.contains('customer')) 'customer',
-      if (person.roles.contains('supplier')) 'supplier',
+      if (_openingEligibleRoles.contains('customer')) 'customer',
+      if (_openingEligibleRoles.contains('supplier')) 'supplier',
     ];
     var role = roles.first;
     final amountController = TextEditingController();
