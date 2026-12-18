@@ -278,18 +278,8 @@ class _PeopleListPageState extends State<PeopleListPage> {
 
   Widget _personCard(
       OniTokens tokens, DisplaySettings display, PeopleListRow row) {
-    final money = formatMoneyDisplay(row.netBalanceRial.abs(),
-        displayUnit: display.moneyUnit, digitStyle: display.digitStyle);
-    final directionLabel = row.netBalanceRial > 0
-        ? 'بدهکار'
-        : row.netBalanceRial < 0
-            ? 'بستانکار'
-            : 'تسویه';
-    final directionColor = row.netBalanceRial > 0
-        ? tokens.danger
-        : row.netBalanceRial < 0
-            ? tokens.success
-            : tokens.textSecondary;
+    final hasCustomer = row.roles.contains('customer');
+    final hasSupplier = row.roles.contains('supplier');
     final lastTxn = row.lastTransactionJy == null
         ? null
         : '${row.lastTransactionJy}/${row.lastTransactionJm}/${row.lastTransactionJd}';
@@ -347,31 +337,112 @@ class _PeopleListPageState extends State<PeopleListPage> {
                 ],
               ),
               const SizedBox(height: OniTokens.space8),
+              // Role-separated gross balances (issue #30 section A.4): the
+              // customer receivable and the supplier payable are distinct
+              // figures and one never neutralizes the other.
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${money.amountText} ${money.unitLabel}',
-                            style: TextStyle(
-                                color: tokens.textPrimary, fontSize: 13)),
-                        Text(directionLabel,
-                            style:
-                                TextStyle(color: directionColor, fontSize: 11)),
-                      ],
+                  if (hasCustomer)
+                    Expanded(
+                      child: _balanceCell(
+                        tokens,
+                        display,
+                        label: 'دریافتنی از مشتری',
+                        primaryRial: row.customerOwedRial,
+                        owedIsDebit: true,
+                        secondaryLabel: 'اعتبار مشتری',
+                        secondaryRial: row.customerCreditRial,
+                        overpaymentRial: row.customerOverpaymentPendingRial,
+                        overpaymentLabel: 'اضافه‌دریافت مستقل',
+                      ),
                     ),
-                  ),
+                  if (hasCustomer && hasSupplier)
+                    Container(
+                      width: 1,
+                      height: 40,
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: OniTokens.space8),
+                      color: tokens.border,
+                    ),
+                  if (hasSupplier)
+                    Expanded(
+                      child: _balanceCell(
+                        tokens,
+                        display,
+                        label: 'پرداختنی به تأمین‌کننده',
+                        primaryRial: row.supplierPayableRial,
+                        owedIsDebit: false,
+                        secondaryLabel: 'پیش‌پرداخت تأمین‌کننده',
+                        secondaryRial: row.supplierAdvanceRial,
+                        overpaymentRial: row.supplierOverpaymentPendingRial,
+                        overpaymentLabel: 'اضافه‌پرداخت مستقل',
+                      ),
+                    ),
                   if (lastTxn != null)
                     Text('آخرین: $lastTxn',
                         style: TextStyle(
                             color: tokens.textSecondary, fontSize: 11)),
                 ],
               ),
+              if (row.unclassifiedEntryCount > 0) ...[
+                const SizedBox(height: OniTokens.space4),
+                Text(
+                  '${row.unclassifiedEntryCount} ردیف دفتر قابل انتساب به نقش نیست؛ مانده‌ها کامل نیستند.',
+                  style: TextStyle(color: tokens.danger, fontSize: 11),
+                ),
+              ],
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// One role cell: the gross outstanding figure with its store-perspective
+  /// direction, plus the distinct approved classifications when present.
+  Widget _balanceCell(
+    OniTokens tokens,
+    DisplaySettings display, {
+    required String label,
+    required int primaryRial,
+    required bool owedIsDebit,
+    required String secondaryLabel,
+    required int secondaryRial,
+    required int overpaymentRial,
+    required String overpaymentLabel,
+  }) {
+    final primaryMoney = formatMoneyDisplay(primaryRial.abs(),
+        displayUnit: display.moneyUnit, digitStyle: display.digitStyle);
+    final directionLabel = primaryRial > 0
+        ? (owedIsDebit ? 'بدهکار' : 'بستانکار')
+        : primaryRial < 0
+            ? (owedIsDebit ? 'بستانکار' : 'بدهکار')
+            : 'تسویه';
+    final directionColor = primaryRial > 0
+        ? (owedIsDebit ? tokens.danger : tokens.success)
+        : primaryRial < 0
+            ? (owedIsDebit ? tokens.success : tokens.danger)
+            : tokens.textSecondary;
+    final extras = <String>[
+      if (secondaryRial > 0)
+        '$secondaryLabel: ${formatMoneyDisplay(secondaryRial, displayUnit: display.moneyUnit, digitStyle: display.digitStyle).amountText}',
+      if (overpaymentRial > 0)
+        '$overpaymentLabel: ${formatMoneyDisplay(overpaymentRial, displayUnit: display.moneyUnit, digitStyle: display.digitStyle).amountText}',
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: TextStyle(color: tokens.textSecondary, fontSize: 10)),
+        Text('${primaryMoney.amountText} ${primaryMoney.unitLabel}',
+            style: TextStyle(color: tokens.textPrimary, fontSize: 13)),
+        Text(directionLabel,
+            style: TextStyle(color: directionColor, fontSize: 11)),
+        for (final extra in extras)
+          Text(extra,
+              style: TextStyle(color: tokens.textSecondary, fontSize: 10)),
+      ],
     );
   }
 

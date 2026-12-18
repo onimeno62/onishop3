@@ -248,8 +248,31 @@ void main() {
     );
     expect(balance!['debit_rial'], 300000000);
     expect(balance['credit_rial'], 200000000);
-    // The authoritative view keeps the contexts separate: no netting.
+    // The shipped v_person_balances view keeps its historical netted
+    // arithmetic (debit − credit across both roles). It is NOT the primary
+    // balance source any more: the app layer reads the role-separated
+    // projections (PersonBalancesRepository / PersonStatementRepository),
+    // which keep customer receivable and supplier payable distinct.
     expect(balance['net_balance_rial'], 100000000);
+    // The role-separated projections stay independent: no netting.
+    final balances = await PersonBalancesRepository(db).forStore(storeId);
+    final roleBalance = balances.firstWhere((b) => b.personId == personId);
+    expect(roleBalance.customerOwedRial, 300000000);
+    expect(roleBalance.supplierPayableRial, 200000000);
+    final customerStatement = await PersonStatementRepository(db).statement(
+      storeId,
+      personId,
+      context: PersonStatementContext.customer,
+    );
+    final supplierStatement = await PersonStatementRepository(db).statement(
+      storeId,
+      personId,
+      context: PersonStatementContext.supplier,
+    );
+    expect(customerStatement.rows.single.debitRial, 300000000);
+    expect(customerStatement.rows.single.runningBalanceRial, 300000000);
+    expect(supplierStatement.rows.single.creditRial, 200000000);
+    expect(supplierStatement.rows.single.runningBalanceRial, -200000000);
   });
 
   test('zero amount creates no financial event (D-165 clause 8)', () async {

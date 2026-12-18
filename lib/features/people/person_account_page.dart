@@ -1,16 +1,19 @@
 // Person account — the five approved surfaces (person-account.md §§4/10,
 // D-150 structural, D-151 visual; person-account-ledger-and-reconciliation.md).
 //
-// The header shows one authoritative balance with its direction, the compact
-// transition on scroll, and the role chips; the five tabs are statement,
-// invoices, installments, cheques and profile. Every figure comes from the
-// authoritative tables (v_person_balances / person_ledger_entries); the UI
-// never recomputes balances. Customer and supplier contexts stay separate —
-// no netting. The D-165 one-time opening-balance action is offered only
-// while the role account has no financial activity (the use case re-validates
-// fail-closed). Cheque/installment tabs honor the module-off rules and C-3c
-// is never rendered. Statement PDF export is a documented gap (no approved
-// export infrastructure yet).
+// A person with both roles gets the approved clearly separated "حساب مشتری"
+// and "حساب تأمین‌کننده" contexts under the shared identity header
+// (person-account-ledger-and-reconciliation.md §2 and its approved decision
+// §10.1); the header, statement and invoice lists are role-scoped and the
+// two contexts are never netted. Every figure comes from the authoritative
+// role-scoped repositories; the UI never recomputes balances. Incomplete
+// projections (unattributable ledger rows) mark the stale/partial state
+// instead of presenting a fabricated total (§8). The D-165 one-time
+// opening-balance action is offered only while the role account has no
+// financial activity (the use case re-validates fail-closed).
+// Cheque/installment tabs honor the module-off rules and C-3c is never
+// rendered. Statement PDF export stays a documented gap: no approved export
+// infrastructure exists yet (see PR #29 issue #30 section C).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -41,13 +44,17 @@ class _PersonAccountPageState extends State<PersonAccountPage>
   late final TabController _tabs = TabController(length: 5, vsync: this);
   PersonSummary? _person;
   PersonBalanceRow? _balance;
-  List<PersonStatementRow>? _statement;
+  PersonStatementResult? _statement;
   List<Map<String, Object?>>? _invoices;
   List<Map<String, Object?>>? _installments;
   List<Map<String, Object?>>? _cheques;
   bool? _chequesEnabled;
   bool? _installmentsEnabled;
   Set<String> _openingEligibleRoles = <String>{};
+
+  /// The active account context. Dual-role people switch between the two
+  /// approved contexts; single-role people are pinned to their role.
+  PersonStatementContext _context = PersonStatementContext.customer;
   bool _loading = true;
   String? _error;
 
@@ -79,6 +86,17 @@ class _PersonAccountPageState extends State<PersonAccountPage>
 
   String get _storeId => AppScope.of(context).settings!.storeId;
 
+  bool get _isDualRole =>
+      _person != null &&
+      _person!.roles.contains('customer') &&
+      _person!.roles.contains('supplier');
+
+  void _switchContext(PersonStatementContext context) {
+    if (_context == context) return;
+    setState(() => _context = context);
+    unawaited(_load());
+  }
+
   Future<void> _load() async {
     final db = AppScope.of(context).database;
     try {
@@ -86,21 +104,38 @@ class _PersonAccountPageState extends State<PersonAccountPage>
       if (person == null) {
         throw StateError('person not found');
       }
+      // Pin the context to the person's actual roles: switching to a
+      // context the person does not have is not offered.
+      if (mounted) {
+        final hasCustomer = person.roles.contains('customer');
+        final hasSupplier = person.roles.contains('supplier');
+        if (!hasCustomer && hasSupplier) {
+          _context = PersonStatementContext.supplier;
+        } else if (hasCustomer && !hasSupplier) {
+          _context = PersonStatementContext.customer;
+        }
+      }
       final balances = await PersonBalancesRepository(db).forStore(_storeId);
       final balance = balances
           .where((b) => b.personId == widget.personId)
           .toList()
           .firstOrNull;
-      final statement =
-          await _statementRepo!.statement(_storeId, widget.personId);
+      final statementResult = await _statementRepo!.statement(
+        _storeId,
+        widget.personId,
+        context: _context,
+      );
       final openingEligibleRoles = await _statementRepo!
           .openingBalanceEligibleRoles(_storeId, widget.personId);
+      final documentTypes = _context == PersonStatementContext.customer
+          ? "('sale','sales_return')"
+          : "('purchase','supplier_return')";
       final invoices = await db.query(
-        "SELECT id, document_type, status, final_number, document_jy,"
+        'SELECT id, document_type, status, final_number, document_jy,'
         ' document_jm, document_jd, total_rial FROM documents'
         ' WHERE store_id = ? AND person_id = ?'
-        " AND document_type IN ('sale','purchase','sales_return',"
-        "'supplier_return') ORDER BY document_jy DESC, document_jm DESC,"
+        " AND document_type IN $documentTypes ORDER BY document_jy DESC,"
+        ' document_jm DESC,'
         ' document_jd DESC',
         [_storeId, widget.personId],
       );
@@ -130,7 +165,7 @@ class _PersonAccountPageState extends State<PersonAccountPage>
       setState(() {
         _person = person;
         _balance = balance;
-        _statement = statement;
+        _statement = statementResult;
         _openingEligibleRoles = openingEligibleRoles;
         _invoices = invoices;
         _installments = installments;
@@ -347,15 +382,37 @@ class _PersonAccountPageState extends State<PersonAccountPage>
   Widget _header(OniTokens tokens) {
     final person = _person!;
     final balance = _balance;
-    final net = balance?.netBalanceRial ?? 0;
     final display = AppScope.of(context).display;
-    final money = formatMoneyDisplay(net.abs(),
+    final isCustomer = _context == PersonStatementContext.customer;
+    // Role-scoped figures straight from the authoritative projection; the
+    // two contexts are separate and never netted (§3.1, D-165 clause 3).
+    final primary = isCustomer
+        ? (balance?.customerOwedRial ?? 0)
+        : (balance?.supplierPayableRial ?? 0);
+    final secondary = isCustomer
+        ? (balance?.customerCreditRial ?? 0)
+        : (balance?.supplierAdvanceRial ?? 0);
+    final overpayment = isCustomer
+        ? (balance?.customerOverpaymentPendingRial ?? 0)
+        : (balance?.supplierOverpaymentPendingRial ?? 0);
+    final money = formatMoneyDisplay(primary.abs(),
         displayUnit: display.moneyUnit, digitStyle: display.digitStyle);
-    final directionLabel = net > 0
-        ? 'بدهکار'
-        : net < 0
-            ? 'بستانکار'
+    // Store-perspective direction: the customer context owes the store is
+    // "بدهکار"; the store owing the supplier context is "بستانکار".
+    final directionLabel = primary > 0
+        ? (isCustomer ? 'بدهکار' : 'بستانکار')
+        : primary < 0
+            ? (isCustomer ? 'بستانکار' : 'بدهکار')
             : 'تسویه';
+    final directionColor = primary > 0
+        ? (isCustomer ? tokens.danger : tokens.success)
+        : primary < 0
+            ? (isCustomer ? tokens.success : tokens.danger)
+            : tokens.textSecondary;
+    final secondaryMoney = formatMoneyDisplay(secondary.abs(),
+        displayUnit: display.moneyUnit, digitStyle: display.digitStyle);
+    final overpaymentMoney = formatMoneyDisplay(overpayment.abs(),
+        displayUnit: display.moneyUnit, digitStyle: display.digitStyle);
     return Container(
       key: const Key('person-header'),
       color: tokens.surface,
@@ -371,35 +428,86 @@ class _PersonAccountPageState extends State<PersonAccountPage>
               if (person.isArchived) _chip(tokens, 'آرشیو'),
             ],
           ),
+          if (_isDualRole) ...[
+            const SizedBox(height: OniTokens.space8),
+            // The two approved account contexts (person-account-ledger-and-
+            // reconciliation.md §2, approved decision §10.1): separate
+            // Customer account / Supplier account under the shared header.
+            SegmentedButton<PersonStatementContext>(
+              key: const Key('person-context-switch'),
+              segments: const [
+                ButtonSegment(
+                    value: PersonStatementContext.customer,
+                    label: Text('حساب مشتری')),
+                ButtonSegment(
+                    value: PersonStatementContext.supplier,
+                    label: Text('حساب تأمین‌کننده')),
+              ],
+              selected: {_context},
+              onSelectionChanged: (selection) =>
+                  _switchContext(selection.first),
+            ),
+          ],
           const SizedBox(height: OniTokens.space8),
           Text('${money.amountText} ${money.unitLabel}',
-              key: const Key('person-balance'),
+              key: Key(isCustomer
+                  ? 'person-balance-customer'
+                  : 'person-balance-supplier'),
               style: TextStyle(
                   color: tokens.textPrimary,
                   fontSize: 22,
                   fontWeight: FontWeight.w700)),
           Text(directionLabel,
-              style: TextStyle(
-                  color: net > 0
-                      ? tokens.danger
-                      : net < 0
-                          ? tokens.success
-                          : tokens.textSecondary,
-                  fontSize: 12)),
+              style: TextStyle(color: directionColor, fontSize: 12)),
+          if (secondary > 0) ...[
+            const SizedBox(height: OniTokens.space4),
+            // The distinct approved classification of this context (customer
+            // credit / supplier advance), never merged into the primary.
+            Text(
+              '${isCustomer ? 'اعتبار مشتری' : 'پیش‌پرداخت تأمین‌کننده'}: '
+              '${secondaryMoney.amountText} ${secondaryMoney.unitLabel}',
+              key: Key(isCustomer
+                  ? 'person-secondary-customer'
+                  : 'person-secondary-supplier'),
+              style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+            ),
+          ],
+          if (overpayment > 0) ...[
+            const SizedBox(height: OniTokens.space4),
+            Text(
+              'اضافه${isCustomer ? 'دریافت' : 'پرداخت'} مستقل در انتظار تسویه: '
+              '${overpaymentMoney.amountText} ${overpaymentMoney.unitLabel}',
+              style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+            ),
+          ],
+          if (balance != null && balance.hasUnclassifiedEntries) ...[
+            const SizedBox(height: OniTokens.space4),
+            // Fail-closed partial-data marker (§8): ledger rows exist that no
+            // role context can attribute; the totals must not be presented
+            // as complete.
+            Text(
+              '${balance.unclassifiedEntryCount} ردیف دفتر قابل انتساب به نقش نیست؛ مانده نمایش‌داده‌شده کامل نیست.',
+              key: const Key('person-unclassified-warning'),
+              style: TextStyle(color: tokens.danger, fontSize: 12),
+            ),
+          ],
         ],
       ),
     );
   }
 
   Widget _statementTab(OniTokens tokens) {
-    final rows = _statement ?? const <PersonStatementRow>[];
+    final result = _statement;
+    final rows = result?.rows ?? const <PersonStatementRow>[];
     if (rows.isEmpty) {
       return Column(
         children: [
+          if (result != null && !result.isComplete)
+            _unclassifiedBanner(tokens, result),
           const SizedBox(height: OniTokens.space16),
           StateMessageView(
             kind: SharedStateKind.empty,
-            title: 'گردشی در حساب ثبت نشده است',
+            title: 'گردشی در این حساب ثبت نشده است',
             explanation: _openingBalanceActionAvailable
                 ? 'در صورت نیاز، مانده افتتاحیه از اقدام یک‌باره ثبت می‌شود'
                 : null,
@@ -409,9 +517,12 @@ class _PersonAccountPageState extends State<PersonAccountPage>
     }
     return ListView.separated(
       padding: const EdgeInsets.all(OniTokens.space16),
-      itemCount: rows.length,
+      itemCount: rows.length + (result!.isComplete ? 0 : 1),
       separatorBuilder: (_, __) => const SizedBox(height: OniTokens.space8),
       itemBuilder: (context, index) {
+        if (index == rows.length) {
+          return _unclassifiedBanner(tokens, result);
+        }
         final row = rows[index];
         final money = formatMoneyDisplay(
           (row.debitRial - row.creditRial).abs(),
@@ -423,6 +534,17 @@ class _PersonAccountPageState extends State<PersonAccountPage>
           'document_reversed' => 'سند اصلاحی/معکوس',
           _ => 'تراکنش',
         };
+        final running = row.runningBalanceRial;
+        final runningMoney = formatMoneyDisplay(
+          running.abs(),
+          displayUnit: AppScope.of(context).display.moneyUnit,
+          digitStyle: AppScope.of(context).display.digitStyle,
+        );
+        final runningDirection = running > 0
+            ? 'بدهکار'
+            : running < 0
+                ? 'بستانکار'
+                : 'تسویه';
         return Container(
           key: Key('statement-row-$index'),
           padding: const EdgeInsets.all(OniTokens.space12),
@@ -467,12 +589,30 @@ class _PersonAccountPageState extends State<PersonAccountPage>
                 ],
               ),
               Text(
-                  'مانده تجمعی: ${formatMoneyDisplay(row.runningBalanceRial.abs(), displayUnit: AppScope.of(context).display.moneyUnit, digitStyle: AppScope.of(context).display.digitStyle).amountText}',
+                  'مانده تجمعی: ${runningMoney.amountText} ${runningMoney.unitLabel} ($runningDirection)',
                   style: TextStyle(color: tokens.textSecondary, fontSize: 11)),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// The §8 partial-data marker: suppress the authoritative-total claim and
+  /// explain what is incomplete instead of silently hiding ledger rows.
+  Widget _unclassifiedBanner(OniTokens tokens, PersonStatementResult result) {
+    return Container(
+      key: const Key('statement-unclassified-banner'),
+      padding: const EdgeInsets.all(OniTokens.space12),
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(OniTokens.radiusCard),
+        border: Border.all(color: tokens.danger),
+      ),
+      child: Text(
+        '${result.unclassifiedEntryCount} ردیف دفتر این شخص قابل انتساب به نقش انتخاب‌شده نیست؛ صورت‌حساب نمایش‌داده‌شده کامل نیست.',
+        style: TextStyle(color: tokens.danger, fontSize: 12),
+      ),
     );
   }
 

@@ -1,10 +1,23 @@
 // Module 4 read side and customer-group management (D-156).
 //
 // Every balance, summary and statement value here is derived from the
-// authoritative tables/views (v_person_balances, person_ledger_entries,
-// documents, obligations). The UI never computes or stores a balance of its
-// own (person-account.md §1, D-151): customer receivable and supplier
-// payable contexts stay separate for dual-role people and are never netted.
+// authoritative tables (person_ledger_entries, obligations, documents) via
+// the shared role-context classification below. The UI never computes or
+// stores a balance of its own (person-account.md §1, D-151). Customer
+// receivable and supplier payable contexts stay separate for dual-role
+// people and are never netted (person-account-ledger-and-reconciliation.md
+// §§2–3 and its approved decision 1; D-165 clause 3).
+//
+// Role-context classification (single source of truth for the list query,
+// the per-person balances and the statement projection): a person ledger
+// entry belongs to the CUSTOMER context when its obligation carries the
+// approved customer-side classifications (receivable and installment debt,
+// person credit, customer overpayment pending refund), and to the SUPPLIER
+// context for the supplier-side ones (payable, supplier advance, supplier
+// overpayment pending recovery). Entries whose obligation cannot be
+// attributed to either role are counted as unclassified and are never
+// silently dropped: the repositories report them and the UI suppresses the
+// affected totals (person-account-ledger-and-reconciliation.md §8).
 library;
 
 import '../../../core/database/app_database.dart';
@@ -14,7 +27,80 @@ import '../../../core/date_time/persian_date.dart';
 import '../../../core/ids/ids.dart';
 import '../../../core/usecase/transactional_usecase.dart';
 
-/// One people-list row with its authoritative balance context.
+/// SQL predicate fragments classifying a person ledger entry (aliased as
+/// `e`, its obligation as `o`) into the customer or supplier context.
+///
+/// They implement the approved classifications of D-110/D-114 and the
+/// role separation of person-account-ledger-and-reconciliation.md §3.1:
+/// customer-side obligation kinds are `receivable` and `installment` debt
+/// (installments exist only for customer credit sales), `person_credit`,
+/// and a `overpayment_pending` the store owes back to the customer;
+/// supplier-side kinds are `payable`, `supplier_advance`, and a
+/// `overpayment_pending` the supplier owes back to the store. Entries with
+/// no attributable obligation are classified as NULL and surface as the
+/// fail-closed unclassified counters.
+const String kCustomerContextPredicate =
+    "(o.obligation_kind IN ('receivable','installment','person_credit')"
+    " OR (o.obligation_kind = 'overpayment_pending'"
+    " AND o.direction = 'store_owes_person'))";
+
+const String kSupplierContextPredicate =
+    "(o.obligation_kind IN ('payable','supplier_advance')"
+    " OR (o.obligation_kind = 'overpayment_pending'"
+    " AND o.direction = 'person_owes_store'))";
+
+/// Per-role balance components for one person, all derived in SQL from the
+/// authoritative ledger (the UI never computes a balance).
+///
+/// Signs follow the store's perspective: a positive `customerOwedRial` is
+/// receivable the customer owes the store; a positive `supplierPayableRial`
+/// is the payable the store owes the supplier. `customerCreditRial`,
+/// `supplierAdvanceRial` and the two overpayment figures are the approved
+/// distinct classifications (D-110/D-114) and are never merged into the
+/// gross figures. `unclassifiedEntryCount` > 0 means ledger rows exist that
+/// no role context can attribute; consumers must suppress the affected
+/// totals and explain the incomplete state instead of presenting them.
+class PersonBalanceRow {
+  const PersonBalanceRow({
+    required this.personId,
+    required this.customerOwedRial,
+    required this.customerCreditRial,
+    required this.customerOverpaymentPendingRial,
+    required this.supplierPayableRial,
+    required this.supplierAdvanceRial,
+    required this.supplierOverpaymentPendingRial,
+    required this.unclassifiedEntryCount,
+  });
+
+  final String personId;
+
+  /// Customer context: outstanding receivable (installment debt included).
+  final int customerOwedRial;
+
+  /// Customer context: credit balance the store owes the customer (D-110
+  /// option 1); shown distinctly, never merged into the receivable.
+  final int customerCreditRial;
+
+  /// Customer context: independent overpayment pending settlement/refund
+  /// (D-110 option 2).
+  final int customerOverpaymentPendingRial;
+
+  /// Supplier context: outstanding payable the store owes the supplier.
+  final int supplierPayableRial;
+
+  /// Supplier context: advance paid ahead of purchases (a store claim).
+  final int supplierAdvanceRial;
+
+  /// Supplier context: independent supplier overpayment pending recovery.
+  final int supplierOverpaymentPendingRial;
+
+  /// Fail-closed counter of ledger rows no role context can attribute.
+  final int unclassifiedEntryCount;
+
+  bool get hasUnclassifiedEntries => unclassifiedEntryCount > 0;
+}
+
+/// One people-list row with its authoritative, role-separated balances.
 class PeopleListRow {
   const PeopleListRow({
     required this.id,
@@ -22,9 +108,13 @@ class PeopleListRow {
     required this.personKind,
     required this.isArchived,
     required this.roles,
-    required this.debitRial,
-    required this.creditRial,
-    required this.netBalanceRial,
+    required this.customerOwedRial,
+    required this.customerCreditRial,
+    required this.customerOverpaymentPendingRial,
+    required this.supplierPayableRial,
+    required this.supplierAdvanceRial,
+    required this.supplierOverpaymentPendingRial,
+    required this.unclassifiedEntryCount,
     this.lastTransactionJy,
     this.lastTransactionJm,
     this.lastTransactionJd,
@@ -37,9 +127,16 @@ class PeopleListRow {
   final String personKind;
   final bool isArchived;
   final List<String> roles;
-  final int debitRial;
-  final int creditRial;
-  final int netBalanceRial;
+
+  /// Role-separated gross balances (see [PersonBalanceRow]); the two roles
+  /// are never netted into one figure.
+  final int customerOwedRial;
+  final int customerCreditRial;
+  final int customerOverpaymentPendingRial;
+  final int supplierPayableRial;
+  final int supplierAdvanceRial;
+  final int supplierOverpaymentPendingRial;
+  final int unclassifiedEntryCount;
   final int? lastTransactionJy;
   final int? lastTransactionJm;
   final int? lastTransactionJd;
@@ -58,10 +155,10 @@ class PeopleListSummary {
 
   final int count;
 
-  /// Sum of positive net balances (the person owes the store).
+  /// Sum of the gross customer receivables of the listed rows.
   final int totalReceivableRial;
 
-  /// Sum of negative net balances magnitudes (the store owes the person).
+  /// Sum of the gross supplier payables of the listed rows.
   final int totalPayableRial;
 }
 
@@ -112,12 +209,19 @@ class PeopleListRepository {
     bool archivedOnly = false,
   }) async {
     final normalized = normalizeSearch(searchText);
+    // Role-separated balances are aggregated in SQL from the authoritative
+    // ledger; the shipped v_person_balances view nets the two roles and is
+    // deliberately NOT used as the primary balance source any more.
     final rows = await _db.query(
       'SELECT p.id, p.display_name, p.person_kind, p.is_archived,'
       ' p.customer_group_id, g.name AS group_name,'
-      ' COALESCE(b.debit_rial, 0) AS debit_rial,'
-      ' COALESCE(b.credit_rial, 0) AS credit_rial,'
-      ' COALESCE(b.net_balance_rial, 0) AS net_balance_rial,'
+      ' COALESCE(b.customer_owed_rial, 0) AS customer_owed_rial,'
+      ' COALESCE(b.customer_credit_rial, 0) AS customer_credit_rial,'
+      ' COALESCE(b.customer_overpayment_rial, 0) AS customer_overpayment_rial,'
+      ' COALESCE(b.supplier_payable_rial, 0) AS supplier_payable_rial,'
+      ' COALESCE(b.supplier_advance_rial, 0) AS supplier_advance_rial,'
+      ' COALESCE(b.supplier_overpayment_rial, 0) AS supplier_overpayment_rial,'
+      ' COALESCE(b.unclassified_count, 0) AS unclassified_count,'
       ' (SELECT MAX(e.effective_jy * 10000 + e.effective_jm * 100 + e.effective_jd)'
       "   FROM person_ledger_entries e WHERE e.store_id = p.store_id"
       '   AND e.person_id = p.id) AS last_txn_key,'
@@ -125,8 +229,30 @@ class PeopleListRepository {
       '   WHERE r.store_id = p.store_id AND r.person_id = p.id'
       '   ORDER BY r.role) AS roles_csv'
       ' FROM persons p'
-      ' LEFT JOIN v_person_balances b ON b.store_id = p.store_id'
-      '  AND b.person_id = p.id'
+      ' LEFT JOIN ('
+      '  SELECT le.store_id, le.person_id,'
+      '   SUM(CASE WHEN $kCustomerContextPredicate'
+      "     AND o.obligation_kind IN ('receivable','installment')"
+      '     THEN le.debit_rial - le.credit_rial ELSE 0 END) AS customer_owed_rial,'
+      '   SUM(CASE WHEN o.obligation_kind = \'person_credit\''
+      '     THEN le.credit_rial - le.debit_rial ELSE 0 END) AS customer_credit_rial,'
+      '   SUM(CASE WHEN o.obligation_kind = \'overpayment_pending\''
+      "     AND o.direction = 'store_owes_person'"
+      '     THEN le.credit_rial - le.debit_rial ELSE 0 END) AS customer_overpayment_rial,'
+      "   SUM(CASE WHEN o.obligation_kind = 'payable'"
+      '     THEN le.credit_rial - le.debit_rial ELSE 0 END) AS supplier_payable_rial,'
+      "   SUM(CASE WHEN o.obligation_kind = 'supplier_advance'"
+      '     THEN le.debit_rial - le.credit_rial ELSE 0 END) AS supplier_advance_rial,'
+      '   SUM(CASE WHEN o.obligation_kind = \'overpayment_pending\''
+      "     AND o.direction = 'person_owes_store'"
+      '     THEN le.debit_rial - le.credit_rial ELSE 0 END) AS supplier_overpayment_rial,'
+      '   SUM(CASE WHEN o.obligation_kind IS NULL THEN 1 ELSE 0 END)'
+      '     AS unclassified_count'
+      '  FROM person_ledger_entries le'
+      '  LEFT JOIN obligations o ON o.store_id = le.store_id'
+      '   AND o.id = le.obligation_id'
+      '  GROUP BY le.store_id, le.person_id'
+      ' ) b ON b.store_id = p.store_id AND b.person_id = p.id'
       ' LEFT JOIN customer_groups g ON g.store_id = p.store_id'
       '  AND g.id = p.customer_group_id'
       ' WHERE p.store_id = ? AND p.is_archived = ?',
@@ -144,9 +270,13 @@ class PeopleListRepository {
         personKind: row['person_kind'] as String,
         isArchived: (row['is_archived'] as int) == 1,
         roles: roles,
-        debitRial: row['debit_rial'] as int,
-        creditRial: row['credit_rial'] as int,
-        netBalanceRial: row['net_balance_rial'] as int,
+        customerOwedRial: row['customer_owed_rial'] as int,
+        customerCreditRial: row['customer_credit_rial'] as int,
+        customerOverpaymentPendingRial: row['customer_overpayment_rial'] as int,
+        supplierPayableRial: row['supplier_payable_rial'] as int,
+        supplierAdvanceRial: row['supplier_advance_rial'] as int,
+        supplierOverpaymentPendingRial: row['supplier_overpayment_rial'] as int,
+        unclassifiedEntryCount: row['unclassified_count'] as int,
         lastTransactionJy: txnKey == null ? null : txnKey ~/ 10000,
         lastTransactionJm: txnKey == null ? null : (txnKey ~/ 100) % 100,
         lastTransactionJd: txnKey == null ? null : txnKey % 100,
@@ -178,14 +308,29 @@ class PeopleListRepository {
         case PeopleFilter.suppliers:
           if (!item.roles.contains('supplier')) continue;
         case PeopleFilter.debtors:
-          if (item.netBalanceRial <= 0) continue;
+          // Debtor = the customer context owes the store (its own role
+          // balance; a positive supplier payable never neutralizes it).
+          if (item.customerOwedRial <= 0) continue;
         case PeopleFilter.creditors:
-          if (item.netBalanceRial >= 0) continue;
+          // Creditor = the store owes the supplier context (its own role
+          // balance; a positive customer receivable never neutralizes it).
+          if (item.supplierPayableRial <= 0) continue;
       }
       list.add(item);
     }
 
-    int balanceKey(PeopleListRow r) => r.netBalanceRial;
+    // Balance sort WITHOUT netting: the larger of the two gross role
+    // balances orders the row; ties break on the other role, then the name,
+    // so dual-role people keep both figures intact and the order stays
+    // deterministic (D-117 determinism discipline).
+    int balanceKey(PeopleListRow r) =>
+        r.customerOwedRial >= r.supplierPayableRial
+            ? r.customerOwedRial
+            : r.supplierPayableRial;
+    int secondaryKey(PeopleListRow r) =>
+        r.customerOwedRial >= r.supplierPayableRial
+            ? r.supplierPayableRial
+            : r.customerOwedRial;
     int txnKey(PeopleListRow r) =>
         (r.lastTransactionJy ?? 0) * 10000 +
         (r.lastTransactionJm ?? 0) * 100 +
@@ -194,15 +339,26 @@ class PeopleListRepository {
       case PeopleSort.nameAsc:
         list.sort((a, b) => a.displayName.compareTo(b.displayName));
       case PeopleSort.balanceDesc:
-        list.sort((a, b) => balanceKey(b).compareTo(balanceKey(a)));
+        list.sort((a, b) {
+          final byPrimary = balanceKey(b).compareTo(balanceKey(a));
+          if (byPrimary != 0) return byPrimary;
+          final bySecondary = secondaryKey(b).compareTo(secondaryKey(a));
+          if (bySecondary != 0) return bySecondary;
+          return a.displayName.compareTo(b.displayName);
+        });
       case PeopleSort.lastTransactionDesc:
         list.sort((a, b) => txnKey(b).compareTo(txnKey(a)));
     }
 
+    // Gross, role-independent list totals (product design §14): customer
+    // credits, supplier advances and overpayments are distinct approved
+    // classifications and are never folded into these figures.
     final receivable = list.fold<int>(
-        0, (sum, r) => sum + (r.netBalanceRial > 0 ? r.netBalanceRial : 0));
+        0, (sum, r) => sum + (r.customerOwedRial > 0 ? r.customerOwedRial : 0));
     final payable = list.fold<int>(
-        0, (sum, r) => sum + (r.netBalanceRial < 0 ? -r.netBalanceRial : 0));
+        0,
+        (sum, r) =>
+            sum + (r.supplierPayableRial > 0 ? r.supplierPayableRial : 0));
     return (
       list,
       PeopleListSummary(
@@ -213,6 +369,12 @@ class PeopleListRepository {
     );
   }
 }
+
+/// The account context of a statement/person-balance projection. A person
+/// with both roles has two independent contexts (approved UX decision §10.1
+/// of person-account-ledger-and-reconciliation.md); receivables and payables
+/// are never netted across them.
+enum PersonStatementContext { customer, supplier }
 
 /// One authoritative statement row with the domain-supplied running balance.
 class PersonStatementRow {
@@ -239,6 +401,9 @@ class PersonStatementRow {
   final int effectiveJd;
   final int debitRial;
   final int creditRial;
+
+  /// Running balance in the selected role context only (debit − credit of
+  /// the context's rows so far; positive = the person owes the store).
   final int runningBalanceRial;
   final bool isOpeningBalance;
   final bool isReversal;
@@ -247,9 +412,30 @@ class PersonStatementRow {
   final String? obligationDirection;
 }
 
-/// The person statement projection: deterministic order (effective date,
-/// then the stable posting sequence, then the id — D-117) with the running
-/// balance derived here from the authoritative rows only.
+/// The role-scoped statement projection: deterministic order (effective
+/// date, then the stable posting sequence, then the id — D-117), running
+/// balance derived here from the authoritative rows only, and the
+/// fail-closed counters for ledger rows that no role context can attribute
+/// (person-account-ledger-and-reconciliation.md §8: incomplete results
+/// suppress the affected figures and explain why instead of fabricating
+/// them).
+class PersonStatementResult {
+  const PersonStatementResult({
+    required this.rows,
+    required this.unclassifiedEntryCount,
+  });
+
+  final List<PersonStatementRow> rows;
+
+  /// Ledger rows of this person that neither role context can attribute
+  /// (no attributable obligation). > 0 means the projection is incomplete:
+  /// the UI must mark the stale/incomplete state and must not present the
+  /// running balance as the authoritative total.
+  final int unclassifiedEntryCount;
+
+  bool get isComplete => unclassifiedEntryCount == 0;
+}
+
 class PersonStatementRepository {
   PersonStatementRepository(this._db);
 
@@ -304,9 +490,16 @@ class PersonStatementRepository {
     return rows.map((row) => row['role'] as String).toSet();
   }
 
-  Future<List<PersonStatementRow>> statement(
+  /// The role-scoped statement of one person. Only ledger entries whose
+  /// obligation belongs to [context]'s classification are included; events
+  /// of the other role never enter this statement or its running balance.
+  /// Entries without an attributable obligation are excluded and reported
+  /// through [PersonStatementResult.unclassifiedEntryCount] so the UI can
+  /// mark the incomplete state instead of silently hiding ledger rows.
+  Future<PersonStatementResult> statement(
     String storeId,
     String personId, {
+    required PersonStatementContext context,
     int? fromJy,
     int? fromJm,
     int? fromJd,
@@ -314,7 +507,10 @@ class PersonStatementRepository {
     int? toJm,
     int? toJd,
   }) async {
-    final rows = await _db.query(
+    final contextPredicate = context == PersonStatementContext.customer
+        ? kCustomerContextPredicate
+        : kSupplierContextPredicate;
+    final classifiedRows = await _db.query(
       'SELECT e.id AS entry_id, e.debit_rial, e.credit_rial,'
       ' e.effective_jy, e.effective_jm, e.effective_jd,'
       ' ev.event_type, ev.reverses_event_id,'
@@ -327,14 +523,22 @@ class PersonStatementRepository {
       '  AND d.id = ev.document_id'
       ' LEFT JOIN obligations o ON o.store_id = e.store_id'
       '  AND o.id = e.obligation_id'
-      ' WHERE e.store_id = ? AND e.person_id = ?'
+      ' WHERE e.store_id = ? AND e.person_id = ? AND $contextPredicate'
       ' ORDER BY e.effective_jy, e.effective_jm, e.effective_jd, stable_seq,'
       ' e.id',
       [storeId, personId],
     );
+    final unclassified = await _db.scalar(
+      'SELECT COUNT(*) FROM person_ledger_entries e'
+      ' LEFT JOIN obligations o ON o.store_id = e.store_id'
+      '  AND o.id = e.obligation_id'
+      ' WHERE e.store_id = ? AND e.person_id = ?'
+      '  AND o.obligation_kind IS NULL',
+      [storeId, personId],
+    ) as int;
     final all = <PersonStatementRow>[];
     var running = 0;
-    for (final row in rows) {
+    for (final row in classifiedRows) {
       final debit = row['debit_rial'] as int;
       final credit = row['credit_rial'] as int;
       running += debit - credit;
@@ -366,7 +570,10 @@ class PersonStatementRepository {
         obligationDirection: row['obligation_direction'] as String?,
       ));
     }
-    return all;
+    return PersonStatementResult(
+      rows: all,
+      unclassifiedEntryCount: unclassified,
+    );
   }
 }
 

@@ -9,6 +9,8 @@ import '../../../core/ids/ids.dart';
 import '../../../core/usecase/transactional_usecase.dart';
 
 import 'opening_balance_usecases.dart';
+import 'people_repositories.dart'
+    show kCustomerContextPredicate, PersonBalanceRow;
 
 class PersonSummary {
   const PersonSummary({
@@ -149,24 +151,11 @@ class CreatePersonUseCase extends TransactionalUseCase<String> {
   }
 }
 
-class PersonBalanceRow {
-  const PersonBalanceRow({
-    required this.personId,
-    required this.debitRial,
-    required this.creditRial,
-    required this.netBalanceRial,
-  });
-
-  final String personId;
-  final int debitRial;
-  final int creditRial;
-  final int netBalanceRial;
-
-  /// Positive = person owes the store (receivable).
-  bool get isReceivable => netBalanceRial > 0;
-}
-
-/// Derived person balances (v_person_balances).
+/// Derived role-separated person balances (authoritative ledger projection;
+/// the shipped v_person_balances view stays untouched for historical
+/// reproducibility but its netted figure is no longer used by the app).
+/// [PersonBalanceRow] is defined next to the shared role-context
+/// classification in people_repositories.dart.
 class PersonBalancesRepository {
   PersonBalancesRepository(this._db);
 
@@ -174,17 +163,44 @@ class PersonBalancesRepository {
 
   Future<List<PersonBalanceRow>> forStore(String storeId) async {
     final rows = await _db.query(
-      'SELECT person_id, debit_rial, credit_rial, net_balance_rial'
-      ' FROM v_person_balances WHERE store_id = ?',
+      'SELECT le.person_id,'
+      ' SUM(CASE WHEN $kCustomerContextPredicate'
+      "   AND o.obligation_kind IN ('receivable','installment')"
+      '   THEN le.debit_rial - le.credit_rial ELSE 0 END) AS customer_owed_rial,'
+      "   SUM(CASE WHEN o.obligation_kind = 'person_credit'"
+      '   THEN le.credit_rial - le.debit_rial ELSE 0 END) AS customer_credit_rial,'
+      "   SUM(CASE WHEN o.obligation_kind = 'overpayment_pending'"
+      "   AND o.direction = 'store_owes_person'"
+      '   THEN le.credit_rial - le.debit_rial ELSE 0 END) AS customer_overpayment_rial,'
+      "   SUM(CASE WHEN o.obligation_kind = 'payable'"
+      '   THEN le.credit_rial - le.debit_rial ELSE 0 END) AS supplier_payable_rial,'
+      "   SUM(CASE WHEN o.obligation_kind = 'supplier_advance'"
+      '   THEN le.debit_rial - le.credit_rial ELSE 0 END) AS supplier_advance_rial,'
+      "   SUM(CASE WHEN o.obligation_kind = 'overpayment_pending'"
+      "   AND o.direction = 'person_owes_store'"
+      '   THEN le.debit_rial - le.credit_rial ELSE 0 END) AS supplier_overpayment_rial,'
+      '   SUM(CASE WHEN o.obligation_kind IS NULL THEN 1 ELSE 0 END)'
+      '   AS unclassified_count'
+      ' FROM person_ledger_entries le'
+      ' LEFT JOIN obligations o ON o.store_id = le.store_id'
+      '  AND o.id = le.obligation_id'
+      ' WHERE le.store_id = ?'
+      ' GROUP BY le.person_id',
       [storeId],
     );
     return [
       for (final row in rows)
         PersonBalanceRow(
           personId: row['person_id'] as String,
-          debitRial: row['debit_rial'] as int,
-          creditRial: row['credit_rial'] as int,
-          netBalanceRial: row['net_balance_rial'] as int,
+          customerOwedRial: row['customer_owed_rial'] as int,
+          customerCreditRial: row['customer_credit_rial'] as int,
+          customerOverpaymentPendingRial:
+              row['customer_overpayment_rial'] as int,
+          supplierPayableRial: row['supplier_payable_rial'] as int,
+          supplierAdvanceRial: row['supplier_advance_rial'] as int,
+          supplierOverpaymentPendingRial:
+              row['supplier_overpayment_rial'] as int,
+          unclassifiedEntryCount: row['unclassified_count'] as int,
         ),
     ];
   }
