@@ -163,7 +163,6 @@ class _PersonAccountPageState extends State<PersonAccountPage>
   }
 
   Future<void> _postOpeningBalance() async {
-    final person = _person!;
     final roles = <String>[
       if (_openingEligibleRoles.contains('customer')) 'customer',
       if (_openingEligibleRoles.contains('supplier')) 'supplier',
