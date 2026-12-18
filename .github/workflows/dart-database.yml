@@ -20,6 +20,8 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Temporary formatter diagnostic
+        run: dart format --output=show test/opening_balance_test.dart
       - name: Formatting gate (generated files are excluded here and
           regenerated right after)
         run: |
