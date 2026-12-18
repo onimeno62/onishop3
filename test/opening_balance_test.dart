@@ -405,46 +405,48 @@ void main() {
   test(
       'ordinary customer activity does not block the independent supplier opening (D-165 clause 7)',
       () async {
-    final personId =
-        await createPerson(roles: ['customer', 'supplier']);
-    await db.exec(
-      'INSERT INTO business_events(id, store_id, event_type,'
-      ' idempotency_key, payload_hash, effective_jy, effective_jm,'
-      ' effective_jd, recorded_at_utc_us)'
-      " VALUES ('customer-ordinary', ?, 'system_adjustment', 'customer-ordinary-key',"
-      " 'hash', 1405, 1, 16, 1)",
-      [storeId],
-    );
-    await db.exec(
-      'INSERT INTO obligations(id, store_id, person_id, obligation_kind,'
-      ' direction, original_amount_rial, status, created_at_utc_us)'
-      " VALUES ('customer-receivable', ?, ?, 'receivable',"
-      " 'person_owes_store', 100, 'open', 1)",
-      [storeId, personId],
-    );
-    await db.exec(
-      'INSERT INTO person_ledger_entries(id, store_id, person_id,'
-      ' business_event_id, obligation_id, debit_rial, credit_rial,'
-      ' effective_jy, effective_jm, effective_jd, created_at_utc_us)'
-      " VALUES ('customer-ordinary-ledger', ?, ?, 'customer-ordinary',"
-      " 'customer-receivable', 100, 0, 1405, 1, 16, 1)",
-      [storeId, personId],
-    );
+        final personId =
+            await createPerson(roles: ['customer', 'supplier']);
+        await db.exec(
+          'INSERT INTO business_events(id, store_id, event_type,'
+          ' idempotency_key, payload_hash, effective_jy, effective_jm,'
+          ' effective_jd, recorded_at_utc_us)'
+          " VALUES ('customer-ordinary', ?, 'system_adjustment', 'customer-ordinary-key',"
+          " 'hash', 1405, 1, 16, 1)",
+          [storeId],
+        );
+        await db.exec(
+          'INSERT INTO obligations(id, store_id, person_id, obligation_kind,'
+          ' direction, original_amount_rial, status, created_at_utc_us)'
+          " VALUES ('customer-receivable', ?, ?, 'receivable',"
+          " 'person_owes_store', 100, 'open', 1)",
+          [storeId, personId],
+        );
+        await db.exec(
+          'INSERT INTO person_ledger_entries(id, store_id, person_id,'
+          ' business_event_id, obligation_id, debit_rial, credit_rial,'
+          ' effective_jy, effective_jm, effective_jd, created_at_utc_us)'
+          " VALUES ('customer-ordinary-ledger', ?, ?, 'customer-ordinary',"
+          " 'customer-receivable', 100, 0, 1405, 1, 16, 1)",
+          [storeId, personId],
+        );
 
-    final supplier = await PostOpeningBalanceUseCase(
-      db,
-      input: postInput(personId, 'supplier', 7000),
-    ).execute();
-    expect(supplier.isSuccess, true);
+        final supplier = await PostOpeningBalanceUseCase(
+          db,
+          input: postInput(personId, 'supplier', 7000),
+        ).execute();
+        expect(supplier.isSuccess, true);
 
-    final customer = await PostOpeningBalanceUseCase(
-      db,
-      input: postInput(personId, 'customer', 5000),
-    ).execute();
-    expect(customer.isSuccess, false);
-    expect((customer as UseCaseFailure<OpeningBalanceResult>).failure.message,
-        contains('فعالیت مالی'));
-  });
+        final customer = await PostOpeningBalanceUseCase(
+          db,
+          input: postInput(personId, 'customer', 5000),
+        ).execute();
+        expect(customer.isSuccess, false);
+        expect(
+          (customer as UseCaseFailure<OpeningBalanceResult>).failure.message,
+          contains('فعالیت مالی'),
+        );
+      });
 
   test('closed-period effective date is rejected (D-115)', () async {
     final personId = await createPerson();
