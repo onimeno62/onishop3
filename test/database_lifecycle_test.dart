@@ -106,7 +106,7 @@ void main() {
       final opened =
           await AppDatabase.open(tmp.file, source: testMigrationsSource);
       expect(opened.migrations.fromVersion, 2);
-      expect(opened.migrations.toVersion, 20);
+      expect(opened.migrations.toVersion, 21);
       await opened.database.close();
     });
 
@@ -121,7 +121,7 @@ void main() {
       // is enforced by the guarded open path in AppDatabase.)
       final opened =
           await AppDatabase.openInMemory(source: testMigrationsSource);
-      expect(opened.migrations.toVersion, 20);
+      expect(opened.migrations.toVersion, 21);
       await opened.database.close();
     });
 
@@ -133,7 +133,7 @@ void main() {
 
       final opened =
           await AppDatabase.open(tmp.file, source: testMigrationsSource);
-      expect(opened.migrations.toVersion, 20);
+      expect(opened.migrations.toVersion, 21);
       await opened.database.close();
     });
 
@@ -145,7 +145,7 @@ void main() {
       );
       final opened =
           await AppDatabase.openInMemory(source: testMigrationsSource);
-      expect(opened.migrations.toVersion, 20);
+      expect(opened.migrations.toVersion, 21);
       await opened.database.close();
     });
 
@@ -215,7 +215,7 @@ void main() {
         source: testMigrationsSource,
       );
       expect(reopened.migrations.changed, isFalse);
-      expect(reopened.migrations.toVersion, 20);
+      expect(reopened.migrations.toVersion, 21);
       final bootstrap = await InitialStoreBootstrap(reopened.database).run(
         storeName: 'فروشگاه پس از شکست',
         defaultWarehouseName: 'انبار مرکزی',
@@ -242,7 +242,7 @@ void main() {
       final reopened =
           await AppDatabase.open(tmp.file, source: testMigrationsSource);
       expect(reopened.migrations.changed, isFalse);
-      expect(reopened.migrations.toVersion, 20);
+      expect(reopened.migrations.toVersion, 21);
       await reopened.database.close();
     });
 
@@ -261,7 +261,7 @@ void main() {
               'version gate, not earlier');
       final reopened =
           await AppDatabase.openInMemory(source: testMigrationsSource);
-      expect(reopened.migrations.toVersion, 20);
+      expect(reopened.migrations.toVersion, 21);
       await reopened.database.close();
     });
 
@@ -301,7 +301,7 @@ void main() {
         source: testMigrationsSource,
       );
       expect(reopened.migrations.changed, isFalse);
-      expect(reopened.migrations.toVersion, 20);
+      expect(reopened.migrations.toVersion, 21);
       await reopened.database.close();
     });
 
@@ -322,7 +322,7 @@ void main() {
 
       final reopened =
           await AppDatabase.openInMemory(source: testMigrationsSource);
-      expect(reopened.migrations.toVersion, 20);
+      expect(reopened.migrations.toVersion, 21);
       await reopened.database.close();
     });
   });

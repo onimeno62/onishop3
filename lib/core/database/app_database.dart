@@ -209,7 +209,18 @@ class AppDatabase extends GeneratedDatabase {
   int get schemaVersion => _source.latestSchemaVersion;
 
   /// Drift's own create/migration machinery is unused: the repository's SQL
-  /// files are the only schema source, applied by [MigrationRunner].
+  /// files are the only schema source, applied by [MigrationRunner] before
+  /// this facade ever opens (see [open]/[openInMemory]). The no-op strategy
+  /// prevents drift's default onUpgrade handler from rejecting an upgrade
+  /// between supported schema baselines — the runner owns every version step,
+  /// including v20 → v21.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {},
+        onUpgrade: (m, from, to) async {},
+        beforeOpen: (details) async {},
+      );
+
   @override
   Iterable<TableInfo<Table, dynamic>> get allTables => const [];
 }

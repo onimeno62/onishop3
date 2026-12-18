@@ -1359,6 +1359,1188 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'انتخاب‌شده'**
   String get selectedIndicator;
+
+  /// No description provided for @productListTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'کالاها'**
+  String get productListTitle;
+
+  /// No description provided for @productListExcelImport.
+  ///
+  /// In fa, this message translates to:
+  /// **'ورود از اکسل'**
+  String get productListExcelImport;
+
+  /// No description provided for @productListNewProduct.
+  ///
+  /// In fa, this message translates to:
+  /// **'کالای جدید'**
+  String get productListNewProduct;
+
+  /// No description provided for @productListQuickAdd.
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت سریع کالا'**
+  String get productListQuickAdd;
+
+  /// No description provided for @productListSearchHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'جست‌وجو بر اساس نام، کد یا بارکد'**
+  String get productListSearchHint;
+
+  /// No description provided for @productListScanAction.
+  ///
+  /// In fa, this message translates to:
+  /// **'اسکن بارکد'**
+  String get productListScanAction;
+
+  /// No description provided for @productListScanUnavailable.
+  ///
+  /// In fa, this message translates to:
+  /// **'اسکن با دوربین پس از تأیید ماتریس دستگاهی (D-6) فعال می‌شود؛ جست‌وجوی دستی در دسترس است.'**
+  String get productListScanUnavailable;
+
+  /// No description provided for @productListSummaryCount.
+  ///
+  /// In fa, this message translates to:
+  /// **'{count, plural, =0{کالایی نیست} other{{count} کالا}}'**
+  String productListSummaryCount(int count);
+
+  /// No description provided for @productListSummaryValue.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارزش موجودی به قیمت خرید'**
+  String get productListSummaryValue;
+
+  /// No description provided for @productListStatusAll.
+  ///
+  /// In fa, this message translates to:
+  /// **'همه'**
+  String get productListStatusAll;
+
+  /// No description provided for @productListStatusInStock.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجود'**
+  String get productListStatusInStock;
+
+  /// No description provided for @productListStatusOut.
+  ///
+  /// In fa, this message translates to:
+  /// **'تمام‌شده'**
+  String get productListStatusOut;
+
+  /// No description provided for @productListStatusBelowMin.
+  ///
+  /// In fa, this message translates to:
+  /// **'زیر حداقل'**
+  String get productListStatusBelowMin;
+
+  /// No description provided for @productListAllWarehouses.
+  ///
+  /// In fa, this message translates to:
+  /// **'همه انبارها'**
+  String get productListAllWarehouses;
+
+  /// No description provided for @productListSortPanelTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'مرتب‌سازی و فیلتر'**
+  String get productListSortPanelTitle;
+
+  /// No description provided for @productListSortName.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام کالا'**
+  String get productListSortName;
+
+  /// No description provided for @productListSortStock.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجودی'**
+  String get productListSortStock;
+
+  /// No description provided for @productListSortPrice.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت'**
+  String get productListSortPrice;
+
+  /// No description provided for @productListSortNewest.
+  ///
+  /// In fa, this message translates to:
+  /// **'جدیدترین'**
+  String get productListSortNewest;
+
+  /// No description provided for @productListSortBestSelling.
+  ///
+  /// In fa, this message translates to:
+  /// **'پرفروش‌ترین'**
+  String get productListSortBestSelling;
+
+  /// No description provided for @productListSortLastSold.
+  ///
+  /// In fa, this message translates to:
+  /// **'آخرین فروش'**
+  String get productListSortLastSold;
+
+  /// No description provided for @productListManageCategories.
+  ///
+  /// In fa, this message translates to:
+  /// **'مدیریت دسته‌ها'**
+  String get productListManageCategories;
+
+  /// No description provided for @productListManageTags.
+  ///
+  /// In fa, this message translates to:
+  /// **'مدیریت برچسب‌ها'**
+  String get productListManageTags;
+
+  /// No description provided for @productListCategoryFilter.
+  ///
+  /// In fa, this message translates to:
+  /// **'دسته و زیرگروه'**
+  String get productListCategoryFilter;
+
+  /// No description provided for @productListApplyFilter.
+  ///
+  /// In fa, this message translates to:
+  /// **'اعمال'**
+  String get productListApplyFilter;
+
+  /// No description provided for @productListClearFilter.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک‌کردن'**
+  String get productListClearFilter;
+
+  /// No description provided for @productListEmptyTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز کالایی ثبت نشده است'**
+  String get productListEmptyTitle;
+
+  /// No description provided for @productListEmptyExplanation.
+  ///
+  /// In fa, this message translates to:
+  /// **'با «کالای جدید» اولین کالا را ثبت کنید یا با «ثبت سریع کالا» در چهار فیلد شروع کنید.'**
+  String get productListEmptyExplanation;
+
+  /// No description provided for @productListNoResults.
+  ///
+  /// In fa, this message translates to:
+  /// **'نتیجه‌ای برای این جست‌وجو/فیلتر نیست'**
+  String get productListNoResults;
+
+  /// No description provided for @productListClearSearch.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک‌کردن عبارت جست‌وجو'**
+  String get productListClearSearch;
+
+  /// No description provided for @productListArchivedBadge.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو'**
+  String get productListArchivedBadge;
+
+  /// No description provided for @productListLowStockLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'زیر حداقل'**
+  String get productListLowStockLabel;
+
+  /// No description provided for @productListOutOfStockLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'تمام‌شده'**
+  String get productListOutOfStockLabel;
+
+  /// No description provided for @productListAddToInvoice.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن به فاکتور'**
+  String get productListAddToInvoice;
+
+  /// No description provided for @productListInvoiceUnavailable.
+  ///
+  /// In fa, this message translates to:
+  /// **'گردش فروش در این نسخه ارائه نشده است؛ افزودن به فاکتور با ماژول فاکتور فعال می‌شود. داده کالا دست‌نخورده ماند.'**
+  String get productListInvoiceUnavailable;
+
+  /// No description provided for @productListViewCompact.
+  ///
+  /// In fa, this message translates to:
+  /// **'فشرده'**
+  String get productListViewCompact;
+
+  /// No description provided for @productListViewCard.
+  ///
+  /// In fa, this message translates to:
+  /// **'کارتی'**
+  String get productListViewCard;
+
+  /// No description provided for @productListViewGrid.
+  ///
+  /// In fa, this message translates to:
+  /// **'شبکه‌ای'**
+  String get productListViewGrid;
+
+  /// No description provided for @productListViewTable.
+  ///
+  /// In fa, this message translates to:
+  /// **'جدولی'**
+  String get productListViewTable;
+
+  /// No description provided for @productListSelectionCount.
+  ///
+  /// In fa, this message translates to:
+  /// **'{count} کالا انتخاب شده'**
+  String productListSelectionCount(int count);
+
+  /// No description provided for @productListCancelSelection.
+  ///
+  /// In fa, this message translates to:
+  /// **'لغو انتخاب'**
+  String get productListCancelSelection;
+
+  /// No description provided for @productListBulkArchive.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو'**
+  String get productListBulkArchive;
+
+  /// No description provided for @productListBulkActivate.
+  ///
+  /// In fa, this message translates to:
+  /// **'فعال‌سازی'**
+  String get productListBulkActivate;
+
+  /// No description provided for @productListBulkArchiveConfirm.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو {count} کالای انتخابی؟ سوابق حفظ می‌شود و این کالاها در فروش جدید قابل انتخاب نیستند.'**
+  String productListBulkArchiveConfirm(int count);
+
+  /// No description provided for @productListNeedsPrice.
+  ///
+  /// In fa, this message translates to:
+  /// **'نیازمند تعیین قیمت'**
+  String get productListNeedsPrice;
+
+  /// No description provided for @productLoadFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'خواندن داده کالا ناموفق بود.'**
+  String get productLoadFailed;
+
+  /// No description provided for @productSaveFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره کالا انجام نشد؛ داده‌های واردشده حفظ شدند.'**
+  String get productSaveFailed;
+
+  /// No description provided for @productQuickAddTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت سریع کالا'**
+  String get productQuickAddTitle;
+
+  /// No description provided for @productQuickAddNameLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام کالا'**
+  String get productQuickAddNameLabel;
+
+  /// No description provided for @productQuickAddCategoryLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'دسته‌بندی'**
+  String get productQuickAddCategoryLabel;
+
+  /// No description provided for @productQuickAddUnitLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحد پایه'**
+  String get productQuickAddUnitLabel;
+
+  /// No description provided for @productQuickAddPriceLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت پیش‌فرض فروش'**
+  String get productQuickAddPriceLabel;
+
+  /// No description provided for @productQuickAddSave.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره کالا'**
+  String get productQuickAddSave;
+
+  /// No description provided for @productQuickAddContinue.
+  ///
+  /// In fa, this message translates to:
+  /// **'تکمیل اطلاعات کالا'**
+  String get productQuickAddContinue;
+
+  /// No description provided for @productFormTitleNew.
+  ///
+  /// In fa, this message translates to:
+  /// **'کالای جدید'**
+  String get productFormTitleNew;
+
+  /// No description provided for @productFormTitleEdit.
+  ///
+  /// In fa, this message translates to:
+  /// **'ویرایش کالا'**
+  String get productFormTitleEdit;
+
+  /// No description provided for @productFormSave.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره کالا'**
+  String get productFormSave;
+
+  /// No description provided for @productFormSaveChanges.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره تغییرات'**
+  String get productFormSaveChanges;
+
+  /// No description provided for @productFormCodeLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد داخلی کالا'**
+  String get productFormCodeLabel;
+
+  /// No description provided for @productFormCodeAuto.
+  ///
+  /// In fa, this message translates to:
+  /// **'تولید خودکار در زمان ذخیره'**
+  String get productFormCodeAuto;
+
+  /// No description provided for @productFormArchiveToggle.
+  ///
+  /// In fa, this message translates to:
+  /// **'کالای بایگانی‌شده'**
+  String get productFormArchiveToggle;
+
+  /// No description provided for @productFormArchiveConfirm.
+  ///
+  /// In fa, this message translates to:
+  /// **'با آرشیو، این کالا در فروش جدید قابل انتخاب نیست اما سوابق و اسناد قبلی حفظ می‌شوند.'**
+  String get productFormArchiveConfirm;
+
+  /// No description provided for @productFormImageSection.
+  ///
+  /// In fa, this message translates to:
+  /// **'تصویر کالا'**
+  String get productFormImageSection;
+
+  /// No description provided for @productFormImageAdd.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن تصویر'**
+  String get productFormImageAdd;
+
+  /// No description provided for @productFormImagePrimary.
+  ///
+  /// In fa, this message translates to:
+  /// **'تصویر اصلی'**
+  String get productFormImagePrimary;
+
+  /// No description provided for @productFormNameLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام کالا'**
+  String get productFormNameLabel;
+
+  /// No description provided for @productFormCategoryLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'دسته‌بندی'**
+  String get productFormCategoryLabel;
+
+  /// No description provided for @productFormCategoryUncategorized.
+  ///
+  /// In fa, this message translates to:
+  /// **'دسته‌بندی‌نشده'**
+  String get productFormCategoryUncategorized;
+
+  /// No description provided for @productFormUnitsSection.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحدها'**
+  String get productFormUnitsSection;
+
+  /// No description provided for @productFormBaseUnitLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحد پایه'**
+  String get productFormBaseUnitLabel;
+
+  /// No description provided for @productFormAddSubUnit.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن واحد فرعی'**
+  String get productFormAddSubUnit;
+
+  /// No description provided for @productFormSubUnitLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحد فرعی'**
+  String get productFormSubUnitLabel;
+
+  /// No description provided for @productFormConversionLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ضریب تبدیل به واحد پایه'**
+  String get productFormConversionLabel;
+
+  /// No description provided for @productFormBarcodesSection.
+  ///
+  /// In fa, this message translates to:
+  /// **'بارکدها'**
+  String get productFormBarcodesSection;
+
+  /// No description provided for @productFormAddBarcode.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن بارکد'**
+  String get productFormAddBarcode;
+
+  /// No description provided for @productFormBarcodeProduct.
+  ///
+  /// In fa, this message translates to:
+  /// **'بارکد کالا'**
+  String get productFormBarcodeProduct;
+
+  /// No description provided for @productFormBarcodeUnit.
+  ///
+  /// In fa, this message translates to:
+  /// **'بارکد واحد'**
+  String get productFormBarcodeUnit;
+
+  /// No description provided for @productFormStockSection.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجودی'**
+  String get productFormStockSection;
+
+  /// No description provided for @productFormStockNotRecorded.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجودی هنوز ثبت نشده است'**
+  String get productFormStockNotRecorded;
+
+  /// No description provided for @productFormMinStockSection.
+  ///
+  /// In fa, this message translates to:
+  /// **'حداقل موجودی'**
+  String get productFormMinStockSection;
+
+  /// No description provided for @productFormAddMinStock.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن آستانه برای انبار'**
+  String get productFormAddMinStock;
+
+  /// No description provided for @productFormPurchaseRefLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت خرید مرجع'**
+  String get productFormPurchaseRefLabel;
+
+  /// No description provided for @productFormPurchaseRefHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاعاتی؛ بهای واقعی موجودی نیست'**
+  String get productFormPurchaseRefHint;
+
+  /// No description provided for @productFormSalePriceLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت فروش اصلی'**
+  String get productFormSalePriceLabel;
+
+  /// No description provided for @productFormPriceDetails.
+  ///
+  /// In fa, this message translates to:
+  /// **'جزئیات قیمت'**
+  String get productFormPriceDetails;
+
+  /// No description provided for @productFormPriceLevel.
+  ///
+  /// In fa, this message translates to:
+  /// **'سطح {level}'**
+  String productFormPriceLevel(int level);
+
+  /// No description provided for @productFormDefaultLevel.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیش‌فرض'**
+  String get productFormDefaultLevel;
+
+  /// No description provided for @productFormMinimumSalePrice.
+  ///
+  /// In fa, this message translates to:
+  /// **'حداقل قیمت فروش'**
+  String get productFormMinimumSalePrice;
+
+  /// No description provided for @productFormMethodManual.
+  ///
+  /// In fa, this message translates to:
+  /// **'دستی'**
+  String get productFormMethodManual;
+
+  /// No description provided for @productFormMethodPercent.
+  ///
+  /// In fa, this message translates to:
+  /// **'درصد'**
+  String get productFormMethodPercent;
+
+  /// No description provided for @productFormMethodFormula.
+  ///
+  /// In fa, this message translates to:
+  /// **'فرمول'**
+  String get productFormMethodFormula;
+
+  /// No description provided for @productFormPercentBase.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبنای درصد'**
+  String get productFormPercentBase;
+
+  /// No description provided for @productFormPercentBaseWac.
+  ///
+  /// In fa, this message translates to:
+  /// **'میانگین موزون'**
+  String get productFormPercentBaseWac;
+
+  /// No description provided for @productFormPercentBaseLastPurchase.
+  ///
+  /// In fa, this message translates to:
+  /// **'آخرین قیمت خرید'**
+  String get productFormPercentBaseLastPurchase;
+
+  /// No description provided for @productFormPercentBaseManualCost.
+  ///
+  /// In fa, this message translates to:
+  /// **'بهای دستی'**
+  String get productFormPercentBaseManualCost;
+
+  /// No description provided for @productFormPercentValue.
+  ///
+  /// In fa, this message translates to:
+  /// **'درصد سود'**
+  String get productFormPercentValue;
+
+  /// No description provided for @productFormFormulaInvalid.
+  ///
+  /// In fa, this message translates to:
+  /// **'فرمول نامعتبر است؛ فقط متغیرها و عملگرهای مجاز قابل استفاده‌اند.'**
+  String get productFormFormulaInvalid;
+
+  /// No description provided for @productFormSuggestedPrice.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیشنهاد محاسبه‌شده'**
+  String get productFormSuggestedPrice;
+
+  /// No description provided for @productFormRulesSection.
+  ///
+  /// In fa, this message translates to:
+  /// **'قواعد قیمت گروه مشتری و تعداد'**
+  String get productFormRulesSection;
+
+  /// No description provided for @productFormAddRule.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن قاعده'**
+  String get productFormAddRule;
+
+  /// No description provided for @productFormRuleGroup.
+  ///
+  /// In fa, this message translates to:
+  /// **'گروه مشتری'**
+  String get productFormRuleGroup;
+
+  /// No description provided for @productFormRuleMinQty.
+  ///
+  /// In fa, this message translates to:
+  /// **'حداقل تعداد (واحد پایه)'**
+  String get productFormRuleMinQty;
+
+  /// No description provided for @productFormRuleTargetLevel.
+  ///
+  /// In fa, this message translates to:
+  /// **'سطح قیمت هدف'**
+  String get productFormRuleTargetLevel;
+
+  /// No description provided for @productFormRuleCombined.
+  ///
+  /// In fa, this message translates to:
+  /// **'ترکیبی'**
+  String get productFormRuleCombined;
+
+  /// No description provided for @productFormRuleGroupOnly.
+  ///
+  /// In fa, this message translates to:
+  /// **'گروه مشتری'**
+  String get productFormRuleGroupOnly;
+
+  /// No description provided for @productFormRuleQtyOnly.
+  ///
+  /// In fa, this message translates to:
+  /// **'آستانه تعداد'**
+  String get productFormRuleQtyOnly;
+
+  /// No description provided for @productFormNoGroups.
+  ///
+  /// In fa, this message translates to:
+  /// **'گروهی تعریف نشده است؛ مدیریت گروه مشتریان با ماژول اشخاص ارائه می‌شود.'**
+  String get productFormNoGroups;
+
+  /// No description provided for @productFormTemporarySection.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت موقت'**
+  String get productFormTemporarySection;
+
+  /// No description provided for @productFormStartTemporary.
+  ///
+  /// In fa, this message translates to:
+  /// **'شروع قیمت موقت'**
+  String get productFormStartTemporary;
+
+  /// No description provided for @productFormTemporaryLevel.
+  ///
+  /// In fa, this message translates to:
+  /// **'سطح'**
+  String get productFormTemporaryLevel;
+
+  /// No description provided for @productFormTemporaryDefault.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییر سطح پیش‌فرض'**
+  String get productFormTemporaryDefault;
+
+  /// No description provided for @productFormTemporaryFixed.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ ثابت'**
+  String get productFormTemporaryFixed;
+
+  /// No description provided for @productFormTemporaryFormula.
+  ///
+  /// In fa, this message translates to:
+  /// **'فرمولی/درصدی'**
+  String get productFormTemporaryFormula;
+
+  /// No description provided for @productFormTemporaryStart.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخ شروع'**
+  String get productFormTemporaryStart;
+
+  /// No description provided for @productFormTemporaryEnd.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخ پایان'**
+  String get productFormTemporaryEnd;
+
+  /// No description provided for @productFormTemporaryReason.
+  ///
+  /// In fa, this message translates to:
+  /// **'دلیل'**
+  String get productFormTemporaryReason;
+
+  /// No description provided for @productFormEndTemporary.
+  ///
+  /// In fa, this message translates to:
+  /// **'پایان دادن به قیمت موقت'**
+  String get productFormEndTemporary;
+
+  /// No description provided for @productFormTemporaryActiveNotice.
+  ///
+  /// In fa, this message translates to:
+  /// **'یک قیمت موقت فعال روی این سطح است؛ با پایان دوره، تنظیمات قبلی از snapshot بازگردانده می‌شود.'**
+  String get productFormTemporaryActiveNotice;
+
+  /// No description provided for @productFormMoreSection.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاعات تکمیلی'**
+  String get productFormMoreSection;
+
+  /// No description provided for @productFormTagsLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'برچسب‌ها'**
+  String get productFormTagsLabel;
+
+  /// No description provided for @productFormAttributesLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ویژگی‌ها'**
+  String get productFormAttributesLabel;
+
+  /// No description provided for @productFormVariantsLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'تنوع‌ها'**
+  String get productFormVariantsLabel;
+
+  /// No description provided for @productFormVariantsEnable.
+  ///
+  /// In fa, this message translates to:
+  /// **'فعال‌سازی قابلیت تنوع'**
+  String get productFormVariantsEnable;
+
+  /// No description provided for @productFormAddVariantAxis.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن ویژگی تنوع'**
+  String get productFormAddVariantAxis;
+
+  /// No description provided for @productFormAddCombination.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن ترکیب قابل فروش'**
+  String get productFormAddCombination;
+
+  /// No description provided for @productFormVariantSharedPrice.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت مشترک'**
+  String get productFormVariantSharedPrice;
+
+  /// No description provided for @productFormVariantIndependentPrice.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت مستقل'**
+  String get productFormVariantIndependentPrice;
+
+  /// No description provided for @productFormUnsavedChangesTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'خروج از فرم؟'**
+  String get productFormUnsavedChangesTitle;
+
+  /// No description provided for @productFormUnsavedChangesBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییرات ذخیره‌نشده از بین می‌رود.'**
+  String get productFormUnsavedChangesBody;
+
+  /// No description provided for @productFormLeave.
+  ///
+  /// In fa, this message translates to:
+  /// **'خروج بدون ذخیره'**
+  String get productFormLeave;
+
+  /// No description provided for @productFormStay.
+  ///
+  /// In fa, this message translates to:
+  /// **'ادامه ویرایش'**
+  String get productFormStay;
+
+  /// No description provided for @productFormRequiredField.
+  ///
+  /// In fa, this message translates to:
+  /// **'این فیلد الزامی است'**
+  String get productFormRequiredField;
+
+  /// No description provided for @productFormDuplicateCode.
+  ///
+  /// In fa, this message translates to:
+  /// **'این کد قبلاً برای کالای دیگری ثبت شده است'**
+  String get productFormDuplicateCode;
+
+  /// No description provided for @productFormDuplicateBarcode.
+  ///
+  /// In fa, this message translates to:
+  /// **'این بارکد قبلاً به کالای دیگری اختصاص یافته است'**
+  String get productFormDuplicateBarcode;
+
+  /// No description provided for @productCategoryMovePreviewTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیش‌نمایش انتقال دسته'**
+  String get productCategoryMovePreviewTitle;
+
+  /// No description provided for @productCategoryMoveCompatible.
+  ///
+  /// In fa, this message translates to:
+  /// **'مقادیر سازگار حفظ می‌شوند'**
+  String get productCategoryMoveCompatible;
+
+  /// No description provided for @productCategoryMoveIncompatible.
+  ///
+  /// In fa, this message translates to:
+  /// **'مقادیر ناسازگار — تعیین تکلیف لازم است'**
+  String get productCategoryMoveIncompatible;
+
+  /// No description provided for @productCategoryMoveMap.
+  ///
+  /// In fa, this message translates to:
+  /// **'نگاشت به ویژگی مقصد'**
+  String get productCategoryMoveMap;
+
+  /// No description provided for @productCategoryMoveKeepLegacy.
+  ///
+  /// In fa, this message translates to:
+  /// **'نگهداری به‌عنوان مقدار قدیمی'**
+  String get productCategoryMoveKeepLegacy;
+
+  /// No description provided for @productCategoryMoveRemove.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف از مشخصات فعال'**
+  String get productCategoryMoveRemove;
+
+  /// No description provided for @productCategoryMoveApply.
+  ///
+  /// In fa, this message translates to:
+  /// **'اعمال انتقال'**
+  String get productCategoryMoveApply;
+
+  /// No description provided for @productDetailsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'جزئیات کالا'**
+  String get productDetailsTitle;
+
+  /// No description provided for @productDetailsEdit.
+  ///
+  /// In fa, this message translates to:
+  /// **'ویرایش'**
+  String get productDetailsEdit;
+
+  /// No description provided for @productDetailsOverview.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمای کلی'**
+  String get productDetailsOverview;
+
+  /// No description provided for @productDetailsInventory.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجودی'**
+  String get productDetailsInventory;
+
+  /// No description provided for @productDetailsPrices.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت‌ها'**
+  String get productDetailsPrices;
+
+  /// No description provided for @productDetailsUnitsBarcodes.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحدها و بارکدها'**
+  String get productDetailsUnitsBarcodes;
+
+  /// No description provided for @productDetailsVariants.
+  ///
+  /// In fa, this message translates to:
+  /// **'تنوع‌ها'**
+  String get productDetailsVariants;
+
+  /// No description provided for @productDetailsMovements.
+  ///
+  /// In fa, this message translates to:
+  /// **'گردش موجودی'**
+  String get productDetailsMovements;
+
+  /// No description provided for @productDetailsDocuments.
+  ///
+  /// In fa, this message translates to:
+  /// **'اسناد و سوابق'**
+  String get productDetailsDocuments;
+
+  /// No description provided for @productDetailsArchiveAction.
+  ///
+  /// In fa, this message translates to:
+  /// **'آرشیو'**
+  String get productDetailsArchiveAction;
+
+  /// No description provided for @productDetailsReactivateAction.
+  ///
+  /// In fa, this message translates to:
+  /// **'فعال‌سازی مجدد'**
+  String get productDetailsReactivateAction;
+
+  /// No description provided for @productDetailsCopyCode.
+  ///
+  /// In fa, this message translates to:
+  /// **'کپی کد'**
+  String get productDetailsCopyCode;
+
+  /// No description provided for @productDetailsCopied.
+  ///
+  /// In fa, this message translates to:
+  /// **'کپی شد'**
+  String get productDetailsCopied;
+
+  /// No description provided for @productDetailsReceiveStock.
+  ///
+  /// In fa, this message translates to:
+  /// **'ورود موجودی'**
+  String get productDetailsReceiveStock;
+
+  /// No description provided for @productDetailsTransfer.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتقال بین انبارها'**
+  String get productDetailsTransfer;
+
+  /// No description provided for @productDetailsStocktake.
+  ///
+  /// In fa, this message translates to:
+  /// **'انبارگردانی'**
+  String get productDetailsStocktake;
+
+  /// No description provided for @productDetailsMovementsLink.
+  ///
+  /// In fa, this message translates to:
+  /// **'گردش‌ها'**
+  String get productDetailsMovementsLink;
+
+  /// No description provided for @productDetailsPurchaseRefNote.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت خرید مرجع — اطلاعاتی؛ نه بهای واقعی موجودی'**
+  String get productDetailsPurchaseRefNote;
+
+  /// No description provided for @productDetailsMinSalePriceNote.
+  ///
+  /// In fa, this message translates to:
+  /// **'حداقل قیمت فروش'**
+  String get productDetailsMinSalePriceNote;
+
+  /// No description provided for @productDetailsNoMovements.
+  ///
+  /// In fa, this message translates to:
+  /// **'گردشی ثبت نشده است'**
+  String get productDetailsNoMovements;
+
+  /// No description provided for @productDetailsNoDocuments.
+  ///
+  /// In fa, this message translates to:
+  /// **'سند مرتبطی وجود ندارد'**
+  String get productDetailsNoDocuments;
+
+  /// No description provided for @productDetailsNoHistory.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییری ثبت نشده است'**
+  String get productDetailsNoHistory;
+
+  /// No description provided for @productDetailsDocumentsGroup.
+  ///
+  /// In fa, this message translates to:
+  /// **'اسناد عملیاتی مرتبط'**
+  String get productDetailsDocumentsGroup;
+
+  /// No description provided for @productDetailsHistoryGroup.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخچه تغییر ویژگی‌های کالا'**
+  String get productDetailsHistoryGroup;
+
+  /// No description provided for @productDetailsVariantActive.
+  ///
+  /// In fa, this message translates to:
+  /// **'فعال'**
+  String get productDetailsVariantActive;
+
+  /// No description provided for @productDetailsVariantInactive.
+  ///
+  /// In fa, this message translates to:
+  /// **'غیرفعال'**
+  String get productDetailsVariantInactive;
+
+  /// No description provided for @categoryPageTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'مدیریت دسته‌ها'**
+  String get categoryPageTitle;
+
+  /// No description provided for @categoryAddGroup.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن دسته'**
+  String get categoryAddGroup;
+
+  /// No description provided for @categoryAddSubgroup.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن زیرگروه'**
+  String get categoryAddSubgroup;
+
+  /// No description provided for @categoryRename.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییر نام'**
+  String get categoryRename;
+
+  /// No description provided for @categoryMove.
+  ///
+  /// In fa, this message translates to:
+  /// **'جابه‌جایی'**
+  String get categoryMove;
+
+  /// No description provided for @categoryDeactivate.
+  ///
+  /// In fa, this message translates to:
+  /// **'غیرفعال‌سازی'**
+  String get categoryDeactivate;
+
+  /// No description provided for @categoryProtected.
+  ///
+  /// In fa, this message translates to:
+  /// **'دسته پیش‌فرض — قابل حذف یا جابه‌جایی نیست'**
+  String get categoryProtected;
+
+  /// No description provided for @categoryHasDependencies.
+  ///
+  /// In fa, this message translates to:
+  /// **'این دسته کالا یا زیرگروه دارد و حذف آن مجاز نیست'**
+  String get categoryHasDependencies;
+
+  /// No description provided for @tagPageTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'مدیریت برچسب‌ها'**
+  String get tagPageTitle;
+
+  /// No description provided for @tagAdd.
+  ///
+  /// In fa, this message translates to:
+  /// **'برچسب جدید'**
+  String get tagAdd;
+
+  /// No description provided for @tagDeactivate.
+  ///
+  /// In fa, this message translates to:
+  /// **'غیرفعال‌سازی'**
+  String get tagDeactivate;
+
+  /// No description provided for @tagInactiveNote.
+  ///
+  /// In fa, this message translates to:
+  /// **'برچسب غیرفعال برای کالاهای جدید قابل انتخاب نیست؛ ارتباط‌های قبلی حفظ می‌شود.'**
+  String get tagInactiveNote;
+
+  /// No description provided for @attributePageTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'ویژگی‌های دسته'**
+  String get attributePageTitle;
+
+  /// No description provided for @attributeInherited.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارث‌رسیده'**
+  String get attributeInherited;
+
+  /// No description provided for @attributeOwn.
+  ///
+  /// In fa, this message translates to:
+  /// **'مخصوص این دسته'**
+  String get attributeOwn;
+
+  /// No description provided for @attributeAdd.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن ویژگی'**
+  String get attributeAdd;
+
+  /// No description provided for @attributeTypeText.
+  ///
+  /// In fa, this message translates to:
+  /// **'متن'**
+  String get attributeTypeText;
+
+  /// No description provided for @attributeTypeNumber.
+  ///
+  /// In fa, this message translates to:
+  /// **'عدد'**
+  String get attributeTypeNumber;
+
+  /// No description provided for @attributeTypeSelect.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتخابی'**
+  String get attributeTypeSelect;
+
+  /// No description provided for @attributeTypeDate.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخ'**
+  String get attributeTypeDate;
+
+  /// No description provided for @attributeRequired.
+  ///
+  /// In fa, this message translates to:
+  /// **'اجباری'**
+  String get attributeRequired;
+
+  /// No description provided for @attributeOptional.
+  ///
+  /// In fa, this message translates to:
+  /// **'اختیاری'**
+  String get attributeOptional;
+
+  /// No description provided for @attributeOptionsLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'گزینه‌ها'**
+  String get attributeOptionsLabel;
+
+  /// No description provided for @attributeHideInherited.
+  ///
+  /// In fa, this message translates to:
+  /// **'عدم نمایش در این زیرگروه'**
+  String get attributeHideInherited;
+
+  /// No description provided for @attributeShowInherited.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش در این زیرگروه'**
+  String get attributeShowInherited;
+
+  /// No description provided for @productDeletedPriceState.
+  ///
+  /// In fa, this message translates to:
+  /// **'قیمت معتبر ثبت نشده است'**
+  String get productDeletedPriceState;
+
+  /// No description provided for @productCategoryMoveChangedNotice.
+  ///
+  /// In fa, this message translates to:
+  /// **'با تغییر دسته، ویژگی‌های ناسازگار باید تعیین تکلیف شوند؛ هیچ داده‌ای بی‌صدا حذف نمی‌شود.'**
+  String get productCategoryMoveChangedNotice;
+
+  /// No description provided for @stateEmptyCategories.
+  ///
+  /// In fa, this message translates to:
+  /// **'دسته‌ای ثبت نشده است'**
+  String get stateEmptyCategories;
+
+  /// No description provided for @stateEmptyTags.
+  ///
+  /// In fa, this message translates to:
+  /// **'برچسبی ثبت نشده است'**
+  String get stateEmptyTags;
+
+  /// No description provided for @stateEmptyAttributes.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای این دسته ویژگی‌ای تعریف نشده است'**
+  String get stateEmptyAttributes;
 }
 
 class _AppLocalizationsDelegate

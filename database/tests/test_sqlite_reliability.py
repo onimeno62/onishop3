@@ -46,7 +46,7 @@ class SQLiteBackupTests(unittest.TestCase):
             self._database(source)
             report = backup_database(source, destination)
             self.assertTrue(report["valid"])
-            self.assertEqual(report["schema_version"], 20)
+            self.assertEqual(report["schema_version"], 21)
             self.assertEqual(report["row_counts"]["stores"], 1)
             self.assertTrue(destination.is_file())
             self.assertEqual(validate_sqlite_database(destination)["integrity"], "ok")

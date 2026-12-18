@@ -34,8 +34,8 @@ void main() {
       db.dispose();
 
       expect(result.fromVersion, 0);
-      expect(result.toVersion, 20);
-      expect(result.appliedMigrations, hasLength(20));
+      expect(result.toVersion, 21);
+      expect(result.appliedMigrations, hasLength(21));
       expect(result.appliedSeeds, hasLength(3));
 
       final check =
@@ -50,10 +50,10 @@ void main() {
           )
           .first
           .values;
-      expect(counts[0], 72, reason: 'tables');
-      expect(counts[1], 8, reason: 'views');
-      expect(counts[2], 177, reason: 'triggers');
-      expect(counts[3], 29, reason: 'indexes');
+      expect(counts[0], 89, reason: 'tables');
+      expect(counts[1], 9, reason: 'views');
+      expect(counts[2], 208, reason: 'triggers');
+      expect(counts[3], 42, reason: 'indexes');
 
       expect(
           check.select('SELECT COUNT(*) FROM modules').first.values.first, 5);
@@ -112,8 +112,8 @@ void main() {
       expect(hasJalaliYear, 0);
 
       final full = runner.run(db);
-      expect(full.toVersion, 20);
-      expect(full.appliedMigrations, hasLength(18));
+      expect(full.toVersion, 21);
+      expect(full.appliedMigrations, hasLength(19));
       db.dispose();
     });
 
@@ -126,7 +126,7 @@ void main() {
         throwsA(isA<RangeError>()),
       );
       expect(
-        () => runner.run(db, upToVersion: 21),
+        () => runner.run(db, upToVersion: 22),
         throwsA(isA<RangeError>()),
       );
       expect(
@@ -219,7 +219,7 @@ void main() {
       );
       expect(runner.currentVersion(db), 2);
       // The file still works with the good runner afterwards.
-      expect(runner.run(db).toVersion, 20);
+      expect(runner.run(db).toVersion, 21);
       db.dispose();
     });
   });
@@ -239,7 +239,7 @@ void main() {
       expect(timeout, 5000);
       final version = await db
           .scalar('SELECT COALESCE(MAX(version), 0) FROM schema_migrations');
-      expect(version, 20);
+      expect(version, 21);
       await db.close();
     });
 
@@ -590,11 +590,11 @@ void main() {
   group('bundled SQLite artifact', () {
     test('migrations file checksums are stable', () {
       // Guards against accidental edits of the generated bundle.
-      expect(testMigrationsSource.migrations, hasLength(20));
+      expect(testMigrationsSource.migrations, hasLength(21));
       final versions = [
         for (final m in testMigrationsSource.migrations) m.version
       ];
-      expect(versions, List.generate(20, (i) => i + 1));
+      expect(versions, List.generate(21, (i) => i + 1));
       for (final m in testMigrationsSource.migrations) {
         expect(m.sha256, hasLength(64));
       }

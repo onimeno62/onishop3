@@ -467,7 +467,7 @@ void main() {
         expect(
           await adb.scalar(
               'SELECT COALESCE(MAX(version), 0) FROM schema_migrations'),
-          20,
+          21,
         );
         await adb.close();
       } finally {

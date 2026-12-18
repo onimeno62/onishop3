@@ -74,12 +74,12 @@ void main() {
       expect(
         await db
             .scalar('SELECT COALESCE(MAX(version), 0) FROM schema_migrations'),
-        20,
+        21,
       );
       expect(
         await db.scalar(
             "SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger'"),
-        177,
+        208,
       );
 
       // Typed repository read through the same engine.
