@@ -1,0 +1,276 @@
+# Manual, signed release build (issue #31).
+#
+# This workflow is intentionally workflow_dispatch ONLY: pushes to branches
+# and pull requests never produce release artifacts, and NOTHING here
+# publishes a GitHub Release or any store listing — artifacts are uploaded
+# as workflow artifacts for the owner to review. Release authorization stays
+# a separate owner gate (issue #30 blockers, device/TalkBack QA, explicit
+# owner permission).
+#
+# Signing credentials come ONLY from GitHub Actions Secrets (see
+# docs/release/release-signing.md for the owner setup guide):
+#   ONISHOP_RELEASE_KEYSTORE_BASE64     - base64 of the upload keystore file
+#   ONISHOP_RELEASE_KEYSTORE_PASSWORD   - keystore store password
+#   ONISHOP_RELEASE_KEY_ALIAS           - private key alias
+#   ONISHOP_RELEASE_KEY_PASSWORD        - private key password
+# The keystore is decoded into $RUNNER_TEMP (never the workspace, never
+# committed) and deleted at the end of the job even on failure. Secret values
+# are never echoed: GitHub masks Secrets automatically and every failure
+# message names only the missing variable.
+
+name: Release build (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_aab:
+        description: "AAB فروشگاهی هم ساخته شود؟"
+        type: boolean
+        default: true
+      run_emulator_smoke:
+        description: "پس از ساخت، تست نصب/اجرای smoke روی شبیهساز اجرا شود؟"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout the exact dispatched commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Fail fast when any required signing secret is missing
+        env:
+          KEYSTORE_B64: ${{ secrets.ONISHOP_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ONISHOP_RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ONISHOP_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ONISHOP_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Secret ناقص است: مقدار '$name' تنظیم نشده. نام Secret معادل را طبق docs/release/release-signing.md در تنظیمات GitHub ثبت کنید."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Release build aborted before any build step: no signing material was read and nothing was produced."
+            exit 1
+          fi
+          echo "All four signing secrets are present (values never printed)."
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Set up Gradle (distribution/dependency cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Decode the upload keystore into the runner temp directory
+        env:
+          KEYSTORE_B64: ${{ secrets.ONISHOP_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ONISHOP_RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ONISHOP_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ONISHOP_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keystore="$RUNNER_TEMP/onishop-release.keystore"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          chmod 600 "$keystore"
+          {
+            echo "ONISHOP_RELEASE_KEYSTORE_PATH=$keystore"
+            echo "ONISHOP_RELEASE_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ONISHOP_RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "ONISHOP_RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Delete the decoded keystore even if a later step fails
+        if: always()
+        run: rm -f "$RUNNER_TEMP/onishop-release.keystore"
+
+      - name: Read version and build number from pubspec.yaml (single source)
+        run: |
+          set -euo pipefail
+          version_line=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
+          version_name="${version_line%%+*}"
+          version_code="${version_line##*+}"
+          {
+            echo "ONISHOP_VERSION_NAME=$version_name"
+            echo "ONISHOP_VERSION_CODE=$version_code"
+          } >> "$GITHUB_ENV"
+          echo "pubspec.yaml version=$version_name build=$version_code (commit ${{ github.sha }})"
+
+      - name: Build the signed release APK
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release && exit 0
+            echo "::warning::attempt $attempt failed (upstream artifact hosts may be 504-ing)"
+            if [ "$attempt" -lt 3 ]; then sleep 60; fi
+          done
+          exit 1
+
+      - name: Build the signed release AAB (store bundle)
+        if: ${{ inputs.include_aab }}
+        run: |
+          for attempt in 1 2 3; do
+            flutter build appbundle --release && exit 0
+            echo "::warning::attempt $attempt failed (upstream artifact hosts may be 504-ing)"
+            if [ "$attempt" -lt 3 ]; then sleep 60; fi
+          done
+          exit 1
+
+      - name: Verify the signature and stage versioned artifacts
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/release-artifacts"
+          mkdir -p "$stage"
+          apk_name="onishop-v${ONISHOP_VERSION_NAME}-build${ONISHOP_VERSION_CODE}-release.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$stage/$apk_name"
+
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          # Public certificate identity only; private key material is never
+          # printed by apksigner and Secret values are masked by GitHub.
+          "$apksigner" verify --print-certs "$stage/$apk_name" \
+            | tee "$stage/certificate-fingerprints.txt"
+          "$apksigner" verify --verbose "$stage/$apk_name" > /tmp/apk-verify.log
+          grep -E "^Verifies|^Verified using|^Number of signers" /tmp/apk-verify.log \
+            | tee -a "$stage/certificate-fingerprints.txt"
+
+          if [ "${{ inputs.include_aab }}" = "true" ]; then
+            aab_name="onishop-v${ONISHOP_VERSION_NAME}-build${ONISHOP_VERSION_CODE}-release.aab"
+            cp build/app/outputs/app-release.aab "$stage/$aab_name"
+            jarsigner -verify "$stage/$aab_name" > /tmp/aab-verify.log
+            tail -3 /tmp/aab-verify.log
+            grep -q "jar verified" /tmp/aab-verify.log
+          fi
+
+          # Build evidence: package id, versionCode/versionName and the
+          # minimum supported Android version from the built APK itself.
+          aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$aapt2" badging "$stage/$apk_name" \
+            | grep -E "^package|^sdkVersion|^application-label:" \
+            | tee "$stage/build-info.txt"
+
+          (cd "$stage" && sha256sum *.apk *.aab > SHA256SUMS.txt 2>/dev/null \
+            || sha256sum *.apk > SHA256SUMS.txt)
+          cat "$stage/SHA256SUMS.txt"
+
+          {
+            echo "## Release build evidence"
+            echo ""
+            echo "- commit: ${{ github.sha }}"
+            echo "- version: v${ONISHOP_VERSION_NAME} (build ${ONISHOP_VERSION_CODE}, from pubspec.yaml)"
+            echo "- artifacts: $(ls "$stage" | tr '\n' ' ')"
+            echo ""
+            echo '```'
+            cat "$stage/SHA256SUMS.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the versioned release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: onishop-release-v${{ env.ONISHOP_VERSION_NAME }}-build${{ env.ONISHOP_VERSION_CODE }}-${{ github.sha }}
+          path: ${{ runner.temp }}/release-artifacts/*
+          retention-days: 30
+          if-no-files-found: error
+
+  emulator-smoke:
+    name: Install and smoke-run the release APK on an emulator
+    if: ${{ inputs.run_emulator_smoke }}
+    needs: build-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Download the built release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Enable KVM for hardware-accelerated emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm || { echo "KVM is not available on this runner"; exit 1; }
+
+      - name: Boot the Android emulator
+        run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          AVDM="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          IMG="system-images;android-34;google_apis;x86_64"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "$IMG" >/dev/null
+          "$AVDM" create avd -n smoke -k "$IMG" -d pixel_5 < /dev/null
+          sed -i '/^disk\.dataPartition\.size=/d' "$ANDROID_AVD_HOME/smoke.avd/config.ini"
+          printf 'disk.dataPartition.size=2048M\n' >> "$ANDROID_AVD_HOME/smoke.avd/config.ini"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          for attempt in 1 2 3; do
+            "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window \
+              -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
+            pid=$!
+            booted=0
+            for i in $(seq 1 90); do
+              state=$(adb devices | awk '$1 == "emulator-5554" { print $2; exit }')
+              if [ "$state" = "device" ]; then
+                b=$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+                if [ "$b" = "1" ]; then booted=1; break; fi
+              elif [ "$state" = "offline" ]; then
+                adb reconnect offline >/dev/null 2>&1 || true
+              fi
+              kill -0 "$pid" 2>/dev/null || break
+              sleep 5
+            done
+            if [ "$booted" = 1 ]; then
+              echo "emulator ready (attempt $attempt)"
+              exit 0
+            fi
+            echo "::warning::emulator boot attempt $attempt failed"
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
+            kill "$pid" >/dev/null 2>&1 || true
+            sleep 10
+          done
+          exit 1
+
+      - name: Install, launch and verify the release APK
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          apk="$(ls release-artifacts/*.apk)"
+          echo "installing $(basename "$apk")"
+          adb -s emulator-5554 install -r "$apk"
+          adb -s emulator-5554 shell am start \
+            -n io.onimeno62.onishop/.MainActivity
+          sleep 12
+          pid=$(adb -s emulator-5554 shell pidof io.onimeno62.onishop | tr -d '\r')
+          test -n "$pid" || { echo "::error::the release app process is not running"; exit 1; }
+          echo "release app process running (pid $pid)"
+          adb -s emulator-5554 shell dumpsys package io.onimeno62.onishop \
+            | grep -E "versionName|versionCode" | head -2
+          adb -s emulator-5554 uninstall io.onimeno62.onishop
+
+      - name: Smoke test result
+        if: always()
+        run: echo "Emulator smoke test finished (check the install/launch step result)."
