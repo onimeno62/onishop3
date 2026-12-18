@@ -405,8 +405,7 @@ void main() {
   test(
       'ordinary customer activity does not block the independent supplier '
       'opening (D-165 clause 7)', () async {
-    final personId =
-        await createPerson(roles: ['customer', 'supplier']);
+    final personId = await createPerson(roles: ['customer', 'supplier']);
     await db.exec(
       'INSERT INTO business_events(id, store_id, event_type,'
       ' idempotency_key, payload_hash, effective_jy, effective_jm,'
