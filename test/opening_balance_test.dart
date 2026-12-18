@@ -17,6 +17,7 @@ import 'package:onishop/core/date_time/persian_date.dart';
 import 'package:onishop/core/usecase/transactional_usecase.dart';
 import 'package:onishop/features/people/data/opening_balance_usecases.dart';
 import 'package:onishop/features/people/data/person_repository.dart';
+import 'package:onishop/features/people/data/people_repositories.dart';
 
 import 'support/test_db.dart';
 
@@ -224,8 +225,20 @@ void main() {
 
   test('dual-role person records independent openings, never netted', () async {
     final personId = await createPerson(roles: ['customer', 'supplier']);
+    expect(
+        await PersonStatementRepository(db)
+            .openingBalanceEligibleRoles(storeId, personId),
+        {'customer', 'supplier'});
     await postOk(personId, 'customer', 300000000);
+    expect(
+        await PersonStatementRepository(db)
+            .openingBalanceEligibleRoles(storeId, personId),
+        {'supplier'});
     await postOk(personId, 'supplier', 200000000);
+    expect(
+        await PersonStatementRepository(db)
+            .openingBalanceEligibleRoles(storeId, personId),
+        isEmpty);
     expect(await countOf('documents'), 2);
     expect(await countOf('obligations'), 2);
     final balance = await db.queryOne(
@@ -429,6 +442,11 @@ void main() {
       " 'customer-receivable', 100, 0, 1405, 1, 16, 1)",
       [storeId, personId],
     );
+
+    expect(
+        await PersonStatementRepository(db)
+            .openingBalanceEligibleRoles(storeId, personId),
+        {'supplier'});
 
     final supplier = await PostOpeningBalanceUseCase(
       db,
