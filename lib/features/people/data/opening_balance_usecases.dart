@@ -655,6 +655,8 @@ class OpeningBalancePoster {
     final primaryKind = role == 'customer' ? 'receivable' : 'payable';
     final secondaryKind =
         role == 'customer' ? 'person_credit' : 'supplier_advance';
+    final overpaymentDirection =
+        role == 'customer' ? 'store_owes_person' : 'person_owes_store';
     final row = await _db.queryOne(
       'SELECT 1 FROM person_ledger_entries le'
       ' JOIN business_events e ON e.store_id = le.store_id'
@@ -669,9 +671,17 @@ class OpeningBalancePoster {
       '   AND original.id = e.reverses_event_id'
       "   AND original.event_type = 'opening_balance'))"
       ' AND (le.obligation_id IS NULL OR o.obligation_kind = ?'
-      '  OR o.obligation_kind = ? OR o.obligation_kind = ?)'
+      '  OR o.obligation_kind = ? OR (o.obligation_kind = ?'
+      '   AND o.direction = ?))'
       ' LIMIT 1',
-      [storeId, personId, primaryKind, secondaryKind, 'overpayment_pending'],
+      [
+        storeId,
+        personId,
+        primaryKind,
+        secondaryKind,
+        'overpayment_pending',
+        overpaymentDirection
+      ],
     );
     if (row != null) {
       throw const OperationRejectedException(
