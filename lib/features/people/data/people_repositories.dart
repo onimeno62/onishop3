@@ -255,6 +255,51 @@ class PersonStatementRepository {
 
   final AppDatabase _db;
 
+  Future<Set<String>> openingBalanceEligibleRoles(
+      String storeId, String personId) async {
+    final rows = await _db.query(
+      'SELECT pr.role FROM person_roles pr'
+      ' WHERE pr.store_id = ? AND pr.person_id = ?'
+      " AND pr.role IN ('customer','supplier')"
+      ' AND NOT EXISTS ('
+      '  SELECT 1 FROM person_ledger_entries le'
+      '  JOIN business_events ev ON ev.store_id = le.store_id'
+      '   AND ev.id = le.business_event_id'
+      '  LEFT JOIN obligations o ON o.store_id = le.store_id'
+      '   AND o.id = le.obligation_id'
+      '  WHERE le.store_id = pr.store_id AND le.person_id = pr.person_id'
+      "   AND ev.event_type <> 'opening_balance'"
+      '   AND NOT (ev.event_type = \'document_reversed\' AND EXISTS ('
+      '    SELECT 1 FROM business_events original'
+      '    WHERE original.store_id = ev.store_id'
+      '     AND original.id = ev.reverses_event_id'
+      "     AND original.event_type = 'opening_balance'))"
+      '   AND (le.obligation_id IS NULL OR o.obligation_kind = \'overpayment_pending\''
+      '    OR (pr.role = \'customer\' AND o.obligation_kind IN (\'receivable\',\'person_credit\'))'
+      '    OR (pr.role = \'supplier\' AND o.obligation_kind IN (\'payable\',\'supplier_advance\')))'
+      ' )'
+      ' AND NOT EXISTS ('
+      '  SELECT 1 FROM person_ledger_entries opening'
+      '  JOIN business_events opening_event'
+      '   ON opening_event.store_id = opening.store_id'
+      '   AND opening_event.id = opening.business_event_id'
+      '  LEFT JOIN obligations opening_obligation'
+      '   ON opening_obligation.store_id = opening.store_id'
+      '   AND opening_obligation.id = opening.obligation_id'
+      "  WHERE opening.store_id = pr.store_id AND opening.person_id = pr.person_id"
+      "   AND opening_event.event_type = 'opening_balance'"
+      '   AND ((pr.role = \'customer\' AND opening_obligation.direction = \'person_owes_store\')'
+      '    OR (pr.role = \'supplier\' AND opening_obligation.direction = \'store_owes_person\'))'
+      '   AND NOT EXISTS (SELECT 1 FROM business_events rev'
+      '    WHERE rev.store_id = opening_event.store_id'
+      '     AND rev.reverses_event_id = opening_event.id'
+      "     AND rev.event_type = 'document_reversed')"
+      ' )',
+      [storeId, personId],
+    );
+    return rows.map((row) => row['role'] as String).toSet();
+  }
+
   Future<List<PersonStatementRow>> statement(
     String storeId,
     String personId, {
