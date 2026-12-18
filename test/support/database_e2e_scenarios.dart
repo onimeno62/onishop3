@@ -122,10 +122,51 @@ void runDatabaseE2eScenarios() {
       expect(
         await db.scalar('SELECT COUNT(*) FROM chart_account_templates'),
         59,
-        reason: 'versioned generic chart template snapshots applied',
+        reason: 'versioned generic chart template snapshots applied: '
+            'v1(18) + v2(20) + v3(21) all remain present and untouched',
       );
-      expect(report.ledgerAccountCount, 59);
+      // Historical versions must survive untouched (D-123 reproducibility);
+      // the numbers are the complete per-version snapshots, not a running
+      // total: v1 = 18 accounts, v2 = 20 accounts, v3 = 21 accounts
+      // (v3 = v2 + the D-165 account 3010).
+      expect(
+        await db.scalar('SELECT COUNT(*) FROM chart_account_templates'
+            ' WHERE template_version = 1'),
+        18,
+        reason: 'historical v1 snapshot preserved',
+      );
+      expect(
+        await db.scalar('SELECT COUNT(*) FROM chart_account_templates'
+            ' WHERE template_version = 2'),
+        20,
+        reason: 'historical v2 snapshot preserved',
+      );
+      expect(
+        await db.scalar('SELECT COUNT(*) FROM chart_account_templates'
+            ' WHERE template_version = 3'),
+        21,
+        reason: 'active v3 snapshot (v2 + account 3010 per D-165)',
+      );
+      expect(
+        await db.scalar('SELECT COUNT(*) FROM chart_mapping_templates'
+            ' WHERE template_version = 3'),
+        62,
+        reason: 'active v3 mapping snapshot (v2 50 + 12 D-165 opening rows)',
+      );
+      // Bootstrap instantiates ONLY the latest template version
+      // (MAX(template_version) = v3): the store chart is the active
+      // snapshot — 21 accounts and 62 mappings — not the 59-row historical
+      // total across all template versions.
+      expect(report.ledgerAccountCount, 21,
+          reason: 'bootstrap copies the MAX(template_version) v3 snapshot');
       expect(report.mappingCount, 62);
+      expect(
+        await db.scalar(
+            'SELECT COUNT(*) FROM ledger_accounts WHERE store_id = ?',
+            [report.storeId]),
+        21,
+        reason: 'the store chart equals the active v3 snapshot',
+      );
       final mappingVersion = await db.queryOne(
         'SELECT status FROM account_mapping_versions WHERE id = ?',
         [report.mappingVersionId],
