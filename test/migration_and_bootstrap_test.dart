@@ -36,7 +36,7 @@ void main() {
       expect(result.fromVersion, 0);
       expect(result.toVersion, 21);
       expect(result.appliedMigrations, hasLength(21));
-      expect(result.appliedSeeds, hasLength(3));
+      expect(result.appliedSeeds, hasLength(4)); // v3 adds the D-165 seed
 
       final check =
           sqlite3.sqlite3.open(tmp.path, mode: sqlite3.OpenMode.readOnly);
@@ -63,7 +63,7 @@ void main() {
             .first
             .values
             .first,
-        38,
+        59, // v1:18 + v2:20 + v3:21 (D-165 adds account 3010)
       );
       expect(check.select('PRAGMA foreign_key_check'), isEmpty);
       check.dispose();
@@ -349,8 +349,9 @@ void main() {
       );
 
       // Chart instantiation: copied, still DRAFT (owner activation required).
-      expect(report.ledgerAccountCount, 20);
-      expect(report.mappingCount, 50);
+      expect(report.ledgerAccountCount, 21); // v3 adds account 3010
+      expect(report.mappingCount,
+          62); // v2:50 + D-165 roles (4 opening_balance, 4 document_finalized, 4 reversal)
       expect(
         await db.scalar(
           'SELECT COUNT(*) FROM ledger_accounts '
@@ -419,7 +420,7 @@ void main() {
       expect(await db.scalar('SELECT COUNT(*) FROM warehouses'), 1);
       expect(
         await db.scalar('SELECT COUNT(*) FROM chart_account_templates'),
-        38,
+        59, // v1:18 + v2:20 + v3:21 (D-165 adds account 3010 to the v3 snapshot)
       );
       await db.close();
     });

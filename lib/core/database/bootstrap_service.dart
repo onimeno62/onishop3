@@ -339,6 +339,169 @@ class InitialStoreBootstrap {
 
 int _nowEpochMicros() => DateTime.now().toUtc().microsecondsSinceEpoch;
 
+/// Instantiates a NEW draft mapping version for an EXISTING store from a
+/// complete chart-template version (the store-specific side of the D-123
+/// versioning workflow; D-165 requires the template v3 opening-balance rows).
+///
+/// Adds any ledger accounts the template defines that the store chart does
+/// not have yet (e.g. 3010 «مانده افتتاحیه» when upgrading a v2 store) and
+/// copies every template mapping of that version into the new draft. Existing
+/// store rows are never mutated, so historical journals keep their original
+/// mapping references and reproducibility. Activation of the new draft —
+/// after retiring the previously active version in the same transaction —
+/// stays the explicit, audited owner action of [MappingActivationService].
+class MappingVersionUpgradeService {
+  MappingVersionUpgradeService(this._db);
+
+  final AppDatabase _db;
+
+  /// Returns the new draft mapping version id.
+  Future<String> instantiateFromTemplate({
+    required String storeId,
+    required int templateVersion,
+    required PersianDate effectiveDate,
+  }) async {
+    final accounts = await _db.customSelect(
+      'SELECT account_code, parent_account_code, name_fa, account_type,'
+      ' normal_balance FROM chart_account_templates'
+      ' WHERE template_version = ? ORDER BY account_code',
+      variables: [Variable(templateVersion)],
+    ).get();
+    if (accounts.isEmpty) {
+      throw StateError('chart template version $templateVersion is missing');
+    }
+
+    final existingAccounts = await _db.customSelect(
+      'SELECT id, account_code FROM ledger_accounts WHERE store_id = ?',
+      variables: [Variable(storeId)],
+    ).get();
+    final idByCode = <String, String>{
+      for (final row in existingAccounts)
+        row.data['account_code'] as String: row.data['id'] as String,
+    };
+
+    final now = _nowEpochMicros();
+    // New store-owned accounts only; existing codes keep their identity.
+    for (final account in accounts) {
+      final code = account.data['account_code'] as String;
+      if (idByCode.containsKey(code)) continue;
+      final id = newId();
+      idByCode[code] = id;
+      await _db.customInsert(
+        'INSERT INTO ledger_accounts (id, store_id, parent_account_id,'
+        ' account_code, name, account_type, normal_balance, is_system,'
+        ' is_active, created_at_utc_us, updated_at_utc_us)'
+        ' VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1, ?, ?)',
+        variables: [
+          Variable(id),
+          Variable(storeId),
+          Variable(_parentIdOrNull(
+              account.data['parent_account_code'] as String?, idByCode)),
+          Variable(code),
+          Variable(account.data['name_fa']),
+          Variable(account.data['account_type']),
+          Variable(account.data['normal_balance']),
+          Variable(now),
+          Variable(now),
+        ],
+      );
+    }
+
+    final versionRow = await _db.customSelect(
+      'SELECT COALESCE(MAX(version_no), 0) AS v FROM account_mapping_versions'
+      ' WHERE store_id = ?',
+      variables: [Variable(storeId)],
+    ).getSingle();
+    final versionNo = (versionRow.data['v'] as int) + 1;
+    final mappingVersionId = newId();
+    await _db.customInsert(
+      'INSERT INTO account_mapping_versions (id, store_id, version_no,'
+      ' effective_jy, effective_jm, effective_jd, status, created_at_utc_us)'
+      ' VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      variables: [
+        Variable(mappingVersionId),
+        Variable(storeId),
+        Variable(versionNo),
+        Variable(effectiveDate.year),
+        Variable(effectiveDate.month),
+        Variable(effectiveDate.day),
+        Variable.withString('draft'),
+        Variable(now),
+      ],
+    );
+
+    final mappings = await _db.customSelect(
+      'SELECT event_type, line_role, account_code, debit_credit FROM'
+      ' chart_mapping_templates WHERE template_version = ?',
+      variables: [Variable(templateVersion)],
+    ).get();
+    for (final mapping in mappings) {
+      final accountId = idByCode[mapping.data['account_code'] as String];
+      if (accountId == null) {
+        throw StateError('template account '
+            '${mapping.data['account_code']} missing from store chart');
+      }
+      await _db.customInsert(
+        'INSERT INTO account_mappings (id, store_id, mapping_version_id,'
+        ' event_type, line_role, ledger_account_id, debit_credit,'
+        ' created_at_utc_us) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        variables: [
+          Variable(newId()),
+          Variable(storeId),
+          Variable(mappingVersionId),
+          Variable(mapping.data['event_type']),
+          Variable(mapping.data['line_role']),
+          Variable(accountId),
+          Variable(mapping.data['debit_credit']),
+          Variable(now),
+        ],
+      );
+    }
+    return mappingVersionId;
+  }
+
+  /// Retires the store's currently active version and activates the given
+  /// replacement in ONE transaction (migration 0019 allows only one active
+  /// version per store), recording the audited activation event.
+  Future<String> replaceActiveVersion({
+    required String storeId,
+    required String draftMappingVersionId,
+    required String approvedByActorId,
+    required DateTime today,
+  }) {
+    return _db.runInTransaction(() async {
+      final active = await _db.customSelect(
+        "SELECT id FROM account_mapping_versions"
+        " WHERE store_id = ? AND status = 'active'",
+        variables: [Variable(storeId)],
+      ).get();
+      for (final row in active) {
+        await _db.exec(
+          "UPDATE account_mapping_versions SET status = 'retired'"
+          ' WHERE store_id = ? AND id = ?',
+          [storeId, row.data['id'] as String],
+        );
+      }
+      final activation = MappingActivationService(_db);
+      return activation.activate(
+        storeId: storeId,
+        mappingVersionId: draftMappingVersionId,
+        approvedByActorId: approvedByActorId,
+        today: today,
+      );
+    });
+  }
+
+  String? _parentIdOrNull(String? parentCode, Map<String, String> idByCode) {
+    if (parentCode == null) return null;
+    final parent = idByCode[parentCode];
+    if (parent == null) {
+      throw StateError('chart template parent $parentCode not inserted yet');
+    }
+    return parent;
+  }
+}
+
 /// Activates a reviewed mapping version (D-123).
 ///
 /// Activation is an explicit owner-approved action: it records an

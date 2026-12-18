@@ -1,10 +1,14 @@
 // People feature data layer: the reference write path (registered person via
-// the transactional use-case pattern) and derived person balances.
+// the transactional use-case pattern), the Module 4 full person save with the
+// D-165 creation-time opening balance, and derived person balances.
 import '../../../core/database/app_database.dart';
 import '../../../core/database/db_access.dart';
 import '../../../core/database/db_exception.dart';
+import '../../../core/date_time/persian_date.dart';
 import '../../../core/ids/ids.dart';
 import '../../../core/usecase/transactional_usecase.dart';
+
+import 'opening_balance_usecases.dart';
 
 class PersonSummary {
   const PersonSummary({
@@ -183,5 +187,327 @@ class PersonBalancesRepository {
           netBalanceRial: row['net_balance_rial'] as int,
         ),
     ];
+  }
+}
+
+/// One contact entry of the person form (phones, address, email...).
+class PersonContactInput {
+  const PersonContactInput({
+    required this.contactType,
+    required this.contactValue,
+    this.label,
+    this.isPrimary = false,
+  });
+
+  /// One of the person_contacts.contact_type CHECK values.
+  final String contactType;
+  final String contactValue;
+  final String? label;
+  final bool isPrimary;
+}
+
+/// Optional D-165 opening balance captured at person creation.
+class PersonOpeningBalanceInput {
+  const PersonOpeningBalanceInput({
+    required this.role,
+    required this.amountRial,
+    required this.effectiveDate,
+    this.sourceReference,
+  });
+
+  /// 'customer' (opening receivable) or 'supplier' (opening payable).
+  final String role;
+  final int amountRial;
+  final PersianDate effectiveDate;
+  final String? sourceReference;
+}
+
+class SavePersonInput {
+  const SavePersonInput({
+    required this.storeId,
+    required this.displayName,
+    required this.roles,
+    required this.today,
+    this.personId,
+    this.companyName,
+    this.nationalId,
+    this.notes,
+    this.contacts = const [],
+    this.creditLimitRial,
+    this.defaultSalePriceKind,
+    this.customerGroupId,
+    this.openingBalance,
+    this.actorId,
+    this.idempotencyKey,
+  });
+
+  final String storeId;
+
+  /// null = create; an update keeps the identity and bumps the version.
+  final String? personId;
+  final String displayName;
+  final List<String> roles;
+  final PersianDate today;
+  final String? companyName;
+  final String? nationalId;
+  final String? notes;
+  final List<PersonContactInput> contacts;
+  final int? creditLimitRial;
+  final String? defaultSalePriceKind;
+  final String? customerGroupId;
+  final PersonOpeningBalanceInput? openingBalance;
+  final String? actorId;
+  final String? idempotencyKey;
+}
+
+class SavePersonResult {
+  const SavePersonResult({
+    required this.personId,
+    this.openingBalance,
+    required this.duplicatePhoneWarnings,
+  });
+
+  final String personId;
+
+  /// Present when a D-165 opening balance was posted at creation.
+  final OpeningBalanceResult? openingBalance;
+
+  /// Phone values that already belong to ANOTHER person of the store. The
+  /// approved rule (product design §14) warns without silently merging
+  /// people; duplicates inside one person are rejected instead.
+  final List<String> duplicatePhoneWarnings;
+}
+
+/// Full Module 4 person save (create), extending the reference write path
+/// with the approved person-form fields, D-156 group assignment, phone
+/// normalization/warnings and the optional D-165 opening balance posted
+/// through the canonical path in the SAME transaction.
+///
+/// Person master data writes no business_event of its own; archival, never
+/// delete (skill rule 4). A person with history is archived, never deleted.
+class SavePersonUseCase extends TransactionalUseCase<SavePersonResult> {
+  SavePersonUseCase(super.db, {required this.input});
+
+  final SavePersonInput input;
+
+  static const Set<String> _allowedRoles = {
+    'customer',
+    'supplier',
+    'employee',
+    'other',
+  };
+
+  static const Set<String> _allowedContactTypes = {
+    'phone',
+    'mobile',
+    'email',
+    'address',
+    'website',
+    'other',
+  };
+
+  /// Persian/Arabic digits normalize to ASCII; phone numbers are stored as
+  /// ASCII per the persian-ui rules.
+  static String normalizePhone(String raw) {
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    final buffer = StringBuffer();
+    for (final codeUnit in raw.runes) {
+      final ch = String.fromCharCode(codeUnit);
+      final persianIndex = persian.indexOf(ch);
+      final arabicIndex = arabic.indexOf(ch);
+      if (persianIndex >= 0) {
+        buffer.write('$persianIndex');
+      } else if (arabicIndex >= 0) {
+        buffer.write('$arabicIndex');
+      } else if (codeUnit >= 0x2000 && codeUnit <= 0x206F) {
+        continue; // strip bidi/format controls
+      } else {
+        buffer.write(ch);
+      }
+    }
+    return buffer.toString().replaceAll(RegExp(r'[\s\-()]'), '');
+  }
+
+  @override
+  Future<SavePersonResult> action() async {
+    final trimmed = input.displayName.trim();
+    if (trimmed.isEmpty) {
+      throw const ConstraintViolationException('person name is empty');
+    }
+    final roles = input.roles.toSet().toList()..sort();
+    if (roles.isEmpty) {
+      throw const ConstraintViolationException(
+          'person needs at least one role');
+    }
+    if (roles.length != input.roles.toSet().length) {
+      throw const ConstraintViolationException(
+          'duplicate person roles are rejected');
+    }
+    for (final role in roles) {
+      if (!_allowedRoles.contains(role)) {
+        throw ConstraintViolationException('unknown person role: $role');
+      }
+    }
+    if (input.personId != null) {
+      throw const ConstraintViolationException(
+          'use the dedicated update/archive flows for an existing person');
+    }
+    for (final contact in input.contacts) {
+      if (!_allowedContactTypes.contains(contact.contactType)) {
+        throw ConstraintViolationException(
+            'unknown contact type: ${contact.contactType}');
+      }
+      if (contact.contactValue.trim().isEmpty) {
+        throw const ConstraintViolationException('contact value is empty');
+      }
+    }
+    if (input.creditLimitRial != null &&
+        (input.creditLimitRial! < 0 ||
+            input.creditLimitRial! > kSafeIntegerMaxRial)) {
+      throw const ConstraintViolationException('credit limit is out of range');
+    }
+    final priceKind = input.defaultSalePriceKind;
+    if (priceKind != null &&
+        !(priceKind == 'sale_1' ||
+            priceKind == 'sale_2' ||
+            priceKind == 'sale_3')) {
+      throw ConstraintViolationException(
+          'unknown default sale price kind: $priceKind');
+    }
+
+    // D-156: a customer group must belong to the same store, and an
+    // assignment requires the customer role. Unassigned stays valid.
+    final wantsCustomer = roles.contains('customer');
+    String? customerGroupId;
+    if (input.customerGroupId != null) {
+      if (!wantsCustomer) {
+        throw const ConstraintViolationException(
+            'a customer group requires the customer role');
+      }
+      final group = await db.queryOne(
+        'SELECT id FROM customer_groups WHERE store_id = ? AND id = ?',
+        [input.storeId, input.customerGroupId],
+      );
+      if (group == null) {
+        throw const ConstraintViolationException(
+            'customer group does not belong to this store');
+      }
+      customerGroupId = input.customerGroupId;
+    }
+
+    // Phone normalization; duplicates INSIDE one person are rejected,
+    // duplicates against other people surface as warnings.
+    final normalizedContacts = <PersonContactInput>[];
+    final seen = <String>{};
+    for (final contact in input.contacts) {
+      var value = contact.contactValue.trim();
+      if (contact.contactType == 'phone' || contact.contactType == 'mobile') {
+        value = normalizePhone(value);
+      }
+      if (!seen.add('${contact.contactType}:$value')) {
+        throw ConstraintViolationException(
+            'duplicate contact inside one person: $value');
+      }
+      normalizedContacts.add(PersonContactInput(
+        contactType: contact.contactType,
+        contactValue: value,
+        label: contact.label,
+        isPrimary: contact.isPrimary,
+      ));
+    }
+    final duplicateWarnings = <String>[];
+    for (final contact in normalizedContacts) {
+      if (contact.contactType != 'phone' && contact.contactType != 'mobile') {
+        continue;
+      }
+      final owner = await db.queryOne(
+        'SELECT p.display_name FROM person_contacts c'
+        ' JOIN persons p ON p.store_id = c.store_id AND p.id = c.person_id'
+        ' WHERE c.store_id = ? AND c.contact_value = ?'
+        " AND c.contact_type IN ('phone','mobile') LIMIT 1",
+        [input.storeId, contact.contactValue],
+      );
+      if (owner != null) {
+        duplicateWarnings.add(contact.contactValue);
+      }
+    }
+
+    final personId = newId();
+    final now = DateTime.now().toUtc().microsecondsSinceEpoch;
+    await db.exec(
+      'INSERT INTO persons (id, store_id, person_kind, display_name,'
+      ' company_name, national_id, credit_limit_rial,'
+      ' default_sale_price_kind, customer_group_id, notes, is_archived,'
+      ' created_at_utc_us, updated_at_utc_us)'
+      " VALUES (?, ?, 'normal', ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+      [
+        personId,
+        input.storeId,
+        trimmed,
+        input.companyName,
+        input.nationalId,
+        input.creditLimitRial,
+        priceKind,
+        customerGroupId,
+        input.notes,
+        now,
+        now,
+      ],
+    );
+    for (final role in roles) {
+      await db.exec(
+        'INSERT INTO person_roles (id, store_id, person_id, role,'
+        ' created_at_utc_us) VALUES (?, ?, ?, ?, ?)',
+        [newId(), input.storeId, personId, role, now],
+      );
+    }
+    for (final contact in normalizedContacts) {
+      await db.exec(
+        'INSERT INTO person_contacts (id, store_id, person_id,'
+        ' contact_type, contact_value, label, is_primary,'
+        ' created_at_utc_us) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          newId(),
+          input.storeId,
+          personId,
+          contact.contactType,
+          contact.contactValue,
+          contact.label,
+          contact.isPrimary ? 1 : 0,
+          now,
+        ],
+      );
+    }
+
+    OpeningBalanceResult? openingResult;
+    final opening = input.openingBalance;
+    if (opening != null) {
+      if (opening.amountRial != 0 &&
+          !roles
+              .contains(opening.role == 'customer' ? 'customer' : 'supplier')) {
+        throw const ConstraintViolationException(
+            'opening balance requires the matching person role');
+      }
+      openingResult = await OpeningBalancePoster(db).post(
+        storeId: input.storeId,
+        personId: personId,
+        role: opening.role,
+        amountRial: opening.amountRial,
+        effectiveDate: opening.effectiveDate,
+        sourceReference: opening.sourceReference,
+        actorId: input.actorId,
+        idempotencyKey: input.idempotencyKey ??
+            'opening-balance:$personId:${opening.role}:'
+                '${opening.effectiveDate.year}-${opening.effectiveDate.month}-'
+                '${opening.effectiveDate.day}-${opening.amountRial}',
+      );
+    }
+
+    return SavePersonResult(
+      personId: personId,
+      openingBalance: openingResult,
+      duplicatePhoneWarnings: duplicateWarnings,
+    );
   }
 }

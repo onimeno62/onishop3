@@ -499,7 +499,7 @@ void main() {
       expect(
         await reopened.database
             .scalar('SELECT COUNT(*) FROM chart_account_templates'),
-        38,
+        59, // v1:18 + v2:20 + v3:21 (D-165 adds account 3010)
       );
       await reopened.database.close();
     });
