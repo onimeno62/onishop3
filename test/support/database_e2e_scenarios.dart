@@ -7,7 +7,7 @@
 //   - android-database-tests (Android emulator): the app process, the
 //     bundled per-ABI SQLite engine and a real device directory.
 // Covered checklist: fresh database creation, runtime SQLite version >= 3.37
-// (STRICT), migrations 0001..0020 from an empty file, database object
+// (STRICT), migrations 0001..0021 from an empty file, database object
 // counts, bootstrap, seed/bootstrap data checks, valid writes, close,
 // reopen, persistence, read/write after reopen, simulated error paths,
 // migration/bootstrap idempotency, PRAGMA re-verification after reopen.
@@ -77,7 +77,7 @@ void runDatabaseE2eScenarios() {
       expect(opened.migrations.fromVersion, 0);
       expect(opened.migrations.toVersion, 21);
       expect(opened.migrations.appliedMigrations, hasLength(21));
-      expect(opened.migrations.appliedSeeds, hasLength(3));
+      expect(opened.migrations.appliedSeeds, hasLength(4));
 
       // --- database object counts after migration ---------------------------
       expect(
@@ -121,11 +121,11 @@ void runDatabaseE2eScenarios() {
       );
       expect(
         await db.scalar('SELECT COUNT(*) FROM chart_account_templates'),
-        38,
+        59,
         reason: 'versioned generic chart template snapshots applied',
       );
-      expect(report.ledgerAccountCount, 20);
-      expect(report.mappingCount, 50);
+      expect(report.ledgerAccountCount, 59);
+      expect(report.mappingCount, 62);
       final mappingVersion = await db.queryOne(
         'SELECT status FROM account_mapping_versions WHERE id = ?',
         [report.mappingVersionId],
