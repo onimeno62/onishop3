@@ -359,7 +359,7 @@ class SavePersonUseCase extends TransactionalUseCase<SavePersonResult> {
       throw const ConstraintViolationException(
           'person needs at least one role');
     }
-    if (roles.length != input.roles.toSet().length) {
+    if (roles.length != input.roles.length) {
       throw const ConstraintViolationException(
           'duplicate person roles are rejected');
     }
