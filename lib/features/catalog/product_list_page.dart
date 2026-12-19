@@ -335,8 +335,10 @@ class _ProductListPageState extends State<ProductListPage> {
               explanation: l10n.productListEmptyExplanation,
             ),
             const SizedBox(height: OniTokens.space16),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: OniTokens.space12,
+              runSpacing: OniTokens.space8,
               children: [
                 OutlinedButton.icon(
                   onPressed: () {
@@ -349,7 +351,6 @@ class _ProductListPageState extends State<ProductListPage> {
                   icon: const Icon(Icons.flash_on_outlined),
                   label: Text(l10n.productListQuickAdd),
                 ),
-                const SizedBox(width: OniTokens.space12),
                 FilledButton.icon(
                   onPressed: () {
                     Navigator.of(context)
