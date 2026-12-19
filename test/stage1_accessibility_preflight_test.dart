@@ -7,12 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onishop/app/app_scope.dart';
 import 'package:onishop/app/theme/oni_tokens.dart';
+import 'package:onishop/features/catalog/data/catalog_repositories.dart';
+import 'package:onishop/features/catalog/data/catalog_usecases.dart';
 import 'package:onishop/features/catalog/product_list_page.dart';
 import 'package:onishop/features/home/home_page.dart';
 import 'package:onishop/features/onboarding/onboarding_controller.dart';
+import 'package:onishop/features/settings/catalog_settings.dart';
 import 'package:onishop/l10n/generated/app_localizations.dart';
 
 import 'support/shell_harness.dart';
+import 'support/test_db.dart' show testToday;
 
 Future<void> _pumpAt(
   WidgetTester tester,
@@ -51,6 +55,29 @@ Future<void> _pumpAt(
   await tester.pumpAndSettle();
 }
 
+Future<void> _createProduct(ShellHarness harness) async {
+  final storeId = harness.settings.storeId;
+  final repository = CatalogReadRepository(harness.db);
+  await repository.ensureUncategorizedCategory(storeId);
+  final row = await harness.db.queryOne(
+    'SELECT value_text FROM store_settings WHERE store_id = ?'
+    ' AND setting_key = ?',
+    [storeId, CatalogSettingKeys.uncategorizedCategoryId],
+  );
+  final result = await SaveProductUseCase(
+    harness.db,
+    SaveProductInput(
+      storeId: storeId,
+      name: 'کالای آزمون دسترس‌پذیری',
+      categoryId: row!['value_text'] as String,
+      baseUnitId: 'unit-piece',
+      salePrices: const {'sale_1': 125000},
+      today: testToday,
+    ),
+  ).execute();
+  expect(result.isSuccess, isTrue);
+}
+
 void main() {
   const widths = <double>[320, 360, 400];
   const scales = <double>[1, 1.3, 2];
@@ -85,12 +112,7 @@ void main() {
               themeMode: theme.mode,
               systemBrightness: theme.systemBrightness,
             );
-            expect(
-              tester.takeException(),
-              isNull,
-              reason: 'Home overflow/error at ${width}dp, ${scale}x, '
-                  '${theme.mode}/${theme.systemBrightness}',
-            );
+            expect(tester.takeException(), isNull);
             expect(find.text('فروشگاه آزمون'), findsOneWidget);
             expect(find.text('موجودی صندوق'), findsOneWidget);
           }
@@ -100,12 +122,56 @@ void main() {
   );
 
   testWidgets(
-    'Product list remains renderable and exposes labelled 48dp icon actions',
+    'Product List empty state wraps both actions at supported widths and scales',
     (tester) async {
       final harness = await ShellHarness.create();
       addTearDown(harness.dispose);
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+      for (final width in widths) {
+        for (final scale in scales) {
+          for (final theme in themeCases) {
+            await _pumpAt(
+              tester,
+              harness,
+              const ProductListPage(),
+              width: width,
+              textScale: scale,
+              themeMode: theme.mode,
+              systemBrightness: theme.systemBrightness,
+            );
+            expect(tester.takeException(), isNull);
+            expect(find.text('هنوز کالایی ثبت نشده است'), findsOneWidget);
+            expect(find.text('ثبت سریع کالا'), findsOneWidget);
+            expect(find.text('کالای جدید'), findsOneWidget);
+
+            final quickAdd = tester.getRect(
+              find.widgetWithText(OutlinedButton, 'ثبت سریع کالا'),
+            );
+            final newProduct = tester.getRect(
+              find.widgetWithText(FilledButton, 'کالای جدید'),
+            );
+            expect(quickAdd.height, greaterThanOrEqualTo(48));
+            expect(newProduct.height, greaterThanOrEqualTo(48));
+            expect(quickAdd.left, greaterThanOrEqualTo(0));
+            expect(quickAdd.right, lessThanOrEqualTo(width));
+            expect(newProduct.left, greaterThanOrEqualTo(0));
+            expect(newProduct.right, lessThanOrEqualTo(width));
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'Populated Product List has labelled semantic icon actions with 48dp targets',
+    (tester) async {
+      final harness = await ShellHarness.create();
+      addTearDown(harness.dispose);
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await _createProduct(harness);
       final semantics = tester.ensureSemantics();
       addTearDown(semantics.dispose);
 
@@ -121,39 +187,20 @@ void main() {
               themeMode: theme.mode,
               systemBrightness: theme.systemBrightness,
             );
-            expect(
-              tester.takeException(),
-              isNull,
-              reason: 'Product list overflow/error at ${width}dp, ${scale}x, '
-                  '${theme.mode}/${theme.systemBrightness}',
-            );
-            expect(find.text('هنوز کالایی ثبت نشده است'), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            expect(find.text('کالای آزمون دسترس‌پذیری'), findsOneWidget);
 
-            for (final element in find.byType(IconButton).evaluate()) {
+            final iconButtons = find.byType(IconButton);
+            expect(iconButtons, findsWidgets);
+            for (final element in iconButtons.evaluate()) {
               final button = element.widget as IconButton;
               final finder = find.byWidget(button);
               final rect = tester.getRect(finder);
-              expect(
-                rect.width,
-                greaterThanOrEqualTo(48),
-                reason: 'IconButton width below 48dp at ${width}dp/${scale}x',
-              );
-              expect(
-                rect.height,
-                greaterThanOrEqualTo(48),
-                reason: 'IconButton height below 48dp at ${width}dp/${scale}x',
-              );
+              expect(rect.width, greaterThanOrEqualTo(48));
+              expect(rect.height, greaterThanOrEqualTo(48));
               final data = tester.getSemantics(finder).getSemanticsData();
-              expect(
-                data.label.trim(),
-                isNotEmpty,
-                reason: 'IconButton has no accessible label: $button',
-              );
-              expect(
-                data.hasAction(SemanticsAction.tap),
-                isTrue,
-                reason: 'IconButton has no semantic tap action: $button',
-              );
+              expect(data.label.trim(), isNotEmpty);
+              expect(data.hasAction(SemanticsAction.tap), isTrue);
             }
           }
         }
