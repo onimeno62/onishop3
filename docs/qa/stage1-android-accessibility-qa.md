@@ -23,7 +23,7 @@ test/stage1_accessibility_preflight_test.dart covers the Home and Product List s
 | Logical width | 320, 360 and 400 dp |
 | Text scaling | 1.0×, 1.3× and 2.0× |
 | Theme | explicit Light, explicit Dark, System with light platform brightness, System with dark platform brightness |
-| Product List accessibility | every rendered IconButton has a non-empty semantic label, a semantic tap action, and a rendered target at least 48×48 dp |
+| Product List accessibility | every rendered IconButton exposes a non-empty semantic tooltip; enabled icons expose a tap action, disabled icons remain announced as disabled; every target is at least 48×48 dp |
 | Layout result | no Flutter layout/render exception; core screen content remains present |
 
 This suite is a preflight only. It does not claim that all 94 inventory rows, all interaction states, TalkBack, font shaping or physical devices have been verified.
