@@ -449,36 +449,38 @@ class _PersonAccountPageState extends State<PersonAccountPage>
             ),
           ],
           const SizedBox(height: OniTokens.space8),
-          Text('${money.amountText} ${money.unitLabel}',
-              key: Key(isCustomer
-                  ? 'person-balance-customer'
-                  : 'person-balance-supplier'),
-              style: TextStyle(
-                  color: tokens.textPrimary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700)),
-          Text(directionLabel,
-              style: TextStyle(color: directionColor, fontSize: 12)),
-          if (secondary > 0) ...[
-            const SizedBox(height: OniTokens.space4),
-            // The distinct approved classification of this context (customer
-            // credit / supplier advance), never merged into the primary.
-            Text(
-              '${isCustomer ? 'اعتبار مشتری' : 'پیش‌پرداخت تأمین‌کننده'}: '
-              '${secondaryMoney.amountText} ${secondaryMoney.unitLabel}',
-              key: Key(isCustomer
-                  ? 'person-secondary-customer'
-                  : 'person-secondary-supplier'),
-              style: TextStyle(color: tokens.textSecondary, fontSize: 12),
-            ),
-          ],
-          if (overpayment > 0) ...[
-            const SizedBox(height: OniTokens.space4),
-            Text(
-              'اضافه${isCustomer ? 'دریافت' : 'پرداخت'} مستقل در انتظار تسویه: '
-              '${overpaymentMoney.amountText} ${overpaymentMoney.unitLabel}',
-              style: TextStyle(color: tokens.textSecondary, fontSize: 12),
-            ),
+          if (balance == null || !balance.hasUnclassifiedEntries) ...[
+            Text('${money.amountText} ${money.unitLabel}',
+                key: Key(isCustomer
+                    ? 'person-balance-customer'
+                    : 'person-balance-supplier'),
+                style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700)),
+            Text(directionLabel,
+                style: TextStyle(color: directionColor, fontSize: 12)),
+            if (secondary > 0) ...[
+              const SizedBox(height: OniTokens.space4),
+              // The distinct approved classification of this context
+              // (customer credit / supplier advance), never merged.
+              Text(
+                '${isCustomer ? 'اعتبار مشتری' : 'پیش‌پرداخت تأمین‌کننده'}: '
+                '${secondaryMoney.amountText} ${secondaryMoney.unitLabel}',
+                key: Key(isCustomer
+                    ? 'person-secondary-customer'
+                    : 'person-secondary-supplier'),
+                style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+              ),
+            ],
+            if (overpayment > 0) ...[
+              const SizedBox(height: OniTokens.space4),
+              Text(
+                'اضافه${isCustomer ? 'دریافت' : 'پرداخت'} مستقل در انتظار تسویه: '
+                '${overpaymentMoney.amountText} ${overpaymentMoney.unitLabel}',
+                style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+              ),
+            ],
           ],
           if (balance != null && balance.hasUnclassifiedEntries) ...[
             const SizedBox(height: OniTokens.space4),
@@ -588,9 +590,10 @@ class _PersonAccountPageState extends State<PersonAccountPage>
                                 color: tokens.success, fontSize: 12))),
                 ],
               ),
-              Text(
-                  'مانده تجمعی: ${runningMoney.amountText} ${runningMoney.unitLabel} ($runningDirection)',
-                  style: TextStyle(color: tokens.textSecondary, fontSize: 11)),
+              if (result!.isComplete)
+                Text(
+                    'مانده تجمعی: ${runningMoney.amountText} ${runningMoney.unitLabel} ($runningDirection)',
+                    style: TextStyle(color: tokens.textSecondary, fontSize: 11)),
             ],
           ),
         );
