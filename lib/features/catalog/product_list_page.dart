@@ -300,29 +300,81 @@ class _ProductListPageState extends State<ProductListPage> {
       return _emptyState(l10n, tokens);
     }
     if (rows.isEmpty) {
-      return Column(
-        children: [
-          _controlsArea(l10n, tokens),
-          Expanded(
-            child: StateMessageView(
-              kind: SharedStateKind.empty,
-              title: l10n.productListNoResults,
-              explanation: _searchText.isNotEmpty
-                  ? null
-                  : l10n.productListCategoryFilter,
-              actionLabel:
-                  _searchText.isNotEmpty ? l10n.productListClearSearch : null,
-              onAction: _searchText.isNotEmpty ? _clearSearch : null,
-            ),
+      return _resultsScaffold(
+        l10n,
+        tokens,
+        Center(
+          child: StateMessageView(
+            kind: SharedStateKind.empty,
+            title: l10n.productListNoResults,
+            explanation: _searchText.isNotEmpty
+                ? null
+                : l10n.productListCategoryFilter,
+            actionLabel:
+                _searchText.isNotEmpty ? l10n.productListClearSearch : null,
+            onAction: _searchText.isNotEmpty ? _clearSearch : null,
           ),
-        ],
+        ),
       );
     }
+    return _resultsScaffold(l10n, tokens, _listFor(tokens, l10n, rows));
+  }
+
+  Widget _resultsScaffold(
+      AppLocalizations l10n, OniTokens tokens, Widget listBody) {
     return Column(
       children: [
-        _controlsArea(l10n, tokens),
-        Expanded(child: _listFor(tokens, l10n, rows)),
+        _searchField(l10n, tokens),
+        Expanded(
+          child: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverToBoxAdapter(child: _controlsArea(l10n, tokens)),
+            ],
+            body: listBody,
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _searchField(AppLocalizations l10n, OniTokens tokens) {
+    return Container(
+      color: tokens.background,
+      padding: const EdgeInsets.symmetric(horizontal: OniTokens.space16),
+      child: TextField(
+        controller: _searchController,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (value) {
+          setState(() => _searchText = value.trim());
+          _refresh();
+        },
+        decoration: InputDecoration(
+          hintText: l10n.productListSearchHint,
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (_searchController.text.isNotEmpty)
+              IconButton(
+                tooltip: l10n.productListClearSearch,
+                onPressed: _clearSearch,
+                visualDensity: VisualDensity.standard,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(Icons.close, size: 20),
+              ),
+            IconButton(
+              tooltip: l10n.productListScanAction,
+              onPressed: _showScanUnavailable,
+              visualDensity: VisualDensity.standard,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.qr_code_scanner),
+            ),
+          ]),
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 48, minHeight: 48),
+          isDense: true,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(OniTokens.radiusControl)),
+        ),
+      ),
     );
   }
 
