@@ -492,7 +492,7 @@ class PersonStatementRepository {
       '     AND original.id = ev.reverses_event_id'
       "     AND original.event_type = 'opening_balance'))"
       '   AND (le.obligation_id IS NULL'
-      '    OR (pr.role = \'customer\' AND o.obligation_kind IN (\'receivable\',\'person_credit\'))'
+      '    OR (pr.role = \'customer\' AND o.obligation_kind IN (\'receivable\',\'installment\',\'person_credit\'))'
       '    OR (pr.role = \'supplier\' AND o.obligation_kind IN (\'payable\',\'supplier_advance\'))'
       '    OR (pr.role = \'customer\' AND o.obligation_kind = \'overpayment_pending\''
       '     AND o.direction = \'store_owes_person\')'
