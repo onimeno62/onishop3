@@ -229,8 +229,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
           throw const OperationRejectedException(
               'مانده افتتاحیه پرداختنی نمی‌تواند منفی باشد');
         }
-        final effectiveDate =
-            PersianDate.fromDateTime(DateTime.now().toUtc());
+        final effectiveDate = PersianDate.fromDateTime(DateTime.now().toUtc());
         final openingBalances = <PersonOpeningBalanceInput>[
           if (customerAmount != null && customerAmount > 0)
             PersonOpeningBalanceInput(
