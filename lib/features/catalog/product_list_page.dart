@@ -240,12 +240,16 @@ class _ProductListPageState extends State<ProductListPage> {
           // 320 dp (§12.1's narrow-width boundary).
           IconButton(
             tooltip: l10n.productListExcelImport,
+            visualDensity: VisualDensity.standard,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: _showSalesUnavailable, // excel import lands with its
             // owning module flow; no dead wizard is invented here
             icon: const Icon(Icons.upload_file_outlined),
           ),
           IconButton(
             tooltip: l10n.productListNewProduct,
+            visualDensity: VisualDensity.standard,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: () {
               Navigator.of(context)
                   .push(MaterialPageRoute<void>(
@@ -398,6 +402,7 @@ class _ProductListPageState extends State<ProductListPage> {
                   IconButton(
                     tooltip: l10n.productListClearSearch,
                     onPressed: _clearSearch,
+                    visualDensity: VisualDensity.standard,
                     constraints:
                         const BoxConstraints(minWidth: 48, minHeight: 48),
                     icon: const Icon(Icons.close, size: 20),
@@ -405,6 +410,7 @@ class _ProductListPageState extends State<ProductListPage> {
                 IconButton(
                   tooltip: l10n.productListScanAction,
                   onPressed: _showScanUnavailable,
+                  visualDensity: VisualDensity.standard,
                   constraints:
                       const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: const Icon(Icons.qr_code_scanner),
@@ -522,7 +528,7 @@ class _ProductListPageState extends State<ProductListPage> {
                   : Icons.keyboard_arrow_up,
               size: 20,
             ),
-            visualDensity: VisualDensity.compact,
+            visualDensity: VisualDensity.standard,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           ),
         ],
@@ -594,6 +600,8 @@ class _ProductListPageState extends State<ProductListPage> {
         tooltip: tooltip,
         onPressed: () => _persistViewMode(mode),
         icon: Icon(icon, size: 20),
+        visualDensity: VisualDensity.standard,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         style: IconButton.styleFrom(
           backgroundColor: active ? tokens.primaryContainer : null,
           minimumSize: const Size(48, 48),
@@ -975,10 +983,14 @@ class _ProductListPageState extends State<ProductListPage> {
             child: IconButton(
               tooltip: l10n.productListAddToInvoice,
               onPressed: row.isArchived ? null : _showSalesUnavailable,
+              visualDensity: VisualDensity.standard,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: Icon(
                 Icons.shopping_cart_outlined,
                 color: row.isArchived ? tokens.textSecondary : tokens.primary,
               ),
+              visualDensity: VisualDensity.standard,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
             ),
           ),
