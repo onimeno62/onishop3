@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Key;
+import 'package:flutter/material.dart' show Key, Text;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onishop/core/database/bootstrap_service.dart';
