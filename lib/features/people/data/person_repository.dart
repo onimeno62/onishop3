@@ -555,6 +555,10 @@ class UpdatePersonUseCase extends TransactionalUseCase<String> {
       throw const ConstraintViolationException(
           'person needs at least one role');
     }
+    if (roles.length != input.roles.length) {
+      throw const ConstraintViolationException(
+          'duplicate person roles are rejected');
+    }
     for (final role in roles) {
       if (!{'customer', 'supplier', 'employee', 'other'}.contains(role)) {
         throw ConstraintViolationException('unknown person role: $role');
