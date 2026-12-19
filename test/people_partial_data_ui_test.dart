@@ -191,6 +191,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('person-header')), findsOneWidget);
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
     expect(find.textContaining('اعتبار مشتری'), findsNothing);
