@@ -814,9 +814,7 @@ void main() {
     ).execute();
     expect(secondReversal.isSuccess, false);
     expect(
-      (secondReversal as UseCaseFailure<OpeningBalanceResult>)
-          .failure
-          .message,
+      (secondReversal as UseCaseFailure<OpeningBalanceResult>).failure.message,
       contains('قبلاً اصلاح شده'),
     );
   });
