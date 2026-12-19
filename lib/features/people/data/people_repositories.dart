@@ -407,6 +407,26 @@ class PeopleListRepository {
 /// are never netted across them.
 enum PersonStatementContext { customer, supplier }
 
+/// Authoritative allocation state of one statement row's underlying
+/// obligation, derived in the data layer from the immutable
+/// payment_allocations rows and the obligation's original amount
+/// (person-account-ledger-and-reconciliation.md §4.1). The UI never
+/// derives this itself.
+enum PersonAllocationState {
+  /// No attributable obligation (or a zero-amount synthetic one): the
+  /// allocation view is not applicable to this row.
+  notApplicable,
+
+  /// No allocation row points at the row's obligation yet.
+  unapplied,
+
+  /// Allocated amount is below the obligation's original amount.
+  partiallyAllocated,
+
+  /// Allocated amount covers the obligation's original amount.
+  fullyAllocated,
+}
+
 /// One authoritative statement row with the domain-supplied running balance.
 class PersonStatementRow {
   const PersonStatementRow({
@@ -423,6 +443,16 @@ class PersonStatementRow {
     this.documentId,
     this.finalNumber,
     this.obligationDirection,
+    this.businessEventId,
+    this.reversesEventId,
+    this.documentType,
+    this.documentNotes,
+    this.obligationId,
+    this.obligationKind,
+    this.obligationStatus,
+    this.obligationOriginalRial,
+    this.allocatedRial = 0,
+    this.allocationState = PersonAllocationState.notApplicable,
   });
 
   final String entryId;
@@ -435,12 +465,37 @@ class PersonStatementRow {
 
   /// Running balance in the selected role context only (debit − credit of
   /// the context's rows so far; positive = the person owes the store).
+  /// Always computed over ALL classified rows of the context — filtering a
+  /// view (date/type/status/search) never recomputes or rescales it.
   final int runningBalanceRial;
   final bool isOpeningBalance;
   final bool isReversal;
   final String? documentId;
   final String? finalNumber;
   final String? obligationDirection;
+
+  /// Drill-down identity: the row's source event and, when present, the
+  /// event it reverses (the visible correction chain — §4.1/§4.2).
+  final String? businessEventId;
+  final String? reversesEventId;
+
+  /// Source document type/notes for the reference link and reference
+  /// search (§4.1 "reference number and counterparty/source document").
+  final String? documentType;
+  final String? documentNotes;
+
+  /// Underlying obligation (kind/status/amount) and its authoritative
+  /// allocation state, all read-side derived (§4.1 allocation state).
+  final String? obligationId;
+  final String? obligationKind;
+  final String? obligationStatus;
+  final int? obligationOriginalRial;
+  final int allocatedRial;
+  final PersonAllocationState allocationState;
+
+  /// True when the row's event reverses another event (a visible
+  /// correction) — same as [isReversal], kept alongside the chain id.
+  bool get hasCorrectionChain => isReversal || reversesEventId != null;
 }
 
 /// The role-scoped statement projection: deterministic order (effective
@@ -527,6 +582,12 @@ class PersonStatementRepository {
   /// Entries without an attributable obligation are excluded and reported
   /// through [PersonStatementResult.unclassifiedEntryCount] so the UI can
   /// mark the incomplete state instead of silently hiding ledger rows.
+  ///
+  /// The optional filters ([types], [statuses], [documentId], [searchText]
+  /// and the date range) scope the DISPLAYED rows only. They never change
+  /// the running balance (always the context-total after each transaction)
+  /// and never change [PersonStatementResult.unclassifiedEntryCount], which
+  /// stays the unfiltered fail-closed count (§8 partial-data discipline).
   Future<PersonStatementResult> statement(
     String storeId,
     String personId, {
@@ -537,6 +598,10 @@ class PersonStatementRepository {
     int? toJy,
     int? toJm,
     int? toJd,
+    Set<String> types = const {},
+    Set<String> statuses = const {},
+    String? documentId,
+    String searchText = '',
   }) async {
     final contextPredicate = context == PersonStatementContext.customer
         ? kCustomerContextPredicate
@@ -544,8 +609,12 @@ class PersonStatementRepository {
     final classifiedRows = await _db.query(
       'SELECT e.id AS entry_id, e.debit_rial, e.credit_rial,'
       ' e.effective_jy, e.effective_jm, e.effective_jd,'
-      ' ev.event_type, ev.reverses_event_id,'
-      ' d.id AS document_id, d.final_number, o.direction AS obligation_direction,'
+      ' ev.id AS event_id, ev.event_type, ev.reverses_event_id,'
+      ' d.id AS document_id, d.final_number, d.document_type,'
+      ' d.notes AS document_notes,'
+      ' o.id AS obligation_id, o.obligation_kind,'
+      ' o.direction AS obligation_direction,'
+      ' o.status AS obligation_status, o.original_amount_rial,'
       ' COALESCE(ev.stable_posting_sequence, 0) AS stable_seq'
       ' FROM person_ledger_entries e'
       ' JOIN business_events ev ON ev.store_id = e.store_id'
@@ -569,6 +638,24 @@ class PersonStatementRepository {
     ) as int;
     final all = <PersonStatementRow>[];
     var running = 0;
+    // Authoritative allocation totals per obligation (immutable rows,
+    // migration 0016): one grouped query for the whole projection.
+    final allocationRows = await _db.query(
+      'SELECT pa.obligation_id, SUM(pa.amount_rial) AS allocated_rial'
+      ' FROM payment_allocations pa'
+      ' JOIN obligations o ON o.store_id = pa.store_id'
+      '  AND o.id = pa.obligation_id'
+      ' WHERE pa.store_id = ? AND o.person_id = ?'
+      ' GROUP BY pa.obligation_id',
+      [storeId, personId],
+    );
+    final allocatedByObligation = <String, int>{
+      for (final row in allocationRows)
+        row['obligation_id'] as String: row['allocated_rial'] as int,
+    };
+    final normalizedSearch = searchText.trim().isEmpty
+        ? ''
+        : PeopleListRepository.normalizeSearch(searchText);
     for (final row in classifiedRows) {
       final debit = row['debit_rial'] as int;
       final credit = row['credit_rial'] as int;
@@ -585,20 +672,65 @@ class PersonStatementRepository {
           (jy * 10000 + jm * 100 + jd) > (toJy * 10000 + toJm! * 100 + toJd!)) {
         continue;
       }
+      final eventType = row['event_type'] as String;
+      if (types.isNotEmpty && !types.contains(eventType)) {
+        continue;
+      }
+      final obligationStatus = row['obligation_status'] as String?;
+      if (statuses.isNotEmpty &&
+          (obligationStatus == null || !statuses.contains(obligationStatus))) {
+        continue;
+      }
+      final rowDocumentId = row['document_id'] as String?;
+      if (documentId != null && rowDocumentId != documentId) {
+        continue;
+      }
+      final finalNumber = row['final_number'] as String?;
+      if (normalizedSearch.isNotEmpty) {
+        final reference = normalizeTextForMatch([
+          finalNumber,
+          row['document_type'] as String?,
+          row['document_notes'] as String?,
+        ]);
+        if (!reference.contains(normalizedSearch)) {
+          continue;
+        }
+      }
+      final obligationId = row['obligation_id'] as String?;
+      final allocated =
+          obligationId == null ? 0 : (allocatedByObligation[obligationId] ?? 0);
+      final original = row['original_amount_rial'] as int?;
+      final allocationState = obligationId == null
+          ? PersonAllocationState.notApplicable
+          : allocated == 0
+              ? PersonAllocationState.unapplied
+              : (original != null && original > 0 && allocated >= original)
+                  ? PersonAllocationState.fullyAllocated
+                  : PersonAllocationState.partiallyAllocated;
       all.add(PersonStatementRow(
         entryId: row['entry_id'] as String,
-        eventType: row['event_type'] as String,
+        eventType: eventType,
         effectiveJy: jy,
         effectiveJm: jm,
         effectiveJd: jd,
         debitRial: debit,
         creditRial: credit,
         runningBalanceRial: running,
-        isOpeningBalance: row['event_type'] == 'opening_balance',
+        isOpeningBalance: eventType == 'opening_balance',
         isReversal: row['reverses_event_id'] != null,
-        documentId: row['document_id'] as String?,
-        finalNumber: row['final_number'] as String?,
+        documentId: rowDocumentId,
+        finalNumber: finalNumber,
         obligationDirection: row['obligation_direction'] as String?,
+        businessEventId: row['event_id'] as String,
+        reversesEventId: row['reverses_event_id'] as String?,
+        documentType: row['document_type'] as String?,
+        documentNotes: row['document_notes'] as String?,
+        obligationId: obligationId,
+        obligationKind: row['obligation_kind'] as String?,
+        obligationStatus: obligationStatus,
+        obligationOriginalRial: original,
+        allocatedRial: allocated,
+        allocationState: allocationState,
       ));
     }
     return PersonStatementResult(
@@ -606,6 +738,259 @@ class PersonStatementRepository {
       unclassifiedEntryCount: unclassified,
     );
   }
+
+  /// Joins the given text fragments into one normalized haystack for the
+  /// reference search (§4.2). NULL fragments contribute nothing; Persian/
+  /// Arabic digits and letters are normalized like the people-list search.
+  static String normalizeTextForMatch(List<String?> fragments) {
+    final haystack = fragments
+        .whereType<String>()
+        .where((f) => f.isNotEmpty)
+        .join(' \u2014 ');
+    return PeopleListRepository.normalizeSearch(haystack);
+  }
+
+  /// Authoritative drill-down for one statement row (§4.2: transaction
+  /// details, allocation breakdown, linked payments and the correction
+  /// chain). Everything is read from the authoritative tables; nothing is
+  /// recomputed by the UI.
+  Future<PersonStatementRowDetail?> rowDetail(
+    String storeId,
+    String personId,
+    String entryId,
+  ) async {
+    final row = await _db.queryOne(
+      'SELECT e.id AS entry_id, e.debit_rial, e.credit_rial,'
+      ' e.effective_jy, e.effective_jm, e.effective_jd,'
+      ' ev.id AS event_id, ev.event_type, ev.reverses_event_id,'
+      ' d.id AS document_id, d.final_number, d.document_type,'
+      ' d.notes AS document_notes,'
+      ' o.id AS obligation_id, o.obligation_kind,'
+      ' o.direction AS obligation_direction, o.status AS obligation_status,'
+      ' o.original_amount_rial'
+      ' FROM person_ledger_entries e'
+      ' JOIN business_events ev ON ev.store_id = e.store_id'
+      '  AND ev.id = e.business_event_id'
+      ' LEFT JOIN documents d ON d.store_id = ev.store_id'
+      '  AND d.id = ev.document_id'
+      ' LEFT JOIN obligations o ON o.store_id = e.store_id'
+      '  AND o.id = e.obligation_id'
+      ' WHERE e.store_id = ? AND e.person_id = ? AND e.id = ?',
+      [storeId, personId, entryId],
+    );
+    if (row == null) return null;
+
+    final allocationLines = <StatementAllocationLine>[];
+    final obligationId = row['obligation_id'] as String?;
+    if (obligationId != null) {
+      final lines = await _db.query(
+        'SELECT pa.amount_rial, pa.allocation_order, pa.installment_id,'
+        ' i.installment_no, pc.payment_id, p.status AS payment_status'
+        ' FROM payment_allocations pa'
+        ' LEFT JOIN installments i ON i.store_id = pa.store_id'
+        '  AND i.id = pa.installment_id'
+        ' LEFT JOIN payment_components pc ON pc.store_id = pa.store_id'
+        '  AND pc.id = pa.payment_component_id'
+        ' LEFT JOIN payments p ON p.store_id = pc.store_id'
+        '  AND p.id = pc.payment_id'
+        ' WHERE pa.store_id = ? AND pa.obligation_id = ?'
+        ' ORDER BY pa.allocation_order, pa.id',
+        [storeId, obligationId],
+      );
+      allocationLines.addAll([
+        for (final line in lines)
+          StatementAllocationLine(
+            amountRial: line['amount_rial'] as int,
+            allocationOrder: line['allocation_order'] as int,
+            installmentNo: line['installment_no'] as int?,
+            paymentId: line['payment_id'] as String?,
+            paymentStatus: line['payment_status'] as String?,
+          ),
+      ]);
+    }
+
+    final reversesEventId = row['reverses_event_id'] as String?;
+    StatementChainLink? reverses;
+    if (reversesEventId != null) {
+      reverses = await _chainLink(storeId, reversesEventId);
+    }
+    final reversedByRows = await _db.query(
+      'SELECT id, event_type, effective_jy, effective_jm, effective_jd,'
+      ' document_id FROM business_events'
+      ' WHERE store_id = ? AND reverses_event_id = ?'
+      ' ORDER BY effective_jy, effective_jm, effective_jd, id',
+      [storeId, row['event_id'] as String],
+    );
+    final reversedBy = <StatementChainLink>[];
+    for (final event in reversedByRows) {
+      final link = await _chainLink(
+        storeId,
+        event['id'] as String,
+        documentId: event['document_id'] as String?,
+        eventType: event['event_type'] as String,
+        jy: event['effective_jy'] as int,
+        jm: event['effective_jm'] as int,
+        jd: event['effective_jd'] as int,
+      );
+      reversedBy.add(link);
+    }
+
+    // The detail carries the row's own authoritative allocation state,
+    // derived from the same immutable allocation lines (mirroring the
+    // statement projection's classification).
+    final allocatedTotal =
+        allocationLines.fold<int>(0, (sum, line) => sum + line.amountRial);
+    final detailOriginal = row['original_amount_rial'] as int?;
+    final detailAllocationState = obligationId == null
+        ? PersonAllocationState.notApplicable
+        : allocatedTotal == 0
+            ? PersonAllocationState.unapplied
+            : (detailOriginal != null &&
+                    detailOriginal > 0 &&
+                    allocatedTotal >= detailOriginal)
+                ? PersonAllocationState.fullyAllocated
+                : PersonAllocationState.partiallyAllocated;
+    return PersonStatementRowDetail(
+      row: PersonStatementRow(
+        entryId: row['entry_id'] as String,
+        eventType: row['event_type'] as String,
+        effectiveJy: row['effective_jy'] as int,
+        effectiveJm: row['effective_jm'] as int,
+        effectiveJd: row['effective_jd'] as int,
+        debitRial: row['debit_rial'] as int,
+        creditRial: row['credit_rial'] as int,
+        // Running balance is not part of the single-row detail; the list
+        // view remains the only place where the context running balance is
+        // presented (it is computed over the full context there).
+        runningBalanceRial: 0,
+        isOpeningBalance: row['event_type'] == 'opening_balance',
+        isReversal: reversesEventId != null,
+        documentId: row['document_id'] as String?,
+        finalNumber: row['final_number'] as String?,
+        obligationDirection: row['obligation_direction'] as String?,
+        businessEventId: row['event_id'] as String,
+        reversesEventId: reversesEventId,
+        documentType: row['document_type'] as String?,
+        documentNotes: row['document_notes'] as String?,
+        obligationId: obligationId,
+        obligationKind: row['obligation_kind'] as String?,
+        obligationStatus: row['obligation_status'] as String?,
+        obligationOriginalRial: detailOriginal,
+        allocatedRial: allocatedTotal,
+        allocationState: detailAllocationState,
+      ),
+      allocations: allocationLines,
+      reversesEvent: reverses,
+      reversedByEvents: reversedBy,
+    );
+  }
+
+  Future<StatementChainLink> _chainLink(
+    String storeId,
+    String eventId, {
+    String? documentId,
+    String? eventType,
+    int? jy,
+    int? jm,
+    int? jd,
+  }) async {
+    String? type = eventType;
+    int? year = jy;
+    int? month = jm;
+    int? day = jd;
+    if (documentId == null || type == null || year == null) {
+      final event = await _db.queryOne(
+        'SELECT event_type, effective_jy, effective_jm, effective_jd,'
+        ' document_id FROM business_events'
+        ' WHERE store_id = ? AND id = ?',
+        [storeId, eventId],
+      );
+      if (event != null) {
+        type ??= event['event_type'] as String?;
+        year ??= event['effective_jy'] as int?;
+        month ??= event['effective_jm'] as int?;
+        day ??= event['effective_jd'] as int?;
+        documentId ??= event['document_id'] as String?;
+      }
+    }
+    String? finalNumber;
+    if (documentId != null) {
+      final document = await _db.queryOne(
+        'SELECT final_number FROM documents WHERE store_id = ? AND id = ?',
+        [storeId, documentId],
+      );
+      finalNumber = document?['final_number'] as String?;
+    }
+    return StatementChainLink(
+      eventId: eventId,
+      eventType: type ?? 'unknown',
+      effectiveJy: year ?? 0,
+      effectiveJm: month ?? 0,
+      effectiveJd: day ?? 0,
+      documentId: documentId,
+      finalNumber: finalNumber,
+    );
+  }
+}
+
+/// One allocation line of the statement/invoice drill-down (authoritative
+/// payment_allocations row plus its payment linkage).
+class StatementAllocationLine {
+  const StatementAllocationLine({
+    required this.amountRial,
+    required this.allocationOrder,
+    this.installmentNo,
+    this.paymentId,
+    this.paymentStatus,
+  });
+
+  final int amountRial;
+  final int allocationOrder;
+  final int? installmentNo;
+  final String? paymentId;
+  final String? paymentStatus;
+}
+
+/// One event of a correction chain (the reversed original or the later
+/// reversal) with its document reference when one exists.
+class StatementChainLink {
+  const StatementChainLink({
+    required this.eventId,
+    required this.eventType,
+    required this.effectiveJy,
+    required this.effectiveJm,
+    required this.effectiveJd,
+    this.documentId,
+    this.finalNumber,
+  });
+
+  final String eventId;
+  final String eventType;
+  final int effectiveJy;
+  final int effectiveJm;
+  final int effectiveJd;
+  final String? documentId;
+  final String? finalNumber;
+}
+
+/// Full authoritative detail behind one statement row (§4.2 drill-down).
+class PersonStatementRowDetail {
+  const PersonStatementRowDetail({
+    required this.row,
+    required this.allocations,
+    this.reversesEvent,
+    this.reversedByEvents = const [],
+  });
+
+  final PersonStatementRow row;
+  final List<StatementAllocationLine> allocations;
+
+  /// The original event this row reverses, when the row IS a reversal.
+  final StatementChainLink? reversesEvent;
+
+  /// Later reversal events that reverse this row's event (visible
+  /// corrections onward in the chain).
+  final List<StatementChainLink> reversedByEvents;
 }
 
 /// One customer group (D-156: store-defined names, no fixed system enums).
