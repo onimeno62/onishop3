@@ -989,8 +989,6 @@ class _ProductListPageState extends State<ProductListPage> {
                 Icons.shopping_cart_outlined,
                 color: row.isArchived ? tokens.textSecondary : tokens.primary,
               ),
-              visualDensity: VisualDensity.standard,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
             ),
           ),
@@ -1050,6 +1048,8 @@ class _ProductListPageState extends State<ProductListPage> {
             child: IconButton(
               tooltip: l10n.productListAddToInvoice,
               onPressed: row.isArchived ? null : _showSalesUnavailable,
+              visualDensity: VisualDensity.standard,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: Icon(
                 Icons.shopping_cart_outlined,
                 color: row.isArchived ? tokens.textSecondary : tokens.primary,
