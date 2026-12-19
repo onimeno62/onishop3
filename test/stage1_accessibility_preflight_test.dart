@@ -88,7 +88,7 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'Home overflow/error at ${width}dp, ${scale}x, ' 
+              reason: 'Home overflow/error at ${width}dp, ${scale}x, '
                   '${theme.mode}/${theme.systemBrightness}',
             );
             expect(find.text('فروشگاه آزمون'), findsOneWidget);
@@ -124,7 +124,7 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'Product list overflow/error at ${width}dp, ${scale}x, ' 
+              reason: 'Product list overflow/error at ${width}dp, ${scale}x, '
                   '${theme.mode}/${theme.systemBrightness}',
             );
             expect(find.text('هنوز کالایی ثبت نشده است'), findsOneWidget);
@@ -147,7 +147,7 @@ void main() {
               expect(
                 data.label.trim(),
                 isNotEmpty,
-                reason: 'IconButton has no accessible label: ${button}',
+                reason: 'IconButton has no accessible label: $button',
               );
               expect(
                 data.hasAction(SemanticsAction.tap),
