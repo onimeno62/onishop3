@@ -964,9 +964,8 @@ class OpeningBalancePoster {
       finalNumber = doc?['final_number'] as String?;
       if (reversed) {
         final journal = await _db.queryOne(
-          'SELECT id FROM journal_entries WHERE store_id = ?'
-          ' AND business_event_id = ?',
-          [event['store_id'], eventId],
+          'SELECT id FROM journal_entries WHERE business_event_id = ?',
+          [eventId],
         );
         journalId = journal?['id'] as String?;
       } else {
