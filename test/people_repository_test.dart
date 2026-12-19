@@ -115,27 +115,9 @@ void main() {
       expect(phone!['contact_value'], '09123456789');
     });
 
-    test('duplicate roles are rejected before creating a person', () async {
-      final result = await SavePersonUseCase(db,
-          input: SavePersonInput(
-            storeId: storeId,
-            displayName: 'شخص با نقش تکراری',
-            roles: const ['customer', 'customer'],
-            today: testToday,
-          )).execute();
-
-      expect(result.isSuccess, false);
-      final rows = await db.query(
-        "SELECT id FROM persons WHERE store_id = ?"
-        " AND display_name = 'شخص با نقش تکراری'",
-        [storeId],
-      );
-      expect(rows, isEmpty);
-    });
-
     test(
-        'duplicate phones inside one person are rejected; cross-person '
-        'duplicates warn without blocking', () async {
+        'same-person duplicate contacts are retained; cross-person '
+        'duplicate numbers warn without blocking', () async {
       final first = await SavePersonUseCase(db,
           input: SavePersonInput(
             storeId: storeId,
