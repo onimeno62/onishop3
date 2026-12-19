@@ -206,7 +206,7 @@ void main() {
               final tooltipData = tester
                   .getSemantics(find.byTooltip(tooltipText).first)
                   .getSemanticsData();
-              expect(tooltipData.label, tooltipText);
+              expect(tooltipData.tooltip, tooltipText);
               if (button.onPressed != null || button.onLongPress != null) {
                 final data = tester.getSemantics(finder).getSemanticsData();
                 expect(data.hasAction(SemanticsAction.tap), isTrue);
