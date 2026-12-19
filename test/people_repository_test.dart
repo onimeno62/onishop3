@@ -751,7 +751,8 @@ void main() {
 
 
     test(
-        'incomplete rows are excluded from debtor/creditor filters and sorted after complete balances',
+        'incomplete rows are excluded from debtor/creditor filters and '
+        'sorted after complete balances',
         () async {
       final incomplete = await createPersonNamed('حساب ناقص',
           roles: const ['customer', 'supplier']);
