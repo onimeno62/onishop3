@@ -18,7 +18,6 @@ import '../../core/usecase/transactional_usecase.dart';
 import '../../app/theme/oni_tokens.dart';
 import '../shared/state_views.dart';
 import '../../core/date_time/persian_date.dart';
-import 'data/opening_balance_usecases.dart';
 import 'data/people_repositories.dart';
 import 'data/person_repository.dart';
 
@@ -230,12 +229,30 @@ class _PersonFormPageState extends State<PersonFormPage> {
           throw const OperationRejectedException(
               'مانده افتتاحیه پرداختنی نمی‌تواند منفی باشد');
         }
+        final effectiveDate =
+            PersianDate.fromDateTime(DateTime.now().toUtc());
+        final openingBalances = <PersonOpeningBalanceInput>[
+          if (customerAmount != null && customerAmount > 0)
+            PersonOpeningBalanceInput(
+              role: 'customer',
+              amountRial: customerAmount,
+              effectiveDate: effectiveDate,
+              sourceReference: _openingSourceController.text.trim(),
+            ),
+          if (supplierAmount != null && supplierAmount > 0)
+            PersonOpeningBalanceInput(
+              role: 'supplier',
+              amountRial: supplierAmount,
+              effectiveDate: effectiveDate,
+              sourceReference: _openingSourceController.text.trim(),
+            ),
+        ];
         final result = await SavePersonUseCase(db,
             input: SavePersonInput(
               storeId: storeId,
               displayName: _nameController.text,
               roles: _roles.toList(),
-              today: PersianDate.fromDateTime(DateTime.now().toUtc()),
+              today: effectiveDate,
               companyName: _companyController.text.trim().isEmpty
                   ? null
                   : _companyController.text.trim(),
@@ -250,35 +267,13 @@ class _PersonFormPageState extends State<PersonFormPage> {
               defaultSalePriceKind: _defaultPriceKind,
               customerGroupId:
                   _roles.contains('customer') ? _customerGroupId : null,
+              openingBalances: openingBalances,
               actorId: 'owner',
             )).execute();
         if (!result.isSuccess) {
           throw (result as UseCaseFailure<SavePersonResult>).failure;
         }
         final created = (result as UseCaseSuccess<SavePersonResult>).value;
-        final postings = <(String, int)>[
-          if (customerAmount != null && customerAmount > 0)
-            ('customer', customerAmount),
-          if (supplierAmount != null && supplierAmount > 0)
-            ('supplier', supplierAmount),
-        ];
-        for (final (role, amount) in postings) {
-          final posting = await PostOpeningBalanceUseCase(db,
-              input: PostOpeningBalanceInput(
-                storeId: storeId,
-                personId: created.personId,
-                role: role,
-                amountRial: amount,
-                effectiveDate: PersianDate.fromDateTime(DateTime.now().toUtc()),
-                sourceReference: _openingSourceController.text.trim(),
-                actorId: 'owner',
-                idempotencyKey:
-                    'person-create-opening:${created.personId}:$role',
-              )).execute();
-          if (!posting.isSuccess) {
-            throw (posting as UseCaseFailure<OpeningBalanceResult>).failure;
-          }
-        }
         if (!mounted) return;
         if (created.duplicatePhoneWarnings.isNotEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
