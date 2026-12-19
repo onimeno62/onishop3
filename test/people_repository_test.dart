@@ -816,6 +816,8 @@ void main() {
         .query(storeId, filter: PeopleFilter.debtors);
     expect(debtors.$1.map((row) => row.id), contains(complete));
     expect(debtors.$1.map((row) => row.id), isNot(contains(incomplete)));
+    expect(debtors.$2.isComplete, isFalse);
+    expect(debtors.$2.unclassifiedPersonCount, 1);
 
     final creditors = await PeopleListRepository(db)
         .query(storeId, filter: PeopleFilter.creditors);
