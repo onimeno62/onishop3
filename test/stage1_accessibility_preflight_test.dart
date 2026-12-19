@@ -12,7 +12,7 @@ import 'package:onishop/features/catalog/data/catalog_usecases.dart';
 import 'package:onishop/features/catalog/product_list_page.dart';
 import 'package:onishop/features/home/home_page.dart';
 import 'package:onishop/features/onboarding/onboarding_controller.dart';
-import 'package:onishop/features/settings/catalog_settings.dart';
+import 'package:onishop/features/shared/catalog_settings.dart';
 import 'package:onishop/l10n/generated/app_localizations.dart';
 
 import 'support/shell_harness.dart';
