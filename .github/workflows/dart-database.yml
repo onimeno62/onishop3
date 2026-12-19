@@ -20,12 +20,6 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Temporary formatter diff diagnostic
-        run: |
-          for f in lib/features/people/person_form_page.dart test/people_repository_test.dart test/opening_balance_test.dart; do
-            dart format --output=show "$f" > /tmp/formatted.dart
-            diff -u "$f" /tmp/formatted.dart || true
-          done
       - name: Formatting gate (generated files are excluded here and
           regenerated right after)
         run: |
