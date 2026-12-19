@@ -20,10 +20,6 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Temporary formatter diagnostic
-        run: |
-          dart format test/people_partial_data_ui_test.dart
-          git diff --unified=2 -- test/people_partial_data_ui_test.dart
       - name: Formatting gate (generated files are excluded here and
           regenerated right after)
         run: |
