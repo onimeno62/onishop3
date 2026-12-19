@@ -411,15 +411,6 @@ class OpeningBalancePoster {
       throw const OperationRejectedException(
           'رویداد مانده افتتاحیه مرجع یافت نشد');
     }
-    // One reversal per event (D-115; migration 0005 unique index backs this).
-    final priorReversal = await _db.queryOne(
-      'SELECT id FROM business_events WHERE store_id = ? AND reverses_event_id = ?',
-      [storeId, originalEventId],
-    );
-    if (priorReversal != null) {
-      throw const OperationRejectedException(
-          'این مانده افتتاحیه قبلاً اصلاح شده است');
-    }
     final postedJournal = await _db.queryOne(
       "SELECT je.id FROM journal_entries je"
       ' JOIN documents d ON d.store_id = je.store_id'
@@ -447,10 +438,11 @@ class OpeningBalancePoster {
     final reversalAmount =
         isCustomer ? amountRial : originalEntry['credit_rial'] as int;
     final obligationId = originalEntry['obligation_id'] as String?;
-    final period = await _requireOpenPeriod(storeId, effectiveDate);
-    final mapping = await _requireActiveReversalMapping(storeId);
 
-    // Idempotent retry: same key + payload returns the existing reversal.
+    // Check an existing request BEFORE the one-reversal guard and period
+    // validation. A retry with the same key/payload must return its original
+    // result even after the period is closed or the original is already
+    // reversed; a reused key with another payload/operation is a conflict.
     final payload = {
       'reverses_event_id': originalEventId,
       'amount_rial': reversalAmount,
@@ -458,6 +450,34 @@ class OpeningBalancePoster {
       'effective_jm': effectiveDate.month,
       'effective_jd': effectiveDate.day,
     };
+    final existingReversal = await _db.queryOne(
+      'SELECT id, event_type, reverses_event_id, payload_hash'
+      ' FROM business_events WHERE store_id = ? AND idempotency_key = ?',
+      [storeId, idempotencyKey],
+    );
+    if (existingReversal != null) {
+      if (existingReversal['event_type'] != 'document_reversed' ||
+          existingReversal['reverses_event_id'] != originalEventId ||
+          existingReversal['payload_hash'] !=
+              IdempotencyService.payloadHash(payload)) {
+        throw IdempotencyConflictException(idempotencyKey);
+      }
+      return _resultFor(existingReversal['id'] as String, reversed: true);
+    }
+
+    // One reversal per event (D-115; migration 0005 unique index backs this).
+    final priorReversal = await _db.queryOne(
+      "SELECT id FROM business_events WHERE store_id = ?"
+      " AND reverses_event_id = ? AND event_type = 'document_reversed'",
+      [storeId, originalEventId],
+    );
+    if (priorReversal != null) {
+      throw const OperationRejectedException(
+          'این مانده افتتاحیه قبلاً اصلاح شده است');
+    }
+
+    final period = await _requireOpenPeriod(storeId, effectiveDate);
+    final mapping = await _requireActiveReversalMapping(storeId);
     final now = DateTime.now().toUtc().microsecondsSinceEpoch;
     final documentId = original['document_id'] as String?;
     final (eventId, alreadyRecorded) =
@@ -942,13 +962,22 @@ class OpeningBalancePoster {
         [documentId],
       );
       finalNumber = doc?['final_number'] as String?;
-      final finalizedEventId = doc?['finalized_event_id'] as String?;
-      if (finalizedEventId != null) {
+      if (reversed) {
         final journal = await _db.queryOne(
-          'SELECT id FROM journal_entries WHERE business_event_id = ?',
-          [finalizedEventId],
+          'SELECT id FROM journal_entries WHERE store_id = ?'
+          ' AND business_event_id = ?',
+          [event['store_id'], eventId],
         );
         journalId = journal?['id'] as String?;
+      } else {
+        final finalizedEventId = doc?['finalized_event_id'] as String?;
+        if (finalizedEventId != null) {
+          final journal = await _db.queryOne(
+            'SELECT id FROM journal_entries WHERE business_event_id = ?',
+            [finalizedEventId],
+          );
+          journalId = journal?['id'] as String?;
+        }
       }
     }
     final ledger = await _db.queryOne(
