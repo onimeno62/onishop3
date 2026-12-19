@@ -439,55 +439,19 @@ class _ProductListPageState extends State<ProductListPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _searchController,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (value) {
-              setState(() => _searchText = value.trim());
-              _refresh();
-            },
-            decoration: InputDecoration(
-              hintText: l10n.productListSearchHint,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (_searchController.text.isNotEmpty)
-                  IconButton(
-                    tooltip: l10n.productListClearSearch,
-                    onPressed: _clearSearch,
-                    visualDensity: VisualDensity.standard,
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(Icons.close, size: 20),
-                  ),
-                IconButton(
-                  tooltip: l10n.productListScanAction,
-                  onPressed: _showScanUnavailable,
-                  visualDensity: VisualDensity.standard,
-                  constraints:
-                      const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: const Icon(Icons.qr_code_scanner),
-                ),
-              ]),
-              suffixIconConstraints:
-                  const BoxConstraints(minWidth: 48, minHeight: 48),
-              isDense: true,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(OniTokens.radiusControl)),
-            ),
-          ),
           const SizedBox(height: OniTokens.space8),
           _summaryCard(l10n, tokens, display),
           if (!_controlsCollapsed) ...[
             const SizedBox(height: OniTokens.space8),
-            // approved touch chips: stock status + warehouse + view modes
+            // Approved touch chips: stock status + warehouse + view modes.
             Row(children: [
               Expanded(
                 child: _statusChips(l10n, tokens),
               ),
             ]),
             const SizedBox(height: OniTokens.space8),
-            // at narrow widths the warehouse selector and the view-mode
-            // buttons stack (nothing clips at 320 dp — D-146 reflow rule)
+            // At narrow widths the warehouse selector and view-mode buttons
+            // stack without reducing their touch targets.
             LayoutBuilder(builder: (context, constraints) {
               final narrow = constraints.maxWidth < 380;
               final selector = _warehouseSelector(l10n, tokens);
@@ -504,16 +468,13 @@ class _ProductListPageState extends State<ProductListPage> {
                     ]);
             }),
             const SizedBox(height: OniTokens.space8),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _openFilterSheet,
-                  icon: const Icon(Icons.tune, size: 18),
-                  label: Text(l10n.productListSortPanelTitle),
-                ),
-              ),
-              const SizedBox(width: OniTokens.space8),
-              OutlinedButton.icon(
+            LayoutBuilder(builder: (context, constraints) {
+              final filterButton = OutlinedButton.icon(
+                onPressed: _openFilterSheet,
+                icon: const Icon(Icons.tune, size: 18),
+                label: Text(l10n.productListSortPanelTitle),
+              );
+              final categoryButton = OutlinedButton.icon(
                 onPressed: () {
                   Navigator.of(context)
                       .push(MaterialPageRoute<void>(
@@ -523,8 +484,25 @@ class _ProductListPageState extends State<ProductListPage> {
                 },
                 icon: const Icon(Icons.account_tree_outlined, size: 18),
                 label: Text(l10n.productListManageCategories),
-              ),
-            ]),
+              );
+              if (constraints.maxWidth < 380) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    filterButton,
+                    const SizedBox(height: OniTokens.space8),
+                    categoryButton,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: filterButton),
+                  const SizedBox(width: OniTokens.space8),
+                  categoryButton,
+                ],
+              );
+            }),
           ],
           const SizedBox(height: OniTokens.space8),
         ],
@@ -620,6 +598,7 @@ class _ProductListPageState extends State<ProductListPage> {
     final warehouses = _warehouses ?? const [];
     return DropdownButtonFormField<String?>(
       initialValue: _warehouseId,
+      isExpanded: true,
       isDense: true,
       decoration: InputDecoration(
         labelText: l10n.productListAllWarehouses,
@@ -629,12 +608,20 @@ class _ProductListPageState extends State<ProductListPage> {
       items: [
         DropdownMenuItem<String?>(
           value: null,
-          child: Text(l10n.productListAllWarehouses),
+          child: Text(
+            l10n.productListAllWarehouses,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         for (final w in warehouses)
           DropdownMenuItem<String?>(
             value: w['id'] as String,
-            child: Text(w['name'] as String),
+            child: Text(
+              w['name'] as String,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
       onChanged: (value) {
