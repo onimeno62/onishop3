@@ -189,10 +189,15 @@ void main() {
       'person account suppresses header and running balances but keeps '
       'partial statement rows', (tester) async {
     await pumpShellApp(tester, harness, PersonAccountPage(personId: personId));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    for (var attempt = 0;
+        attempt < 10 &&
+            find.byKey(const Key('person-header')).evaluate().isEmpty;
+        attempt++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+    }
 
     expect(
       find.byKey(const Key('person-header')),
