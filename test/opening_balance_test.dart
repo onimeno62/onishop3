@@ -741,8 +741,7 @@ void main() {
       ),
     ).execute();
     expect(retry.isSuccess, true);
-    final retryResult =
-        (retry as UseCaseSuccess<OpeningBalanceResult>).value;
+    final retryResult = (retry as UseCaseSuccess<OpeningBalanceResult>).value;
     final originalReversalResult =
         (reversal as UseCaseSuccess<OpeningBalanceResult>).value;
     expect(retryResult.eventId, originalReversalResult.eventId);
