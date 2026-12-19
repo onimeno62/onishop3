@@ -178,8 +178,7 @@ void main() {
           ['09121112233']);
     });
 
-    test('dual-role creation posts both opening balances atomically',
-        () async {
+    test('dual-role creation posts both opening balances atomically', () async {
       final result = await SavePersonUseCase(db,
           input: SavePersonInput(
             storeId: storeId,
@@ -243,7 +242,8 @@ void main() {
       expect(saved.openingBalances.every((opening) => opening.posted), true);
     });
 
-    test('failure in second opening posting rolls back person and first opening',
+    test(
+        'failure in second opening posting rolls back person and first opening',
         () async {
       final result = await SavePersonUseCase(db,
           input: SavePersonInput(
