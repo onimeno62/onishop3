@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart' show Key, Text;
+import 'package:flutter/material.dart' show Key;
+import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onishop/core/database/bootstrap_service.dart';
@@ -196,7 +197,7 @@ void main() {
     expect(
       find.byKey(const Key('person-header')),
       findsOneWidget,
-      reason: 'Rendered text: ${tester.widgetList<Text>(find.byType(Text)).map((w) => w.data).join(' | ')}',
+      reason: 'Rendered text: ${tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? '').join(' | ')}',
     );
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
