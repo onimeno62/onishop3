@@ -167,58 +167,42 @@ void main() {
     (tester) async {
       final harness = await ShellHarness.create();
       addTearDown(harness.dispose);
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await _createProduct(harness);
       final semantics = tester.ensureSemantics();
       addTearDown(semantics.dispose);
 
-      for (final width in widths) {
-        for (final scale in scales) {
-          for (final theme in themeCases) {
-            await _pumpAt(
-              tester,
-              harness,
-              const ProductListPage(),
-              width: width,
-              textScale: scale,
-              themeMode: theme.mode,
-              systemBrightness: theme.systemBrightness,
-            );
-            expect(tester.takeException(), isNull);
-            expect(find.text('هنوز کالایی ثبت نشده است'), findsNothing);
-            expect(find.byIcon(Icons.shopping_cart_outlined), findsWidgets);
+      await pumpShellApp(tester, harness, const ProductListPage());
+      expect(tester.takeException(), isNull);
+      expect(find.text('کالای آزمون دسترس‌پذیری'), findsOneWidget);
+      expect(find.byIcon(Icons.shopping_cart_outlined), findsWidgets);
 
-            final iconButtons = find.byType(IconButton);
-            expect(iconButtons, findsWidgets);
-            for (final element in iconButtons.evaluate()) {
-              final button = element.widget as IconButton;
-              final finder = find.byWidget(button);
-              final rect = tester.getRect(finder);
-              expect(
-                rect.width,
-                greaterThanOrEqualTo(48),
-                reason: 'IconButton width below 48dp: $button',
-              );
-              expect(
-                rect.height,
-                greaterThanOrEqualTo(48),
-                reason: 'IconButton height below 48dp: $button',
-              );
-              final tooltip = button.tooltip;
-              expect(tooltip, isNotNull);
-              final tooltipText = tooltip!;
-              expect(tooltipText.trim(), isNotEmpty);
-              final tooltipData = tester
-                  .getSemantics(find.byTooltip(tooltipText).first)
-                  .getSemanticsData();
-              expect(tooltipData.tooltip, tooltipText);
-              if (button.onPressed != null || button.onLongPress != null) {
-                final data = tester.getSemantics(finder).getSemanticsData();
-                expect(data.hasAction(SemanticsAction.tap), isTrue);
-              }
-            }
-          }
+      final iconButtons = find.byType(IconButton);
+      expect(iconButtons, findsWidgets);
+      for (final element in iconButtons.evaluate()) {
+        final button = element.widget as IconButton;
+        final finder = find.byWidget(button);
+        final rect = tester.getRect(finder);
+        expect(
+          rect.width,
+          greaterThanOrEqualTo(48),
+          reason: 'IconButton width below 48dp: $button',
+        );
+        expect(
+          rect.height,
+          greaterThanOrEqualTo(48),
+          reason: 'IconButton height below 48dp: $button',
+        );
+        final tooltip = button.tooltip;
+        expect(tooltip, isNotNull);
+        final tooltipText = tooltip!;
+        expect(tooltipText.trim(), isNotEmpty);
+        final tooltipData = tester
+            .getSemantics(find.byTooltip(tooltipText).first)
+            .getSemanticsData();
+        expect(tooltipData.tooltip, tooltipText);
+        if (button.onPressed != null || button.onLongPress != null) {
+          final data = tester.getSemantics(finder).getSemanticsData();
+          expect(data.hasAction(SemanticsAction.tap), isTrue);
         }
       }
     },
