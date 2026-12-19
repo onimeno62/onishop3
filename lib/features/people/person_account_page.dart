@@ -150,7 +150,7 @@ class _PersonAccountPageState extends State<PersonAccountPage>
       );
       final cheques = await db.query(
         'SELECT id, direction, amount_rial, due_jy, due_jm, due_jd,'
-        ' current_status, cheque_number, bank_key FROM cheques'
+        ' status AS current_status, cheque_number FROM cheques'
         ' WHERE store_id = ? AND person_id = ?'
         ' ORDER BY due_jy, due_jm, due_jd',
         [_storeId, widget.personId],
