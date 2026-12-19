@@ -398,14 +398,20 @@ class _ProductListPageState extends State<ProductListPage> {
                   IconButton(
                     tooltip: l10n.productListClearSearch,
                     onPressed: _clearSearch,
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
                     icon: const Icon(Icons.close, size: 20),
                   ),
                 IconButton(
                   tooltip: l10n.productListScanAction,
                   onPressed: _showScanUnavailable,
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: const Icon(Icons.qr_code_scanner),
                 ),
               ]),
+              suffixIconConstraints:
+                  const BoxConstraints(minWidth: 48, minHeight: 48),
               isDense: true,
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(OniTokens.radiusControl)),
