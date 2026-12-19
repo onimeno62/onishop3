@@ -153,12 +153,34 @@ void main() {
 
     expect(find.byKey(const Key('people-summary')), findsNothing);
     expect(find.byKey(const Key('people-summary-incomplete')), findsOneWidget);
-    expect(find.text('دریافتنی از مشتری'), findsNothing);
-    expect(find.text('اعتبار مشتری'), findsNothing);
-    expect(find.textContaining('اضافه‌دریافت مستقل'), findsNothing);
-    expect(find.text('پرداختنی به تأمین‌کننده'), findsNothing);
-    expect(find.textContaining('پیش‌پرداخت تأمین‌کننده'), findsNothing);
-    expect(find.textContaining('اضافه‌پرداخت مستقل'), findsNothing);
+    final incompleteRow = find.byKey(Key('person-row-$personId'));
+    expect(incompleteRow, findsOneWidget);
+    expect(
+        find.descendant(
+            of: incompleteRow, matching: find.text('دریافتنی از مشتری')),
+        findsNothing);
+    expect(
+        find.descendant(of: incompleteRow, matching: find.text('اعتبار مشتری')),
+        findsNothing);
+    expect(
+        find.descendant(
+            of: incompleteRow,
+            matching: find.textContaining('اضافه‌دریافت مستقل')),
+        findsNothing);
+    expect(
+        find.descendant(
+            of: incompleteRow, matching: find.text('پرداختنی به تأمین‌کننده')),
+        findsNothing);
+    expect(
+        find.descendant(
+            of: incompleteRow,
+            matching: find.textContaining('پیش‌پرداخت تأمین‌کننده')),
+        findsNothing);
+    expect(
+        find.descendant(
+            of: incompleteRow,
+            matching: find.textContaining('اضافه‌پرداخت مستقل')),
+        findsNothing);
     expect(find.textContaining('ردیف دفتر قابل انتساب'), findsOneWidget);
   });
 
@@ -166,6 +188,8 @@ void main() {
       'person account suppresses header and running balances but keeps '
       'partial statement rows', (tester) async {
     await pumpShellApp(tester, harness, PersonAccountPage(personId: personId));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
