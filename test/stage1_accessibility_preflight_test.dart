@@ -31,6 +31,7 @@ Future<void> _pumpAt(
   tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.platformBrightnessTestValue = systemBrightness;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
 
   await tester.pumpWidget(
     MaterialApp(
@@ -40,22 +41,12 @@ Future<void> _pumpAt(
       theme: OniTokens.light.themeData(),
       darkTheme: OniTokens.dark.themeData(),
       themeMode: themeMode,
-      builder: (context, child) {
-        final media = MediaQuery.of(context);
-        return MediaQuery(
-          data: media.copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
-        );
-      },
       home: AppScope(
         services: harness.services,
         child: KeyedSubtree(key: UniqueKey(), child: page),
       ),
     ),
   );
-  await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-  });
   await tester.pumpAndSettle();
 }
 
@@ -66,7 +57,7 @@ Future<void> _createProduct(ShellHarness harness) async {
   final row = await harness.db.queryOne(
     'SELECT value_text FROM store_settings WHERE store_id = ?'
     ' AND setting_key = ?',
-    [storeId, CatalogSettingKeys.uncategorizedCategoryId],
+    [CatalogSettingKeys.uncategorizedCategoryId],
   );
   final result = await SaveProductUseCase(
     harness.db,
@@ -99,6 +90,7 @@ void main() {
       addTearDown(harness.dispose);
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final onboarding = OnboardingController(
         services: harness.services,
         theme: harness.services.theme,
