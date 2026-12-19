@@ -295,6 +295,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
         ? null
         : '${row.lastTransactionJy}/${row.lastTransactionJm}/${row.lastTransactionJd}';
     return Card(
+      key: Key('person-row-${row.id}'),
       margin: EdgeInsets.zero,
       color: tokens.surface,
       elevation: 0,
