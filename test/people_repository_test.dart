@@ -178,6 +178,128 @@ void main() {
           ['09121112233']);
     });
 
+    test('dual-role creation posts both opening balances atomically',
+        () async {
+      final result = await SavePersonUseCase(db,
+          input: SavePersonInput(
+            storeId: storeId,
+            displayName: 'مشتری و تأمین‌کننده',
+            roles: const ['customer', 'supplier'],
+            today: testToday,
+            openingBalances: [
+              PersonOpeningBalanceInput(
+                role: 'customer',
+                amountRial: 125000000,
+                effectiveDate: testToday,
+                sourceReference: 'opening setup',
+              ),
+              PersonOpeningBalanceInput(
+                role: 'supplier',
+                amountRial: 75000000,
+                effectiveDate: testToday,
+                sourceReference: 'opening setup',
+              ),
+            ],
+          )).execute();
+
+      expect(result.isSuccess, true);
+      final saved = (result as UseCaseSuccess<SavePersonResult>).value;
+      expect(saved.openingBalances, hasLength(2));
+      final obligations = await db.query(
+        'SELECT o.obligation_kind, o.direction, le.debit_rial, le.credit_rial'
+        ' FROM obligations o JOIN person_ledger_entries le'
+        ' ON le.store_id = o.store_id AND le.obligation_id = o.id'
+        ' WHERE o.store_id = ? AND o.person_id = ?'
+        ' ORDER BY o.obligation_kind',
+        [storeId, saved.personId],
+      );
+      expect(obligations, hasLength(2));
+      final byKind = {
+        for (final row in obligations) row['obligation_kind']: row,
+      };
+      expect(byKind['receivable']!['direction'], 'person_owes_store');
+      expect(byKind['receivable']!['debit_rial'], 125000000);
+      expect(byKind['receivable']!['credit_rial'], 0);
+      expect(byKind['payable']!['direction'], 'store_owes_person');
+      expect(byKind['payable']!['debit_rial'], 0);
+      expect(byKind['payable']!['credit_rial'], 75000000);
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM documents WHERE store_id = ?"
+          " AND person_id = ? AND document_type = 'opening_balance'",
+          [storeId, saved.personId],
+        ),
+        2,
+      );
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM business_events WHERE store_id = ?"
+          " AND event_type = 'opening_balance' AND document_id IN"
+          " (SELECT id FROM documents WHERE store_id = ? AND person_id = ?)",
+          [storeId, storeId, saved.personId],
+        ),
+        2,
+      );
+      expect(saved.openingBalances.every((opening) => opening.posted), true);
+    });
+
+    test('failure in second opening posting rolls back person and first opening',
+        () async {
+      final result = await SavePersonUseCase(db,
+          input: SavePersonInput(
+            storeId: storeId,
+            displayName: 'ثبت اتمیک ناموفق',
+            roles: const ['customer', 'supplier'],
+            today: testToday,
+            openingBalances: [
+              PersonOpeningBalanceInput(
+                role: 'customer',
+                amountRial: 100000000,
+                effectiveDate: testToday,
+              ),
+              PersonOpeningBalanceInput(
+                role: 'supplier',
+                amountRial: 50000000,
+                effectiveDate: PersianDate(1390, 1, 1),
+              ),
+            ],
+          )).execute();
+
+      expect(result.isSuccess, false);
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM persons WHERE store_id = ?'
+          ' AND display_name = ?',
+          [storeId, 'ثبت اتمیک ناموفق'],
+        ),
+        0,
+      );
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM documents WHERE store_id = ?"
+          " AND document_type = 'opening_balance'",
+          [storeId],
+        ),
+        0,
+      );
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM business_events WHERE store_id = ?"
+          " AND event_type = 'opening_balance'",
+          [storeId],
+        ),
+        0,
+      );
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM journal_entries WHERE store_id = ?"
+          " AND status = 'posted'",
+          [storeId],
+        ),
+        0,
+      );
+    });
+
     test('duplicate roles are rejected when creating a person', () async {
       final result = await SavePersonUseCase(db,
           input: SavePersonInput(
