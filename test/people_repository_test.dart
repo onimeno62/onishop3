@@ -753,8 +753,8 @@ void main() {
   test(
       'incomplete rows are excluded from debtor/creditor filters and '
       'sorted after complete balances', () async {
-    final incomplete = await createPerson(name: 'حساب ناقص',
-        roles: const ['customer', 'supplier']);
+    final incomplete = await createPerson(
+        name: 'حساب ناقص', roles: const ['customer', 'supplier']);
     final complete = await createPerson(name: 'حساب کامل');
     await PostOpeningBalanceUseCase(db,
         input: PostOpeningBalanceInput(
