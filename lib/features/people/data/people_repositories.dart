@@ -49,6 +49,13 @@ const String kSupplierContextPredicate =
     " OR (o.obligation_kind = 'overpayment_pending'"
     " AND o.direction = 'person_owes_store'))";
 
+/// NULL-safe complement of both approved role classifications. This counts
+/// missing obligations and any future/unsupported obligation classification
+/// without relying on SQL three-valued NOT semantics.
+const String kUnclassifiedContextPredicate =
+    'NOT COALESCE(($kCustomerContextPredicate) OR '
+    '($kSupplierContextPredicate), 0)';
+
 /// Per-role balance components for one person, all derived in SQL from the
 /// authoritative ledger (the UI never computes a balance).
 ///
@@ -142,6 +149,8 @@ class PeopleListRow {
   final int? lastTransactionJd;
   final String? customerGroupId;
   final String? customerGroupName;
+
+  bool get hasUnclassifiedEntries => unclassifiedEntryCount > 0;
 }
 
 /// Approved people-list summary: gross customer receivables and gross
@@ -151,6 +160,7 @@ class PeopleListSummary {
     required this.count,
     required this.totalReceivableRial,
     required this.totalPayableRial,
+    this.unclassifiedPersonCount = 0,
   });
 
   final int count;
@@ -160,6 +170,13 @@ class PeopleListSummary {
 
   /// Sum of the gross supplier payables of the listed rows.
   final int totalPayableRial;
+
+  /// Search-scope people with ledger entries that cannot be assigned to
+  /// either role. Their presence makes the summary incomplete even when a
+  /// debtor/creditor filter omits them from the displayed rows.
+  final int unclassifiedPersonCount;
+
+  bool get isComplete => unclassifiedPersonCount == 0;
 }
 
 enum PeopleFilter { all, customers, suppliers, debtors, creditors }
@@ -246,7 +263,7 @@ class PeopleListRepository {
       '   SUM(CASE WHEN o.obligation_kind = \'overpayment_pending\''
       "     AND o.direction = 'person_owes_store'"
       '     THEN le.debit_rial - le.credit_rial ELSE 0 END) AS supplier_overpayment_rial,'
-      '   SUM(CASE WHEN o.obligation_kind IS NULL THEN 1 ELSE 0 END)'
+      '   SUM(CASE WHEN $kUnclassifiedContextPredicate THEN 1 ELSE 0 END)'
       '     AS unclassified_count'
       '  FROM person_ledger_entries le'
       '  LEFT JOIN obligations o ON o.store_id = le.store_id'
@@ -260,6 +277,7 @@ class PeopleListRepository {
     );
 
     var list = <PeopleListRow>[];
+    var unclassifiedPersonCount = 0;
     for (final row in rows) {
       final rolesCsv = (row['roles_csv'] as String?) ?? '';
       final roles = rolesCsv.split(',').where((r) => r.isNotEmpty).toList();
@@ -300,6 +318,7 @@ class PeopleListRepository {
         }
         if (!nameMatch && !phoneMatch) continue;
       }
+      if (item.hasUnclassifiedEntries) unclassifiedPersonCount++;
       switch (filter) {
         case PeopleFilter.all:
           break;
@@ -308,13 +327,16 @@ class PeopleListRepository {
         case PeopleFilter.suppliers:
           if (!item.roles.contains('supplier')) continue;
         case PeopleFilter.debtors:
-          // Debtor = the customer context owes the store (its own role
-          // balance; a positive supplier payable never neutralizes it).
-          if (item.customerOwedRial <= 0) continue;
+          // Incomplete ledger data cannot prove debtor status: an
+          // unattributed row may change the authoritative customer balance.
+          if (item.hasUnclassifiedEntries || item.customerOwedRial <= 0) {
+            continue;
+          }
         case PeopleFilter.creditors:
-          // Creditor = the store owes the supplier context (its own role
-          // balance; a positive customer receivable never neutralizes it).
-          if (item.supplierPayableRial <= 0) continue;
+          // Incomplete ledger data cannot prove creditor status either.
+          if (item.hasUnclassifiedEntries || item.supplierPayableRial <= 0) {
+            continue;
+          }
       }
       list.add(item);
     }
@@ -340,6 +362,14 @@ class PeopleListRepository {
         list.sort((a, b) => a.displayName.compareTo(b.displayName));
       case PeopleSort.balanceDesc:
         list.sort((a, b) {
+          // Never rank a partial balance against a complete one. Incomplete
+          // rows are grouped last and ordered by name without using figures.
+          if (a.hasUnclassifiedEntries != b.hasUnclassifiedEntries) {
+            return a.hasUnclassifiedEntries ? 1 : -1;
+          }
+          if (a.hasUnclassifiedEntries) {
+            return a.displayName.compareTo(b.displayName);
+          }
           final byPrimary = balanceKey(b).compareTo(balanceKey(a));
           if (byPrimary != 0) return byPrimary;
           final bySecondary = secondaryKey(b).compareTo(secondaryKey(a));
@@ -365,6 +395,7 @@ class PeopleListRepository {
         count: list.length,
         totalReceivableRial: receivable,
         totalPayableRial: payable,
+        unclassifiedPersonCount: unclassifiedPersonCount,
       ),
     );
   }
@@ -533,7 +564,7 @@ class PersonStatementRepository {
       ' LEFT JOIN obligations o ON o.store_id = e.store_id'
       '  AND o.id = e.obligation_id'
       ' WHERE e.store_id = ? AND e.person_id = ?'
-      '  AND o.obligation_kind IS NULL',
+      '  AND $kUnclassifiedContextPredicate',
       [storeId, personId],
     ) as int;
     final all = <PersonStatementRow>[];
