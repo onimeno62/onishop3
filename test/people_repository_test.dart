@@ -749,7 +749,6 @@ void main() {
     });
   });
 
-
   test(
       'incomplete rows are excluded from debtor/creditor filters and '
       'sorted after complete balances', () async {
