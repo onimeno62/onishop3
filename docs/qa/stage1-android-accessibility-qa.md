@@ -16,15 +16,14 @@ Three kinds of evidence must remain distinct:
 
 ## 2. Automated preflight coverage
 
-test/stage1_accessibility_preflight_test.dart covers the Home and Product List screens with:
+test/stage1_accessibility_preflight_test.dart covers:
 
-| Dimension | Cases |
+| Screen/state | Automated cases |
 |---|---|
-| Logical width | 320, 360 and 400 dp |
-| Text scaling | 1.0×, 1.3× and 2.0× |
-| Theme | explicit Light, explicit Dark, System with light platform brightness, System with dark platform brightness |
-| Product List accessibility | every rendered IconButton exposes a non-empty semantic tooltip; enabled icons expose a tap action, disabled icons remain announced as disabled; every target is at least 48×48 dp |
-| Layout result | no Flutter layout/render exception; core screen content remains present |
+| Home | 320/360/400 dp × text scale 1.0×/1.3×/2.0× × Light/Dark/System (System with both OS brightness values) |
+| Product List empty state | Same width, scale and theme matrix; both existing primary actions remain visible, within bounds and at least 48 dp high |
+| Product List populated state | Shared shell harness; every IconButton exposes a non-empty semantic tooltip, enabled icons expose a tap action, disabled icons remain announced as disabled, and every target is at least 48×48 dp |
+| Existing Product List regression tests | Retain the separate 320 dp populated-row/action test and existing view/theme coverage |
 
 This suite is a preflight only. It does not claim that all 94 inventory rows, all interaction states, TalkBack, font shaping or physical devices have been verified.
 
