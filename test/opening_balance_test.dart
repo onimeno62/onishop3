@@ -474,6 +474,9 @@ void main() {
       (result as UseCaseFailure<OpeningBalanceResult>).failure.message,
       contains('فعالیت مالی'),
     );
+    final eligibleRoles = await PersonStatementRepository(db)
+        .openingBalanceEligibleRoles(storeId, personId);
+    expect(eligibleRoles, isNot(contains('customer')));
   });
 
   test(
