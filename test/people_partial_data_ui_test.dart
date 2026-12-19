@@ -18,6 +18,44 @@ void main() {
   late String storeId;
   late String personId;
 
+  Future<void> addClassifiedEntry(
+    String eventKey,
+    String obligationKind,
+    String direction, {
+    int debitRial = 0,
+    int creditRial = 0,
+  }) async {
+    await harness.db.exec(
+      'INSERT INTO business_events(id, store_id, event_type,'
+      ' idempotency_key, payload_hash, effective_jy, effective_jm,'
+      ' effective_jd, recorded_at_utc_us)'
+      " VALUES (?, ?, 'system_adjustment', ?, 'h', 1405, 1, 21, 1)",
+      ['$eventKey-event', storeId, '$eventKey-key'],
+    );
+    await harness.db.exec(
+      'INSERT INTO obligations(id, store_id, person_id, obligation_kind,'
+      ' direction, original_amount_rial, status, created_at_utc_us)'
+      " VALUES (?, ?, ?, ?, ?, 0, 'open', 1)",
+      ['$eventKey-obligation', storeId, personId, obligationKind, direction],
+    );
+    await harness.db.exec(
+      'INSERT INTO person_ledger_entries(id, store_id, person_id,'
+      ' business_event_id, obligation_id, debit_rial, credit_rial,'
+      ' effective_jy, effective_jm, effective_jd, created_at_utc_us)'
+      ' VALUES (?, ?, ?, ?, ?, ?, ?, 1405, 1, 21, 1)',
+      [
+        '$eventKey-ledger',
+        storeId,
+        personId,
+        '$eventKey-event',
+        '$eventKey-obligation',
+        debitRial,
+        creditRial,
+      ],
+    );
+  }
+
+
   setUp(() async {
     harness = await ShellHarness.create();
     storeId = harness.settings.storeId;
@@ -108,43 +146,6 @@ void main() {
   tearDown(() async {
     await harness.dispose();
   });
-
-  Future<void> addClassifiedEntry(
-    String eventKey,
-    String obligationKind,
-    String direction, {
-    int debitRial = 0,
-    int creditRial = 0,
-  }) async {
-    await harness.db.exec(
-      'INSERT INTO business_events(id, store_id, event_type,'
-      ' idempotency_key, payload_hash, effective_jy, effective_jm,'
-      ' effective_jd, recorded_at_utc_us)'
-      " VALUES (?, ?, 'system_adjustment', ?, 'h', 1405, 1, 21, 1)",
-      ['$eventKey-event', storeId, '$eventKey-key'],
-    );
-    await harness.db.exec(
-      'INSERT INTO obligations(id, store_id, person_id, obligation_kind,'
-      ' direction, original_amount_rial, status, created_at_utc_us)'
-      " VALUES (?, ?, ?, ?, ?, 0, 'open', 1)",
-      ['$eventKey-obligation', storeId, personId, obligationKind, direction],
-    );
-    await harness.db.exec(
-      'INSERT INTO person_ledger_entries(id, store_id, person_id,'
-      ' business_event_id, obligation_id, debit_rial, credit_rial,'
-      ' effective_jy, effective_jm, effective_jd, created_at_utc_us)'
-      ' VALUES (?, ?, ?, ?, ?, ?, ?, 1405, 1, 21, 1)',
-      [
-        '$eventKey-ledger',
-        storeId,
-        personId,
-        '$eventKey-event',
-        '$eventKey-obligation',
-        debitRial,
-        creditRial,
-      ],
-    );
-  }
 
   testWidgets(
       'people list suppresses summary and role balances when ledger data '
