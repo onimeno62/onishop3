@@ -53,6 +53,9 @@ Future<void> _pumpAt(
       ),
     ),
   );
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  });
   await tester.pumpAndSettle();
 }
 
