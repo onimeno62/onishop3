@@ -197,8 +197,16 @@ void main() {
               final button = element.widget as IconButton;
               final finder = find.byWidget(button);
               final rect = tester.getRect(finder);
-              expect(rect.width, greaterThanOrEqualTo(48));
-              expect(rect.height, greaterThanOrEqualTo(48));
+              expect(
+                rect.width,
+                greaterThanOrEqualTo(48),
+                reason: 'IconButton width below 48dp: $button',
+              );
+              expect(
+                rect.height,
+                greaterThanOrEqualTo(48),
+                reason: 'IconButton height below 48dp: $button',
+              );
               final tooltip = button.tooltip;
               expect(tooltip, isNotNull);
               final tooltipText = tooltip!;
