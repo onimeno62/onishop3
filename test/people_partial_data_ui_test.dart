@@ -77,7 +77,8 @@ void main() {
   });
 
   testWidgets(
-      'people list suppresses summary and role balances when ledger data is incomplete',
+      'people list suppresses summary and role balances when ledger data '
+      'is incomplete',
       (tester) async {
     await pumpShellApp(tester, harness, const PeopleListPage());
 
@@ -88,7 +89,8 @@ void main() {
   });
 
   testWidgets(
-      'person account suppresses header and running balances but keeps partial statement rows',
+      'person account suppresses header and running balances but keeps '
+      'partial statement rows',
       (tester) async {
     await pumpShellApp(
         tester, harness, PersonAccountPage(personId: personId));
