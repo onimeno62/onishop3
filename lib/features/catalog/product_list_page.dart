@@ -44,6 +44,8 @@ class _ProductListPageState extends State<ProductListPage> {
   String? _error;
   bool _loading = true;
   bool _controlsCollapsed = false;
+  double _scrollDownAccumulated = 0;
+  double _scrollUpAccumulated = 0;
 
   String _stockStatus = 'all';
   String? _warehouseId;
@@ -122,6 +124,37 @@ class _ProductListPageState extends State<ProductListPage> {
   }
 
   void _refresh() => _load();
+
+  void _toggleControlsCollapsed() {
+    setState(() => _controlsCollapsed = !_controlsCollapsed);
+    _scrollDownAccumulated = 0;
+    _scrollUpAccumulated = 0;
+  }
+
+  bool _handleOuterScroll(ScrollNotification notification) {
+    if (notification.depth != 0 ||
+        notification is! ScrollUpdateNotification ||
+        notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    final delta = notification.scrollDelta ?? 0;
+    if (delta > 0) {
+      _scrollDownAccumulated += delta;
+      _scrollUpAccumulated = 0;
+      if (!_controlsCollapsed && _scrollDownAccumulated >= 48) {
+        setState(() => _controlsCollapsed = true);
+        _scrollDownAccumulated = 0;
+      }
+    } else if (delta < 0) {
+      _scrollUpAccumulated += -delta;
+      _scrollDownAccumulated = 0;
+      if (_controlsCollapsed && _scrollUpAccumulated >= 24) {
+        setState(() => _controlsCollapsed = false);
+        _scrollUpAccumulated = 0;
+      }
+    }
+    return false;
+  }
 
   void _clearSearch() {
     _searchController.clear();
@@ -326,11 +359,14 @@ class _ProductListPageState extends State<ProductListPage> {
       children: [
         _searchField(l10n, tokens),
         Expanded(
-          child: NestedScrollView(
-            headerSliverBuilder: (context, innerBoxIsScrolled) => [
-              SliverToBoxAdapter(child: _controlsArea(l10n, tokens)),
-            ],
-            body: listBody,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _handleOuterScroll,
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(child: _controlsArea(l10n, tokens)),
+              ],
+              body: listBody,
+            ),
           ),
         ),
       ],
@@ -550,8 +586,7 @@ class _ProductListPageState extends State<ProductListPage> {
           // the filters/status visible through state, never clearing them
           IconButton(
             tooltip: l10n.productListSortPanelTitle,
-            onPressed: () =>
-                setState(() => _controlsCollapsed = !_controlsCollapsed),
+            onPressed: _toggleControlsCollapsed,
             icon: Icon(
               _controlsCollapsed
                   ? Icons.keyboard_arrow_down
