@@ -438,6 +438,44 @@ void main() {
         contains('فعالیت مالی'));
   });
 
+  test('customer installment activity blocks a later opening balance',
+      () async {
+    final personId = await createPerson();
+    await db.exec(
+      'INSERT INTO business_events(id, store_id, event_type,'
+      ' idempotency_key, payload_hash, effective_jy, effective_jm,'
+      ' effective_jd, recorded_at_utc_us)'
+      " VALUES ('installment-ordinary', ?, 'system_adjustment',"
+      " 'installment-ordinary-key', 'hash', 1405, 1, 16, 1)",
+      [storeId],
+    );
+    await db.exec(
+      'INSERT INTO obligations(id, store_id, person_id, obligation_kind,'
+      ' direction, original_amount_rial, status, created_at_utc_us)'
+      " VALUES ('customer-installment', ?, ?, 'installment',"
+      " 'person_owes_store', 100, 'open', 1)",
+      [storeId, personId],
+    );
+    await db.exec(
+      'INSERT INTO person_ledger_entries(id, store_id, person_id,'
+      ' business_event_id, obligation_id, debit_rial, credit_rial,'
+      ' effective_jy, effective_jm, effective_jd, created_at_utc_us)'
+      " VALUES ('customer-installment-ledger', ?, ?, 'installment-ordinary',"
+      " 'customer-installment', 100, 0, 1405, 1, 16, 1)",
+      [storeId, personId],
+    );
+
+    final result = await PostOpeningBalanceUseCase(
+      db,
+      input: postInput(personId, 'customer', 5000),
+    ).execute();
+    expect(result.isSuccess, false);
+    expect(
+      (result as UseCaseFailure<OpeningBalanceResult>).failure.message,
+      contains('فعالیت مالی'),
+    );
+  });
+
   test(
       'ordinary customer activity does not block the independent supplier '
       'opening (D-165 clause 7)', () async {
