@@ -399,7 +399,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
               if (row.unclassifiedEntryCount > 0) ...[
                 const SizedBox(height: OniTokens.space4),
                 Text(
-                  '${row.unclassifiedEntryCount} ردیف دفتر قابل انتساب به نقش نیست؛ مانده‌ها کامل نیستند.',
+                  '${row.unclassifiedEntryCount} ردیف دفتر قابل انتساب به نقش نیست؛ مانده‌ها نمایش داده نمی‌شوند.',
                   style: TextStyle(color: tokens.danger, fontSize: 11),
                 ),
               ],
