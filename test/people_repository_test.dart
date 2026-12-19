@@ -196,6 +196,41 @@ void main() {
           ['09121112233']);
     });
 
+    test('duplicate roles are rejected when creating a person', () async {
+      final result = await SavePersonUseCase(db,
+          input: SavePersonInput(
+            storeId: storeId,
+            displayName: 'شخص با نقش تکراری',
+            roles: const ['customer', 'customer'],
+            today: testToday,
+          )).execute();
+
+      expect(result.isSuccess, false);
+      final rows = await db.query(
+        'SELECT id FROM persons WHERE store_id = ? AND display_name = ?',
+        [storeId, 'شخص با نقش تکراری'],
+      );
+      expect(rows, isEmpty);
+    });
+
+    test('duplicate roles are rejected when updating a person', () async {
+      final personId = await createPerson();
+      final result = await UpdatePersonUseCase(db,
+          input: UpdatePersonInput(
+            storeId: storeId,
+            personId: personId,
+            displayName: 'مشتری آزمون',
+            roles: const ['customer', 'customer'],
+          )).execute();
+
+      expect(result.isSuccess, false);
+      final rows = await db.query(
+        'SELECT role FROM person_roles WHERE store_id = ? AND person_id = ?',
+        [storeId, personId],
+      );
+      expect(rows.map((row) => row['role']), ['customer']);
+    });
+
     test('cash customer cannot be edited or archived', () async {
       final cash = await db.queryOne(
         "SELECT id FROM persons WHERE person_kind = 'cash_customer'"
