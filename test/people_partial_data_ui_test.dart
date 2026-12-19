@@ -97,7 +97,7 @@ void main() {
 
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
-    expect(find.textContaining('ردیف دفتر قابل انتساب'), findsOneWidget);
+    expect(find.textContaining('ردیف دفتر قابل انتساب'), findsNWidgets(2));
     expect(find.textContaining('مانده تجمعی'), findsNothing);
     expect(find.text('مانده افتتاحیه'), findsOneWidget);
 
