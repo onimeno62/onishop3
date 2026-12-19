@@ -182,11 +182,22 @@ class _PeopleListPageState extends State<PeopleListPage> {
               ],
             ),
           ),
-          if (_summary != null)
+          if (_summary != null && _summary!.isComplete)
             Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: OniTokens.space16),
               child: _summaryRow(tokens, display),
+            ),
+          if (_summary != null && !_summary!.isComplete)
+            Padding(
+              key: const Key('people-summary-incomplete'),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: OniTokens.space16),
+              child: Text(
+                'به‌دلیل وجود اطلاعات مالی طبقه‌بندی‌نشده برای '
+                '${_summary!.unclassifiedPersonCount} شخص، جمع مانده‌ها نمایش داده نمی‌شود.',
+                style: TextStyle(color: tokens.danger, fontSize: 11),
+              ),
             ),
           const SizedBox(height: OniTokens.space4),
           Expanded(child: _body(tokens, display)),
@@ -343,7 +354,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (hasCustomer)
+                  if (!row.hasUnclassifiedEntries && hasCustomer)
                     Expanded(
                       child: _balanceCell(
                         tokens,
@@ -357,7 +368,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                         overpaymentLabel: 'اضافه‌دریافت مستقل',
                       ),
                     ),
-                  if (hasCustomer && hasSupplier)
+                  if (!row.hasUnclassifiedEntries && hasCustomer && hasSupplier)
                     Container(
                       width: 1,
                       height: 40,
@@ -365,7 +376,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                           horizontal: OniTokens.space8),
                       color: tokens.border,
                     ),
-                  if (hasSupplier)
+                  if (!row.hasUnclassifiedEntries && hasSupplier)
                     Expanded(
                       child: _balanceCell(
                         tokens,
