@@ -160,7 +160,7 @@ jobs:
           # Build evidence: package id, versionCode/versionName and the
           # minimum supported Android version from the built APK itself.
           aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
-          "$aapt2" badging "$stage/$apk_name" \
+          "$aapt2" dump badging "$stage/$apk_name" \
             | grep -E "^package|^sdkVersion|^application-label:" \
             | tee "$stage/build-info.txt"
 
