@@ -672,7 +672,11 @@ class OpeningBalancePoster {
   /// non-opening ledger entry blocks the one-time action.
   Future<void> _requireNoRoleActivity(
       String storeId, String personId, String role) async {
-    final primaryKind = role == 'customer' ? 'receivable' : 'payable';
+    // Installment debt is customer-role financial activity just like a
+    // receivable; it must also block a late opening-balance insertion.
+    final primaryKinds = role == 'customer'
+        ? ['receivable', 'installment']
+        : ['payable', 'payable'];
     final secondaryKind =
         role == 'customer' ? 'person_credit' : 'supplier_advance';
     final overpaymentDirection =
@@ -690,14 +694,15 @@ class OpeningBalancePoster {
       '  WHERE original.store_id = e.store_id'
       '   AND original.id = e.reverses_event_id'
       "   AND original.event_type = 'opening_balance'))"
-      ' AND (le.obligation_id IS NULL OR o.obligation_kind = ?'
+      ' AND (le.obligation_id IS NULL OR o.obligation_kind IN (?, ?)'
       '  OR o.obligation_kind = ? OR (o.obligation_kind = ?'
       '   AND o.direction = ?))'
       ' LIMIT 1',
       [
         storeId,
         personId,
-        primaryKind,
+        primaryKinds[0],
+        primaryKinds[1],
         secondaryKind,
         'overpayment_pending',
         overpaymentDirection
