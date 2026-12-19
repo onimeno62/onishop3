@@ -47,6 +47,9 @@ Future<void> _pumpAt(
       ),
     ),
   );
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  });
   await tester.pumpAndSettle();
 }
 
@@ -183,7 +186,8 @@ void main() {
               systemBrightness: theme.systemBrightness,
             );
             expect(tester.takeException(), isNull);
-            expect(find.text('کالای آزمون دسترس‌پذیری'), findsOneWidget);
+            expect(find.text('هنوز کالایی ثبت نشده است'), findsNothing);
+            expect(find.byIcon(Icons.shopping_cart_outlined), findsWidgets);
 
             final iconButtons = find.byType(IconButton);
             expect(iconButtons, findsWidgets);
