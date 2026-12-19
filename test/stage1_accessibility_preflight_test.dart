@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onishop/app/app_scope.dart';
 import 'package:onishop/app/theme/oni_tokens.dart';
+import 'package:onishop/core/database/db_access.dart';
 import 'package:onishop/features/catalog/data/catalog_repositories.dart';
 import 'package:onishop/features/catalog/data/catalog_usecases.dart';
 import 'package:onishop/features/catalog/product_list_page.dart';
