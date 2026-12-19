@@ -188,10 +188,16 @@ void main() {
       'person account suppresses header and running balances but keeps '
       'partial statement rows', (tester) async {
     await pumpShellApp(tester, harness, PersonAccountPage(personId: personId));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('person-header')), findsOneWidget);
+    expect(
+      find.byKey(const Key('person-header')),
+      findsOneWidget,
+      reason: 'Rendered text: ${tester.widgetList<Text>(find.byType(Text)).map((w) => w.data).join(' | ')}',
+    );
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
     expect(find.textContaining('اعتبار مشتری'), findsNothing);
