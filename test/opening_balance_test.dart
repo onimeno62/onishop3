@@ -727,6 +727,42 @@ void main() {
     );
     expect(balance!['net_balance_rial'], 0);
 
+    // Retrying the identical request returns the same reversal and its
+    // own journal; it must not be rejected by the one-reversal guard.
+    final retry = await ReverseOpeningBalanceUseCase(
+      db,
+      input: ReverseOpeningBalanceInput(
+        storeId: storeId,
+        originalEventId: original.eventId!,
+        effectiveDate: PersianDate(1405, 2, 5),
+        reason: 'اصلاح مانده افتتاحیه اظهاری',
+        actorId: 'owner',
+        idempotencyKey: 'reversal-test-1',
+      ),
+    ).execute();
+    expect(retry.isSuccess, true);
+    final retryResult =
+        (retry as UseCaseSuccess<OpeningBalanceResult>).value;
+    final originalReversalResult =
+        (reversal as UseCaseSuccess<OpeningBalanceResult>).value;
+    expect(retryResult.eventId, originalReversalResult.eventId);
+    expect(retryResult.journalEntryId, originalReversalResult.journalEntryId);
+    expect(
+      await db.scalar(
+        "SELECT COUNT(*) FROM business_events WHERE store_id = ?"
+        " AND reverses_event_id = ? AND event_type = 'document_reversed'",
+        [storeId, original.eventId],
+      ),
+      1,
+    );
+    expect(
+      await db.scalar(
+        'SELECT COUNT(*) FROM journal_entries WHERE business_event_id = ?',
+        [originalReversalResult.eventId],
+      ),
+      1,
+    );
+
     // A second reversal of the same opening is rejected.
     final secondReversal = await ReverseOpeningBalanceUseCase(
       db,
