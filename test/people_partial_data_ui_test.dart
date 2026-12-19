@@ -202,14 +202,17 @@ void main() {
     expect(
       find.byKey(const Key('person-header')),
       findsOneWidget,
-      reason: 'Rendered text: ${tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? '').join(' | ')}',
+      reason:
+          'Rendered text: ${tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? '').join(' | ')}',
     );
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
     expect(find.textContaining('اعتبار مشتری'), findsNothing);
     expect(find.textContaining('اضافه‌دریافت مستقل'), findsNothing);
-    expect(find.byKey(const Key('person-unclassified-warning')), findsOneWidget);
-    expect(find.byKey(const Key('statement-unclassified-banner')), findsOneWidget);
+    expect(
+        find.byKey(const Key('person-unclassified-warning')), findsOneWidget);
+    expect(
+        find.byKey(const Key('statement-unclassified-banner')), findsOneWidget);
     expect(find.textContaining('مانده تجمعی'), findsNothing);
     expect(find.text('مانده افتتاحیه'), findsOneWidget);
 
