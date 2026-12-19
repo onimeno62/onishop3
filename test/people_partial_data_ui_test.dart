@@ -196,7 +196,8 @@ void main() {
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
     expect(find.textContaining('اعتبار مشتری'), findsNothing);
     expect(find.textContaining('اضافه‌دریافت مستقل'), findsNothing);
-    expect(find.textContaining('ردیف دفتر قابل انتساب'), findsNWidgets(2));
+    expect(find.byKey(const Key('person-unclassified-warning')), findsOneWidget);
+    expect(find.byKey(const Key('statement-unclassified-banner')), findsOneWidget);
     expect(find.textContaining('مانده تجمعی'), findsNothing);
     expect(find.text('مانده افتتاحیه'), findsOneWidget);
 
