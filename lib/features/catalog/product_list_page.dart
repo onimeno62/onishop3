@@ -44,6 +44,8 @@ class _ProductListPageState extends State<ProductListPage> {
   String? _error;
   bool _loading = true;
   bool _controlsCollapsed = false;
+  double _scrollDownAccumulated = 0;
+  double _scrollUpAccumulated = 0;
 
   String _stockStatus = 'all';
   String? _warehouseId;
@@ -122,6 +124,37 @@ class _ProductListPageState extends State<ProductListPage> {
   }
 
   void _refresh() => _load();
+
+  void _toggleControlsCollapsed() {
+    setState(() => _controlsCollapsed = !_controlsCollapsed);
+    _scrollDownAccumulated = 0;
+    _scrollUpAccumulated = 0;
+  }
+
+  bool _handleOuterScroll(ScrollNotification notification) {
+    if (notification.depth != 0 ||
+        notification is! ScrollUpdateNotification ||
+        notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    final delta = notification.scrollDelta ?? 0;
+    if (delta > 0) {
+      _scrollDownAccumulated += delta;
+      _scrollUpAccumulated = 0;
+      if (!_controlsCollapsed && _scrollDownAccumulated >= 48) {
+        setState(() => _controlsCollapsed = true);
+        _scrollDownAccumulated = 0;
+      }
+    } else if (delta < 0) {
+      _scrollUpAccumulated += -delta;
+      _scrollDownAccumulated = 0;
+      if (_controlsCollapsed && _scrollUpAccumulated >= 24) {
+        setState(() => _controlsCollapsed = false);
+        _scrollUpAccumulated = 0;
+      }
+    }
+    return false;
+  }
 
   void _clearSearch() {
     _searchController.clear();
@@ -240,12 +273,16 @@ class _ProductListPageState extends State<ProductListPage> {
           // 320 dp (§12.1's narrow-width boundary).
           IconButton(
             tooltip: l10n.productListExcelImport,
+            visualDensity: VisualDensity.standard,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: _showSalesUnavailable, // excel import lands with its
             // owning module flow; no dead wizard is invented here
             icon: const Icon(Icons.upload_file_outlined),
           ),
           IconButton(
             tooltip: l10n.productListNewProduct,
+            visualDensity: VisualDensity.standard,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: () {
               Navigator.of(context)
                   .push(MaterialPageRoute<void>(
@@ -296,29 +333,83 @@ class _ProductListPageState extends State<ProductListPage> {
       return _emptyState(l10n, tokens);
     }
     if (rows.isEmpty) {
-      return Column(
-        children: [
-          _controlsArea(l10n, tokens),
-          Expanded(
-            child: StateMessageView(
-              kind: SharedStateKind.empty,
-              title: l10n.productListNoResults,
-              explanation: _searchText.isNotEmpty
-                  ? null
-                  : l10n.productListCategoryFilter,
-              actionLabel:
-                  _searchText.isNotEmpty ? l10n.productListClearSearch : null,
-              onAction: _searchText.isNotEmpty ? _clearSearch : null,
-            ),
+      return _resultsScaffold(
+        l10n,
+        tokens,
+        Center(
+          child: StateMessageView(
+            kind: SharedStateKind.empty,
+            title: l10n.productListNoResults,
+            explanation:
+                _searchText.isNotEmpty ? null : l10n.productListCategoryFilter,
+            actionLabel:
+                _searchText.isNotEmpty ? l10n.productListClearSearch : null,
+            onAction: _searchText.isNotEmpty ? _clearSearch : null,
           ),
-        ],
+        ),
       );
     }
+    return _resultsScaffold(l10n, tokens, _listFor(tokens, l10n, rows));
+  }
+
+  Widget _resultsScaffold(
+      AppLocalizations l10n, OniTokens tokens, Widget listBody) {
     return Column(
       children: [
-        _controlsArea(l10n, tokens),
-        Expanded(child: _listFor(tokens, l10n, rows)),
+        _searchField(l10n, tokens),
+        Expanded(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _handleOuterScroll,
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(child: _controlsArea(l10n, tokens)),
+              ],
+              body: listBody,
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _searchField(AppLocalizations l10n, OniTokens tokens) {
+    return Container(
+      color: tokens.background,
+      padding: const EdgeInsets.symmetric(horizontal: OniTokens.space16),
+      child: TextField(
+        controller: _searchController,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (value) {
+          setState(() => _searchText = value.trim());
+          _refresh();
+        },
+        decoration: InputDecoration(
+          hintText: l10n.productListSearchHint,
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (_searchController.text.isNotEmpty)
+              IconButton(
+                tooltip: l10n.productListClearSearch,
+                onPressed: _clearSearch,
+                visualDensity: VisualDensity.standard,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(Icons.close, size: 20),
+              ),
+            IconButton(
+              tooltip: l10n.productListScanAction,
+              onPressed: _showScanUnavailable,
+              visualDensity: VisualDensity.standard,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.qr_code_scanner),
+            ),
+          ]),
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 48, minHeight: 48),
+          isDense: true,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(OniTokens.radiusControl)),
+        ),
+      ),
     );
   }
 
@@ -335,8 +426,10 @@ class _ProductListPageState extends State<ProductListPage> {
               explanation: l10n.productListEmptyExplanation,
             ),
             const SizedBox(height: OniTokens.space16),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: OniTokens.space12,
+              runSpacing: OniTokens.space8,
               children: [
                 OutlinedButton.icon(
                   onPressed: () {
@@ -349,7 +442,6 @@ class _ProductListPageState extends State<ProductListPage> {
                   icon: const Icon(Icons.flash_on_outlined),
                   label: Text(l10n.productListQuickAdd),
                 ),
-                const SizedBox(width: OniTokens.space12),
                 FilledButton.icon(
                   onPressed: () {
                     Navigator.of(context)
@@ -382,47 +474,19 @@ class _ProductListPageState extends State<ProductListPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _searchController,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (value) {
-              setState(() => _searchText = value.trim());
-              _refresh();
-            },
-            decoration: InputDecoration(
-              hintText: l10n.productListSearchHint,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (_searchController.text.isNotEmpty)
-                  IconButton(
-                    tooltip: l10n.productListClearSearch,
-                    onPressed: _clearSearch,
-                    icon: const Icon(Icons.close, size: 20),
-                  ),
-                IconButton(
-                  tooltip: l10n.productListScanAction,
-                  onPressed: _showScanUnavailable,
-                  icon: const Icon(Icons.qr_code_scanner),
-                ),
-              ]),
-              isDense: true,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(OniTokens.radiusControl)),
-            ),
-          ),
           const SizedBox(height: OniTokens.space8),
           _summaryCard(l10n, tokens, display),
           if (!_controlsCollapsed) ...[
             const SizedBox(height: OniTokens.space8),
-            // approved touch chips: stock status + warehouse + view modes
+            // Approved touch chips: stock status + warehouse + view modes.
             Row(children: [
               Expanded(
                 child: _statusChips(l10n, tokens),
               ),
             ]),
             const SizedBox(height: OniTokens.space8),
-            // at narrow widths the warehouse selector and the view-mode
-            // buttons stack (nothing clips at 320 dp — D-146 reflow rule)
+            // At narrow widths the warehouse selector and view-mode buttons
+            // stack without reducing their touch targets.
             LayoutBuilder(builder: (context, constraints) {
               final narrow = constraints.maxWidth < 380;
               final selector = _warehouseSelector(l10n, tokens);
@@ -439,16 +503,13 @@ class _ProductListPageState extends State<ProductListPage> {
                     ]);
             }),
             const SizedBox(height: OniTokens.space8),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _openFilterSheet,
-                  icon: const Icon(Icons.tune, size: 18),
-                  label: Text(l10n.productListSortPanelTitle),
-                ),
-              ),
-              const SizedBox(width: OniTokens.space8),
-              OutlinedButton.icon(
+            LayoutBuilder(builder: (context, constraints) {
+              final filterButton = OutlinedButton.icon(
+                onPressed: _openFilterSheet,
+                icon: const Icon(Icons.tune, size: 18),
+                label: Text(l10n.productListSortPanelTitle),
+              );
+              final categoryButton = OutlinedButton.icon(
                 onPressed: () {
                   Navigator.of(context)
                       .push(MaterialPageRoute<void>(
@@ -458,8 +519,25 @@ class _ProductListPageState extends State<ProductListPage> {
                 },
                 icon: const Icon(Icons.account_tree_outlined, size: 18),
                 label: Text(l10n.productListManageCategories),
-              ),
-            ]),
+              );
+              if (constraints.maxWidth < 380) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    filterButton,
+                    const SizedBox(height: OniTokens.space8),
+                    categoryButton,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: filterButton),
+                  const SizedBox(width: OniTokens.space8),
+                  categoryButton,
+                ],
+              );
+            }),
           ],
           const SizedBox(height: OniTokens.space8),
         ],
@@ -507,15 +585,14 @@ class _ProductListPageState extends State<ProductListPage> {
           // the filters/status visible through state, never clearing them
           IconButton(
             tooltip: l10n.productListSortPanelTitle,
-            onPressed: () =>
-                setState(() => _controlsCollapsed = !_controlsCollapsed),
+            onPressed: _toggleControlsCollapsed,
             icon: Icon(
               _controlsCollapsed
                   ? Icons.keyboard_arrow_down
                   : Icons.keyboard_arrow_up,
               size: 20,
             ),
-            visualDensity: VisualDensity.compact,
+            visualDensity: VisualDensity.standard,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           ),
         ],
@@ -555,6 +632,7 @@ class _ProductListPageState extends State<ProductListPage> {
     final warehouses = _warehouses ?? const [];
     return DropdownButtonFormField<String?>(
       initialValue: _warehouseId,
+      isExpanded: true,
       isDense: true,
       decoration: InputDecoration(
         labelText: l10n.productListAllWarehouses,
@@ -564,12 +642,20 @@ class _ProductListPageState extends State<ProductListPage> {
       items: [
         DropdownMenuItem<String?>(
           value: null,
-          child: Text(l10n.productListAllWarehouses),
+          child: Text(
+            l10n.productListAllWarehouses,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         for (final w in warehouses)
           DropdownMenuItem<String?>(
             value: w['id'] as String,
-            child: Text(w['name'] as String),
+            child: Text(
+              w['name'] as String,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
       onChanged: (value) {
@@ -587,6 +673,8 @@ class _ProductListPageState extends State<ProductListPage> {
         tooltip: tooltip,
         onPressed: () => _persistViewMode(mode),
         icon: Icon(icon, size: 20),
+        visualDensity: VisualDensity.standard,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         style: IconButton.styleFrom(
           backgroundColor: active ? tokens.primaryContainer : null,
           minimumSize: const Size(48, 48),
@@ -968,6 +1056,8 @@ class _ProductListPageState extends State<ProductListPage> {
             child: IconButton(
               tooltip: l10n.productListAddToInvoice,
               onPressed: row.isArchived ? null : _showSalesUnavailable,
+              visualDensity: VisualDensity.standard,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: Icon(
                 Icons.shopping_cart_outlined,
                 color: row.isArchived ? tokens.textSecondary : tokens.primary,
@@ -1031,6 +1121,8 @@ class _ProductListPageState extends State<ProductListPage> {
             child: IconButton(
               tooltip: l10n.productListAddToInvoice,
               onPressed: row.isArchived ? null : _showSalesUnavailable,
+              visualDensity: VisualDensity.standard,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: Icon(
                 Icons.shopping_cart_outlined,
                 color: row.isArchived ? tokens.textSecondary : tokens.primary,
