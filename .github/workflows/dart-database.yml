@@ -20,20 +20,6 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Temporary formatter diagnostic
-        run: |
-          dart format lib/features/people/data/person_repository.dart \
-            lib/features/people/data/people_repositories.dart \
-            lib/features/people/people_list_page.dart \
-            lib/features/people/person_account_page.dart \
-            test/people_repository_test.dart \
-            test/people_partial_data_ui_test.dart
-          git diff --unified=2 -- lib/features/people/data/person_repository.dart \
-            lib/features/people/data/people_repositories.dart \
-            lib/features/people/people_list_page.dart \
-            lib/features/people/person_account_page.dart \
-            test/people_repository_test.dart \
-            test/people_partial_data_ui_test.dart
       - name: Formatting gate (generated files are excluded here and
           regenerated right after)
         run: |
