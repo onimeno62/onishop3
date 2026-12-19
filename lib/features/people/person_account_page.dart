@@ -488,7 +488,7 @@ class _PersonAccountPageState extends State<PersonAccountPage>
             // role context can attribute; the totals must not be presented
             // as complete.
             Text(
-              '${balance.unclassifiedEntryCount} ردیف دفتر قابل انتساب به نقش نیست؛ مانده نمایش‌داده‌شده کامل نیست.',
+              '${balance.unclassifiedEntryCount} ردیف دفتر قابل انتساب به نقش نیست؛ مانده نمایش داده نمی‌شود.',
               key: const Key('person-unclassified-warning'),
               style: TextStyle(color: tokens.danger, fontSize: 12),
             ),
