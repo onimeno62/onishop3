@@ -55,7 +55,6 @@ void main() {
     );
   }
 
-
   setUp(() async {
     harness = await ShellHarness.create();
     storeId = harness.settings.storeId;
