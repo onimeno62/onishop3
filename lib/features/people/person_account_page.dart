@@ -590,10 +590,11 @@ class _PersonAccountPageState extends State<PersonAccountPage>
                                 color: tokens.success, fontSize: 12))),
                 ],
               ),
-              if (result!.isComplete)
+              if (result.isComplete)
                 Text(
                     'مانده تجمعی: ${runningMoney.amountText} ${runningMoney.unitLabel} ($runningDirection)',
-                    style: TextStyle(color: tokens.textSecondary, fontSize: 11)),
+                    style:
+                        TextStyle(color: tokens.textSecondary, fontSize: 11)),
             ],
           ),
         );
