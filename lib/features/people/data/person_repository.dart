@@ -255,7 +255,7 @@ class SavePersonInput {
     this.creditLimitRial,
     this.defaultSalePriceKind,
     this.customerGroupId,
-    this.openingBalance,
+    this.openingBalances = const [],
     this.actorId,
     this.idempotencyKey,
   });
@@ -274,7 +274,10 @@ class SavePersonInput {
   final int? creditLimitRial;
   final String? defaultSalePriceKind;
   final String? customerGroupId;
-  final PersonOpeningBalanceInput? openingBalance;
+
+  /// Zero or one opening balance for each supported role. All entries are
+  /// posted in the same transaction as person creation (D-165).
+  final List<PersonOpeningBalanceInput> openingBalances;
   final String? actorId;
   final String? idempotencyKey;
 }
@@ -282,14 +285,15 @@ class SavePersonInput {
 class SavePersonResult {
   const SavePersonResult({
     required this.personId,
-    this.openingBalance,
+    this.openingBalances = const [],
     required this.duplicatePhoneWarnings,
   });
 
   final String personId;
 
-  /// Present when a D-165 opening balance was posted at creation.
-  final OpeningBalanceResult? openingBalance;
+  /// Results for the role-specific D-165 opening balances posted atomically
+  /// with person creation.
+  final List<OpeningBalanceResult> openingBalances;
 
   /// Phone values that already belong to ANOTHER person of the store. The
   /// approved rule (product design §14) warns without silently merging
@@ -499,16 +503,30 @@ class SavePersonUseCase extends TransactionalUseCase<SavePersonResult> {
       );
     }
 
-    OpeningBalanceResult? openingResult;
-    final opening = input.openingBalance;
-    if (opening != null) {
-      if (opening.amountRial != 0 &&
-          !roles
-              .contains(opening.role == 'customer' ? 'customer' : 'supplier')) {
+    final openingRoles = <String>{};
+    for (final opening in input.openingBalances) {
+      if (opening.role != 'customer' && opening.role != 'supplier') {
+        throw const ConstraintViolationException(
+            'opening balance role must be customer or supplier');
+      }
+      if (!openingRoles.add(opening.role)) {
+        throw const ConstraintViolationException(
+            'only one opening balance per person role is allowed');
+      }
+      validateOpeningAmount(opening.amountRial);
+      if (opening.amountRial > 0 && !roles.contains(opening.role)) {
         throw const ConstraintViolationException(
             'opening balance requires the matching person role');
       }
-      openingResult = await OpeningBalancePoster(db).post(
+    }
+
+    // Every role-specific opening is posted inside this same SavePerson
+    // transaction. If a later role fails its period/mapping/ledger checks,
+    // the person and all earlier opening postings roll back together.
+    final openingResults = <OpeningBalanceResult>[];
+    for (final opening in input.openingBalances) {
+      if (opening.amountRial == 0) continue;
+      openingResults.add(await OpeningBalancePoster(db).post(
         storeId: input.storeId,
         personId: personId,
         role: opening.role,
@@ -516,16 +534,17 @@ class SavePersonUseCase extends TransactionalUseCase<SavePersonResult> {
         effectiveDate: opening.effectiveDate,
         sourceReference: opening.sourceReference,
         actorId: input.actorId,
-        idempotencyKey: input.idempotencyKey ??
-            'opening-balance:$personId:${opening.role}:'
+        idempotencyKey: input.idempotencyKey == null
+            ? 'opening-balance:$personId:${opening.role}:'
                 '${opening.effectiveDate.year}-${opening.effectiveDate.month}-'
-                '${opening.effectiveDate.day}-${opening.amountRial}',
-      );
+                '${opening.effectiveDate.day}-${opening.amountRial}'
+            : '${input.idempotencyKey}:${opening.role}',
+      ));
     }
 
     return SavePersonResult(
       personId: personId,
-      openingBalance: openingResult,
+      openingBalances: openingResults,
       duplicatePhoneWarnings: duplicateWarnings,
     );
   }
