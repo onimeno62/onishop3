@@ -7,6 +7,8 @@
 
 **Execution baseline:** Use [Stage 1 UX Completion Backlog](stage1-ux-completion-backlog.md) to prioritize only missing design work. Existing approved decisions and domain UX specifications must not be reopened. This inventory remains the screen-level status register; the backlog does not replace it.
 
+**D-7 QA execution plan:** [Stage 1 Android accessibility and rendering QA](../qa/stage1-android-accessibility-qa.md) defines the automated widget-test preflight and the separate physical-device/TalkBack evidence matrix. A green preflight does not advance any screen's implementation-handoff or D-7 status.
+
 **Visual baseline (D-133/D-146):** Stage 1 uses one shared primary skin guided by reference images 5 and 6 in `docs/` on `main` (image 5 for the Persian retail dashboard composition; image 6 for the calm, natural visual language). The four comparison variants are palette variations, not separate skins. Exact shared color tokens, typography and component measurements are approved by D-146 and maintained in `design-system-stage1.md`; per-screen application, component-state verification, Android device review and owner approval of each screen remain independently tracked. Current restrained elevation is sufficient. Real multi-skin customization is deferred to a later stage.
 
 ## 1. Status vocabulary
