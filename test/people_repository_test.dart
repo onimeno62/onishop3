@@ -749,6 +749,79 @@ void main() {
     });
   });
 
+
+    test(
+        'incomplete rows are excluded from debtor/creditor filters and sorted after complete balances',
+        () async {
+      final incomplete = await createPersonNamed('حساب ناقص',
+          roles: const ['customer', 'supplier']);
+      final complete = await createPersonNamed('حساب کامل');
+      await PostOpeningBalanceUseCase(db,
+          input: PostOpeningBalanceInput(
+            storeId: storeId,
+            personId: incomplete,
+            role: 'customer',
+            amountRial: 900,
+            effectiveDate: PersianDate(1405, 1, 20),
+            actorId: 'owner',
+            idempotencyKey: 'incomplete-customer-opening',
+          )).execute();
+      await PostOpeningBalanceUseCase(db,
+          input: PostOpeningBalanceInput(
+            storeId: storeId,
+            personId: incomplete,
+            role: 'supplier',
+            amountRial: 700,
+            effectiveDate: PersianDate(1405, 1, 21),
+            actorId: 'owner',
+            idempotencyKey: 'incomplete-supplier-opening',
+          )).execute();
+      await PostOpeningBalanceUseCase(db,
+          input: PostOpeningBalanceInput(
+            storeId: storeId,
+            personId: complete,
+            role: 'customer',
+            amountRial: 200,
+            effectiveDate: PersianDate(1405, 1, 22),
+            actorId: 'owner',
+            idempotencyKey: 'complete-customer-opening',
+          )).execute();
+
+      // A ledger row without an obligation makes both role projections
+      // incomplete; its unknown effect must not qualify a debtor/creditor.
+      await db.exec(
+        'INSERT INTO business_events(id, store_id, event_type,'
+        ' idempotency_key, payload_hash, effective_jy, effective_jm,'
+        ' effective_jd, recorded_at_utc_us)'
+        " VALUES ('incomplete-filter-event', ?, 'system_adjustment',"
+        " 'incomplete-filter-key', 'h', 1405, 1, 23, 1)",
+        [storeId],
+      );
+      await db.exec(
+        'INSERT INTO person_ledger_entries(id, store_id, person_id,'
+        ' business_event_id, obligation_id, debit_rial, credit_rial,'
+        ' effective_jy, effective_jm, effective_jd, created_at_utc_us)'
+        " VALUES ('incomplete-filter-ledger', ?, ?,"
+        " 'incomplete-filter-event', NULL, 0, 5000, 1405, 1, 23, 1)",
+        [storeId, incomplete],
+      );
+
+      final all = await PeopleListRepository(db)
+          .query(storeId, sort: PeopleSort.balanceDesc);
+      expect(all.$1.first.id, complete);
+      expect(all.$1.last.id, incomplete);
+      expect(all.$1.last.unclassifiedEntryCount, 1);
+
+      final debtors = await PeopleListRepository(db)
+          .query(storeId, filter: PeopleFilter.debtors);
+      expect(debtors.$1.map((row) => row.id), contains(complete));
+      expect(debtors.$1.map((row) => row.id), isNot(contains(incomplete)));
+
+      final creditors = await PeopleListRepository(db)
+          .query(storeId, filter: PeopleFilter.creditors);
+      expect(creditors.$1.map((row) => row.id), isNot(contains(incomplete)));
+    });
+
   group('statement projection', () {
     test(
         'ordered rows with the domain-supplied running balance and the '
