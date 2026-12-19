@@ -340,9 +340,8 @@ class _ProductListPageState extends State<ProductListPage> {
           child: StateMessageView(
             kind: SharedStateKind.empty,
             title: l10n.productListNoResults,
-            explanation: _searchText.isNotEmpty
-                ? null
-                : l10n.productListCategoryFilter,
+            explanation:
+                _searchText.isNotEmpty ? null : l10n.productListCategoryFilter,
             actionLabel:
                 _searchText.isNotEmpty ? l10n.productListClearSearch : null,
             onAction: _searchText.isNotEmpty ? _clearSearch : null,
