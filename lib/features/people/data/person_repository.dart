@@ -10,7 +10,7 @@ import '../../../core/usecase/transactional_usecase.dart';
 
 import 'opening_balance_usecases.dart';
 import 'people_repositories.dart'
-    show kCustomerContextPredicate, PersonBalanceRow;
+    show kCustomerContextPredicate, kUnclassifiedContextPredicate, PersonBalanceRow;
 
 class PersonSummary {
   const PersonSummary({
