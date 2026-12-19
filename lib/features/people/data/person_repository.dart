@@ -179,7 +179,7 @@ class PersonBalancesRepository {
       "   SUM(CASE WHEN o.obligation_kind = 'overpayment_pending'"
       "   AND o.direction = 'person_owes_store'"
       '   THEN le.debit_rial - le.credit_rial ELSE 0 END) AS supplier_overpayment_rial,'
-      '   SUM(CASE WHEN o.obligation_kind IS NULL THEN 1 ELSE 0 END)'
+      '   SUM(CASE WHEN $kUnclassifiedContextPredicate THEN 1 ELSE 0 END)'
       '   AS unclassified_count'
       ' FROM person_ledger_entries le'
       ' LEFT JOIN obligations o ON o.store_id = le.store_id'
