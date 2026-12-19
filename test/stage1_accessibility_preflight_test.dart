@@ -152,7 +152,7 @@ void main() {
               expect(
                 data.hasAction(SemanticsAction.tap),
                 isTrue,
-                reason: 'IconButton has no semantic tap action: ${button}',
+                reason: 'IconButton has no semantic tap action: $button',
               );
             }
           }
