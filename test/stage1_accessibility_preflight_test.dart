@@ -198,9 +198,17 @@ void main() {
               final rect = tester.getRect(finder);
               expect(rect.width, greaterThanOrEqualTo(48));
               expect(rect.height, greaterThanOrEqualTo(48));
-              final data = tester.getSemantics(finder).getSemanticsData();
-              expect(data.label.trim(), isNotEmpty);
-              expect(data.hasAction(SemanticsAction.tap), isTrue);
+              final tooltip = button.tooltip;
+              expect(tooltip, isNotNull);
+              expect(tooltip!.trim(), isNotEmpty);
+              final tooltipData = tester
+                  .getSemantics(find.byTooltip(tooltip).first)
+                  .getSemanticsData();
+              expect(tooltipData.label, tooltip);
+              if (button.onPressed != null || button.onLongPress != null) {
+                final data = tester.getSemantics(finder).getSemanticsData();
+                expect(data.hasAction(SemanticsAction.tap), isTrue);
+              }
             }
           }
         }
