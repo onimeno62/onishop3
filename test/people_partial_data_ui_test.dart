@@ -9,6 +9,7 @@ import 'package:onishop/features/people/people_list_page.dart';
 import 'package:onishop/features/people/person_account_page.dart';
 
 import 'support/shell_harness.dart';
+import 'support/test_db.dart' show testToday;
 
 void main() {
   late ShellHarness harness;
