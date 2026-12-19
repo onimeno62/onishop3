@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onishop/app/app_scope.dart';
 import 'package:onishop/app/theme/oni_tokens.dart';
+import 'package:onishop/features/catalog/product_list_page.dart';
 import 'package:onishop/features/home/home_page.dart';
 import 'package:onishop/features/onboarding/onboarding_controller.dart';
-import 'package:onishop/features/catalog/product_list_page.dart';
 import 'package:onishop/l10n/generated/app_localizations.dart';
 
 import 'support/shell_harness.dart';
@@ -86,9 +86,14 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'Home overflow/error at ' + width.toString() +
-                  'dp, ' + scale.toString() + 'x, ' +
-                  theme.mode.toString() + '/' + theme.systemBrightness.toString(),
+              reason: 'Home overflow/error at ' +
+                  width.toString() +
+                  'dp, ' +
+                  scale.toString() +
+                  'x, ' +
+                  theme.mode.toString() +
+                  '/' +
+                  theme.systemBrightness.toString(),
             );
             expect(find.text('فروشگاه آزمون'), findsOneWidget);
             expect(find.text('موجودی صندوق'), findsOneWidget);
@@ -123,9 +128,14 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'Product list overflow/error at ' + width.toString() +
-                  'dp, ' + scale.toString() + 'x, ' +
-                  theme.mode.toString() + '/' + theme.systemBrightness.toString(),
+              reason: 'Product list overflow/error at ' +
+                  width.toString() +
+                  'dp, ' +
+                  scale.toString() +
+                  'x, ' +
+                  theme.mode.toString() +
+                  '/' +
+                  theme.systemBrightness.toString(),
             );
             expect(find.text('هنوز کالایی ثبت نشده است'), findsOneWidget);
 
@@ -137,22 +147,29 @@ void main() {
                 rect.width,
                 greaterThanOrEqualTo(48),
                 reason: 'IconButton width below 48dp at ' +
-                    width.toString() + 'dp/' + scale.toString() + 'x',
+                    width.toString() +
+                    'dp/' +
+                    scale.toString() +
+                    'x',
               );
               expect(
                 rect.height,
                 greaterThanOrEqualTo(48),
                 reason: 'IconButton height below 48dp at ' +
-                    width.toString() + 'dp/' + scale.toString() + 'x',
+                    width.toString() +
+                    'dp/' +
+                    scale.toString() +
+                    'x',
               );
               final data = tester.getSemantics(finder).getSemanticsData();
               expect(
                 data.label.trim(),
                 isNotEmpty,
-                reason: 'IconButton has no accessible label: ' + button.toString(),
+                reason: 'IconButton has no accessible label: ' +
+                    button.toString(),
               );
               expect(
-                data.hasTapAction,
+                data.hasAction(SemanticsAction.tap),
                 isTrue,
                 reason: 'IconButton has no semantic tap action: ' + button.toString(),
               );
