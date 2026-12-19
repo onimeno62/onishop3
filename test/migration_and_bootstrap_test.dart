@@ -461,8 +461,8 @@ void main() {
         1,
       );
       // Re-activating the same version is rejected (already active).
-      expect(
-        () => service.activate(
+      await expectLater(
+        service.activate(
           storeId: report.storeId,
           mappingVersionId: report.mappingVersionId!,
           approvedByActorId: 'owner',
