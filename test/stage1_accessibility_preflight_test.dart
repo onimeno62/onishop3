@@ -200,11 +200,12 @@ void main() {
               expect(rect.height, greaterThanOrEqualTo(48));
               final tooltip = button.tooltip;
               expect(tooltip, isNotNull);
-              expect(tooltip!.trim(), isNotEmpty);
+              final tooltipText = tooltip!;
+              expect(tooltipText.trim(), isNotEmpty);
               final tooltipData = tester
-                  .getSemantics(find.byTooltip(tooltip).first)
+                  .getSemantics(find.byTooltip(tooltipText).first)
                   .getSemanticsData();
-              expect(tooltipData.label, tooltip);
+              expect(tooltipData.label, tooltipText);
               if (button.onPressed != null || button.onLongPress != null) {
                 final data = tester.getSemantics(finder).getSemanticsData();
                 expect(data.hasAction(SemanticsAction.tap), isTrue);
