@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 // Android accessibility preflight for the approved Stage 1 visual baseline.
 // These widget tests are a CI preflight only; they do not replace D-7
 // physical-device rendering, TalkBack, font-shaping or older-device QA.
@@ -86,14 +88,8 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'Home overflow/error at ' +
-                  width.toString() +
-                  'dp, ' +
-                  scale.toString() +
-                  'x, ' +
-                  theme.mode.toString() +
-                  '/' +
-                  theme.systemBrightness.toString(),
+              reason: 'Home overflow/error at ${width}dp, ${scale}x, ' 
+                  '${theme.mode}/${theme.systemBrightness}',
             );
             expect(find.text('فروشگاه آزمون'), findsOneWidget);
             expect(find.text('موجودی صندوق'), findsOneWidget);
@@ -128,14 +124,8 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'Product list overflow/error at ' +
-                  width.toString() +
-                  'dp, ' +
-                  scale.toString() +
-                  'x, ' +
-                  theme.mode.toString() +
-                  '/' +
-                  theme.systemBrightness.toString(),
+              reason: 'Product list overflow/error at ${width}dp, ${scale}x, ' 
+                  '${theme.mode}/${theme.systemBrightness}',
             );
             expect(find.text('هنوز کالایی ثبت نشده است'), findsOneWidget);
 
@@ -146,32 +136,23 @@ void main() {
               expect(
                 rect.width,
                 greaterThanOrEqualTo(48),
-                reason: 'IconButton width below 48dp at ' +
-                    width.toString() +
-                    'dp/' +
-                    scale.toString() +
-                    'x',
+                reason: 'IconButton width below 48dp at ${width}dp/${scale}x',
               );
               expect(
                 rect.height,
                 greaterThanOrEqualTo(48),
-                reason: 'IconButton height below 48dp at ' +
-                    width.toString() +
-                    'dp/' +
-                    scale.toString() +
-                    'x',
+                reason: 'IconButton height below 48dp at ${width}dp/${scale}x',
               );
               final data = tester.getSemantics(finder).getSemanticsData();
               expect(
                 data.label.trim(),
                 isNotEmpty,
-                reason: 'IconButton has no accessible label: ' +
-                    button.toString(),
+                reason: 'IconButton has no accessible label: ${button}',
               );
               expect(
                 data.hasAction(SemanticsAction.tap),
                 isTrue,
-                reason: 'IconButton has no semantic tap action: ' + button.toString(),
+                reason: 'IconButton has no semantic tap action: ${button}',
               );
             }
           }
