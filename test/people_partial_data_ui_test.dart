@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onishop/core/database/bootstrap_service.dart';
+import 'package:onishop/core/database/db_access.dart';
 import 'package:onishop/core/date_time/persian_date.dart';
 import 'package:onishop/core/usecase/transactional_usecase.dart';
 import 'package:onishop/features/people/data/opening_balance_usecases.dart';
@@ -83,6 +85,7 @@ void main() {
     await pumpShellApp(tester, harness, const PeopleListPage());
 
     expect(find.byKey(const Key('people-summary')), findsNothing);
+    expect(find.byKey(const Key('people-summary-incomplete')), findsOneWidget);
     expect(find.text('دریافتنی از مشتری'), findsNothing);
     expect(find.text('پرداختنی به تأمین‌کننده'), findsNothing);
     expect(find.textContaining('ردیف دفتر قابل انتساب'), findsOneWidget);
