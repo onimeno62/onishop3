@@ -55,8 +55,7 @@ Future<void> _createProduct(ShellHarness harness) async {
   final repository = CatalogReadRepository(harness.db);
   await repository.ensureUncategorizedCategory(storeId);
   final row = await harness.db.queryOne(
-    'SELECT value_text FROM store_settings WHERE store_id = ?'
-    ' AND setting_key = ?',
+    'SELECT value_text FROM store_settings WHERE setting_key = ?',
     [CatalogSettingKeys.uncategorizedCategoryId],
   );
   final result = await SaveProductUseCase(
