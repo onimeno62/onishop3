@@ -54,6 +54,37 @@ void main() {
           idempotencyKey: 'partial-ui-opening',
         )).execute();
 
+    await addClassifiedEntry(
+      'partial-ui-credit',
+      'person_credit',
+      'store_owes_person',
+      creditRial: 20000,
+    );
+    await addClassifiedEntry(
+      'partial-ui-customer-overpayment',
+      'overpayment_pending',
+      'store_owes_person',
+      creditRial: 10000,
+    );
+    await addClassifiedEntry(
+      'partial-ui-payable',
+      'payable',
+      'store_owes_person',
+      creditRial: 50000,
+    );
+    await addClassifiedEntry(
+      'partial-ui-advance',
+      'supplier_advance',
+      'person_owes_store',
+      debitRial: 30000,
+    );
+    await addClassifiedEntry(
+      'partial-ui-supplier-overpayment',
+      'overpayment_pending',
+      'person_owes_store',
+      debitRial: 15000,
+    );
+
     // Deliberately unattributable legacy/corrupt ledger row. The UI must
     // preserve accessible rows but suppress all authoritative totals.
     await harness.db.exec(
@@ -78,6 +109,43 @@ void main() {
     await harness.dispose();
   });
 
+  Future<void> addClassifiedEntry(
+    String eventKey,
+    String obligationKind,
+    String direction, {
+    int debitRial = 0,
+    int creditRial = 0,
+  }) async {
+    await harness.db.exec(
+      'INSERT INTO business_events(id, store_id, event_type,'
+      ' idempotency_key, payload_hash, effective_jy, effective_jm,'
+      ' effective_jd, recorded_at_utc_us)'
+      " VALUES (?, ?, 'system_adjustment', ?, 'h', 1405, 1, 21, 1)",
+      ['$eventKey-event', storeId, '$eventKey-key'],
+    );
+    await harness.db.exec(
+      'INSERT INTO obligations(id, store_id, person_id, obligation_kind,'
+      ' direction, original_amount_rial, status, created_at_utc_us)'
+      " VALUES (?, ?, ?, ?, ?, 0, 'open', 1)",
+      ['$eventKey-obligation', storeId, personId, obligationKind, direction],
+    );
+    await harness.db.exec(
+      'INSERT INTO person_ledger_entries(id, store_id, person_id,'
+      ' business_event_id, obligation_id, debit_rial, credit_rial,'
+      ' effective_jy, effective_jm, effective_jd, created_at_utc_us)'
+      ' VALUES (?, ?, ?, ?, ?, ?, ?, 1405, 1, 21, 1)',
+      [
+        '$eventKey-ledger',
+        storeId,
+        personId,
+        '$eventKey-event',
+        '$eventKey-obligation',
+        debitRial,
+        creditRial,
+      ],
+    );
+  }
+
   testWidgets(
       'people list suppresses summary and role balances when ledger data '
       'is incomplete', (tester) async {
@@ -86,7 +154,11 @@ void main() {
     expect(find.byKey(const Key('people-summary')), findsNothing);
     expect(find.byKey(const Key('people-summary-incomplete')), findsOneWidget);
     expect(find.text('دریافتنی از مشتری'), findsNothing);
+    expect(find.text('اعتبار مشتری'), findsNothing);
+    expect(find.textContaining('اضافه‌دریافت مستقل'), findsNothing);
     expect(find.text('پرداختنی به تأمین‌کننده'), findsNothing);
+    expect(find.textContaining('پیش‌پرداخت تأمین‌کننده'), findsNothing);
+    expect(find.textContaining('اضافه‌پرداخت مستقل'), findsNothing);
     expect(find.textContaining('ردیف دفتر قابل انتساب'), findsOneWidget);
   });
 
@@ -97,6 +169,8 @@ void main() {
 
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
+    expect(find.textContaining('اعتبار مشتری'), findsNothing);
+    expect(find.textContaining('اضافه‌دریافت مستقل'), findsNothing);
     expect(find.textContaining('ردیف دفتر قابل انتساب'), findsNWidgets(2));
     expect(find.textContaining('مانده تجمعی'), findsNothing);
     expect(find.text('مانده افتتاحیه'), findsOneWidget);
@@ -105,6 +179,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('person-balance-supplier')), findsNothing);
+    expect(find.textContaining('پیش‌پرداخت تأمین‌کننده'), findsNothing);
+    expect(find.textContaining('اضافه‌پرداخت مستقل'), findsNothing);
     expect(find.textContaining('مانده تجمعی'), findsNothing);
   });
 }
