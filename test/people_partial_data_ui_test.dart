@@ -80,8 +80,7 @@ void main() {
 
   testWidgets(
       'people list suppresses summary and role balances when ledger data '
-      'is incomplete',
-      (tester) async {
+      'is incomplete', (tester) async {
     await pumpShellApp(tester, harness, const PeopleListPage());
 
     expect(find.byKey(const Key('people-summary')), findsNothing);
@@ -93,10 +92,8 @@ void main() {
 
   testWidgets(
       'person account suppresses header and running balances but keeps '
-      'partial statement rows',
-      (tester) async {
-    await pumpShellApp(
-        tester, harness, PersonAccountPage(personId: personId));
+      'partial statement rows', (tester) async {
+    await pumpShellApp(tester, harness, PersonAccountPage(personId: personId));
 
     expect(find.byKey(const Key('person-balance-customer')), findsNothing);
     expect(find.byKey(const Key('person-secondary-customer')), findsNothing);
