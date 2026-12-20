@@ -6,6 +6,8 @@
 // activity, closed-period rejection, missing/inactive mapping rejection,
 // atomic rollback at every write stage, traceability metadata, the
 // no-ordinary-edit rule and the linked reversal path (D-115).
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:onishop/core/database/app_database.dart';
@@ -862,5 +864,87 @@ void main() {
       [result.documentId],
     );
     expect(journal!['mapping_version_id'], newDraft);
+  });
+
+  group('audit JSON is serializer-built (M4-TECH-02)', () {
+    test(
+        'posting audit after_json parses and round-trips a hostile '
+        'source reference', () async {
+      final personId = await createPerson();
+      const hostileSource =
+          'تراز «دفتری» با "نقل قول" \\ بک‌اسلش\nخط جدید\tتب عربي مرجع';
+      final result = await postOk(personId, 'customer', 750000000,
+          key: 'audit-json-hostile', source: hostileSource);
+
+      final audit = await db.queryOne(
+        "SELECT after_json FROM audit_events WHERE action ="
+        " 'opening_balance_posted'",
+      );
+      expect(audit, isNotNull);
+      final decoded =
+          jsonDecode(audit!['after_json'] as String) as Map<String, Object?>;
+      expect(decoded['document_id'], result.documentId);
+      expect(decoded['journal_entry_id'], result.journalEntryId);
+      expect(decoded['obligation_id'], result.obligationId);
+      expect(decoded['person_id'], personId);
+      expect(decoded['role'], 'customer');
+      expect(decoded['amount_rial'], 750000000);
+      expect(decoded['effective_jy'], postDate.year);
+      expect(decoded['effective_jm'], postDate.month);
+      expect(decoded['effective_jd'], postDate.day);
+      expect(decoded['final_number'], result.finalNumber);
+      final activeVersion = await db.queryOne(
+        "SELECT id FROM account_mapping_versions WHERE store_id = ?"
+        " AND status = 'active'",
+        [storeId],
+      );
+      expect(decoded['mapping_version_id'], activeVersion!['id']);
+      // Nothing was stripped or corrupted: the exact input round-trips.
+      expect(decoded['source_reference'], hostileSource);
+    });
+
+    test(
+        'reversal audit before_json/after_json parse and keep the '
+        'correction chain', () async {
+      final personId = await createPerson();
+      final original = await postOk(personId, 'customer', 400000000,
+          key: 'audit-json-reversal-source');
+      final reversal = await ReverseOpeningBalanceUseCase(
+        db,
+        input: ReverseOpeningBalanceInput(
+          storeId: storeId,
+          originalEventId: original.eventId!,
+          effectiveDate: PersianDate(1405, 2, 5),
+          reason: 'اصلاح با "نقل قول" و \\ بک‌اسلش',
+          actorId: 'owner',
+          idempotencyKey: 'audit-json-reversal',
+        ),
+      ).execute();
+      expect(reversal.isSuccess, true,
+          reason: reversal.isSuccess
+              ? ''
+              : (reversal as UseCaseFailure<OpeningBalanceResult>)
+                  .failure
+                  .message);
+      final audit = await db.queryOne(
+        "SELECT before_json, after_json FROM audit_events WHERE action ="
+        " 'opening_balance_reversed'",
+      );
+      expect(audit, isNotNull);
+      final before =
+          jsonDecode(audit!['before_json'] as String) as Map<String, Object?>;
+      expect(before['opening_event_id'], original.eventId);
+      expect(before['amount_rial'], 400000000);
+      final after =
+          jsonDecode(audit['after_json'] as String) as Map<String, Object?>;
+      expect(
+        after['reversal_journal_id'],
+        (reversal as UseCaseSuccess<OpeningBalanceResult>).value.journalEntryId,
+      );
+      expect(after['reverses_event_id'], original.eventId);
+      expect(after['effective_jy'], 1405);
+      expect(after['effective_jm'], 2);
+      expect(after['effective_jd'], 5);
+    });
   });
 }

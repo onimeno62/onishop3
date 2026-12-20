@@ -13,6 +13,8 @@
 // deleted through ordinary profile operations.
 library;
 
+import 'dart:convert';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/database/db_access.dart';
 import '../../../core/database/db_exception.dart';
@@ -362,16 +364,22 @@ class OpeningBalancePoster {
         storeId,
         eventId,
         actorId,
-        '{"document_id":"$documentId","journal_entry_id":"$journalId",'
-            '"obligation_id":"$obligationId","person_id":"$personId",'
-            '"role":"$role","amount_rial":$amountRial,'
-            '"effective_jy":${effectiveDate.year},'
-            '"effective_jm":${effectiveDate.month},'
-            '"effective_jd":${effectiveDate.day},'
-            '"mapping_version_id":"${mapping['versionId']}",'
-            '"final_number":"$finalNumber",'
-            '"source_reference":'
-            '"${(sourceReference ?? '').replaceAll('"', "")}"}',
+        // M4-TECH-02: the audit payload is built with dart:convert so any
+        // source reference stays valid, escapable JSON.
+        jsonEncode(<String, Object?>{
+          'document_id': documentId,
+          'journal_entry_id': journalId,
+          'obligation_id': obligationId,
+          'person_id': personId,
+          'role': role,
+          'amount_rial': amountRial,
+          'effective_jy': effectiveDate.year,
+          'effective_jm': effectiveDate.month,
+          'effective_jd': effectiveDate.day,
+          'mapping_version_id': mapping['versionId'],
+          'final_number': finalNumber,
+          'source_reference': sourceReference ?? '',
+        }),
         now,
       ],
     );
@@ -605,13 +613,18 @@ class OpeningBalancePoster {
         eventId,
         actorId,
         reason.trim(),
-        '{"opening_event_id":"$originalEventId",'
-            '"amount_rial":$reversalAmount}',
-        '{"reversal_journal_id":"$journalId",'
-            '"reverses_event_id":"$originalEventId",'
-            '"effective_jy":${effectiveDate.year},'
-            '"effective_jm":${effectiveDate.month},'
-            '"effective_jd":${effectiveDate.day}}',
+        // M4-TECH-02: serialized with dart:convert, never interpolated.
+        jsonEncode(<String, Object?>{
+          'opening_event_id': originalEventId,
+          'amount_rial': reversalAmount,
+        }),
+        jsonEncode(<String, Object?>{
+          'reversal_journal_id': journalId,
+          'reverses_event_id': originalEventId,
+          'effective_jy': effectiveDate.year,
+          'effective_jm': effectiveDate.month,
+          'effective_jd': effectiveDate.day,
+        }),
         now,
       ],
     );
