@@ -831,6 +831,86 @@ void main() {
       );
       await db.close();
     });
+
+    test(
+        'a template version with accounts but zero mappings is rejected '
+        'before any write (M4-TECH-01-R1)', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
+      final db = opened.database;
+      await InitialStoreBootstrap(db).run(
+        storeName: 'فروشگاه',
+        defaultWarehouseName: 'انبار',
+        today: testToday,
+      );
+      final storeId =
+          (await db.queryOne('SELECT id FROM stores'))!['id'] as String;
+
+      // Synthetic template v91: account rows only, zero mapping rows.
+      await db.exec(
+        'INSERT INTO chart_account_templates (template_version,'
+        ' account_code, parent_account_code, name_fa, name_en,'
+        ' account_type, normal_balance)'
+        " VALUES (91, '4444', NULL, 'حساب بدون نگاشت',"
+        " 'Unmapped account', 'asset', 'debit')",
+      );
+
+      Future<int> countOf(String table) async {
+        final row = await db.queryOne('SELECT COUNT(*) AS c FROM $table');
+        return row!['c'] as int;
+      }
+
+      final accountsBefore = await countOf('ledger_accounts');
+      final versionsBefore = await countOf('account_mapping_versions');
+      final mappingsBefore = await countOf('account_mappings');
+
+      await expectLater(
+        MappingVersionUpgradeService(db).instantiateFromTemplate(
+          storeId: storeId,
+          templateVersion: 91,
+          effectiveDate: testToday,
+        ),
+        throwsStateError,
+      );
+
+      // The rejection happened before the first write: identical counts.
+      expect(await countOf('ledger_accounts'), accountsBefore);
+      expect(await countOf('account_mapping_versions'), versionsBefore);
+      expect(await countOf('account_mappings'), mappingsBefore);
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM ledger_accounts"
+          " WHERE account_code = '4444'",
+        ),
+        0,
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mapping_versions WHERE store_id = ?',
+          [storeId],
+        ),
+        1,
+        reason: 'no empty draft version may remain for the store',
+      );
+
+      // The valid v3 template still instantiates exactly one complete
+      // draft; the existing rollback/retry behavior is untouched.
+      final service = MappingVersionUpgradeService(db);
+      final draft = await service.instantiateFromTemplate(
+        storeId: storeId,
+        templateVersion: 3,
+        effectiveDate: testToday,
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mappings'
+          ' WHERE mapping_version_id = ?',
+          [draft],
+        ),
+        62,
+      );
+      await db.close();
+    });
   });
 
   group('guard triggers surface as typed errors', () {

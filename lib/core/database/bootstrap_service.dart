@@ -378,8 +378,10 @@ class MappingVersionUpgradeService {
   /// duplicate records. Validation is fail-closed and finishes BEFORE the
   /// first write: the store and the template version must exist, every new
   /// account's parent must be resolvable from the store chart or from an
-  /// earlier row of the template's account_code ordering, and every template
-  /// mapping must reference an account the resulting chart will contain.
+  /// earlier row of the template's account_code ordering, every template
+  /// mapping must reference an account the resulting chart will contain,
+  /// and the template version must define at least one mapping (an
+  /// accounts-only version is rejected fail-closed, M4-TECH-01-R1).
   /// Existing store accounts are never rebuilt or mutated; previous
   /// versions, their mappings and the currently active version stay
   /// untouched — activation remains the separate, audited owner action of
@@ -444,6 +446,14 @@ class MappingVersionUpgradeService {
         ' chart_mapping_templates WHERE template_version = ?',
         variables: [Variable(templateVersion)],
       ).get();
+      // M4-TECH-01-R1: an accounts-only template version (zero mappings)
+      // is rejected fail-closed BEFORE the first write. No schema guard
+      // stops an empty DRAFT from being written, and an empty draft is not
+      // a valid D-123 instantiation of a complete template version.
+      if (mappings.isEmpty) {
+        throw StateError('chart template version $templateVersion defines '
+            'no account mappings; an empty mapping set is rejected');
+      }
       for (final mapping in mappings) {
         final code = mapping.data['account_code'] as String;
         if (!existingIds.containsKey(code) && !plannedNewCodes.contains(code)) {
