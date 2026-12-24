@@ -3,7 +3,7 @@
 // Proves, against the REAL SQLCipher engine built from source
 // (sqlcipher/sqlcipher v4.20.0, SQLite core 3.54.1):
 //   1. PRAGMA key activates encryption on a fresh onishop file,
-//   2. the full 0001..0020 migration chain + seeds run on the encrypted file,
+//   2. the full 0001..0021 migration chain + seeds run on the encrypted file,
 //   3. STRICT tables are honored by SQLCipher,
 //   4. reopening with the correct key reads the data; a wrong key is
 //      rejected (fail-closed, no silent empty database),
@@ -97,7 +97,7 @@ void main() {
             .first
             .values
             .first,
-        38,
+        59,
       );
       expect(
         () => db.execute(
@@ -118,7 +118,7 @@ void main() {
             .first
             .values
             .first,
-        38,
+        59,
       );
       reopen.dispose();
 

@@ -41,6 +41,10 @@ class IdempotencyService {
   /// Must be called inside the use-case transaction that applies the event's
   /// effects, so a duplicate attempt either sees the committed original or
   /// shares the current transaction's atomic outcome.
+  ///
+  /// [reversesEventId] links a correction/reversal to the original event
+  /// (D-115; migration 0005's partial unique index allows exactly one
+  /// reversal per event).
   Future<(String, bool)> recordEvent({
     required String storeId,
     required String eventType,
@@ -50,6 +54,7 @@ class IdempotencyService {
     String? documentId,
     String? actorId,
     String? algorithmVersion,
+    String? reversesEventId,
   }) async {
     final hash = payloadHash(payload);
     final existing = await _db.queryOne(
@@ -68,8 +73,9 @@ class IdempotencyService {
     await _db.exec(
       'INSERT INTO business_events (id, store_id, document_id, event_type,'
       ' idempotency_key, payload_hash, effective_jy, effective_jm,'
-      ' effective_jd, algorithm_version, recorded_at_utc_us, actor_id)'
-      ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ' effective_jd, algorithm_version, recorded_at_utc_us, actor_id,'
+      ' reverses_event_id)'
+      ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         eventId,
         storeId,
@@ -83,6 +89,7 @@ class IdempotencyService {
         algorithmVersion,
         _nowEpochMicros(),
         actorId,
+        reversesEventId,
       ],
     );
     return (eventId, false);

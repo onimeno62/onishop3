@@ -36,7 +36,7 @@ void main() {
       expect(result.fromVersion, 0);
       expect(result.toVersion, 21);
       expect(result.appliedMigrations, hasLength(21));
-      expect(result.appliedSeeds, hasLength(3));
+      expect(result.appliedSeeds, hasLength(4)); // v3 adds the D-165 seed
 
       final check =
           sqlite3.sqlite3.open(tmp.path, mode: sqlite3.OpenMode.readOnly);
@@ -63,7 +63,7 @@ void main() {
             .first
             .values
             .first,
-        38,
+        59, // v1:18 + v2:20 + v3:21 (D-165 adds account 3010)
       );
       expect(check.select('PRAGMA foreign_key_check'), isEmpty);
       check.dispose();
@@ -349,8 +349,9 @@ void main() {
       );
 
       // Chart instantiation: copied, still DRAFT (owner activation required).
-      expect(report.ledgerAccountCount, 20);
-      expect(report.mappingCount, 50);
+      expect(report.ledgerAccountCount, 21); // v3 adds account 3010
+      expect(report.mappingCount,
+          62); // v2:50 + D-165 roles (4 opening_balance, 4 document_finalized, 4 reversal)
       expect(
         await db.scalar(
           'SELECT COUNT(*) FROM ledger_accounts '
@@ -419,7 +420,7 @@ void main() {
       expect(await db.scalar('SELECT COUNT(*) FROM warehouses'), 1);
       expect(
         await db.scalar('SELECT COUNT(*) FROM chart_account_templates'),
-        38,
+        59, // v1:18 + v2:20 + v3:21 (D-165 adds account 3010 to the v3 snapshot)
       );
       await db.close();
     });
@@ -469,6 +470,444 @@ void main() {
           today: DateTime.utc(2026, 11, 6),
         ),
         throwsA(isA<ConstraintViolationException>()),
+      );
+      await db.close();
+    });
+  });
+
+  group('mapping version upgrade for an existing store (M4-TECH-01)', () {
+    /// Builds a store whose chart comes from the OLD v2 template (20
+    /// accounts, 50 mappings, one active version, no 3010) — like a store
+    /// that finished bootstrap before the D-165 template existed.
+    Future<String> createV2Store(AppDatabase db, String storeId) async {
+      await db.exec(
+        'INSERT INTO stores (id, name, default_currency_code,'
+        ' display_currency, created_at_utc_us, updated_at_utc_us)'
+        " VALUES (?, ?, 'IRR', 'TOMAN', 1, 1)",
+        [storeId, 'فروشگاه نسخه ۲'],
+      );
+      final upgrade = MappingVersionUpgradeService(db);
+      final draft = await upgrade.instantiateFromTemplate(
+        storeId: storeId,
+        templateVersion: 2,
+        effectiveDate: testToday,
+      );
+      await MappingActivationService(db).activate(
+        storeId: storeId,
+        mappingVersionId: draft,
+        approvedByActorId: 'owner',
+        today: DateTime.utc(2026, 12, 18),
+      );
+      return storeId;
+    }
+
+    test(
+        'upgrade from an old chart preserves account identity and adds '
+        'the D-165 account and mappings', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
+      final db = opened.database;
+      final storeId = await createV2Store(db, 'store-v2-upgrade');
+
+      final v2Accounts = await db.query(
+        'SELECT id, account_code, is_active FROM ledger_accounts'
+        ' WHERE store_id = ? ORDER BY account_code',
+        [storeId],
+      );
+      expect(v2Accounts, hasLength(20));
+      expect(
+        v2Accounts.map((a) => a['account_code']),
+        isNot(contains('3010')),
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mappings WHERE store_id = ?',
+          [storeId],
+        ),
+        50,
+      );
+
+      final service = MappingVersionUpgradeService(db);
+      final v3Draft = await service.instantiateFromTemplate(
+        storeId: storeId,
+        templateVersion: 3,
+        effectiveDate: testToday,
+      );
+
+      final v3Accounts = await db.query(
+        'SELECT id, account_code, is_active FROM ledger_accounts'
+        ' WHERE store_id = ? ORDER BY account_code',
+        [storeId],
+      );
+      expect(v3Accounts, hasLength(21));
+      final v2ById = {
+        for (final account in v2Accounts)
+          account['account_code'] as String: account,
+      };
+      for (final account in v3Accounts) {
+        final code = account['account_code'] as String;
+        if (v2ById.containsKey(code)) {
+          expect(account['id'], v2ById[code]!['id'],
+              reason: '$code must keep its identity');
+          expect(account['is_active'], 1);
+        }
+      }
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM ledger_accounts WHERE store_id = ?"
+          " AND account_code = '3010' AND is_active = 1",
+          [storeId],
+        ),
+        1,
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mappings WHERE store_id = ?'
+          ' AND mapping_version_id = ?',
+          [storeId, v3Draft],
+        ),
+        62,
+      );
+      final versions = await db.query(
+        'SELECT status FROM account_mapping_versions WHERE store_id = ?'
+        ' ORDER BY version_no',
+        [storeId],
+      );
+      expect(versions.map((v) => v['status']), ['active', 'draft']);
+      await db.close();
+    });
+
+    test(
+        'failure at every write stage rolls back completely; the retry '
+        'builds exactly one complete draft', () async {
+      const stages = [
+        'accounts_created',
+        'mapping_version_created',
+        'account_mappings_created',
+      ];
+      for (final stage in stages) {
+        final opened =
+            await AppDatabase.open(tmp.file, source: testMigrationsSource);
+        final db = opened.database;
+        final storeId = await createV2Store(db, 'store-upgrade-$stage');
+
+        final service = MappingVersionUpgradeService(
+          db,
+          debugFailurePoint: (s) async {
+            if (s == stage) {
+              throw StateError('staged failure: $stage');
+            }
+          },
+        );
+        await expectLater(
+          service.instantiateFromTemplate(
+            storeId: storeId,
+            templateVersion: 3,
+            effectiveDate: testToday,
+          ),
+          throwsStateError,
+        );
+        // Nothing from the failed attempt survives.
+        expect(
+          await db.scalar(
+            'SELECT COUNT(*) FROM ledger_accounts WHERE store_id = ?',
+            [storeId],
+          ),
+          20,
+          reason: '$stage: no partial accounts',
+        );
+        expect(
+          await db.scalar(
+            "SELECT COUNT(*) FROM ledger_accounts WHERE store_id = ?"
+            " AND account_code = '3010'",
+            [storeId],
+          ),
+          0,
+          reason: '$stage: the D-165 account must not remain',
+        );
+        expect(
+          await db.scalar(
+            'SELECT COUNT(*) FROM account_mapping_versions'
+            ' WHERE store_id = ?',
+            [storeId],
+          ),
+          1,
+          reason: '$stage: no partial mapping version',
+        );
+        expect(
+          await db.scalar(
+            'SELECT COUNT(*) FROM account_mappings WHERE store_id = ?',
+            [storeId],
+          ),
+          50,
+          reason: '$stage: no partial account mappings',
+        );
+
+        // A retry without the injected failure completes and is not
+        // polluted by the failed attempt.
+        final retry = MappingVersionUpgradeService(db);
+        final draft = await retry.instantiateFromTemplate(
+          storeId: storeId,
+          templateVersion: 3,
+          effectiveDate: testToday,
+        );
+        expect(
+          await db.scalar(
+            'SELECT COUNT(*) FROM ledger_accounts WHERE store_id = ?',
+            [storeId],
+          ),
+          21,
+        );
+        expect(
+          await db.scalar(
+            'SELECT COUNT(*) FROM account_mapping_versions'
+            ' WHERE store_id = ?',
+            [storeId],
+          ),
+          2,
+        );
+        expect(
+          await db.scalar(
+            'SELECT COUNT(*) FROM account_mappings WHERE store_id = ?'
+            ' AND mapping_version_id = ?',
+            [storeId, draft],
+          ),
+          62,
+        );
+        await db.close();
+      }
+    });
+
+    test(
+        'missing template, missing store and a dangling template mapping '
+        'are rejected before any write', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
+      final db = opened.database;
+      await InitialStoreBootstrap(db).run(
+        storeName: 'فروشگاه',
+        defaultWarehouseName: 'انبار',
+        today: testToday,
+      );
+      final storeId =
+          (await db.queryOne('SELECT id FROM stores'))!['id'] as String;
+      final service = MappingVersionUpgradeService(db);
+
+      Future<int> countOf(String table) async {
+        final row = await db.queryOne(
+          'SELECT COUNT(*) AS c FROM $table',
+        );
+        return row!['c'] as int;
+      }
+
+      final accountsBefore = await countOf('ledger_accounts');
+      final versionsBefore = await countOf('account_mapping_versions');
+      final mappingsBefore = await countOf('account_mappings');
+
+      // (a) the template version does not exist.
+      await expectLater(
+        service.instantiateFromTemplate(
+          storeId: storeId,
+          templateVersion: 99,
+          effectiveDate: testToday,
+        ),
+        throwsStateError,
+      );
+
+      // (b) the store does not exist.
+      await expectLater(
+        service.instantiateFromTemplate(
+          storeId: 'no-such-store',
+          templateVersion: 3,
+          effectiveDate: testToday,
+        ),
+        throwsStateError,
+      );
+
+      // (c) a template mapping whose account does not exist. The shipped
+      // schema FK makes this state unreachable; the probe simulates it by
+      // temporarily disabling foreign keys, proving the service itself
+      // stays fail-closed before its first write.
+      await db.exec('PRAGMA foreign_keys = OFF');
+      try {
+        await db.exec(
+          'INSERT INTO chart_mapping_templates (template_version,'
+          ' event_type, line_role, account_code, debit_credit)'
+          " VALUES (3, 'document_finalized', 'dangling_probe_role',"
+          " '9999', 'debit')",
+        );
+        await expectLater(
+          service.instantiateFromTemplate(
+            storeId: storeId,
+            templateVersion: 3,
+            effectiveDate: testToday,
+          ),
+          throwsStateError,
+        );
+      } finally {
+        await db.exec(
+          "DELETE FROM chart_mapping_templates"
+          " WHERE line_role = 'dangling_probe_role'",
+        );
+        await db.exec('PRAGMA foreign_keys = ON');
+      }
+
+      // All three rejections wrote nothing.
+      expect(await countOf('ledger_accounts'), accountsBefore);
+      expect(await countOf('account_mapping_versions'), versionsBefore);
+      expect(await countOf('account_mappings'), mappingsBefore);
+
+      // A retry with valid data builds exactly one complete draft.
+      final draft = await service.instantiateFromTemplate(
+        storeId: storeId,
+        templateVersion: 3,
+        effectiveDate: testToday,
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mappings'
+          ' WHERE mapping_version_id = ?',
+          [draft],
+        ),
+        62,
+      );
+      expect(await countOf('account_mapping_versions'), versionsBefore + 1);
+      await db.close();
+    });
+
+    test(
+        'an unresolvable parent in the template order is rejected before '
+        'any write', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
+      final db = opened.database;
+      await InitialStoreBootstrap(db).run(
+        storeName: 'فروشگاه',
+        defaultWarehouseName: 'انبار',
+        today: testToday,
+      );
+      final storeId =
+          (await db.queryOne('SELECT id FROM stores'))!['id'] as String;
+
+      // Synthetic template v90: the child row sorts BEFORE its parent, so
+      // the parent is not resolvable when the child is planned. The schema
+      // FK only demands that the parent exists somewhere in the template.
+      await db.exec(
+        'INSERT INTO chart_account_templates (template_version,'
+        ' account_code, parent_account_code, name_fa, name_en,'
+        ' account_type, normal_balance)'
+        " VALUES (90, '9999', NULL, 'والد آزمون', 'Test parent', 'asset',"
+        " 'debit')",
+      );
+      await db.exec(
+        'INSERT INTO chart_account_templates (template_version,'
+        ' account_code, parent_account_code, name_fa, name_en,'
+        ' account_type, normal_balance)'
+        " VALUES (90, '5555', '9999', 'فرزند آزمون', 'Test child', 'asset',"
+        " 'debit')",
+      );
+
+      await expectLater(
+        MappingVersionUpgradeService(db).instantiateFromTemplate(
+          storeId: storeId,
+          templateVersion: 90,
+          effectiveDate: testToday,
+        ),
+        throwsStateError,
+      );
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM ledger_accounts"
+          " WHERE account_code IN ('5555', '9999')",
+        ),
+        0,
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mapping_versions WHERE store_id = ?',
+          [storeId],
+        ),
+        1,
+      );
+      await db.close();
+    });
+
+    test(
+        'a template version with accounts but zero mappings is rejected '
+        'before any write (M4-TECH-01-R1)', () async {
+      final opened =
+          await AppDatabase.open(tmp.file, source: testMigrationsSource);
+      final db = opened.database;
+      await InitialStoreBootstrap(db).run(
+        storeName: 'فروشگاه',
+        defaultWarehouseName: 'انبار',
+        today: testToday,
+      );
+      final storeId =
+          (await db.queryOne('SELECT id FROM stores'))!['id'] as String;
+
+      // Synthetic template v91: account rows only, zero mapping rows.
+      await db.exec(
+        'INSERT INTO chart_account_templates (template_version,'
+        ' account_code, parent_account_code, name_fa, name_en,'
+        ' account_type, normal_balance)'
+        " VALUES (91, '4444', NULL, 'حساب بدون نگاشت',"
+        " 'Unmapped account', 'asset', 'debit')",
+      );
+
+      Future<int> countOf(String table) async {
+        final row = await db.queryOne('SELECT COUNT(*) AS c FROM $table');
+        return row!['c'] as int;
+      }
+
+      final accountsBefore = await countOf('ledger_accounts');
+      final versionsBefore = await countOf('account_mapping_versions');
+      final mappingsBefore = await countOf('account_mappings');
+
+      await expectLater(
+        MappingVersionUpgradeService(db).instantiateFromTemplate(
+          storeId: storeId,
+          templateVersion: 91,
+          effectiveDate: testToday,
+        ),
+        throwsStateError,
+      );
+
+      // The rejection happened before the first write: identical counts.
+      expect(await countOf('ledger_accounts'), accountsBefore);
+      expect(await countOf('account_mapping_versions'), versionsBefore);
+      expect(await countOf('account_mappings'), mappingsBefore);
+      expect(
+        await db.scalar(
+          "SELECT COUNT(*) FROM ledger_accounts"
+          " WHERE account_code = '4444'",
+        ),
+        0,
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mapping_versions WHERE store_id = ?',
+          [storeId],
+        ),
+        1,
+        reason: 'no empty draft version may remain for the store',
+      );
+
+      // The valid v3 template still instantiates exactly one complete
+      // draft; the existing rollback/retry behavior is untouched.
+      final service = MappingVersionUpgradeService(db);
+      final draft = await service.instantiateFromTemplate(
+        storeId: storeId,
+        templateVersion: 3,
+        effectiveDate: testToday,
+      );
+      expect(
+        await db.scalar(
+          'SELECT COUNT(*) FROM account_mappings'
+          ' WHERE mapping_version_id = ?',
+          [draft],
+        ),
+        62,
       );
       await db.close();
     });

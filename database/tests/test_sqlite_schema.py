@@ -1689,6 +1689,66 @@ class DatabaseSchemaTests(unittest.TestCase):
                              for event, _role in mappings))
         self.assertFalse(any("tax" in role.lower() for (_event, role) in mappings))
 
+    def test_generic_chart_template_v3_covers_d165_opening_balance(self) -> None:
+        """D-165: complete v3 snapshot adds account 3010 and the two
+        opening_balance mappings plus their reversal roles; every v2 row is
+        preserved so no template version mixes rows."""
+        accounts = {
+            row["account_code"]: (row["account_type"], row["normal_balance"], row["parent_account_code"])
+            for row in self.db.execute(
+                "SELECT account_code,account_type,normal_balance,parent_account_code "
+                "FROM chart_account_templates WHERE template_version=3"
+            ).fetchall()
+        }
+        # v3 preserves every v2 account and adds 3010 «مانده افتتاحیه».
+        self.assertEqual(len(accounts), 21)
+        self.assertEqual(accounts["3010"], ("equity", "credit", None))
+        self.assertNotIn("3010", {
+            row["account_code"] for row in self.db.execute(
+                "SELECT account_code FROM chart_account_templates WHERE template_version=2"
+            ).fetchall()
+        })
+
+        mappings = {
+            (row["event_type"], row["line_role"]): (row["account_code"], row["debit_credit"])
+            for row in self.db.execute(
+                "SELECT event_type,line_role,account_code,debit_credit "
+                "FROM chart_mapping_templates WHERE template_version=3"
+            ).fetchall()
+        }
+        required = {
+            ("opening_balance", "customer_opening_receivable"): ("1100", "debit"),
+            ("opening_balance", "opening_balance_equity_credit"): ("3010", "credit"),
+            ("opening_balance", "opening_balance_equity_debit"): ("3010", "debit"),
+            ("opening_balance", "supplier_opening_payable"): ("2000", "credit"),
+            ("document_reversed", "customer_opening_receivable_reversal"): ("1100", "credit"),
+            ("document_reversed", "opening_balance_equity_reversal_debit"): ("3010", "debit"),
+            ("document_reversed", "opening_balance_equity_reversal_credit"): ("3010", "credit"),
+            ("document_reversed", "supplier_opening_payable_reversal"): ("2000", "debit"),
+        }
+        for key, expected in required.items():
+            with self.subTest(mapping=key):
+                self.assertEqual(mappings.get(key), expected)
+
+        # The balanced pairs agree with D-165 clause 6: customer 1100/3010,
+        # supplier 3010/2000, and the reversal roles are their exact opposites.
+        self.assertEqual(mappings[("opening_balance", "customer_opening_receivable")][0],
+                         mappings[("document_reversed", "customer_opening_receivable_reversal")][0])
+        self.assertNotEqual(mappings[("opening_balance", "customer_opening_receivable")][1],
+                            mappings[("document_reversed", "customer_opening_receivable_reversal")][1])
+
+        # Every v2 mapping survives unchanged in v3 (complete snapshot rule).
+        v2 = self.db.execute(
+            "SELECT event_type,line_role,account_code,debit_credit "
+            "FROM chart_mapping_templates WHERE template_version=2"
+        ).fetchall()
+        for row in v2:
+            key = (row["event_type"], row["line_role"])
+            with self.subTest(preserved=key):
+                self.assertEqual(mappings.get(key), (row["account_code"], row["debit_credit"]))
+
+        self.assertFalse(any("tax" in role.lower() for (_e, role) in mappings))
+
     def test_card_terminal_settlement_tracks_gross_fee_net_and_caps_partial_total(self) -> None:
         self.db.execute(
             """INSERT INTO financial_accounts
