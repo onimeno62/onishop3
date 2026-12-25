@@ -178,25 +178,39 @@ The former conflicts in this section are resolved by the decisions below. They r
 ## 8. Mandatory test matrix
 
 ### Pure Dart / domain tests
-- Sales line gross, amount/percent line discounts, subtotal, invoice-level discount, approved tax treatment, final rounding under D-014.
+- Sales line gross, amount/percent line discounts, subtotal, invoice-level discount, Stage 1 sales tax fixed at zero (no tax toggle), and final rounding under D-014. Purchase-cost tax classification remains under D-015/D-018/D-105.
 - Purchase line and invoice discounts; proportional-by-value, quantity-based, and manual allocation; exact conservation of totals and deterministic residual allocation.
 - Price resolution across three price levels, customer group, quantity tier, and D-160 manual override authorization/reason/audit; no duplicate or ambiguous rule selection.
 - Product/unit precision and exact variant identity; C-5-approved scan/barcode resolution including unknown, duplicate, and ambiguous barcode outcomes.
 - Order-linked invoice quantity caps, multiple invoices per order, one source order per invoice, source amendment/cancellation revalidation.
-- Credit-limit behavior under D-045; registered customer and due date when remainder is credit; D-107 installment exact-sum/remainder behavior if installment invoicing is approved in C-12.
+- Credit-limit behavior under D-045; registered customer and due date when remainder is credit; principal-only installment schedule exact-sum/remainder behavior under D-107 (no financing markup/interest in Stage 1).
 - Jalali document-date handling, annual numbering, concurrency, failed allocation, voided number retention, and no reuse.
-- Purchase landed cost and WAC timing for partial/multiple receipts only after §5.2 is resolved; no duplicate cost recognition.
+- D-168 WAC: purchase invoice finalization alone does not update stock/WAC; receipt against a finalized invoice updates only actual received quantity; partial receipts update separately; receipt against draft invoice is rejected; late landed-cost adjustments preserve costAtSale and use controlled adjustment events.
 - Snapshot immutability after product, price list, customer group, unit, category, or tax-setting changes.
+
+### D-168 WAC and D-169 payment-policy regression tests
+
+- Invoice finalized before receipt: payable/cost snapshot exists, but on-hand quantity and WAC remain unchanged.
+- Receipt finalization against draft/unfinalized purchase invoice is rejected before any write.
+- One full receipt and multiple partial receipts: only actual received quantity enters stock and WAC; unreceived invoice quantity is excluded.
+- Repeated receipt finalization is idempotent; concurrent receipts cannot exceed the remaining invoice quantity.
+- WAC uses exact integer/rational arithmetic and eligible landed unit cost after D-015/D-105 allocations; D-014 rounding occurs only at the final recording boundary.
+- Late freight/landed cost adjusts remaining inventory and historical profit through linked controlled adjustments; original invoice and costAtSale snapshots remain immutable.
+- Purchase correction after partial receipt/sale, supplier return, sales return at original costAtSale, and D-115 closed-period adjustment are covered.
+- Cashbox balance revalidation blocks a cash component above available funds atomically; no negative balance or partial payment posting.
+- Supplier excess requires explicit advance vs independent-overpayment selection; both map to distinct receivable treatments and reconcile exactly to the payment source.
 
 ### Database / transaction tests
 - Draft and proforma create/edit/reopen do not post stock, account, payment, or journal effects.
 - Finalization creates one invoice and one balanced journal/account effect atomically; duplicate submissions are idempotent.
 - Injected failure at each write boundary rolls back every related row and posting.
 - Missing/inactive/unmapped account or invalid mapping version fails closed before any partial posting.
-- Closed-period finalization is blocked; approved linked correction behavior is tested only after C-12 defines it.
+- Closed-period finalization is blocked; full invoice correction uses linked reversal/cancellation and optional replacement; closed-period corrections post in the first open period under D-115.
 - Order invoice caps are race-safe and cannot be exceeded by concurrent finalizations.
 - Finalized invoice and journal snapshots are immutable; no hard-delete path exists.
-- Purchase invoice, partial receipt, multiple invoice/receipt linkage and WAC events reconcile without duplicate stock or cost.
+- Purchase invoice, partial receipt, multiple receipt linkage and WAC events reconcile without duplicate stock or cost; WAC changes only on finalized receipt under D-168.
+- D-169 cashbox overdraw: cash component above available balance fails atomically with no cash or journal write; method split can be revised and finalization retried.
+- D-169 supplier overpayment: require explicit supplier-advance vs independent-overpayment disposition; ledger category, source link and exact amount conservation are verified; no automatic netting or same-operation refund.
 - Foreign keys, schema integrity, migration bundle synchronization, SQLCipher compatibility and upgrade/bootstrap regression suites remain green.
 
 ### UI / Android integration tests
