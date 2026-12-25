@@ -192,7 +192,7 @@ The former conflicts in this section are resolved by the decisions below. They r
 
 - Invoice finalized before receipt: payable/cost snapshot exists, but on-hand quantity and WAC remain unchanged.
 - Receipt finalization against draft/unfinalized purchase invoice is rejected before any write.
-- One full receipt and multiple partial receipts: only actual received quantity enters stock and WAC; unreceived invoice quantity is excluded.
+- One full receipt and multiple partial receipts: only actual received quantity enters stock and WAC; unreceived invoice quantity is excluded. With zero prior on-hand quantity, the new average equals the received landed unit cost.
 - Repeated receipt finalization is idempotent; concurrent receipts cannot exceed the remaining invoice quantity.
 - WAC uses exact integer/rational arithmetic and eligible landed unit cost after D-015/D-105 allocations; D-014 rounding occurs only at the final recording boundary.
 - Late freight/landed cost adjusts remaining inventory and historical profit through linked controlled adjustments; original invoice and costAtSale snapshots remain immutable.
