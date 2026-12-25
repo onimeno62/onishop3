@@ -104,6 +104,8 @@ The direct POS checkout path needs an explicit product-level rule:
 
 ## 9. Approved product decisions
 
+D-167 confirms the physical-stock boundary below; invoice financial finalization remains separate from fulfillment except the coordinated POS immediate-handover path.
+
 1. **Source document:** Order-based fulfillment must reference a confirmed sales order. Direct POS handover may reference the finalized sale/invoice. Standalone fulfillment without a source sale/order is not allowed.
 2. **Partial fulfillment:** Multiple partial fulfillment documents are allowed per order/sale. Cumulative fulfilled quantities cannot exceed the eligible outstanding quantities.
 3. **Stock source:** Each Stage 1 fulfillment document uses one stock source. If goods are drawn from multiple warehouses/locations, create separate fulfillment documents.

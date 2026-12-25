@@ -127,3 +127,12 @@ Source: design sections 5, 10, 11, 12, 14, 15, 16, 17, 20.
 - Customer overpayments are either customer credit or a separate liability pending settlement/refund; supplier advances are receivables. A separate overpayment is not revenue and later allocation/refund is a distinct linked event (D-110, D-114).
 - Financial periods default to monthly, with custom ranges allowed. Closing requires balanced journals, no unfinished financial operations and reviewed reconciliation exceptions. After close, ordinary posting/edit/delete/cancel is blocked.
 - Correct a closed-period item by a linked correction/reversal in the first open period by default; preserve the closed period's reports. Reopening requires manager authorization, mandatory reason and audit trail; re-run close controls afterward (D-115).
+
+
+## Supplier overpayment — D-169
+- If a supplier payment exceeds eligible outstanding payables, require an explicit disposition for the excess before finalization.
+- Supplier advance is a receivable/asset against the supplier and may be explicitly allocated to future purchase invoices.
+- Independent supplier overpayment is a separate receivable/asset titled «مطالبه اضافه‌پرداخت مستقل از تأمین‌کننده»; do not auto-net it against future invoices. Allocation/refund requires a separate linked financial operation.
+- Do not create an immediate refund in the same payment operation. The sum of payable allocation, supplier advance and independent overpayment must equal the payment total exactly.
+- A cash component exceeding the selected cashbox's available balance blocks the entire payment finalization; never create a negative cashbox or silently cap the cash component. Revalidate inside the atomic posting transaction.
+- Both paths require balanced, versioned mappings under D-114/D-123 and retain source-payment, actor, timestamp and audit links.

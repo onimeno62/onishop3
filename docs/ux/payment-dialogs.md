@@ -160,14 +160,14 @@
 - نمایش مبلغ بدهی پیش از پرداخت، سهم پرداخت‌شده و مانده پس از پرداخت.
 - پرداخت ترکیبی با چند روش، با الزام برابری جمع روش‌ها با مبلغ کل.
 
-### ۵.۴ پرداخت بیشتر از بدهی
+### ۵.۴ پرداخت بیشتر از بدهی — D-169
 
-بر اساس D-115، پیش‌پرداخت به تأمین‌کننده مطالبه فروشگاه از تأمین‌کننده است. پیشنهاد نمایش دو وضعیت مجزا:
+اگر مبلغ پرداخت از کل بدهی واجد شرایط تأمین‌کننده بیشتر باشد، پیش از نهایی‌سازی انتخاب صریح برای مبلغ مازاد الزامی است:
 
-1. **ثبت به‌عنوان پیش‌پرداخت تأمین‌کننده** — در حساب شخص به‌عنوان مطالبه/پیش‌پرداخت قابل استفاده برای خریدهای بعدی نگهداری شود.
-2. **ثبت مبلغ اضافه‌پرداخت مستقل** — در حساب واسط جدا ثبت شود؛ تخصیص یا بازپرداخت آن فقط با عملیات مستقل و ارجاع به پرداخت مبدأ انجام شود.
+1. **ثبت به‌عنوان پیش‌پرداخت تأمین‌کننده:** دارایی/مطالبه از تأمین‌کننده در حساب همان شخص؛ قابل تخصیص صریح به فاکتورهای خرید آینده.
+2. **ثبت اضافه‌پرداخت مستقل:** دارایی/مطالبه جدا با عنوان «مطالبه اضافه‌پرداخت مستقل از تأمین‌کننده»؛ به‌صورت خودکار با فاکتورهای بعدی تهاتر نمی‌شود و تخصیص/بازپرداخت آن فقط با عملیات مستقل و متصل به پرداخت مبدأ انجام می‌شود.
 
-این دو حالت از نظر ماهیت و گزارش‌گیری نباید یکی نمایش داده شوند. عنوان دقیق گزینه دوم و نگاشت حسابداری آن تابع طراحی مالی است. رابط باید انتخاب را پیش از ثبت اجباری کند.
+این دو حالت از نظر ماهیت و گزارش‌گیری جدا هستند. بازپرداخت فوری در همان عملیات پرداخت وجود ندارد. اگر کاربر مازاد را تعیین تکلیف نکند، ثبت مسدود می‌شود. جمع تخصیص به بدهی، پیش‌پرداخت و اضافه‌پرداخت مستقل باید دقیقاً با مبلغ پرداخت برابر باشد. نگاشت‌ها تابع D-114/D-123 هستند؛ نام و کد حساب از کدینگ نسخه فعال خوانده می‌شود و در UI hardcode نمی‌شود.
 
 ## ۶. رفتار چک در هر سه مسیر
 
@@ -322,8 +322,8 @@
 
 موارد زیر از تصمیم‌های تأییدشده جدا هستند و تا تعیین تکلیف، نباید در رابط به‌صورت فرض قطعی پیاده‌سازی شوند:
 
-1. **پرداخت نقدی بیش از موجودی صندوق:** آیا ثبت مسدود شود، صندوق منفی مجاز باشد یا مسیر دیگری لازم است؟
-2. **پرداخت به تأمین‌کننده و اضافه‌پرداخت مستقل:** گزینه‌های رابط مطابق D-115 پیشنهاد شده‌اند؛ نام‌گذاری نهایی و نگاشت دقیق حسابداری باید در قواعد مالی تأیید شود.
+1. **پرداخت نقدی بیش از موجودی صندوق — بسته با D-169:** نهایی‌سازی کل عملیات مسدود می‌شود؛ صندوق منفی و سقف‌زدن خودکار مؤلفه نقدی مجاز نیست. کاربر می‌تواند تقسیم روش پرداخت را اصلاح کند.
+2. **پرداخت به تأمین‌کننده و اضافه‌پرداخت مستقل — بسته با D-169:** پیش‌پرداخت به‌عنوان دارایی/مطالبه از تأمین‌کننده یا اضافه‌پرداخت مستقل به‌عنوان دارایی جدا با عنوان «مطالبه اضافه‌پرداخت مستقل از تأمین‌کننده»؛ انتخاب اجباری و هرگونه تخصیص/بازپرداخت بعدی از عملیات جداگانه.
 3. **وصول جزئی چک:** دامنه و رفتار وصول بخشی از مبلغ چک هنوز تصمیم مستقل می‌خواهد؛ تا زمان تصویب، رابط و معیارهای پذیرش نباید آن را به‌عنوان قابلیت قطعی نمایش دهند.
 
 ترتیب تخصیص بدهی‌های هم‌سررسید مطابق D-126 است: ابتدا تاریخ سررسید، سپس ترتیب ایجاد/ثبت تعهد و در نهایت شناسه یکتا.
@@ -361,9 +361,9 @@
 - Review state groups total, method split, allocation destinations and resulting remainder. Finalization is the single primary action; safe return/edit is secondary. Validation is inline and preserves entered values.
 
 ### Screen-specific limits
-- **General receipt:** render only the already-specified ordinary receipt and allocation presentation. The cashbox-overdraw branch remains unresolved (C-3a); do not design or imply an approval path for negative cash.
+- **General receipt:** render the D-169 cashbox rule: if the cash component exceeds available cash, block finalization and preserve the draft; no negative-cash approval or silent cap. The visual treatment remains Draft pending review.
 - **Installment receipt:** pin the selected installment context and its remaining balance. Do not show partial cheque collection; C-3c remains unavailable in Stage 1.
-- **Supplier payment:** show the ordinary payment and approved allocation structure. The independent supplier-overpayment branch remains unresolved (C-3b); do not present a guessed account name, accounting treatment, or refund flow.
+- **Supplier payment:** render the D-169 mandatory excess disposition: supplier advance or independent supplier-overpayment receivable. Show the exact selected category and resulting balance; do not offer immediate refund in the same payment operation. The visual treatment remains Draft pending review.
 
 ### States
 - Disabled/hidden cheque controls follow SKILL rule 9. Stale balance, closed period, unavailable source, validation failure and transaction failure use explicit labels and preserve the form. Unknown balances never render as zero.
