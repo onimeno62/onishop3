@@ -283,13 +283,13 @@ All rules in this section are approved product decisions for Stage 1.
 
 ### 5.1 Receipt scope and purchase relationship
 
-D-167 confirms that invoice finalization is financial recognition only; physical quantity enters stock only through this receipt workflow. WAC recognition timing remains a separate open gate.
+D-167 confirms that invoice finalization is financial recognition only; physical quantity enters stock only through this receipt workflow. D-168 requires a finalized purchase invoice before receipt finalization and defines the WAC trigger at actual receipt.
 
-1. **Separate receipt document:** purchase invoice finalization does not automatically increase stock. Actual goods receipt is recorded in a distinct receipt document linked to the purchase. This keeps financial recognition and physical arrival independently traceable.
+1. **Separate receipt document:** purchase invoice finalization does not automatically increase stock. Actual goods receipt is recorded in a distinct receipt document linked to a finalized purchase invoice. This keeps financial recognition and physical arrival independently traceable (D-167/D-168).
 2. **Multiple deliveries:** one purchase may have multiple receipt documents. Each receipt records only the quantities physically received in that delivery; the purchase shows cumulative received and remaining quantities.
 3. **Over-receipt:** block receipt quantities above the remaining expected quantity in Stage 1. The user must correct the purchase first; do not add an override path initially.
 4. **Standalone receipt:** do not provide a general-purpose “other stock increase” reason in Stage 1. Opening stock is handled by the guided initial inventory/setup workflow. Returns, transfers, and stocktake corrections retain their own document types.
-5. **No purchase reference:** only allow a receipt when it is explicitly created by an authorized opening-inventory/setup workflow. Ordinary receipt entry requires a purchase reference.
+5. **No purchase reference:** only allow a receipt when it is explicitly created by an authorized opening-inventory/setup workflow. Ordinary receipt entry requires a finalized purchase invoice reference (D-168).
 6. **Receipt date:** default to current local date/time. Backdating is disabled in Stage 1 to avoid ambiguous historical stock and cost reconstruction.
 
 ### 5.2 Receipt form interaction detail
