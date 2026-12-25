@@ -137,7 +137,7 @@ Invoices record the commercial transaction and its financial implications. They 
 ### Domain clarifications that remain open
 
 - Implement and test the D-168 WAC trigger, receipt-before-invoice rejection, partial-receipt calculation, late landed-cost adjustment and dependent sale/correction cases.
-- C-3a/C-3b payment/cashbox policies remain separate open gates; D-167 does not close them.
+- Immediate cash payment must satisfy D-169's available-cashbox guard; supplier overpayment must follow D-169's explicit disposition. Visual QA remains separate.
 
 ## 10. Out of scope
 
