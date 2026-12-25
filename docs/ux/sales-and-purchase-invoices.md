@@ -1,6 +1,6 @@
 # UX specification: sales and purchase invoice workflows
 
-**Status:** Approved UX baseline for Stage 1. The ten product decisions in Section 9 are approved as workflow rules; statutory tax fields and detailed financial policy values remain explicitly open for domain/legal confirmation.  
+**Status:** Approved UX baseline for Stage 1. Section 9 is read with owner decisions D-166/D-167: Stage 1 sales tax is disabled; correction, D-001/D-115 dates, discount, rounding, payment capture and physical-stock boundaries are defined. WAC recognition timing remains an explicit accounting/engineering gate.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Sales and purchase invoice lifecycle, document linkage, line editing, totals, finalization, status presentation, and correction entry points. Visual styling, tax/legal compliance conclusions, accounting implementation, and database schema are out of scope.
 
@@ -127,11 +127,11 @@ Invoices record the commercial transaction and its financial implications. They 
 2. **Standalone invoices:** Direct sales and direct purchase invoices may be created without an order. Such invoices still require the applicable customer/supplier and normal validation.
 3. **Invoice timing:** Sales invoices may be created before, during, or after fulfillment; purchase invoices may be created before, during, or after receipts. Invoice finalization does not itself change physical stock, except the explicitly coordinated POS immediate-handover flow.
 4. **Quantity caps:** For order-linked invoices, invoiced quantities cannot exceed the remaining uninvoiced quantity. Changes to confirmed order quantities must use the controlled amendment workflow; over-invoicing is not silently allowed.
-5. **Finalized invoice correction:** Finalized invoices are immutable and cannot be physically deleted. Corrections must use explicit linked, auditable correction workflows. Whether the legal/financial document type is cancellation/reversal, credit/debit note, or another mechanism remains a domain/legal clarification; the UX must not invent that policy.
-6. **Tax and statutory fields:** No tax rate, VAT field set, statutory identifier, numbering format, or compliance claim is approved by this UX decision. These remain blocked pending confirmation for the target Iranian market by qualified domain/legal sources. Until then, tax-related fields are configurable only where separately specified and must not be inferred by the app.
-7. **Dates and backdating:** The invoice has a document date that may be entered/edited according to the business workflow, independently of immutable system-created and system-finalized timestamps. Exact permitted date range and backdating controls remain a financial/domain policy clarification.
-8. **Discounts and rounding:** The UX supports line-level and invoice-level discount presentation where enabled. Calculation order, allowed discount limits, tax interaction, monetary precision, and rounding rules must come from authoritative financial-domain rules; no UI-only or guessed calculation is permitted.
-9. **Payment allocation:** Stage 1 supports partial payments against invoices and explicit allocation of a payment across multiple invoices. One invoice may be settled by multiple payments. Exact allocation, unapplied advance, overpayment, and refund handling must follow the financial workflow specification.
+5. **Finalized invoice correction (D-167):** finalized invoices are immutable. Full correction uses a linked reversal/cancellation with reason and history, followed by a separate replacement when needed. Partial physical returns use Module 7. The UI does not claim a statutory document label.
+6. **Tax and statutory fields (D-167):** Stage 1 sales tax is disabled. No VAT rate, statutory identifier, generic sales-tax toggle or compliance claim is exposed. Detailed jurisdiction-specific sales tax is deferred. Approved purchase-cost tax classification rules D-015/D-018/D-105 remain unchanged.
+7. **Dates and backdating (D-001/D-115/D-167):** document date remains separate from immutable system timestamps. Backdating follows D-001 with impact preview and required authorization; closed periods follow D-115 and are corrected in the first open period through a linked document.
+8. **Discounts and rounding (D-014/D-004/D-017/D-167):** line discount cannot exceed line gross; invoice discount cannot exceed subtotal after line discounts; negative totals are rejected. Calculation order and allocation trace follow the calculations reference; integer Rial and final-stage rounding follow D-014. Sales tax is zero in Stage 1.
+9. **Payment allocation (D-110/D-126/D-167):** immediate split-payment components may be captured in the invoice flow through Module 9's canonical payment service and committed atomically with the invoice. Standalone receipts/payments, cross-invoice allocation, advances, overpayments and refunds remain Module 9 workflows; the invoice UI must not duplicate ledger logic.
 10. **Price snapshots:** On finalization, each invoice line preserves the exact product/service name, code, variant, unit, quantity, unit price, discount, and applicable tax treatment used for that invoice. Later product or price-list edits never rewrite finalized invoice history.
 
 ### Domain clarifications that remain open
@@ -166,3 +166,16 @@ For the Sales Invoice List, present the three existing approved row actions — 
 - Light/Dark/System use D-146 surfaces, text and semantic status tokens. Invoice status and payment status remain independent.
 
 **Status:** Visual specification Approved under delegated D-151; D-7 responsive/accessibility verification remains. No invoice or payment rule is changed.
+
+
+## 12. Owner disposition — D-166 and D-167 (2026-12-25)
+
+- Sales invoice variant selection and barcode resolution follow D-166 and the exact behavior in product-categories-variants-warehouses.md §7. Variant identity is resolved before finalization; ambiguous/unknown scans preserve the draft and never guess.
+- Sales tax is disabled in Stage 1; no VAT/statutory fields or generic tax toggle are shown (D-167).
+- Full invoice correction uses linked reversal/cancellation and optional replacement; partial goods returns use Module 7. Payment reversal remains separate.
+- Date behavior follows D-001/D-115; discounts and rounding follow D-004/D-014/D-017 and the calculations reference.
+- Immediate payment components are created through the canonical Module 9 payment service. Payment and invoice statuses remain separate.
+- Invoice finalization does not post physical stock, except the coordinated POS immediate-handover path; purchase receipt remains separate.
+- WAC trigger remains unresolved and is a stop condition for implementation of purchase-cost recognition.
+
+These decisions close C-12 within the listed scope and C-5 §7-4 behavior only. They do not approve visual UI, close C-5 §7-5 or authorize implementation/merge.
