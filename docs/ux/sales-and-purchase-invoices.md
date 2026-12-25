@@ -136,10 +136,8 @@ Invoices record the commercial transaction and its financial implications. They 
 
 ### Domain clarifications that remain open
 
-- Confirm statutory invoice fields, numbering, tax/VAT treatment, and any mandatory document types for the target market.
-- Define the exact document taxonomy and accounting treatment for full and partial finalized-invoice corrections.
-- Define invoice date bounds/backdating policy, discount limits, calculation order, rounding precision, and tax interaction in the authoritative financial rules.
-- Define payment allocation edge cases, including unapplied advances, overpayments, and refunds.
+- Resolve the WAC recognition trigger and provisional-cost/late-invoice behavior across purchase invoice, partial receipt, freight adjustment and dependent sales before implementation.
+- C-3a/C-3b payment/cashbox policies remain separate open gates; D-167 does not close them.
 
 ## 10. Out of scope
 
