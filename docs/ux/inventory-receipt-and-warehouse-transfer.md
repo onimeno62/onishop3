@@ -283,6 +283,8 @@ All rules in this section are approved product decisions for Stage 1.
 
 ### 5.1 Receipt scope and purchase relationship
 
+D-167 confirms that invoice finalization is financial recognition only; physical quantity enters stock only through this receipt workflow. WAC recognition timing remains a separate open gate.
+
 1. **Separate receipt document:** purchase invoice finalization does not automatically increase stock. Actual goods receipt is recorded in a distinct receipt document linked to the purchase. This keeps financial recognition and physical arrival independently traceable.
 2. **Multiple deliveries:** one purchase may have multiple receipt documents. Each receipt records only the quantities physically received in that delivery; the purchase shows cumulative received and remaining quantities.
 3. **Over-receipt:** block receipt quantities above the remaining expected quantity in Stage 1. The user must correct the purchase first; do not add an override path initially.
