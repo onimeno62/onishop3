@@ -322,8 +322,8 @@
 
 موارد زیر از تصمیم‌های تأییدشده جدا هستند و تا تعیین تکلیف، نباید در رابط به‌صورت فرض قطعی پیاده‌سازی شوند:
 
-1. **پرداخت نقدی بیش از موجودی صندوق:** آیا ثبت مسدود شود، صندوق منفی مجاز باشد یا مسیر دیگری لازم است؟
-2. **پرداخت به تأمین‌کننده و اضافه‌پرداخت مستقل:** گزینه‌های رابط مطابق D-115 پیشنهاد شده‌اند؛ نام‌گذاری نهایی و نگاشت دقیق حسابداری باید در قواعد مالی تأیید شود.
+1. **پرداخت نقدی بیش از موجودی صندوق — بسته با D-169:** نهایی‌سازی کل عملیات مسدود می‌شود؛ صندوق منفی و سقف‌زدن خودکار مؤلفه نقدی مجاز نیست. کاربر می‌تواند تقسیم روش پرداخت را اصلاح کند.
+2. **پرداخت به تأمین‌کننده و اضافه‌پرداخت مستقل — بسته با D-169:** پیش‌پرداخت به‌عنوان دارایی/مطالبه از تأمین‌کننده یا اضافه‌پرداخت مستقل به‌عنوان دارایی جدا با عنوان «مطالبه اضافه‌پرداخت مستقل از تأمین‌کننده»؛ انتخاب اجباری و هرگونه تخصیص/بازپرداخت بعدی از عملیات جداگانه.
 3. **وصول جزئی چک:** دامنه و رفتار وصول بخشی از مبلغ چک هنوز تصمیم مستقل می‌خواهد؛ تا زمان تصویب، رابط و معیارهای پذیرش نباید آن را به‌عنوان قابلیت قطعی نمایش دهند.
 
 ترتیب تخصیص بدهی‌های هم‌سررسید مطابق D-126 است: ابتدا تاریخ سررسید، سپس ترتیب ایجاد/ثبت تعهد و در نهایت شناسه یکتا.
@@ -361,9 +361,9 @@
 - Review state groups total, method split, allocation destinations and resulting remainder. Finalization is the single primary action; safe return/edit is secondary. Validation is inline and preserves entered values.
 
 ### Screen-specific limits
-- **General receipt:** render only the already-specified ordinary receipt and allocation presentation. The cashbox-overdraw branch remains unresolved (C-3a); do not design or imply an approval path for negative cash.
+- **General receipt:** render the D-169 cashbox rule: if the cash component exceeds available cash, block finalization and preserve the draft; no negative-cash approval or silent cap. The visual treatment remains Draft pending review.
 - **Installment receipt:** pin the selected installment context and its remaining balance. Do not show partial cheque collection; C-3c remains unavailable in Stage 1.
-- **Supplier payment:** show the ordinary payment and approved allocation structure. The independent supplier-overpayment branch remains unresolved (C-3b); do not present a guessed account name, accounting treatment, or refund flow.
+- **Supplier payment:** render the D-169 mandatory excess disposition: supplier advance or independent supplier-overpayment receivable. Show the exact selected category and resulting balance; do not offer immediate refund in the same payment operation. The visual treatment remains Draft pending review.
 
 ### States
 - Disabled/hidden cheque controls follow SKILL rule 9. Stale balance, closed period, unavailable source, validation failure and transaction failure use explicit labels and preserve the form. Unknown balances never render as zero.
