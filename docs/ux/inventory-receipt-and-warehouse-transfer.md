@@ -28,13 +28,13 @@ Both workflows are canonical inventory-document flows. Product details and wareh
 The receipt workflow records stock entering a stock-holding context. It must be distinguished from a purchase invoice and from a stock adjustment.
 
 **Approved workflow boundary (see §5.1 for the controlling Stage 1 rules):
-- A receipt may link to an existing purchase document/reference when goods are received against a purchase.
+- A finalized receipt must link to a finalized purchase invoice with outstanding eligible quantities (D-168). A draft or unfinalized purchase invoice is not sufficient for receipt finalization.
 - The receipt records actual received quantities and their stock destination.
 - Supplier payable, purchase price, purchase-cost allocation, freight, and other financial postings remain owned by the purchase/accounting workflow. Do not duplicate them as receipt-form fields or create a second supplier balance entry.
-- Ordinary receipt requires an eligible purchase reference. The only no-purchase-reference path is the authorized guided opening-inventory/setup workflow. Stage 1 has no generic “other stock increase” receipt reason.
+- Ordinary receipt requires a finalized purchase invoice reference (D-168). The only no-purchase-reference path is the authorized guided opening-inventory/setup workflow. Stage 1 has no generic “other stock increase” receipt reason.
 - Customer returns, sales returns, transfers, and stocktake corrections use their own canonical document types, not the receipt form.
 
-The supported standalone receipt reasons and whether partial receipts are separate documents or received quantities against a purchase remain product/domain decisions.
+Partial receipts are separate receipt documents linked to the same finalized purchase invoice; each posts only the quantity physically received in that delivery (D-168).
 
 ### 2.2 Entry points and context
 
@@ -296,7 +296,7 @@ D-167 confirms that invoice finalization is financial recognition only; physical
 
 Recommended compact mobile flow:
 
-1. **Destination and purchase:** destination is prefilled from the entry point; select an eligible open purchase. Show supplier, purchase reference, purchase date, and remaining receivable quantities as read-only context.
+1. **Destination and purchase:** destination is prefilled from the entry point; select an eligible finalized purchase invoice with outstanding quantities. Show supplier, purchase reference, purchase date, and remaining receivable quantities as read-only context.
 2. **Add products:** search by name, internal code, or barcode. For purchase-linked receipts, default the product list to outstanding purchase lines; allow adding only eligible lines from that purchase.
 3. **Enter actual received quantity:** show ordered quantity, previously received quantity, remaining quantity, and this-delivery quantity together. Do not prefill the delivery quantity with the entire remaining quantity when that could imply a physical count; use an empty/neutral input with a clear unit.
 4. **Destination placement:** if detailed locations are enabled, choose an active location per line; otherwise use the warehouse-level unallocated stock.
@@ -387,3 +387,12 @@ The Stage 1 product behavior is approved. The following details must be resolved
 - کد سند، بارکد و شناسه‌ها LTR؛ تاریخ سند شمسی؛ مبلغ/مقدار با تنظیم رقم و واحد فروشگاه نمایش داده شود.
 - Light/Dark/System از توکن‌های D-146 پیروی می‌کنند. وضعیت‌ها همیشه برچسب و آیکون دارند؛ از blur، گرادیان سنگین و سایه چندلایه استفاده نشود.
 - وضعیت این تکمیل Draft است. موارد §5.5، به‌ویژه مدل جزئی دریافت، reason codeهای موجودی اولیه، نمایش دفترکل انتقال و شناسه‌های مجوز/idempotency، باز می‌مانند.
+
+
+### WAC trigger — D-168 (2026-12-25)
+
+- Receipt finalization requires a finalized purchase invoice and outstanding eligible invoice quantities. A receipt cannot be finalized against a draft/unfinalized purchase invoice.
+- Purchase invoice finalization records financial effects only; it does not post stock or update WAC.
+- Each finalized partial receipt posts only its actual received quantity and updates store-wide WAC using the landed unit cost from the finalized invoice and approved cost allocations.
+- Goods that arrive before the supplier invoice is finalized cannot be finalized into saleable stock in Stage 1. This avoids provisional or uncosted stock.
+- Late eligible landed costs use controlled adjustments under D-015/D-105; do not rewrite sale-line cost snapshots. Closed-period adjustments follow D-115.
