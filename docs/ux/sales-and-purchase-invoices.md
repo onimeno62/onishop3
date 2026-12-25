@@ -1,6 +1,6 @@
 # UX specification: sales and purchase invoice workflows
 
-**Status:** Approved UX baseline for Stage 1. Section 9 is read with owner decisions D-166/D-167: Stage 1 sales tax is disabled; correction, D-001/D-115 dates, discount, rounding, payment capture and physical-stock boundaries are defined. WAC recognition timing remains an explicit accounting/engineering gate.  
+**Status:** Approved UX baseline for Stage 1. Section 9 is read with owner decisions D-166/D-167: Stage 1 sales tax is disabled; correction, D-001/D-115 dates, discount, rounding, payment capture and physical-stock boundaries are defined. WAC recognition timing is defined by D-168; its implementation and mandatory regression matrix remain part of the Module 5 gate.  
 **Platform:** Android-first, mobile-first, Persian RTL, offline-first.  
 **Scope:** Sales and purchase invoice lifecycle, document linkage, line editing, totals, finalization, status presentation, and correction entry points. Visual styling, tax/legal compliance conclusions, accounting implementation, and database schema are out of scope.
 
@@ -125,7 +125,7 @@ Invoices record the commercial transaction and its financial implications. They 
 
 1. **Invoice-to-order cardinality:** Stage 1 supports multiple invoices against one order. Each order-linked invoice references one source order only. Combining multiple orders into one invoice is out of scope for Stage 1.
 2. **Standalone invoices:** Direct sales and direct purchase invoices may be created without an order. Such invoices still require the applicable customer/supplier and normal validation.
-3. **Invoice timing:** Sales invoices may be created before, during, or after fulfillment; purchase invoices may be created before, during, or after receipts. Invoice finalization does not itself change physical stock, except the explicitly coordinated POS immediate-handover flow.
+3. **Invoice timing (D-167/D-168):** Sales invoices may be created before, during, or after fulfillment; purchase invoice must be finalized before its linked receipt can be finalized. Invoice finalization does not itself change physical stock, except the explicitly coordinated POS immediate-handover flow.
 4. **Quantity caps:** For order-linked invoices, invoiced quantities cannot exceed the remaining uninvoiced quantity. Changes to confirmed order quantities must use the controlled amendment workflow; over-invoicing is not silently allowed.
 5. **Finalized invoice correction (D-167):** finalized invoices are immutable. Full correction uses a linked reversal/cancellation with reason and history, followed by a separate replacement when needed. Partial physical returns use Module 7. The UI does not claim a statutory document label.
 6. **Tax and statutory fields (D-167):** Stage 1 sales tax is disabled. No VAT rate, statutory identifier, generic sales-tax toggle or compliance claim is exposed. Detailed jurisdiction-specific sales tax is deferred. Approved purchase-cost tax classification rules D-015/D-018/D-105 remain unchanged.
