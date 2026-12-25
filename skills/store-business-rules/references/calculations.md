@@ -59,7 +59,7 @@ Document states: **draft** (no finalized financial or stock effect), **proforma*
 
 ## Weighted-average cost
 - Trigger (D-168): update WAC only when a purchase receipt is finalized against a finalized purchase invoice. Purchase invoice finalization alone does not change stock or WAC.
-- For each receipt, use `newAvg = (oldQty*oldAvg + receivedQty*landedUnitCost) / (oldQty + receivedQty)`, computed per product. `receivedQty` is only the actual quantity in that finalized receipt; unreceived invoice quantity is excluded. The landed unit cost includes eligible allocated costs under D-015/D-105. Preserve exact precision; apply D-014 only at the final recording boundary.
+- For each receipt, if `oldQty == 0`, set `newAvg = landedUnitCost`; otherwise use `newAvg = (oldQty*oldAvg + receivedQty*landedUnitCost) / (oldQty + receivedQty)`, computed per product. `receivedQty` is only the actual quantity in that finalized receipt; unreceived invoice quantity is excluded. The landed unit cost includes eligible allocated costs under D-015/D-105. Preserve exact precision; apply D-014 only at the final recording boundary.
 - Stage 1 rejects receipt finalization against an unfinalized purchase invoice; it does not create provisional/uncosted saleable stock. Partial receipts update WAC separately for each actually received quantity.
 - Later eligible freight/landed-cost changes use controlled adjustments under D-015/D-105; do not silently rewrite original `costAtSale` snapshots. Closed-period effects follow D-115. Backdated purchase-cost reprocessing beyond this receipt-trigger rule remains outside Stage 1.
 - Stored on every invoice line at the time of sale as `costAtSale`.
