@@ -1,7 +1,7 @@
 # Module 5 — Sales and Purchase Invoices: Execution Handoff
 
 **Prepared:** 2026-12-25  
-**Status:** Prepared, but **implementation blocked**. This document is a gated delegation package, not authorization to begin coding, merge, or release.  
+**Status:** Prepared, but **implementation blocked**. D-166…D-169 are recorded in stacked PR #38 (based on PR #28's D-165 branch) and are not yet integrated into main. This document is a gated delegation package, not authorization to begin coding, merge, or release.  
 **Repository baseline checked:** `main` at `a438b6a049bb89a29c760a6d8c1b2e5e76b4dab2`.  
 **Related implementation baseline:** Module 4 PR #29 head `5f4c7627b140c8021bd51ccea6f7d1ef8bcc171d` (4/4 CI jobs green, still Draft/open); its prerequisite D-165 is in PR #28 (Draft/open), not in `main`.
 
@@ -22,7 +22,8 @@ Verified against GitHub on 2026-12-25:
 - PR #28 (`docs/module4-people-accounts-handoff`) is Draft/open and contains approved D-165. It is the prerequisite to PR #29.
 - PR #29 (`feat/stage1-module4-people-accounts`) is Draft/open at `5f4c7627b140c8021bd51ccea6f7d1ef8bcc171d`; the four required CI jobs are green on that head. Its code and D-165 are not yet part of main.
 - PR #32 release-signing, PR #33/#34 device/accessibility preparation, and documentation PRs are separate workstreams. They do not authorize or replace Module 5's gates. D-7 device/TalkBack QA remains a cross-cutting completion gate for approved UI surfaces.
-- Current UX-06 register still marks Module 5 Blocked by C-12 and C-5 §7-4.
+- D-166 closes C-5 §7-4 behavior; D-167 closes the bounded C-12 invoice policy batch; D-168 defines the WAC trigger; D-169 closes C-3a/C-3b payment behavior. All are pending integration through PR #38 and are not yet in main.
+- C-5 §7-5 remains outside Stage 1. C-3c (partial cheque collection) remains unavailable. D-7 visual/device QA remains separate.
 
 Do not use the historical main SHA or CI claims embedded in older handoff snapshots as current evidence. Re-check the exact live main head and its four required CI jobs immediately before any implementation start.
 
@@ -50,7 +51,7 @@ Do not use the historical main SHA or CI claims embedded in older handoff snapsh
 
 - POS quick-sale and immediate-handover orchestration (Module 6). Module 5 may expose a stable invoice-finalization contract, but must not duplicate POS or stock-issue logic.
 - Physical sales fulfillment/delivery, purchase receipt, supplier/customer physical returns, stock transfers, stocktake, or direct stock balance writes (Modules 7–8).
-- General customer receipts, supplier payments, cheque lifecycle, bank/cashbox operations, payment allocation UI, and refunds (Module 9). Do not build a parallel payment workflow inside invoice code.
+- General customer receipts, supplier payments, cheque lifecycle, bank/cashbox operations, cross-invoice allocation UI, and refunds (Module 9). Module 5 may collect immediate payment components during invoice finalization only through Module 9's canonical payment service and linked payment records; do not build a parallel payment workflow.
 - Statutory e-invoicing integration, tax authority submission, or claims of legal compliance.
 - VAT rates, legal tax fields, statutory numbering/identifiers, or tax behavior not explicitly approved by the owner and applicable jurisdictional evidence.
 - Multi-currency, advanced financing/interest methods, recurring invoices, cloud sync, and all Stage 2/3 features.
@@ -61,61 +62,66 @@ Do not use the historical main SHA or CI claims embedded in older handoff snapsh
 - Module 3 supplies product, exact sellable-variant identity, units/precision, price selection, customer-group resolution, and approved price-override behavior. Module 5 must not reimplement or fork the pricing engine.
 - Module 4 supplies person identity and separate customer/supplier account contexts. Do not copy its account-balance logic into invoice code.
 - Module 7 owns fulfillment and physical returns; Module 8 owns purchase receipt and stock movements. Invoice records link to those documents without creating duplicate physical movements.
-- Module 9 owns receipts/payments, allocation events, cheque records, and settlement. Invoice finalization must not fabricate a payment document or mutate a payment balance directly.
+- Module 9 owns canonical receipts/payments, allocation events, cheque records, and settlement. If the invoice flow captures immediate payment components, it must create linked Module 9 payment records through the canonical service in the same atomic finalization; the invoice UI must not mutate payment balances or duplicate posting logic.
 - Module 10 consumes finalized invoices and authoritative ledgers only; reports must not be implemented as invoice-side summary counters.
 
 ## 4. Mandatory start gates — all must be closed before coding
 
 | Gate | Required evidence | Current status |
 |---|---|---|
-| G-1 — Module 4 integration | Owner-authorized merge of PR #28 first, then PR #29; verify both are integrated in main and re-run/check all required CI on the resulting main head. | **Open** — both PRs are Draft/open and unmerged. |
+| G-1 — Module 4 and decision integration | Owner-authorized integration in dependency order: PR #28 (D-165), PR #38 (D-166…D-169, stacked on #28), then PR #29; verify the resulting main head and all required CI. | **Open** — all are Draft/open and unmerged. |
 | G-2 — Current global baseline | Clean fresh topic branch from the updated main; four required CI jobs green on that exact main SHA; read all current governing docs and inspect current architecture/migrations. | **Must re-verify after G-1**. |
-| G-3 — C-12 invoice policy batch | Owner-approved answers for all invoice §9 domain clarifications, recorded in the next available decision IDs and synced to the owning invoice/calculation references. | **Open**. |
-| G-4 — C-5 §7-4 variant selection/scanning | Owner-approved sales-invoice variant-selection and barcode-scan wireframe + behavior + states; update owning UX artifact and Screen Inventory from evidence. | **Open**. |
-| G-5 — Source conflict reconciliation | Resolve the explicit conflicts listed in §5. No implementation may choose one source silently. | **Open**. |
+| G-3 — C-12 invoice policy batch | D-167 records the bounded decisions and is synchronized to invoice/calculation references; D-169 closes invoice payment/cashbox behavior where applicable. Integrate PR #38 and verify the owning references on main. | **Decision recorded; integration pending** — PR #38 is stacked on PR #28. |
+| G-4 — C-5 §7-4 variant selection/scanning | D-166 records exact-variant selection, product/variant barcode resolution and fail-closed scan behavior. Integrate PR #38; visual UI approval and Screen Inventory status remain separate. | **Behavior decision recorded; integration pending** — no visual approval inferred. |
+| G-5 — Source conflict reconciliation | D-167 resolves invoice-vs-physical-stock boundaries; D-168 defines the WAC trigger and receipt prerequisite. Integrate PR #38 and implement the full D-168 regression matrix before technical closure. | **Policy recorded; integration and implementation evidence pending**. |
 | G-6 — Module-level UX/implementation readiness | Reconcile every Module 5 screen against its owning artifact; only implement approved wireframe/behavior/visual scope. Record owner module approval and exact acceptance criteria. | **Not yet satisfied**. |
 | G-7 — Financial posting readiness | Verify D-114/D-123 mappings for every sales/purchase event in the actual integrated chart version; no event finalizes without a valid balanced mapping. Verify D-115 period guard and transaction/idempotency patterns. | **Requires technical evidence on the post-M4 main**. |
 
 **No coding, schema/migration changes, or implementation PR is authorized while any mandatory gate is open.** Preparation and documentation alignment are permitted; they must not be presented as implementation progress.
 
-## 5. Conflicts and policy clarifications that must not be guessed
+## 5. Approved policy dispositions — D-166…D-169
 
-### 5.1 Sales invoice versus stock issue
+The former conflicts in this section are resolved by the decisions below. They remain unavailable to implementation until PR #38 is integrated through its dependency chain.
 
-- Product design §9 says a finalized sales invoice decreases stock.
-- The approved specialist invoice UX `sales-and-purchase-invoices.md` §§1 and 5 distinguishes the invoice from physical fulfillment and says invoice finalization does not issue stock except the explicitly coordinated POS immediate-handover flow.
-- `sales-fulfillment-and-delivery.md` also treats fulfillment as a separate physical event.
+### 5.1 Sales invoice versus stock issue — D-167
 
-**Required disposition:** owner/decision-log reconciliation of the older product-design wording with the approved specialist workflow. Until then, Module 5 must not write stock movements or silently select either interpretation. POS immediate handover remains Module 6.
+- Sales invoice finalization records financial effects and linked immediate payment components; it does not decrease physical stock.
+- Physical sales stock issue belongs to Module 7 fulfillment.
+- The only exception is Module 6 POS immediate handover, where invoice finalization and the stock issue are coordinated atomically but remain distinct linked records. Duplicate stock issue is prohibited.
+- A later delivery requires a separate fulfillment document.
 
-### 5.2 Purchase invoice versus physical receipt and weighted-average cost
+### 5.2 Purchase invoice, receipt and weighted-average cost — D-167/D-168
 
-- Product design §17 says purchase finalization increases stock.
-- The approved invoice UX says purchase invoice finalization does not increase stock; purchase receipt is separate.
-- `inventory-receipt-and-warehouse-transfer.md` assigns physical quantity posting to receipt and says purchase accounting/cost allocation must not be duplicated by receipt.
-- `calculations.md` describes weighted-average cost using incoming quantity on purchase finalization.
+- Purchase invoice finalization records financial effects only; it does not increase stock or update WAC.
+- A Stage 1 receipt may be finalized only against a finalized purchase invoice with outstanding eligible quantities. Receipt-before-invoice finalization is blocked; provisional/uncosted saleable stock is not created.
+- Each finalized receipt posts only the physically received quantity and updates store-wide WAC using the landed unit cost from the finalized invoice and D-015/D-105 cost allocations.
+- Partial receipts update WAC independently for each actual received quantity. Unreceived invoice quantities are excluded.
+- Late eligible landed costs use controlled adjustments under D-015/D-105; do not silently rewrite original costAtSale snapshots. Closed-period effects follow D-115.
+- Mandatory tests are listed in §8. The policy is recorded; technical implementation is not yet verified.
 
-**Required disposition:** specify the authoritative cost-recognition event and linkage for invoice-before-receipt, receipt-before-invoice, multiple partial receipts, multiple invoices, and supplier returns. No WAC update may be attached to a guessed quantity/event, and no receipt/invoice may double-count cost or stock.
+### 5.3 Tax scope — D-167
 
-### 5.3 Tax scope and generic tax setting
+- Stage 1 sales tax is disabled. Do not expose VAT rates, statutory fields, a generic sales-tax toggle or legal-compliance claims.
+- Detailed jurisdiction-specific sales tax is deferred to a separate decision and evidence.
+- Approved purchase-cost tax classification rules D-015/D-018/D-105 remain unchanged.
 
-- Product design §§9, 17 and 20 describe an optional configurable tax setting.
-- D-094 and `calculations.md` state that detailed sales tax is a later-stage capability and not a Stage 1 requirement.
-- C-12 explicitly says VAT/statutory fields are not approved; the execution package refers to the optional generic tax setting only.
+### 5.4 Finalized invoice correction — D-167
 
-**Required disposition:** owner must state exactly whether any generic non-statutory tax calculation is in Module 5 Stage 1, and its permitted scope. VAT, rates, exemptions, statutory fields, and legal compliance must not be inferred. If not explicitly approved, tax amount is absent/zero and no tax UI or posting is fabricated.
+- Finalized invoices are immutable and cannot be physically deleted.
+- Full correction uses a linked reversal/cancellation with reason and audit history; a replacement invoice, when required, is a separate document.
+- Partial physical returns use Module 7. Payment reversals remain separate linked financial operations.
+- Do not claim statutory document naming or legal compliance.
 
-### 5.4 Finalized invoice correction taxonomy
+### 5.5 Dates, discounts, rounding, credit and payment — D-001/D-014/D-045/D-110/D-115/D-126/D-167/D-169
 
-C-12 leaves open whether full/partial corrections use cancellation/reversal, credit/debit notes, or another linked document model. Until decided:
-- finalized invoices remain immutable;
-- no physical deletion or direct mutation;
-- no speculative correction document type, partial-correction amount behavior, or tax reversal behavior;
-- the existing list action may remain a navigation entry only if its destination is not falsely represented as an implemented correction flow.
-
-### 5.5 Dates, discount, rounding, credit, and payment edge cases
-
-C-12 must settle invoice document-date/backdating bounds, discount limits and precedence/interaction, tax-base interaction, rounding edge cases, and invoice payment edge cases. Preserve already-approved D-014, D-045, D-103, D-107, D-110, D-115, D-125, and D-126; do not reinterpret or replace them. The exact consumed-credit calculation and approval path must follow D-045's owning design gate. Installment financing/markup must not be invented beyond an explicitly approved rule.
+- Document date and system timestamps remain separate. Backdating follows D-001 with impact preview and required authorization; closed periods follow D-115.
+- Line discount cannot exceed line gross; invoice discount cannot exceed subtotal after line discounts; negative totals are rejected.
+- Exact arithmetic and integer Rial are mandatory; final-stage rounding follows D-014.
+- Credit-limit approval follows D-045. Stage 1 installments are principal-only; financing markup/interest/fees are disabled.
+- Immediate payment components captured in the invoice flow use Module 9's canonical payment service and are linked/atomic with invoice finalization.
+- Cash payment exceeding the selected cashbox's available balance blocks the entire payment finalization; no negative cashbox or silent cap (D-169).
+- Supplier overpayment requires an explicit choice between supplier advance (receivable) and a separate supplier-overpayment receivable; no automatic netting and no same-operation refund (D-169).
+- D-110 customer overpayment, D-126 allocation order, D-114 balanced posting and D-123 versioned mappings remain unchanged. C-3c partial cheque collection remains unavailable.
 
 ## 6. Approved rules to preserve (not reopened by this handoff)
 
@@ -227,25 +233,27 @@ Module 5 may be reported **technically complete** only when all of the following
 ## 10. Stop conditions
 
 Stop the affected implementation slice and report; do not improvise if:
-- any C-12 or C-5 decision is still open or its recorded scope does not cover the case;
-- the product-design/owning-UX stock-effect conflict or purchase WAC timing remains unresolved;
-- tax, legal fields, invoice correction, backdating, discount, credit, or payment behavior is not explicitly covered;
+- a case falls outside D-166…D-169 or the approved scope and no later decision covers it;
+- D-166…D-169 are not integrated into main or their required implementation tests fail;
+- tax, legal fields, invoice correction, backdating, discount, credit, or payment behavior is not explicitly covered by D-001/D-014/D-045/D-110/D-115/D-126/D-167/D-169;
 - a valid balanced D-123 mapping is missing;
 - a required Module 4/3/7/8/9 contract is unavailable or inconsistent;
 - source quantities, cost basis, person role, product variant, financial period, or authoritative ledger data are incomplete/stale;
 - a finalized document would need direct mutation/deletion or an unlinked correction;
 - a new migration, dependency, permission, screen, gesture, or product rule is required but not authorized.
 
-## 11. Owner decision package to close before implementation
+## 11. Remaining gates before implementation
 
-Use the canonical open-item register and record the answers in `docs/decisions/decisions.md` with the next unused IDs. Do not copy proposed options into approved rules before the owner confirms them.
+D-166…D-169 have been recorded in PR #38 and synchronized to their owning references. No further owner policy choice is currently required for C-5 §7-4, C-12, C-3a/C-3b or the WAC trigger. PR #38 is stacked on PR #28 and is not yet integrated into main.
 
-1. **C-12 invoice batch:** confirm statutory/tax fields and whether the generic tax toggle has any Stage 1 behavior; correction document taxonomy for full/partial corrections; allowed document-date/backdating bounds; discount limits/interaction and rounding edge cases; credit/installment/payment edge cases and their boundary with Module 9.
-2. **C-5 §7-4:** approve exact variant selection and barcode-scan UX for sales invoice, including products with no variants, one variant, multiple variants, missing/duplicate/ambiguous barcode, archived variants, and fallback manual selection.
-3. **Stock/cost conflict:** reconcile product design §§9/17 with the approved invoice/fulfillment/receipt UX, including the precise event that issues stock and the event/quantity that updates WAC for partial receipts and invoice-before/after-receipt.
-4. **Module 4 prerequisite:** authorize PR #28 → PR #29 integration in that order, then verify the resulting main and CI. This is a separate integration authorization; this handoff does not imply it.
+1. **Integration order:** owner-authorized PR #28 → PR #38 → PR #29; then revalidate the updated main head and all required CI. No merge is implied by this handoff.
+2. **C-3c:** partial cheque collection remains unavailable in Stage 1; do not implement or present it.
+3. **C-5 §7-5:** location-based stock reporting/reservation beyond already-approved warehouse views remains outside Stage 1.
+4. **UX/visual readiness:** confirm each Module 5 screen's approved wireframe, behavior and visual state independently. D-166 does not approve visual UI. D-7 real-device/TalkBack QA remains separate.
+5. **Financial posting:** after Module 4 integration, verify D-114/D-123 mappings for each sales/purchase event and D-115 period controls on the actual current main.
+6. **WAC implementation evidence:** implement and test the D-168 receipt trigger and all §8 cases; no code has been authorized or verified by these documentation decisions.
 
-**Recommended coordinator disposition:** keep Module 5 **Blocked / Prepared** until the four items above have documentary evidence. Do not start implementation on the strength of green CI on PR #29 or the existence of UX files alone.
+Until these gates close, Module 5 remains **Blocked / Prepared**. No coding, schema/migration change, merge or release is authorized by this handoff.
 
 ## 12. Delivery report required from the coding agent
 
