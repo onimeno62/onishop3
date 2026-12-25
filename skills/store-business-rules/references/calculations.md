@@ -10,10 +10,10 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
 
 ## Sales invoice: fixed order
 1. `lineGross = qty * unitPrice` where `unitPrice` is one of the product's three sale prices or a manual override.
-2. `lineDiscount` is an amount or a percent of `lineGross`. `lineTotal = lineGross - lineDiscount`.
+2. `lineDiscount` is an amount or a percent of `lineGross`, bounded to `0 <= lineDiscount <= lineGross`. `lineTotal = lineGross - lineDiscount`; negative line totals are rejected (D-167).
 3. `subtotal = sum(lineTotal)`.
-4. Final discount: an amount or a percent of `subtotal`. `taxBase = subtotal - finalDiscount`.
-5. Sales tax only when the jurisdiction-specific sales-tax capability is enabled in the applicable release: `tax = percent(taxBase, rate)`. It is not a Stage 1 requirement; otherwise 0.
+4. Final discount: an amount or a percent of `subtotal`, bounded to `0 <= finalDiscount <= subtotal`. `taxBase = subtotal - finalDiscount`; negative document totals are rejected (D-167).
+5. Stage 1 sales tax is disabled and always `0` (D-167/D-094). Do not expose a generic tax toggle or statutory/VAT fields. A later jurisdiction-specific capability requires a separate approved decision.
 6. `total = taxBase + tax`, then apply the final-amount rounding setting at the final recording stage.
 7. Payments: methods are cash, card reader, card-to-card, cheque. Split payments are allowed.
    `paid = sum(immediate payments)`, `remainder = total - paid`.
@@ -22,13 +22,13 @@ Source: design sections 9 (sales), 17 (purchases), 11 (financial tab), 20 (prici
 9. Overselling: in Stage 1 negative stock is disabled and no setting is exposed; finalizing a sale with insufficient stock is rejected inside the same transaction (D-116). The configurable "warn and allow" mode of D-009 is a later-stage option that needs the algorithm in the negative-stock section below. Selling below cost still warns.
 10. Cash customer (the built-in "cash" person): no account, so no credit and no installments.
 
-Document states: **draft** (no effect), **proforma** (no effect, convertible to final with one action), **final** (stock and accounts change).
+Document states: **draft** (no finalized financial or stock effect), **proforma** (no effect, convertible to final with one action), **final** (invoice financial effects and linked immediate payment components are recorded; physical stock is posted by fulfillment, except coordinated POS immediate handover) (D-167).
 
 ## Installment sale
 - Only for a registered customer; apply the D-045 credit-limit check and require explicit authorized manager/owner approval before finalization when the limit would be exceeded.
 - Inputs: down payment (optional), number of installments, interval (monthly by default), first due date (Jalali).
 - Remainder after the down payment is split equally; any indivisible remainder is added to the final installment (D-107).
-- Optional markup: a percent or a fixed amount added to the remainder; default 0. It changes the invoice amount.
+- Stage 1 installment schedules are principal-only; financing markup, interest and fees are disabled until a separately approved financing policy exists (D-167; D-083…D-085).
 - The schedule is shown as a table; amount and date of each installment are editable.
 - Installment statuses: unpaid, partial, paid, overdue. Each can be paid in cash or by cheque.
 
